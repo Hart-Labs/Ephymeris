@@ -97,7 +97,7 @@ def test_a_missing_archive_is_never_recreated(tmp_path: Path) -> None:
     assert not (tmp_path / "unmounted").exists()
 
 
-@pytest.mark.skipif(os.name == "nt", reason="POSIX permissions")
+@pytest.mark.skipif(os.name == "nt" or os.geteuid() == 0, reason="POSIX permissions, which root ignores")
 def test_an_unwritable_folder_only_logs(tmp_path: Path, caplog) -> None:
     folder = tmp_path / "session"
     folder.mkdir()

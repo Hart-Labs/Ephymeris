@@ -56,6 +56,7 @@ run reads the sketch library from `firmware/` in place ([its README](../firmware
 | `cd sidecar && .venv/bin/python -m tests.sim --data-dir ../.sim` | The real sidecar on a simulated rig (six boards, instant flashes, a GRGL session on `START`), for running the app with no hardware. It prints the two `localStorage` lines that point a browser preview at it. The boards ignore parameter values and nothing is compiled |
 | `npm run build` / `npm run build:electron` | `tsc` and a production Vite build into `dist/`; compile `electron/` into `dist-electron/` |
 | `npm run check` | Protocol mirrors current, both typechecks, unit tests; all run even after a failure |
+| `npm run check:all` | Everything CI runs on Linux, side by side: the above, the sidecar suite, the firmware host tests and, with `arduino-cli`, the compiles |
 | `npm run audit:deps` | `npm audit` held to `scripts/audit-allowed.json` ([below](#npm-advisories)); needs the registry, not an install |
 | `npm run test` / `test:watch` | Vitest over `src/lib/**`, `src/features/**` and `electron/**` |
 | `npm run gen:protocol` | Regenerate `protocol.py`, `protocol.ts` and `PROTOCOL.md` from `protocol/schema.py` |
