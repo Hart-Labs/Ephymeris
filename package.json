@@ -29,7 +29,7 @@
     "package:electron": "node scripts/package-resources.mjs && npm run build && npm run build:electron && electron-builder --publish never"
   },
   "dependencies": {
-    "electron-updater": "7.0.0-alpha.16"
+    "electron-updater": "7.0.0-alpha.17"
   },
   "devDependencies": {
     "@fontsource/inter": "^5.3.1",
@@ -45,7 +45,7 @@
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "electron": "45.6.1",
-    "electron-builder": "27.0.0-alpha.17",
+    "electron-builder": "27.0.0-alpha.18",
     "framer-motion": "^15.0.1",
     "latex.css": "1.14.0",
     "lucide-react": "^1.88.0",
