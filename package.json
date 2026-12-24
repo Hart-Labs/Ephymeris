@@ -21,6 +21,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "node scripts/check.mjs",
+    "check:all": "bash scripts/check-all.sh",
     "audit:deps": "node scripts/audit.mjs",
     "gen:protocol": "node scripts/gen-protocol.mjs",
     "start": "node scripts/electron-dev.mjs",
