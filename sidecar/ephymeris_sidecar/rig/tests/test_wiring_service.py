@@ -6,7 +6,7 @@ impossible box is not a command error. It is a successful reply carrying located
 problems. `RIG_INVALID` is for a document that is not a document.
 
 `conftest.py` sets `EPHYMERIS_WIRE_VALIDATE=1` globally, so every payload built
-here is checked against `protocol/schema.py` on the way out. That is what makes
+here is checked against `protocol/schema/` on the way out. That is what makes
 these tests cover the wire shape and not just the values.
 """
 

@@ -26,9 +26,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from ephymeris_sidecar import app as app_module
 from ephymeris_sidecar.app import Application
 from ephymeris_sidecar.rig.definition import RigDefinition
+from ephymeris_sidecar.ports import commands as port_commands
 from ephymeris_sidecar.ports.debug_run import DebugRuns
 from ephymeris_sidecar.ports import handler as handler_module
 from ephymeris_sidecar.ports.flashing import FlashJob, FlashQueue
@@ -40,6 +40,7 @@ from ephymeris_sidecar.settings import SidecarSettings
 from ephymeris_sidecar.analytics.stream.legacy import MetricSet
 from ephymeris_sidecar.tasks.profile import load_profile, parse_profile
 from ephymeris_sidecar.tasks.start_command import build_start_command
+from ephymeris_sidecar.utility import commands as utility_commands
 from ephymeris_sidecar.utility.baseline import UtilityBaseline
 from ephymeris_sidecar.wire.wire_errors import ERRORS
 from tests.live_sidecar import Refused, live_sidecar, settings
@@ -176,15 +177,15 @@ async def make_app(rig_definition: RigDefinition) -> SimpleNamespace:
     app.flashes = flashes
     app.utility = utility
     app.ports = manager
-    app._require_ports = lambda: manager
-    app._require_utility = lambda: utility
-    app._require_flashes = lambda: flashes
+    app.require_ports = lambda: manager
+    app.require_utility = lambda: utility
+    app.require_flashes = lambda: flashes
     for cmd, handler in {
-        Cmd.FLASH_ENQUEUE: Application._flash_enqueue,
-        Cmd.UTILITY_ENSURE: Application._utility_ensure,
-        Cmd.PORT_SEND_START: Application._port_send_start,
-        Cmd.PORT_PASSTHROUGH_CLOSE: Application._passthrough_close,
-        Cmd.PORT_ERROR_ACK: Application._port_error_ack,
+        Cmd.FLASH_ENQUEUE: port_commands.flash_enqueue,
+        Cmd.UTILITY_ENSURE: utility_commands.utility_ensure,
+        Cmd.PORT_SEND_START: port_commands.port_send_start,
+        Cmd.PORT_PASSTHROUGH_CLOSE: port_commands.passthrough_close,
+        Cmd.PORT_ERROR_ACK: port_commands.port_error_ack,
     }.items():
         server.register(cmd, functools.partial(handler, app))
     return app
@@ -337,7 +338,7 @@ async def test_flashing_the_utility_sketch_by_hand_is_a_return_to_baseline(rig_d
 @pytest.fixture
 def task_profile_on_disk(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(
-        app_module.task_profile,
+        port_commands.task_profile,
         "load_profile",
         lambda path: TASK_PROFILE if path == TASK_PATH else None,
     )
@@ -473,7 +474,7 @@ def telemetry(app: SimpleNamespace) -> list[dict]:
 def grgl_on_disk(monkeypatch: pytest.MonkeyPatch):
     profile = load_profile(str(GRGL_DIR))
     assert profile is not None and profile.live_metrics, "GRGL ships live metrics"
-    monkeypatch.setattr(app_module.task_profile, "load_profile", lambda _path: profile)
+    monkeypatch.setattr(port_commands.task_profile, "load_profile", lambda _path: profile)
     return profile
 
 
@@ -572,7 +573,7 @@ async def test_nothing_is_scored_until_a_run_is_armed(rig_definition, grgl_on_di
 
 
 async def test_a_profile_less_sketch_still_reports_running(rig_definition, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(app_module.task_profile, "load_profile", lambda _path: None)
+    monkeypatch.setattr(port_commands.task_profile, "load_profile", lambda _path: None)
     app = await make_app(rig_definition)
     await started(app)
     assert telemetry(app)[-1] == {"box": 1, "running": True, "metrics": []}

@@ -22,14 +22,16 @@ from ..backup import BackupNotConfigured
 from ..cohorts.folders import DataFolderError
 from ..cohorts.models import CohortNotFound, NameTaken, NotArchived, ValidationError
 from ..cohorts.move_apply import MoveRefused
-from ..rig.wiring_store import RigInvalid
+from ..rig.wiring_store import NotAWiringDocument, RigInvalid
 from ..intan.client import RhxCommandFailed, RhxError, RhxUnavailable
+from ..intan.offline import NotRecorded
 from ..intan.probemap import ProbeMapError
 from ..intan.service import IntanNotReady
 from ..logbook.models import NoteInvalid, NoteNotFound
 from ..ports.handler import PortBusy
 from ..ports.manager import BoardNotDetected, PortNotBound
 from ..ports.states import IllegalTransition
+from .commands import BadArgument, NotRunning
 from .protocol import ErrCode
 from ..rig.definition import (
     RigInUse,
@@ -43,6 +45,7 @@ from ..sessions.lifecycle import (
     BoxesNotMapped,
     BoxRefused,
     MappingRefused,
+    SessionNotReady,
     SessionRefused,
     SketchNotCarried,
     StopRefused,
@@ -50,8 +53,9 @@ from ..sessions.lifecycle import (
 from ..sessions.models import PrefixNameTaken, SessionNotFound
 from ..rig.transfer import ChannelSetImportConflict, ChannelSetInvalid
 from ..strobes.store import StrobeRefused
+from ..sketches.library import SketchDecodeOnly, SketchUnknown
 from ..simulation import SimulationError, SimulatorUnavailable
-from ..taskdef.model import TaskDefinitionError
+from ..taskdef.model import TaskDefinitionError, TaskNameTaken, TaskNotFound
 from ..taskdef.transfer import TaskImportConflict, TaskImportReplaces, TaskTransferInvalid
 from ..tasks.profile import TaskProfileError
 from ..tasks.start_command import StartRefused
@@ -88,6 +92,15 @@ def _listing_boxes(code: str) -> Any:
 def _fixed(code: str, message: str | None = None) -> Any:
     def mapper(exc: BaseException, _args: Args) -> CommandError:
         return CommandError(code, message if message is not None else str(exc))
+
+    return mapper
+
+
+def _detailed(code: str) -> Any:
+    """`code` with the exception's own `detail`."""
+
+    def mapper(exc: BaseException, _args: Args) -> CommandError:
+        return CommandError(code, str(exc), exc.detail)
 
     return mapper
 
@@ -163,6 +176,10 @@ def _strobe_refused(exc: StrobeRefused, _args: Args) -> CommandError:
 
 
 ERRORS: ErrorTable = [
+    (BadArgument, _fixed(ErrCode.BAD_MESSAGE)),
+    (NotRunning, _fixed(ErrCode.INTERNAL)),
+    (SketchUnknown, _detailed(ErrCode.SKETCH_UNKNOWN)),
+    (SketchDecodeOnly, _detailed(ErrCode.SKETCH_DECODE_ONLY)),
     # --- ports (ARCHITECTURE.md#port-state-machine) ---
     (BoxRefused, _box_refused),
     (StartRefused, _start_refused),
@@ -179,6 +196,7 @@ ERRORS: ErrorTable = [
     # `intan.configure` naming boxes outside the held mapping. The client
     # reads `detail.boxes` as "flash these" only on a Start's refusal.
     (BoxesNotMapped, _listing_boxes(ErrCode.SESSION_INVALID)),
+    (SessionNotReady, _fixed(ErrCode.SESSION_NOT_READY)),
     (SessionRefused, _fixed(ErrCode.SESSION_INVALID)),
     (MappingRefused, _boxed(ErrCode.TASK_PROFILE_INVALID)),
     (SessionNotFound, _fixed(ErrCode.SESSION_INVALID, "That session no longer exists.")),
@@ -218,6 +236,7 @@ ERRORS: ErrorTable = [
     (WiringWouldBreakTasks, lambda e, _a: CommandError(
         ErrCode.RIG_WOULD_BREAK_TASKS, str(e), {"breaks": e.breaks}
     )),
+    (NotAWiringDocument, _fixed(ErrCode.RIG_INVALID)),
     (RigInvalid, lambda e, _a: CommandError(
         ErrCode.RIG_INVALID,
         "This wiring document could not be saved.",
@@ -228,6 +247,8 @@ ERRORS: ErrorTable = [
     (ChannelSetImportConflict, lambda e, _a: CommandError(
         ErrCode.CHANNEL_SET_IMPORT_CONFLICT, str(e), {"conflicts": e.conflicts}
     )),
+    (TaskNotFound, _detailed(ErrCode.TASK_NOT_FOUND)),
+    (TaskNameTaken, _detailed(ErrCode.TASK_INVALID)),
     (TaskDefinitionError, _fixed(ErrCode.TASK_INVALID)),
     (SimulationError, _fixed(ErrCode.SIMULATION_REFUSED)),
     (SimulatorUnavailable, _fixed(ErrCode.SIMULATOR_UNAVAILABLE)),
@@ -243,6 +264,7 @@ ERRORS: ErrorTable = [
     # RHX (UNAVAILABLE), fix the setup (NOT_READY), or read what RHX said.
     (IntanNotReady, _fixed(ErrCode.INTAN_NOT_READY)),
     (ProbeMapError, _fixed(ErrCode.INTAN_NOT_READY)),
+    (NotRecorded, _fixed(ErrCode.RECORDING_UNREADABLE)),
     (RhxUnavailable, _fixed(ErrCode.INTAN_UNAVAILABLE)),
     (RhxCommandFailed, lambda e, _a: CommandError(
         ErrCode.INTAN_COMMAND_FAILED, str(e), {"command": e.command}

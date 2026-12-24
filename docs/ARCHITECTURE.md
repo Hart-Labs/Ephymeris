@@ -167,7 +167,7 @@ operator's click. Checks run at launch and every 6 hours, never in dev. No downg
 
 ## Wire protocol
 
-`protocol/schema.py` is the one authority. `npm run gen:protocol` writes `sidecar/ephymeris_sidecar/protocol.py`,
+`protocol/schema/` is the one authority. `npm run gen:protocol` writes `sidecar/ephymeris_sidecar/wire/protocol.py`,
 `src/lib/ws/protocol.ts` and `docs/PROTOCOL.md`, committed with the schema and never hand-edited;
 `tests/test_protocol_contract.py` fails on stale output or an undocumented name. The frontend re-exports the
 generated shapes and never casts a reply or event. `EPHYMERIS_WIRE_VALIDATE=1` (on in tests) checks every
@@ -824,11 +824,11 @@ The dependency policy lives in [DEVELOPING.md](DEVELOPING.md#dependency-policy).
 
 | Path | Holds |
 |---|---|
-| `sidecar/ephymeris_sidecar/` | `wire/server.py` (socket, auth, dispatch), `app.py` (registers every handler: start here), `utility/baseline.py`, `ports/debug_run.py`, `sketches/discovery.py`, `settings.py` |
+| `sidecar/ephymeris_sidecar/` | `wire/server.py` (socket, auth, dispatch), `app.py` (startup and wiring), `<feature>/commands.py` (that feature's handlers), `utility/baseline.py`, `ports/debug_run.py`, `sketches/discovery.py`, `settings.py` |
 | `…/ports/`, `…/boards/` | State machine, per-port handler, manager, flash queue; `arduino-cli` backends |
 | `…/sessions/` | Lifecycle, runner, writers, recovery ([DATA.md](DATA.md#per-animal-files)) |
 | `…/cohorts/`, `…/analytics/`, `…/backup/`, `…/logbook/` | [DATA.md](DATA.md#cohorts-and-animals), [ANALYTICS.md](../sidecar/ephymeris_sidecar/analytics/ANALYTICS.md#the-folder-at-a-glance) |
-| `…/tasks/`, `…/taskdef/`, `…/rig/`, `…/strobes/`, `…/hardware/`, `…/simulation/` | [TASKS.md](TASKS.md#the-rig-definition), [simulating a task](TASKS.md#simulating-a-task) |
+| `…/tasks/`, `…/taskdef/`, `…/rig/`, `…/strobes/`, `…/simulation/` | [TASKS.md](TASKS.md#the-rig-definition), [simulating a task](TASKS.md#simulating-a-task) |
 | `…/intan/` | [RECORDING.md](RECORDING.md) |
 | `…/<feature>/tests/` | Each sidecar feature's own tests. `sidecar/tests/` keeps the suite's shared support and the tests of no one feature |
 | `src/features/<feature>/` | A webview feature whole: its page, components, store, pure modules and their tests |
@@ -840,7 +840,7 @@ The dependency policy lives in [DEVELOPING.md](DEVELOPING.md#dependency-policy).
 
 A feature's files live together, in one folder on each side of the wire, under one name: `sidecar/ephymeris_sidecar/<feature>/` holds its modules and, in `tests/`, its tests; `src/features/<feature>/` holds its page, components, store and pure modules, with their tests beside them. The folder's name is the thing to search for ([decision 0013](adr/DECISIONS.md#0013-one-folder-per-feature-on-each-side-of-the-wire)).
 
-- **A webview feature takes its sidecar package's name** (`intan`, `hardware`, `logbook`). One with no sidecar package (`dashboard`, `debug`, `settings`, `sky`, `updates`) is listed in `test_structure.py`.
+- **A webview feature takes its sidecar package's name** (`intan`, `rig`, `logbook`). One with no sidecar package (`dashboard`, `debug`, `settings`, `sky`, `updates`) is listed in `test_structure.py`.
 - **`src/lib/` and `src/components/` hold only what several features share**, and there are no route or component folders by kind.
 - **`sidecar/tests/` holds the suite's support** (`live_sidecar.py`, `fixtures/`) **and the tests of no one feature**: structure, docs, the wire, and the process's own modules.
 

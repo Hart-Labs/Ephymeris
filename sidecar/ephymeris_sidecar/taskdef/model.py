@@ -80,6 +80,23 @@ class TaskDefinitionError(ValueError):
     """The document is not a task definition. Not the same as an invalid one."""
 
 
+class TaskNotFound(Exception):
+    """No readable task definition has that id."""
+
+    def __init__(self, message: str, detail: dict[str, Any]) -> None:
+        super().__init__(message)
+        self.detail = detail
+
+
+class TaskNameTaken(Exception):
+    """Another sketch already has this task's folder name. Refused, not reported: two
+    sketches sharing a folder overwrite each other's firmware."""
+
+    def __init__(self, message: str, detail: dict[str, Any]) -> None:
+        super().__init__(message)
+        self.detail = detail
+
+
 @dataclass(frozen=True)
 class TrialTypeDef:
     """One row of the trial table.

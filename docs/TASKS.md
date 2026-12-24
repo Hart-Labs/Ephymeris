@@ -258,7 +258,7 @@ Each output but the sync line becomes a grid row named by its channel (`PULSE fl
 
 ## Rig wiring
 
-The rig's description of itself (`rig/`, `hardware/`; [PROTOCOL.md](PROTOCOL.md#rig-wiring)). Box↔board bindings are separate ([ARCHITECTURE.md](ARCHITECTURE.md#boxes-and-boards)).
+The rig's description of itself (`rig/`; [PROTOCOL.md](PROTOCOL.md#rig-wiring)). Box↔board bindings are separate ([ARCHITECTURE.md](ARCHITECTURE.md#boxes-and-boards)).
 
 ### The channel set and the pin map
 

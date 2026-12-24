@@ -27,7 +27,7 @@ The design in a few lines. Each is a decision the rest of the code leans on.
    atomically, at a clean end ([DATA.md](DATA.md#crash-safety)). So nothing resumes a run mid-way and the
    sidecar is never respawned: either would come back without the state it had
    ([DEVELOPING.md](DEVELOPING.md#deferred-by-decision)).
-4. **One wire, declared once.** `protocol/schema.py` generates every mirror; state goes in snapshots
+4. **One wire, declared once.** `protocol/schema/` generates every mirror; state goes in snapshots
    replayed on connect, changes in broadcasts ([ARCHITECTURE.md](ARCHITECTURE.md#wire-protocol),
    [ARCHITECTURE.md](ARCHITECTURE.md#replay-on-connect)).
 5. **Codes have names; numbers live in one place.** The strobe vocabulary is the only definition of a
@@ -128,7 +128,7 @@ rather than an error, which is the worst kind of failure here.
 
 ### Process, shell and wire
 
-- **Change the wire only in `protocol/schema.py`**, then `npm run gen:protocol`; never hand-edit a
+- **Change the wire only in `protocol/schema/`**, then `npm run gen:protocol`; never hand-edit a
   mirror ([ARCHITECTURE.md](ARCHITECTURE.md#wire-protocol)). One exception type maps to one code; never
   recode one, because the frontend branches on codes ([ARCHITECTURE.md](ARCHITECTURE.md#dispatch)).
 - **Declare every field** in the schema. Under wire validation, one undeclared field aborts the whole

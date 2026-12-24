@@ -1,4 +1,4 @@
-"""Pins the sidecar's actual payload emitters to `protocol/schema.py`.
+"""Pins the sidecar's actual payload emitters to `protocol/schema/`.
 
 The generated mirrors cannot drift from each other (they share one source),
 but a Python emitter can still drift from the schema — a field added in a

@@ -623,7 +623,7 @@ UTILITY_SOURCES = (
 DEBUG_MODE_SOURCES = (
     *sorted((REPO / "src" / "features" / "debug").rglob("*.tsx")),
     *sorted((REPO / "src" / "features" / "debug").rglob("*.ts")),
-    REPO / "src" / "features" / "hardware" / "utility.ts",
+    REPO / "src" / "features" / "rig" / "utility.ts",
 )
 
 

@@ -1,6 +1,6 @@
 """Generate the arduino-cli gRPC stubs from the vendored protos.
 
-Same discipline as the wire-protocol mirrors (`protocol/schema.py`): the
+Same discipline as the wire-protocol mirrors (`protocol/schema/`): the
 generated files are **committed**, so codegen is a development step, never an
 install step — the lab machines only ever see finished stubs, and `grpcio-tools`
 stays a dev dependency.

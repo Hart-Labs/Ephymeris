@@ -60,6 +60,10 @@ class SessionRefused(Exception):
     """The session can't make this transition now. The message says why."""
 
 
+class SessionNotReady(Exception):
+    """The cohort has nothing to run."""
+
+
 class SketchNotCarried(SessionRefused):
     """A box's board does not carry the sketch its mapping chose
     (`ARCHITECTURE.md#what-a-board-carries`). Nothing was started."""

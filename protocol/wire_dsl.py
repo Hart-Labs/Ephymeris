@@ -1,4 +1,4 @@
-"""The tiny type language `protocol/schema.py` is written in.
+"""The tiny type language `protocol/schema/` is written in.
 
 Pure data — no emission logic lives here (that is `generate.py`) and nothing
 here runs at app runtime. Deliberately much smaller than JSON Schema: the wire

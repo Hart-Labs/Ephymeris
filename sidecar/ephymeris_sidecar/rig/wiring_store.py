@@ -116,6 +116,10 @@ class RigInvalid(ValueError):
         super().__init__("; ".join(f"{loc}: {msg}" for loc, msg in problems[:3]))
 
 
+class NotAWiringDocument(ValueError):
+    """What was sent is not a document at all, so it has no located problems to show."""
+
+
 @dataclass(frozen=True)
 class RigStatus:
     """What the editor needs to know about where the wiring came from."""

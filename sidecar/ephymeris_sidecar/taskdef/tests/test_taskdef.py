@@ -6,7 +6,7 @@ strobe code is an event that decodes as something else — neither raises, and
 neither is visible in a session that otherwise looks normal.
 
 `conftest.py` sets `EPHYMERIS_WIRE_VALIDATE=1` globally, so the payload shapes
-built here are checked against `protocol/schema.py` on the way out.
+built here are checked against `protocol/schema/` on the way out.
 """
 
 from __future__ import annotations

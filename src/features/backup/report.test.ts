@@ -88,7 +88,7 @@ describe("backupPill", () => {
   });
 
   // A freshly set, unreachable directory must not read as healthy before its
-  // first pass (`BackupState`'s doc in protocol/schema.py).
+  // first pass (`BackupState`'s doc in protocol/schema/).
   it("warns, rather than says ok, before the first pass", () => {
     expect(backupPill(status("pending"))).toEqual({
       text: "backup pending",

@@ -24,6 +24,24 @@ from ..tasks import profile as task_profile
 log = logging.getLogger(__name__)
 
 
+class SketchUnknown(Exception):
+    """No sketch in the library is at that path."""
+
+    def __init__(self, message: str, detail: dict[str, object]) -> None:
+        super().__init__(message)
+        self.detail = detail
+
+
+class SketchDecodeOnly(Exception):
+    """A sketch bundled only so its runs still decode: never flashed or started."""
+
+    def __init__(self, name: str, path: object, box: int | None) -> None:
+        super().__init__(
+            f"{name} is kept only to decode the runs it recorded; it is no longer flashed or started."
+        )
+        self.detail = {"sketchPath": path, **({"box": box} if box is not None else {})}
+
+
 class SketchLibrary:
     def __init__(
         self,
@@ -109,3 +127,10 @@ class SketchLibrary:
 
     def _discover(self) -> SketchDiscovery:
         return discovery.discover(self._tasks_root, self._pinned_root)
+
+
+def refuse_decode_only(sketches: SketchLibrary, path: object, box: int | None = None) -> None:
+    """Enforced here, not just by the pickers leaving it out (`TASKS.md#decode-only-sketches`)."""
+    sketch = sketches.find(path)
+    if sketch is not None and sketch.decode_only:
+        raise SketchDecodeOnly(sketch.name, path, box)

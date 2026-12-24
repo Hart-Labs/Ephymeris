@@ -701,7 +701,7 @@ A finalization records its profile and run in one unit; an indexing pass writes 
 
 1. Make new columns nullable or constant-default; `add_column` is idempotent.
 2. Migrations may re-key or repair a cache, never reinterpret data.
-3. Add the version you are leaving to `tests/fixtures/schemas/` as `vN.sql`, copied from git; `cohorts/tests/test_migrations.py` upgrades each and compares it with a fresh database.
+3. Add the version you are leaving to `tests/fixtures/schemas/` as `vN.sql`, copied from git; `database/tests/test_migrations.py` upgrades each and compares it with a fresh database.
 
 A database newer than the build still opens, with a loud error, and works as long as every change since was additive. v17 was not (it removed groups), so a build older than it fails on a v17 file's first roster query.
 

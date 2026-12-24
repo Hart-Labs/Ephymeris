@@ -59,7 +59,7 @@ run reads the sketch library from `firmware/` in place ([its README](../firmware
 | `npm run check:all` | Everything CI runs on Linux, side by side: the above, the sidecar suite, the firmware host tests and, with `arduino-cli`, the compiles |
 | `npm run audit:deps` | `npm audit` held to `scripts/audit-allowed.json` ([below](#npm-advisories)); needs the registry, not an install |
 | `npm run test` / `test:watch` | Vitest over `src/lib/**`, `src/features/**` and `electron/**` |
-| `npm run gen:protocol` | Regenerate `wire/protocol.py`, `protocol.ts` and `PROTOCOL.md` from `protocol/schema.py` |
+| `npm run gen:protocol` | Regenerate `wire/protocol.py`, `protocol.ts` and `PROTOCOL.md` from `protocol/schema/` |
 | `cd sidecar && .venv/bin/python -m ephymeris_sidecar.simulation --out DIR` | Compile the task simulator and run it through one trial ([TASKS.md](TASKS.md#simulating-a-task)). A checkout does this by itself on the first simulation, into `sidecar/build/tasksim`, and needs a C++ compiler on `PATH` |
 | `npm run package:electron` | Stage resources and build the Electron installer into `release/` ([below](#building-the-installer)) |
 | `pytest` in `sidecar/` | The sidecar suite; CI adds `-n 4 --dist worksteal` |
@@ -75,7 +75,7 @@ the real client's rules. `lib/shell/boundary.test.ts` keeps the shell inside `li
 linter; `tsc` is the type check.
 
 **Sidecar: pytest, a feature's tests in its own `tests/` folder and the suite's in `sidecar/tests/`** ([ARCHITECTURE.md](ARCHITECTURE.md#one-folder-per-feature)). `sidecar/conftest.py` sets `EPHYMERIS_WIRE_VALIDATE=1`, so every reply
-and event is checked against `protocol/schema.py`. Tests run in parallel and share nothing: no fixed
+and event is checked against `protocol/schema/`. Tests run in parallel and share nothing: no fixed
 port, no path outside `tmp_path`, no unrestored module state. Test a command through the `sidecar`
 fixture (`tests/live_sidecar.py`, the real server over a WebSocket with only the board tool and serial
 faked), and set up the database through its repositories, not raw SQL. The guards that matter most:
@@ -261,7 +261,7 @@ None recorded.
 Commit with a short imperative summary and detail in the body when it helps. Three rules cover most of
 the risk:
 
-1. **The wire mirrors are generated.** Edit `protocol/schema.py`, run `npm run gen:protocol`, commit the
+1. **The wire mirrors are generated.** Edit `protocol/schema/`, run `npm run gen:protocol`, commit the
    regenerated files ([ARCHITECTURE.md](ARCHITECTURE.md#wire-protocol)).
 2. **Box number 1–6 is the key everywhere**, never a COM port.
 3. **The sidecar enforces state transitions**, not the UI.
@@ -276,5 +276,5 @@ the risk:
   citation.
 - **Update the doc in the same commit as the behaviour.**
 - **At most 10 pages (5,000 words, visuals excluded) per doc**, and 3 for the README.
-- **`PROTOCOL.md` is generated** from `protocol/schema.py`.
+- **`PROTOCOL.md` is generated** from `protocol/schema/`.
 - **Keep every `> [!CAUTION]`**: each marks a place where a mistake yields plausible but wrong data.

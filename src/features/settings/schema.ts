@@ -3,7 +3,7 @@
  *
  * The shell owns settings and is the source of truth; the sidecar receives a
  * push and reads only the keys it needs. The wire shapes themselves live in
- * the generated protocol module (`protocol/schema.py` is their authority) and
+ * the generated protocol module (`protocol/schema/` is their authority) and
  * are re-exported here so callers keep one import site. `normalizeSettings` is
  * written to tolerate both older stored shapes and unknown extra keys rather
  * than assuming whatever is on disk matches the schema exactly.

@@ -47,7 +47,7 @@ AUTH_TIMEOUT_S = 5.0
 #: The pipe the shell holds open for the life of the app, on every platform.
 STDIN_FD = 0
 
-#: A command's arguments, already checked against `protocol/schema.py`.
+#: A command's arguments, already checked against `protocol/schema/`.
 Args = dict[str, Any]
 
 #: A handler takes its command's arguments and returns its result. It never
@@ -118,7 +118,7 @@ class SidecarServer:
         its arguments are checked against that declaration before `handler`
         runs (`ARCHITECTURE.md#dispatch`)."""
         if name not in COMMAND_ARGS or name == Cmd.AUTH:
-            raise ValueError(f"{name!r} is not a command protocol/schema.py declares")
+            raise ValueError(f"{name!r} is not a command protocol/schema/ declares")
         if name in self._handlers:
             raise ValueError(f"{name!r} is registered twice")
         self._handlers[name] = handler
@@ -333,12 +333,12 @@ class SidecarServer:
         try:
             result = await handler(args)
             # Opt-in (tests, dev): fail a reply whose shape drifted from
-            # protocol/schema.py, instead of shipping the drift to the UI.
+            # protocol/schema/, instead of shipping the drift to the UI.
             if wire_validation_enabled():
                 problems = validate_command_result(cmd, result)
                 if problems:
                     raise WireShapeError(
-                        f"`{cmd}` reply violates protocol/schema.py:\n  "
+                        f"`{cmd}` reply violates protocol/schema/:\n  "
                         + "\n  ".join(problems)
                     )
         except Exception as exc:  # noqa: BLE001 - never let one command kill the loop

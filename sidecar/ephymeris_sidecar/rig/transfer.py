@@ -30,8 +30,8 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import wiring_service as hardware_service
-from . import wiring_store as hardware_store
+from . import wiring_service
+from . import wiring_store
 from ..strobes import store as strobe_store
 from . import board, registry
 
@@ -39,7 +39,7 @@ from . import board, registry
 EXPORT_VERSION = 1
 
 #: Refuse before planning: a channel set and a vocabulary, nothing larger.
-MAX_EXPORT_BYTES = hardware_store.MAX_RIG_BYTES + strobe_store.MAX_VOCAB_BYTES
+MAX_EXPORT_BYTES = wiring_store.MAX_RIG_BYTES + strobe_store.MAX_VOCAB_BYTES
 
 
 class ChannelSetRefused(Exception):
@@ -155,7 +155,7 @@ def export_document(wiring: dict[str, Any], vocabulary: dict[str, Any]) -> dict[
             "this machine first: a save issues them, and exporting without them would let the "
             "other machine issue different numbers.",
         )
-    channel_set, _pin_map = hardware_store.split(wiring)
+    channel_set, _pin_map = wiring_store.split(wiring)
     return {
         "channel_set_export_version": EXPORT_VERSION,
         "channel_set_hash": chans.channel_set.content_hash(),
@@ -204,7 +204,7 @@ def plan_import(
     joined["channels"] = copy.deepcopy(there_channels)
     # The new channels' pins, as the editor writes a new channel's: no watch bit.
     joined["pins"] = {**copy.deepcopy(wiring["pins"]), **{n: {"index": p} for n, p in picked.items()}}
-    shape = hardware_store.validate(joined)
+    shape = wiring_store.validate(joined)
     if shape:
         where, what = shape[0]
         raise ChannelSetInvalid(f"That file's channel set is not a channel set: {where}: {what}")
@@ -286,7 +286,7 @@ def plan_import(
     rules: list[dict[str, Any]] = []
     if same_channels:
         with registry.hypothetical(vocabulary=merged):
-            rules = hardware_service.problems_for(joined)
+            rules = wiring_service.problems_for(joined)
         conflicts += [
             _conflict("rule", _channel_at(p["location"]), f"{p['code'] or 'shape'} {p['location']}: {p['message']}")
             for p in rules
