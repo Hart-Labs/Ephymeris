@@ -25,15 +25,28 @@
       "Edit(/sidecar/tests/golden/**)",
       "Edit(/.claude/settings.json)",
       "Edit(/.claude/hooks/**)",
-      "Bash(git push --force:*)",
-      "Bash(git push -f:*)",
-      "Bash(git reset --hard:*)",
-      "Bash(git clean:*)",
-      "Bash(gh pr merge:*)",
       "Bash(gh release:*)",
       "Bash(gh workflow run:*)",
       "Bash(arduino-cli upload:*)",
-      "Bash(sudo:*)"
+      "Bash(sudo:*)",
+      "Bash(git reset *--hard*)",
+      "Bash(git checkout *-- *)",
+      "Bash(git checkout .*)",
+      "Bash(git checkout -f*)",
+      "Bash(git restore *)",
+      "Bash(git clean *)",
+      "Bash(git stash drop *)",
+      "Bash(git stash clear *)",
+      "Bash(git branch -D *)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f *)",
+      "Bash(git push *--delete*)",
+      "Bash(git push * main)",
+      "Bash(git push *:main*)",
+      "Bash(gh pr merge *)",
+      "Bash(gh api *merge*)",
+      "Bash(gh repo delete *)",
+      "Bash(gh repo edit *)"
     ],
     "ask": [
       "Bash(git commit:*)",
@@ -57,7 +70,7 @@
         "hooks": [
           {
             "type": "command",
-            "timeout": 180,
+            "timeout": 900,
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop_gate.py\""
           }
         ]
