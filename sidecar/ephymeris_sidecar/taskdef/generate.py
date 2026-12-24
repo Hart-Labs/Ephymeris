@@ -1,22 +1,11 @@
-"""A task definition + this rig's wiring -> a compilable sketch folder.
+"""A task definition + this rig's wiring -> a compilable sketch folder: the GRGL sketch copied
+verbatim, TaskPins.h, TaskTrials.h and task.json.
 
-Four files, and which of them a value lands in is decided by whether it fits on
-a capped `SET` line:
+NOTHING HERE INVENTS A VALUE. Pins come from the channel map, codes from the vocabulary, labels and
+defaults from `fields.py`.
 
-    <name>.ino      the root GRGL sketch, copied verbatim from the bundle
-    TaskPins.h      pins, strobe codes, counts, selection mode  (preprocessor)
-    TaskTrials.h    the trial table                             (needs TrialType)
-    task.json       the profile the app itself reads
-
-NOTHING HERE INVENTS A VALUE. Every pin comes from the composed channel map,
-every strobe code from the vocabulary, every field label from `fields.py`, and
-every number from the definition or that catalogue's default. A defaults table
-in this file would be a second answer to a question the registries already
-answer, which is exactly the mirroring the whole arrangement exists to end.
-
-THE GENERATED FOLDER IS A BUILD OUTPUT. It is rewritten whole on every save, on
-every `hardware.save` and on every strobe-vocabulary edit, because the headers
-carry the pins and the codes. Nothing may be hand-edited there and survive.
+THE GENERATED FOLDER IS A BUILD OUTPUT, rewritten whole on every task save, `hardware.save` and
+vocabulary edit.
 """
 
 from __future__ import annotations
@@ -297,30 +286,15 @@ def _trial_types(definition, channels, vocab) -> list[dict[str, Any]]:
 
 
 def _live_metrics(definition, channels, vocab) -> list[dict[str, Any]]:
-    """One rolling P(correct | stimulus) per trial type, scored on the trial's
-    outcome code.
+    """One rolling P(correct | stimulus) per trial type.
 
-    THE TRIGGER IS THE ONSET CODE, as it always was: one odor line carries one
-    trial type (`TSK105`), so the onset names the type exactly, and it is what
-    `topology.ts` keys a condition on, what inference reads, and what the
-    archive's own metrics open on. THE VERDICT IS THE OUTCOME CODE (stream
-    grammar 2): `CORRECT` is the hit, and the error outcomes are the misses,
-    so a hold failure is a miss here where a grammar-1 metric, scored on the
-    first well poked, counted it a hit. The
-    header's `TRIAL_TYPE_<n>` code is what the per-trial table reads the slot
-    from; the metric does not need it.
+    THE TRIGGER IS THE ONSET CODE: one odor line carries one trial type (`TSK105`). THE VERDICT IS
+    THE OUTCOME CODE: `CORRECT` is the hit and the error outcomes are misses, so a hold failure is a
+    miss here where a grammar-1 metric counted it a hit. A no-go type is scored against
+    `WATER_POKE_NONE`.
 
-    ALSO THE GATE ON THE STATE-MACHINE DRAWING. `topology.ts` gives a stimulus
-    an arm only when a live metric scores it, precisely so that a profile
-    declaring twelve odor codes and presenting two draws two branches rather
-    than twelve. So this is not only the charts — it is what makes the diagram
-    describe the task rather than the vocabulary.
-
-    A no-go type is scored against `WATER_POKE_NONE`, which is the same
-    arrangement: the withhold arm appears only when something scores it.
-
-    A profile generated before grammar 2 scored `WATER_POKE_L/R` as the hit;
-    that profile still scores a grammar-2 stream, which carries the poke too.
+    `topology.ts` draws an arm only for a stimulus some metric scores, so this also decides the
+    state-machine drawing.
     """
     out: list[dict[str, Any]] = []
     if "CORRECT" not in vocab:

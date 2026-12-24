@@ -1,47 +1,23 @@
-/*
-  tasksim.cpp -- the task simulator: the real sketch and the real trial runner,
-  run on the host against a clock that only moves when the firmware waits.
+/*  tasksim.cpp -- the task simulator: the real GRGL.ino and trial runner on the host, against a
+    clock that only moves when the firmware waits. It KNOWS NO ANIMAL: it reports every output
+    switched and is told when each beam breaks. The other end of the conversation is session.py.
 
-  Nothing of the task is restated here. GRGL.ino is included as it stands, with
-  the simulator's TaskPins.h and TaskTrials.h beside it in place of the two
-  generated headers, on the instrumented host shim (host_test/box_shim). What
-  this file adds is the box around the firmware: who types on the serial line,
-  and what breaks the three IR beams.
+    Host on stdin, this program on stdout. Times are ms since START_SESSION.
 
-  IT KNOWS NO ANIMAL. It reports every output the firmware switches -- the
-  trial light, the vacuum, an odor line, a fluid line -- and is told when each
-  beam is broken. Whatever decides that lives in the host (the sidecar's
-  simulation package), which sees only what an animal in the box could: light,
-  odor and water.
-
-  THE CONVERSATION, line by line, the host on stdin and this program on stdout:
-
-    1. The table, before the sketch's own globals are built:
-         CODE <NAME> <code>      one per vocabulary name; unknown names are ignored
+    1. The table, before the sketch's globals are built:
+         CODE <NAME> <code>   unknown names are ignored
          ROW <go> <odor> <L|R|N> <reward> <onset> <fluid> <stop> <ms> <type>
-         STOP_AT <ms>            the host's STOP line arrives at this session time
-         LIMIT <ms>              give up with @ABORT past this much session time
+         STOP_AT <ms>         the host's STOP line arrives at this time
+         LIMIT <ms>           give up with @ABORT past this
          END
-    2. The start handshake, the firmware's own:
-       every stdin line goes to its serial input, every serial line it prints
-       comes back, until a START line has gone in.
-    3. The session. Serial output (the strobes) still comes back as printed.
-       Each time an output changes level:
-         @ <session ms> <light|vac|odor<i>|fluid<i>> <0|1>
-       and the firmware waits for the host's answer, any of
+    2. The firmware's own start handshake, until a START line has gone in.
+    3. The session: strobes as printed, and for each output that changes level
+         @ <ms> <light|vac|odor<i>|fluid<i>> <0|1>
+       then the firmware waits for any of these, closed by a line holding only a full stop:
          L <odor|right|left> <from ms> <to ms>   that beam is broken for [from, to)
          X <odor|right|left>                     forget that beam's windows
-       closed by a line holding only a full stop. `@STOP <session ms>` marks
-       the trial boundary at which the sketch found the STOP line waiting.
-    4. @END when the sketch has ended its session.
-
-  All times are milliseconds since START_SESSION, the clock the strobes carry.
-
-  Built by `build.py` in the folder above (`python -m ephymeris_sidecar.simulation
-  --out DIR`), once per selection mode. It lives with the code that drives it
-  rather than with the firmware: the conversation above has two ends, and
-  `session.py` is the other.
-*/
+       `@STOP <ms>` marks the trial boundary at which the STOP line was found.
+    4. @END when the sketch has ended its session. */
 
 #include <Arduino.h>
 #include <new>

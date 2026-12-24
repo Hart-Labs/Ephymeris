@@ -21,36 +21,14 @@ import { binFor, labelColor } from "../view";
 import { springSnappy } from "@/lib/motion";
 
 /**
- * The session at a glance, one row per animal
- * — the comparison the cards cannot give without reading six of them.
+ * The session at a glance, one row per animal and **one narrow column per condition**: the rewarded
+ * share over the lab log sheet's R/A, grouped by well. The pooled "all" column leads. The
+ * conditions are the union of what the runs declare.
  *
- * **One narrow column per condition.** Each cell stacks the numbers that
- * belong together: the share of sampled trials that paid out, as a chip, over
- * the lab log sheet's R/A — rewarded over sampled — so the sheet is copied off
- * the screen without arithmetic. Conditions are grouped by the well they pay
- * at, under a header row naming it, each with its onset code, as on the sheet.
- * They used to be a pair of side-by-side columns,
- * which made every condition cost two columns — a four-odor task already
- * scrolled sideways. The animal's start, end and program fold into its own
- * cell for the same reason, so the table grows by one column per condition and
- * fits ten of them at full size; narrower, its type shrinks to the width it is
- * given before its wrapper scrolls (`features/analytics/session.ts`
- * `tableFit`, pinned by a test). The pooled "all" column leads, set apart,
- * because it is the figure a row is scanned for.
+ * **`rewarded` is `pRewarded`**, stricter than response accuracy (`pResponse`), which credits a
+ * correct well whether or not the hold cleared.
  *
- * The conditions are the union of what the session's runs declare — derived
- * from the task profiles, never written down — so the table grows with the
- * task instead of breaking.
- *
- * **`rewarded` is `pRewarded` — reward delivered, the animal held.** That is
- * deliberately stricter than the app's response accuracy (`pResponse`), which credits a correct well
- * whether or not the hold cleared. The key says so, because the two look
- * interchangeable and are not.
- *
- * **Colour carries the rate and nothing else.** The chips use the dashboard's
- * diverging ramp, centred on chance, so a rate means
- * the same colour here as everywhere else and a row reads as a pattern before
- * it reads as numbers. The only other colour on a row is the identity dot.
+ * **Colour carries the rate and nothing else**, on the dashboard's diverging ramp.
  */
 export function SessionTable({
   runs,

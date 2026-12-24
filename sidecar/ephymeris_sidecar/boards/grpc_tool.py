@@ -1,30 +1,13 @@
-"""`arduino-cli` gRPC daemon backend.
+"""`arduino-cli` gRPC daemon backend: one long-lived child, live compile and upload output. The
+subprocess backend is its **fallback** when grpcio is missing or the daemon won't start, logged
+loudly.
 
-One long-lived `arduino-cli daemon` child replaces the per-call subprocess:
-board presence stops paying a process spawn per poll, and compile/upload
-output arrives as a **live stream** (`out_stream`/`err_stream` chunks) rather
-than buffered into the final `--format json` object and replayed after the
-fact — the two things the migration was committed to buy.
+The client stubs come from vendored protos (`scripts/gen_grpc.py`), whose tag must match the bundled
+`arduino-cli`.
 
-The subprocess backend is not deleted; it is this backend's **fallback**.
-That is what squares the migration with the dependency policy: `grpcio`/`protobuf` are now runtime dependencies, but a lab
-machine where they failed to install — or where the daemon won't start —
-degrades to the proven `--format json` path instead of losing flashing.
-Every fallback is logged loudly; it is a degradation, not a mode.
-
-Client stubs are generated from vendored protos (`scripts/gen_grpc.py`) and
-committed, so codegen never runs at install time. The vendored tag must match
-the bundled/lab `arduino-cli` — the daemon and its client share a schema.
-
-Lifecycle: the daemon is spawned lazily on first use, stopped by `close()`
-(wired into `Application.stop()`), and respawned on the next call if it died
-or the Settings binary override changed. Orphan protection comes free and is
-load-bearing to keep: the daemon watches **its own stdin for EOF** — the very
-mechanism our sidecar uses against the shell — and exits when it closes, so
-the spawn *must* hold a stdin pipe open. `stdin=DEVNULL` is an instant EOF
-and the daemon exits immediately, silently, with code 0; that is not a
-hypothetical, it is how this backend failed on first contact. The pipe also
-means a sidecar that dies hard takes the daemon with it.
+The daemon starts on first use and respawns if it died or the binary setting changed. It exits when
+**its own stdin** closes, so the spawn *must* hold a stdin pipe open: `stdin=DEVNULL` makes it exit
+at once, silently, with code 0. The pipe also takes the daemon down with a sidecar that dies.
 """
 
 from __future__ import annotations

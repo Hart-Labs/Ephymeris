@@ -208,19 +208,10 @@ export function rewardedOfSampled(outcomes: TrialOutcomes): string {
 }
 
 /**
- * The condition's own name, out of the metric label that carries it.
+ * The condition's own name, out of a metric label such as `P(right well | Go right)`.
  *
- * A metric label is a sentence about a probability — `P(right well | Go
- * right)` — because that is what it titles on a chart axis. A *column group*
- * is not a probability; it is the condition, and the two numbers under it are
- * its count and its rate. So the header wants the operator's own name for the
- * trial type, which is the conditioning half of that sentence.
- *
- * **Display only, never identity.** `metricId` remains what a column is keyed
- * and matched on; this only decides what is printed above it, and the full
- * label stays on hover. Every label the app builds — generated (`generate.py`)
- * and inferred (`infer.py`) alike — has this shape; an authored `task.json`
- * carrying something else keeps its label whole rather than being cut wrongly.
+ * **Display only, never identity**: `metricId` is what a column is matched on. A label of any other
+ * shape is kept whole.
  */
 export function conditionName(label: string): string {
   const trimmed = label.trim();
@@ -331,22 +322,12 @@ export function conditionFor(
 export { programOf } from "./view";
 
 /**
- * The session table's columns, as one CSS grid
- * template shared by the header and every row.
+ * The session table's columns, as one CSS grid template shared by the header and every row: **one
+ * column per condition**.
  *
- * **One column per condition**, its cell stacking the rewarded share over the
- * sampled count, and the animal's clock and program folded into its own cell —
- * so the table grows by one narrow column per condition instead of a pair of
- * wide ones. Ten conditions fit the Log's readout (about 770px) and Analytics'
- * session panel without a horizontal scroll (`TABLE_FITS_CONDITIONS`); fewer
- * get roomier columns, never wider than reads well.
- *
- * **Narrower than that, the table shrinks rather than scrolls.** The minimum
- * widths are set at the table's full type size (`TABLE_TYPE.base`) and held as
- * multiples of `--cell`, the table's own type size, which `tableFit` takes
- * from the width the table is given — down to `TABLE_TYPE.floor`, where the
- * wrapper scrolls after all. Every row is its own grid, so the multiples, not
- * `em`, are what keep their columns aligned whatever text size a row sets.
+ * **Too narrow, the table shrinks before it scrolls.** Widths are multiples of `--cell`, the type
+ * size `tableFit` picks, down to `TABLE_TYPE.floor`. Not `em`: each row is its own grid and may set
+ * its own text size.
  */
 export const TABLE_COLUMNS = {
   animal: { min: 136, max: "1fr" },

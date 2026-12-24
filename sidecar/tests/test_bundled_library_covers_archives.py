@@ -1,28 +1,11 @@
-"""The bundled library must resolve every sketch name the lab's archives record.
+"""The bundled library must resolve every sketch name the lab's archives record, by folder name or
+`legacyNames`. For an adopted archive the name is the only key, so dropping a sketch would stop a
+year of history decoding **with a warning, not an error**.
 
-Analytics resolves a historical run's `sketch` field against CURRENT discovery
-(`SketchLibrary.path_for_name`), by folder name with a `legacyNames` fallback.
-That resolution is load-bearing for orphan-adopted archives —
-runs with no database record, where the recorded name is the only key there is.
-Both of the lab's decoded archives are exactly that.
+ARCHIVE_RECORDED_NAMES is a transcript of the archives (2026-08-03), which this test cannot read.
+When a new archive brings a new name, add it.
 
-While the library was a user-configured directory, keeping it complete was the
-user's problem. Now it ships with the app, so dropping a sketch from the bundle
-is a CODE change — and its blast radius is a year of history that stops decoding
-**with a warning, not an error**, because a missing profile is treated as data.
-This test is what makes that failure loud instead.
-
-ARCHIVE_RECORDED_NAMES is a checked-in transcript of what the archives actually
-contain (gathered 2026-08-03 from `04_Data/00_Behavior`), not something computed
-at test time: the archives live on lab machines and network shares this test
-must not depend on. When a new archive introduces a new name, add it here — the
-cost of the list going stale is one missing assertion, while the cost of reading
-the real archives would be a test that only passes where they're mounted.
-
-Note the two label-valued names: `Shape - L` / `Shape - R` are what pre-Ephymeris
-software wrote as a human label. They resolve ONLY through `legacyNames` in
-shaping_GL/shaping_GR's task.json — which is precisely the kind of dependency
-nobody would think to preserve while renaming a folder.
+`Shape - L` / `Shape - R` resolve ONLY through `legacyNames`.
 """
 
 from __future__ import annotations

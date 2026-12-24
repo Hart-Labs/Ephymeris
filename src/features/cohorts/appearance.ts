@@ -6,22 +6,10 @@ import type { CohortAppearance } from "@/lib/ws/protocol";
 export type { CohortAppearance };
 
 /**
- * How a cohort's world looks.
+ * How a cohort's world looks. **Derived from a hash of its `id` unless the operator says
+ * otherwise**; `resolveAppearance` is the only place the two meet.
  *
- * **Derived unless the operator says otherwise.** A cohort with no stored
- * appearance gets all four fields from a hash of its `id`, which is the same
- * contract the flat constellation icon lived under and the reason this change
- * needed no data migration: every cohort that has ever existed already has a
- * stable, distinct world, and one that is never tuned stays that way forever.
- *
- * The split between what is derived and what is chosen is the whole design.
- * `resolveAppearance` is the only place the two meet, so nothing downstream —
- * the shader, the 2D disc, the editor — has to know which it is looking at.
- *
- * A seed shifts the noise field and **nothing else**: a re-roll changes the
- * world's weather, never its type, hue or size. That is what lets an operator
- * hunt for a pattern they like without losing the identity they already
- * recognise across the room.
+ * A seed shifts the noise field and **nothing else**, so a re-roll never changes type, hue or size.
  */
 
 export const PLANET_TYPES = ["rocky", "gas", "ice", "ocean", "lava"] as const;
@@ -99,25 +87,9 @@ function mod360(value: number): number {
 // --- the palette ----------------------------------------------------------
 
 /**
- * Six colours per world: four stops of ground, one accent, one mineral.
- *
- * Built in HSL from the operator's hue so one slider moves a whole coherent
- * palette rather than tinting a fixed texture — a tinted texture keeps the
- * original's value structure and every world ends up reading as the same world
- * in a different colour.
- *
- * **Saturation and lightness are the type's, not the hue's.** That is what
- * keeps an ice world pale and a lava world dark at every hue, so the type
- * survives being recoloured — and it is what keeps these inside the matte
- * palette's register instead of drifting toward the
- * saturated primaries a free-for-all HSL picker would reach.
- *
- * **Four stops of ground, not two.** The first cut had `edge` and `core` and
- * every rocky world came out one flat tan: with nothing between "low" and
- * "high" there is no lowland, no upland and no snowline, only a tint. `deep`
- * and `peak` bracket them now, and `mineral` is a second hue laid down in
- * slow patches — one colour family across a whole world is paint; two is
- * geology.
+ * Six colours per world: four stops of ground, one accent, one mineral, built in HSL from the
+ * operator's hue. **Saturation and lightness are the type's**, so an ice world stays pale at every
+ * hue.
  */
 export interface PlanetPalette {
   /** The lowest ground: sea floor, crust, the shadowed side of a band. */

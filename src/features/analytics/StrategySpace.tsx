@@ -21,34 +21,12 @@ import {
 export const STRATEGY_SESSIONS = 30;
 
 /**
- * Discrimination versus bias, **across sessions**.
+ * Discrimination versus bias, **across sessions**: one point per animal per session, the 30 most
+ * recent. x is the fraction correct at the LEFT well, y at the RIGHT (`sideAccuracy`).
+ * `strategyPlane.tsx` owns what each region means.
  *
- * One point per animal per session, for the cohort's 30 most recent sessions:
- * x is the fraction correct at the LEFT well, y at the RIGHT well, each pooled
- * over integers across every condition answered there (`sideAccuracy`).
- * `strategyPlane.tsx` owns the reference marks and what each region means,
- * because the within-session panel draws in the same plane and the two must not
- * disagree.
- *
- * **Task-agnostic on purpose.** The plane used to scope itself to one task
- * profile at a time, behind a picker, because two tasks' CONDITIONS are not
- * comparable. Their SIDES are: a well is a physical place, and "how often was
- * this animal right when the answer was left" means the same thing on a shaping
- * day and a four-odor day. Reading each run's own `answerSide` rather than a
- * profile group's axes is what lets every recent session share one frame, and
- * what fixes the orientation — left is always x, whichever condition a profile
- * happened to declare first.
- *
- * **Points, not trails.** Every session of every animal joined into polylines
- * was the clutter: the history ran back to the cohort's first day and the
- * lines crossed into a mat. The window is capped at the recent sessions, older
- * points fade, and the latest is drawn larger, so direction of travel still
- * reads without a line to follow. Hovering an animal lifts its points and dims
- * the rest.
- *
- * **Across-session scope only.** Selecting one session replaces this panel with
- * `SessionStrategy`, rather than rendering both: a point here is a session and
- * a point there is a trial, and nothing in the frame would tell them apart.
+ * **Task-agnostic**: two tasks' conditions are not comparable, but their sides are. Older points
+ * fade.
  */
 export function StrategySpace({
   summary,

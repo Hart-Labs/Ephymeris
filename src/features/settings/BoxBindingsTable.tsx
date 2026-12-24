@@ -16,33 +16,11 @@ import {
 } from "./schema";
 
 /**
- * Box → board bindings.
+ * Box → board bindings, by `hardware_id`, the board's USB serial number, NEVER by COM port: Windows
+ * renumbers those, and a box would silently point at the wrong board.
  *
- * Bound by `hardware_id` — the board's USB serial number — rather than port
- * address, because Windows renumbers COM ports across reboots and
- * re-enumeration. Binding by address would silently re-point a box at the wrong
- * physical board, which for a rig where box number means cage position is a
- * data-integrity problem, not a cosmetic one.
- *
- * ONE ROW IS ONE BOX, VERIFICATION INCLUDED. The handshake test used to be a
- * second list under this table — the same boxes, spelled out again — so
- * "bind box 3, now prove the binding took" meant finding box 3 twice. The
- * test lives on the row now: dot, label, board, proof, in reading order. The
- * board picker's detail slot carries the COM address, which is exactly the
- * fact binding-by-serial makes incidental — visible, never load-bearing.
- *
- * The list is user-managed and starts empty: a rig may run two boxes or six,
- * and six rows of "not bound" is a worse starting point than none. Box numbers
- * stay 1–6 (the stable protocol key); only which of them exist is configurable.
- *
- * THE ROW'S SECOND CABLE IS EDITED ELSEWHERE. A box has a USB lead to this
- * machine and, if it records, a sync line to one of the recording controller's
- * digital inputs. Both are bindings between
- * two instruments rather than facts about the box, and both live in
- * `settings.boxes` — but the sync line's editor is the Recording tab's Sync
- * inputs table, because its far end is the recording controller and the person
- * plugging it in is setting up a recording, not the rig. One store, two doors;
- * the two cannot drift.
+ * One row is one box, its handshake test included. Box numbers stay 1–6; which exist is
+ * configurable. The box's sync line is edited on the Recording tab.
  */
 export function BoxBindingsTable({
   boxes,

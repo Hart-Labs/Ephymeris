@@ -37,40 +37,11 @@ import { CMD, EVT } from "@/lib/ws/protocol";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Rig — everything about this rig's hardware, on one screen.
+ * Rig: everything about this rig's hardware, in the order a rig comes up: Boxes, Constellation,
+ * Utility baseline, Wiring, then baud and `arduino-cli`. The route is still `/config`.
  *
- * **The screen is called Rig; the route and this file are still `config`.** The
- * name is the operator's word for the subject; the path is an internal address
- * the docs and this app's history already spell one way. See `App.tsx`.
- *
- * **A column of HUD tiles now, in the Dashboard's idiom** — frosted glass over
- * the rig's sky, each tile a subject with an icon header and one live fact
- * (`SummaryCard`'s header grammar, `EntranceTile`'s hover vocabulary). Still a
- * scrolling column rather than the Dashboard's fixed columns, because these
- * tiles are *forms*: the bindings table grows a row per box and the baseline
- * panel a chip per box, and a layout that cannot scroll caps the rig.
- *
- * Top to bottom it follows the order a rig comes up in: **Boxes** (bind a box
- * number to a board, name it, watch it come alive — with the handshake test to
- * prove a binding took), **Constellation** (how those boxes are drawn —
- * `onBoxesChange` reconciles its slot map in the same write as a box edit),
- * **Utility baseline** (the resting firmware and what
- * it is doing right now), **Wiring** (a door now, not a section — the
- * channel→pin editor lives at `/config/wiring` behind it, `RigWiring.tsx`),
- * then the two knobs that rarely move (baud, `arduino-cli`).
- *
- * What is NOT here, and why:
- *
- * - **There is no utility-sketch picker.** The resting firmware is the box
- *   utility the app generates from this rig; the
- *   Utility baseline tile names it and reports on it, nothing more.
- * - **There is no setup wizard.** The page itself reads in setup order; first
- *   run lands here with an empty Boxes table and its own "add one for each
- *   box" prompt.
- * - **The wiring editor has its own route.** Binding a box to a board and a
- *   channel to a pin are different wirings — runtime vs compile-time — but one
- *   subject, so the door is here; the editor is a workbench that needs the
- *   width, so the room is `/config/wiring`.
+ * There is no utility-sketch picker: the app generates the resting firmware. The wiring editor has
+ * its own route, `/config/wiring` (`RigWiring.tsx`).
  */
 export function Config() {
   const navigate = useNavigate();

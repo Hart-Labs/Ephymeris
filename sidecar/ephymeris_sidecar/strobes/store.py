@@ -1,30 +1,12 @@
-"""The vocabulary document, and every edit to it.
+"""The vocabulary document (`<data_dir>/strobes/vocabulary.json`), and every edit to it. THE ONE
+SOURCE OF EVERY STROBE CODE: the generated `TaskPins.h` and every profile's `strobes` map come from
+it.
 
-Layout, under the sidecar's own data dir (beside `ephymeris.db`):
+SEEDED, THEN CAUGHT UP BY GENERATION. A later start only adds codes a newer build declares
+(`catch_up`), never merges, or a code an operator removed would come back. No start removes or
+renumbers one. There is no Reset: it could drop a code this machine added and reissue its number.
 
-    <data_dir>/strobes/vocabulary.json
-
-THE ONE SOURCE OF EVERY STROBE CODE. The generated `TaskPins.h` defines `BF_*`
-from it, `tasks/profile.py` fills every profile's `strobes` map from it, and the
-Strobes page edits it. It used to be three hand-mirrored copies (a bundled JSON
-registry, `BoxStrobes.h`, each sketch's `task.json`) held in step by a test.
-
-SEEDED, THEN CAUGHT UP BY GENERATION, NEVER MERGED WHOLE. The first start on a
-machine copies the shipped default. Every later start reads the default again
-for one purpose: codes a newer build declares (`since` past this document's
-`shipped_since` watermark) are added at their shipped numbers (`catch_up`).
-A plain merge on every start would mean a code an operator removed came back
-with the next app update — the same argument `rig/wiring_store.py` makes for the
-rig document — which is what the watermark prevents: a removed code's
-generation is already behind it, so it is never offered again. Nothing is ever
-removed, renumbered or reinstated by a start. There is deliberately no Reset: a
-reset could drop a code this machine added and then reissue its number to
-something else.
-
-EVERY OPERATION HERE IS PURE: document in, new document out, or `StrobeRefused`.
-The evidence a hazardous edit is judged against — which firmware names a code,
-which recorded session contains one — is `usage.py`'s, gathered by the caller
-and passed in, so the rules can be tested without an archive.
+PURE: document in, new document out, or `StrobeRefused`. The evidence comes from `usage.py`.
 """
 
 from __future__ import annotations
@@ -588,21 +570,13 @@ def shipped_generation(default: dict) -> int:
 
 
 def plan_catch_up(doc: dict, default: dict) -> CatchUpPlan:
-    """The shipped codes `doc` lacks from generations after its watermark.
+    """The shipped codes `doc` lacks from generations after its watermark (`shipped_since`).
 
-    WHY A WATERMARK AND NOT A MERGE. `plan_merge` says what this document
-    lacks; it cannot say why. A code missing because the operator removed it
-    (which the archive check allowed) must stay removed, and one missing
-    because this machine was seeded before the build that declared it must be
-    added. The generation tells them apart: only codes declared after the
-    watermark are offered, and the watermark then moves past them, so a code
-    removed later is never offered again.
+    A missing code may have been removed by the operator, and must stay removed, or may be newer
+    than this machine's seed, and must be added. The generation tells them apart.
 
-    A document without the field is read as caught up to the latest generation
-    it holds any shipped code of, at that code's shipped name and number. That
-    puts a machine seeded at generation 2 at 2, so generation 3 is added; it
-    cannot see a code removed from the generation it is judged at, which the
-    stamp then settles for good.
+    A document without the field is read as caught up to the latest generation it holds any shipped
+    code of.
     """
     latest = shipped_generation(default)
     watermark = doc.get(SHIPPED_SINCE)

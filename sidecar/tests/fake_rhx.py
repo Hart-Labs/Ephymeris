@@ -1,20 +1,12 @@
-"""A fake Intan RHX: the three TCP servers, speaking the documented protocol.
+"""A fake Intan RHX: the three TCP servers, speaking the documented protocol, so the client and
+parsers run through real sockets.
 
-Not a mock of our client -- a stand-in for the OTHER END, so the client, the
-service and the stream parsers are exercised through real sockets. It models
-the behaviours the integration has to survive, each switchable:
-
-  * `set`/`execute` answer nothing on success and a sentence on failure;
-  * `runmode` takes effect a moment AFTER it is set;
-  * a transmission is `;`-separated commands, answered in order;
-  * `answers_batched_get=False` is an RHX that ignores a `get` riding a batch,
-    which is the case the client's fallback discipline exists for;
-  * `truncate_at_space` stores a value cut at its first space -- what a
-    whitespace-splitting parser does to "C:/Hart Lab/data";
-  * `MeasureImpedance` is refused while running, and `SaveImpedance` writes
-    the CSV RHX writes (`ImpedanceReader::saveImpedances`), to
-    `ImpedanceFilename`; `impedances` overrides a channel's 100 kΩ, -70°
-    (RHX's demo value), and `saves_impedance=False` writes nothing.
+- `set`/`execute` answer nothing on success and a sentence on failure; `;`-separated commands are
+  answered in order.
+- `runmode` takes effect a moment AFTER it is set.
+- `answers_batched_get=False`: an RHX that ignores a `get` riding a batch.
+- `truncate_at_space`: stores "C:/Hart Lab/data" cut at the space.
+- `impedances` overrides a channel's 100 kΩ, -70°; `saves_impedance=False` writes no CSV.
 """
 
 from __future__ import annotations

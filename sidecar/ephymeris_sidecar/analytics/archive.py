@@ -1,22 +1,10 @@
-"""The cohort archive.
+"""The cohort archive: recorded runs and runs recovered from files, as one read (`view`).
 
-A cohort's sessions and runs as one read: the ones this database recorded and
-the ones a rescan recovered from files, each
-recovered run filed under the session the rest of the app lists it under.
-Analytics, the session log, `sessions.list` and tidy all take `view` rather
-than assembling that merge themselves, so they cannot disagree about which
-session a recovered file belongs to, when its clock ended, or which runs are
-false starts.
+Everything that shows runs reads `view`, so no two pages can disagree about a run's session, end or
+false start. The reads are database only.
 
-Also the one way to write the archive (`write`). Everything that rewrites the
-records or the files and folders a walk reads (a relocate, a move, a tidy, a
-rescan, a recover) holds the archive lock end to end, asks the rig whether it
-may run once it holds it, and is announced through `on_changed` once it has.
-A summary reads and indexes under the lock. The rescan's walk, prune and
-adoption and the tidy live here too, with their disk questions in `walk.py`.
-
-The reads are database only: none opens a run file, so `sessions.list` and
-the session log can read the archive while a summary is still reading files.
+`write` is the one way to change the archive. It holds the archive lock end to end, asks the rig
+whether it may run once it holds it, and announces through `on_changed`.
 """
 
 from __future__ import annotations
@@ -489,24 +477,12 @@ class CohortArchive:
     # --- rescan ------------------------------------------------------------
 
     async def rescan(self, cohort_id: str, *, adopt_orphans: bool = True) -> dict[str, Any]:
-        """Reconcile a cohort's records against its archive, both ways.
+        """Reconcile a cohort's records against its archive, both ways: adopt files no record
+        covers, and **prune** records whose files the disk no longer has. Only here, because a
+        rescan is the one moment the operator has said *the disk is the truth now*.
 
-        The database-first path covers everything this app recorded. The walk
-        covers what it didn't: runs finalized with no active session, a crash
-        between the file write and the commit, and files restored from the
-        backup mirror or copied from the other lab machine.
-
-        And the **prune** covers the other direction, which nothing else in the
-        app does: records whose files the disk no longer has. A deleted session
-        leaves its rows behind forever otherwise, and the deliberate "a
-        missing file keeps its last good summary" rule
-        then keeps charting it —
-        correct for an unplugged drive, wrong for a session the operator threw
-        away. Rescan is where that gets resolved because it is the one moment
-        the operator has explicitly said *the disk is the truth now*.
-
-        Refused (`RigInUse`) while a box runs: a run finalizing mid-walk has
-        its file adopted as well as its record committed.
+        Refused (`RigInUse`) while a box runs: a run finalizing mid-walk would be adopted as well as
+        recorded.
         """
         async with self.write(
             refuse_while="writing", because=RESCAN_WHILE_WRITING
@@ -661,22 +637,13 @@ class CohortArchive:
     def _prune(
         self, cohort_id: str, data_folder: str | None = None
     ) -> tuple[dict[str, int], dict[str, str]]:
-        """Drop records for files the disk demonstrably no longer has, and
-        adoptions from a folder under `data_folder` the walk sets aside, which no later walk would revisit.
+        """Drop records for files the disk demonstrably no longer has, and adoptions from a folder
+        the walk sets aside.
 
-        Returns the counts, and the id of each adoption it dropped by run
-        identity: a run whose file only moved is adopted again by the same
-        rescan, and a ruling on the dropped id follows it (`_earlier_ids`).
+        Returns the counts, and each dropped adoption's id by run identity: a file that only moved
+        is adopted again by this rescan, and a ruling on the old id follows it (`_earlier_ids`).
 
-        One worker-thread hop for the whole pass, like the rest of this module:
-        it is a stat per record and a handful of batched `DELETE`s, and the
-        archive lock is already held.
-
-        Ordering matters twice. Runs go first so that the session sweep can ask
-        the honest question — *is anything still pointing at this session?* —
-        rather than guessing from the folder alone, and so that a run already on
-        its way out cannot claim a file on behalf of a record that is about to
-        stop existing.
+        Runs go before sessions, so the session sweep can ask whether anything still points at one.
         """
         removed_runs: list[str] = []
         for run in self._sessions.runs_for_cohort(cohort_id):
@@ -838,33 +805,11 @@ class CohortArchive:
     def _carry_over(
         self, found: list[Path], known: set[str], cohort_id: str
     ) -> tuple[dict[str, AdoptedRun], dict[str, str]]:
-        """The adoptions this walk does not need to redo, by run identity —
-        and the id of every adoption this cohort holds, by run identity, which
-        a file the walk does read is stored under again (`_orphan_run_id`).
+        """The adoptions this walk need not redo, and every adoption's id, both by run identity.
 
-        Adoption used to be repeated in full on every rescan: each of an
-        archive's files was opened, parsed and written back, so a cohort with a
-        few hundred runs paid a few hundred reads and a full row rewrite per
-        click — on the machine whose archive lives on a network share, over the
-        wire. Nothing came of it. The row is keyed on run identity and the
-        inputs are the same file and the same roster, so the second scan
-        recomputed the first scan's answer.
-
-        A file is carried forward when three things hold, and the third is the
-        one that keeps this honest:
-
-        1. An adopted row exists for its **run identity**.
-        2. That row names **this same path** — not merely the same run. Which
-           copy of a duplicated run won is a content decision (`_prefer`), so a
-           second copy has to be read and judged, never assumed.
-        3. The file's **mtime and size** match what the row was adopted from —
-           the same freshness key `run_metrics_cache` uses, and the
-           reason this is a cache rather than a "do it once" flag. Edit the
-           document, or let recovery rewrite it, and the next rescan reads it
-           again and refreshes the row.
-
-        A row from before v7 has no recorded stat and is therefore never fresh:
-        it is re-read once, gains a stat, and is carried from then on.
+        A row is carried forward only when it names **this same path** and the file's **mtime and
+        size** match what it was adopted from. A second copy of the run must be read and judged
+        (`_prefer`). A row from before v7 has no recorded stat, so it is read once more.
         """
         index = {
             reader.run_identity(Path(entry.file_path)): entry

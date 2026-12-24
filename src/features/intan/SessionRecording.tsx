@@ -58,23 +58,12 @@ import { useSidecar } from "@/lib/ws/context";
 import { CMD } from "@/lib/ws/protocol";
 
 /**
- * The recording step — between Boxes and Run, on a session
- * created from the Dashboard's Start Recording tile.
+ * The recording step, between Boxes and Run. After the mapping, because it asks which headstage
+ * port each MAPPED box is on. Once per round, prefilled; what is confirmed becomes the new
+ * defaults.
  *
- * AFTER the mapping on purpose: what this screen asks is which headstage port
- * each MAPPED box is on, and there is nothing to ask until the mapping exists.
- * It runs once per round, because the animals — and so the ports and probes —
- * change between rounds; the second time it opens prefilled.
- *
- * The policy — what to save, how to set thresholds — has a home of its own on
- * the Recording tab now, so here it is a collapsed summary with an Edit door:
- * this step's job is the per-round facts (which port, which range, which
- * probe). Whatever is confirmed here is written back as the new defaults.
- *
- * Nothing here talks to RHX until Continue. The form is a description of a
- * recording; `intan.configure` applies it in one pass, reading back the three
- * values a recording cannot be wrong about, and every refusal lands in the
- * error strip as the operator's next step.
+ * Nothing here talks to RHX until Continue: `intan.configure` applies it in one pass, and every
+ * refusal lands in the error strip.
  */
 
 interface RecordingDraft {

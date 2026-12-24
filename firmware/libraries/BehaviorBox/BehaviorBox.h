@@ -1,56 +1,13 @@
-/*
-  BehaviorBox.h
-  =============
-  Author: Chase Johnston (2026)
+/*  BehaviorBox.h -- the one library every sketch includes: the serial protocol, TaskParams, the
+    trial runner and the selection policies.
+    Author: Chase Johnston (2026)
 
-  THE single shared header for every sketch in this repo -- the GRGL task, the
-  simulator, and the utility/cleaning sketch all include it. It is the one
-  source of truth for:
+    Pins come from BoxPins.h, overridden by a generated TaskPins.h. Strobe codes come only from
+    that generated header. The trial table is per profile, so it lives in the sketch's
+    TaskTrials.h.
 
-    * the SERIAL PROTOCOL helpers shared with the Ephymeris app: the strobe
-      emitter, the blocking START reader, the non-blocking STOP poll, and (for
-      utility sketches) a non-blocking command reader + a STATUS emitter;
-    * TaskParams -- EVERY operator-tunable parameter, and the one declarative
-      list (TASK_PARAM_LIST) from which the SET/START parser is generated. The
-      app fills this from the task profile's task.json, so a parameter is tuned
-      per profile and per run instead of being recompiled;
-    * the reusable TRIAL primitives (TrialClock, TrialType, TrialWeight +
-      generateTrials) and the session POLICY classes (anti-bias selection,
-      plain and weighted, the lazy-penalty escalator, per-side correction
-      budgets). A trial type carries its own reward volume, overwritten per
-      run from the SET lines (applyRewardTimes);
-    * the TRIAL RUNNER -- one loop for every behavior task. A weighted pool and
-      live anti-bias selection run the same trial and differ only in which
-      policies they hand it, which is why GRGL.ino covers both in ~110 lines.
-
-  It pulls the box's PINOUT in from BoxPins.h, guarded, so a sketch that
-  includes a GENERATED `TaskPins.h` first compiles against this rig's own
-  wiring -- that is how a task profile authored in Ephymeris reaches the
-  firmware. The STROBE VOCABULARY comes from that generated header and nowhere
-  else: BoxStrobes.h defines no codes and stops the build without them.
-
-  WHAT IS DELIBERATELY NOT HERE: the trial table. Trial types name pins and
-  strobe codes and are per-profile, so they live in the sketch (generated as
-  `TaskTrials.h`, or hand-written for a one-off). This header knows what a
-  TrialType IS and never which ones exist.
-
-  Reached by every sketch as an Arduino library: the Ephymeris sidecar passes the
-  repo-root `libraries/` folder to `arduino-cli compile --libraries <...>`
-  (arduino-directory.md §4), and the Arduino IDE finds it too when the sketchbook
-  is the repo root. A sketch includes it with angle brackets:
-
-      #include <BehaviorBox.h>
-
-  Microcontroller-appropriate: plain structs/classes, no dynamic allocation, no
-  virtual dispatch in any trial loop. Tuning constants that DIFFER between
-  sketches stay in the sketches (constructor args / config structs); the shared
-  behavior and the call-site wiring that genuinely differs stay where they
-  belong.
-
-  Host compile-check: extras/host_test/ compiles this header off-target against a
-  minimal Arduino.h shim and exercises the policy classes. It does NOT replace
-  flashing to the rig -- only arduino-cli does the full AVR compile.
-*/
+    No dynamic allocation, and no virtual dispatch in a trial loop. extras/host_test/ compiles
+    this off-target; only arduino-cli does the full AVR compile. */
 
 #ifndef BEHAVIOR_BOX_H
 #define BEHAVIOR_BOX_H
@@ -547,26 +504,15 @@ inline void flashLight(unsigned long duration, unsigned long pollMs)
 #define BOX_MAX_TRIAL_TYPES 4
 #endif
 
-/*  Which selector the sketch's loop runs. A generated TaskPins.h sets
-    BOX_SELECTION_MODE; these are the values it may pick from.
+/*  Which selector the sketch's loop runs, set by BOX_SELECTION_MODE in TaskPins.h.
 
-      BOX_SELECT_ANTIBIAS -- draw a side against the animal's recent bias, then
-                             a type from that side UNIFORMLY. Adds the abstention
-                             escalator and per-side correction budgets.
-      BOX_SELECT_POOL     -- a block-shuffled sequence built from poolWeights,
-                             generated once at START. No policy objects, and a
-                             completed trial always advances.
-      BOX_SELECT_WEIGHTED -- the anti-bias side draw, then a type from that side
-                             BY WEIGHT (poolWeights, the same PW keys). Lets a
-                             newly introduced stimulus be presented more often
-                             than a learned one without giving up the side
-                             balancing.
+    BOX_SELECT_ANTIBIAS: a side drawn against recent bias, then a type from it uniformly.
+    BOX_SELECT_POOL: a block-shuffled sequence from poolWeights; a completed trial always
+    advances.
+    BOX_SELECT_WEIGHTED: the anti-bias side draw, then a type from it by poolWeights.
 
-    GUARDED, AND THAT IS NOT OPTIONAL. Before these defaults lived here they were
-    defined only in the generated header, so a sketch whose TaskPins.h omitted
-    them evaluated `#if BOX_SELECTION_MODE == BOX_SELECT_POOL` as `0 == 0` --
-    true -- and silently compiled pool mode. Numbers rather than a bool so a
-    further mode reads as an addition rather than an inversion. */
+    The guards are required: with these undefined, `#if BOX_SELECTION_MODE == BOX_SELECT_POOL` is
+    0 == 0 and silently compiles pool mode. */
 #ifndef BOX_SELECT_ANTIBIAS
 #define BOX_SELECT_ANTIBIAS 0
 #endif
@@ -602,26 +548,13 @@ struct StageStep
   unsigned long odorPortTimeout; // window to poke following trial light on (ms)
 };
 
-/*  EVERY operator-tunable parameter, in one struct.
+/*  Every operator-tunable parameter. To add one: a field here and a row in TASK_PARAM_LIST.
 
-    This replaces the old split between SessionConfig (three GUI fields) and
-    ShapingTimings (twelve compile-time ones shared by both shaping sketches, so
-    that retuning shaping_GR silently retuned shaping_GL too). Each sketch now
-    owns its own instance and the host fills it from the SET lines, which is
-    what makes the values per-sketch, per-run, and recorded with the data.
+    The app sends every field the profile declares; the defaults serve only a bare START typed by
+    hand.
 
-    The in-class defaults are the FULL-TASK values, so a bare "START" with no
-    tokens still reproduces exactly the legacy behavior. That path is only ever
-    a hand-typed console session or an older host -- the app sends every field
-    the profile declares.
-
-    Adding a parameter is two lines: a field here and a row in TASK_PARAM_LIST.
-
-    Every duration is an unsigned long, the type millis() and delay() use. An int
-    is 16 bits on AVR, so a 45 s penalty could not be held in one: before the
-    board refused such a value it wrapped 45000 to -20536, which delay() reads as
-    about 49.7 days, and the box stopped at its first error. The one ms field
-    still an int is rewardTimes, whose -1 means "not sent". */
+    Durations are unsigned long. An int is 16 bits on AVR, so a 45 s penalty would wrap negative
+    and delay() would wait 49.7 days. rewardTimes is an int because -1 means "not sent". */
 struct TaskParams
 {
   /* --- timings the ramp never touches --- */
@@ -1004,23 +937,11 @@ inline void clampTaskParams(TaskParams &p)
     if (p.rewardTimes[i] < 0) p.rewardTimes[i] = -1;
 }
 
-/*  void parseParamTokens(char* line, TaskParams& p, ParamAudit* audit) ->
-    The grammar both SET and START share:
+/*  Parse `<VERB> <KEY>=<value> ...`, the grammar SET and START share. Order-independent; unknown
+    keys are ignored; a missing key keeps p's value. `audit` counts and hashes each known token.
 
-        <VERB> <KEY>=<value> <KEY>=<value> ...
-
-    Order-independent; unknown keys ignored; any missing key keeps p's current
-    value. A bare word (the verb itself) is skipped. When `audit` is given, every
-    token that names a key is counted and hashed as written (ParamAudit); an
-    unknown key is not.
-
-    PARSES IN PLACE. It used to strncpy into a private 96-byte buffer, which gave
-    the line TWO independent caps -- the caller's and this one's -- either of
-    which could silently drop a token. `line` is the caller's own buffer and is
-    modified (strtok); it must be at least the length of the line it holds.
-
-    Clamping is NOT done here: a clamp judged on a partial block would move
-    values the next SET line is about to set. */
+    PARSES IN PLACE: `line` is modified (strtok). Does not clamp, because the next SET line may
+    change the values a clamp would be judged against. */
 inline void parseParamTokens(char *line, TaskParams &p, ParamAudit *audit)
 {
   for (char *tok = strtok(line, " "); tok != NULL; tok = strtok(NULL, " "))
@@ -1217,28 +1138,15 @@ inline void applyRewardTimes(const TaskParams &p, TrialType *table, int count)
       table[i].rewardTime = p.rewardTimes[i];
 }
 
-/*  unsigned long beginSessionRng(const TaskParams& p) ->
-    Seed this run's RNG and announce the seed. Call once, immediately after the
-    START line is parsed and BEFORE anything draws a random number.
+/*  Seed this run's RNG and announce the seed. Call once, after START is parsed and BEFORE any
+    random draw.
 
-    THE SEED COMES FROM THE HOST. The app draws it from an OS CSPRNG at the
-    instant the operator starts the box (see the sidecar's tasks/seed.py) and
-    sends it as SEED=<n>. That is not a convenience -- a board cannot do this
-    job. Opening the serial port is both what starts the run and what resets the
-    Mega over DTR, so micros() here is NOT the operator's click: it is the fixed
-    interval from reset to START, the same few milliseconds every time, at 4 us
-    resolution. Seeding from it gives a few hundred reachable sequences, and two
-    sessions drawing the identical trial order is then a matter of when, not if.
+    THE SEED COMES FROM THE HOST (tasks/seed.py). Opening the port resets the board, so micros()
+    here is nearly the same every run and sessions would repeat trial orders. It is only the
+    fallback for an app that sends no SEED.
 
-    The micros() fallback survives for exactly one case: an older app that sends
-    no SEED token. It is weak on purpose -- reproducing the old behavior beats
-    refusing to run -- and the app logs a warning when the echoed seed doesn't
-    match what it sent.
-
-    Held to [1, 2^31-2] either way. randomSeed(0) is a documented no-op in the
-    Arduino core (it skips srandom entirely, leaving the default state), and
-    avr-libc's random() is Park-Miller, whose state space ends at 2^31-2. The
-    value announced is therefore exactly the state the generator is running on. */
+    Held to [1, 2^31-2]: randomSeed(0) is a no-op and random()'s state ends there, so the value
+    announced is the state in use. */
 inline unsigned long beginSessionRng(const TaskParams &p)
 {
   unsigned long seed = p.trialSeed;
@@ -1260,28 +1168,11 @@ inline unsigned long beginSessionRng(const TaskParams &p)
 /* ============================================================= *
  *  6. SESSION POLICY (anti-bias selection, penalties, correction budgets)
  * ============================================================= */
-/*  Adaptive anti-bias trial selection. Owns the sliding-window estimate of the
-    rat's recent expressed side preference and the next-side draw that pushes
-    AGAINST it, clamped so selection never collapses into a deterministic
-    (cue-able) pattern, with a hard cap on same-side runs.
+/*  Anti-bias trial selection: draws the next side against the animal's recent preference, clamped
+    so it is never predictable, with a cap on same-side runs.
 
-    IT SELECTS A SIDE, NOT A TRIAL TYPE. The bias estimate is over the animal's
-    expressed left/right choices, so a side is the only thing it has an opinion
-    about; having drawn one it picks UNIFORMLY among that side's types. With one
-    type per side -- the shipped 2-odor task -- that draw has a single candidate
-    and the behaviour is bit-for-bit what the two-pointer version did. With two
-    odors meaning go-right, it presents them equally often while still
-    de-biasing the side, which is the thing the animal can be biased about.
-    WeightedAntiBiasSelector below keeps the side draw and replaces only that
-    within-side pick.
-
-    Pin-agnostic: it speaks in `bool wentRight` / `presentedRight` and reads the
-    trial table it was handed. A type's side is `correctWell == rightWell`, so
-    nothing here knows a pin number.
-
-    A NO-GO TYPE IS NEVER SELECTED. It has no correct side (`correctWell` is the
-    sentinel), so it belongs to neither list and this class cannot present it —
-    a withhold task uses the weighted pool instead. */
+    IT SELECTS A SIDE, then a type from that side UNIFORMLY. A no-go type has no side, so it is
+    NEVER selected; a withhold task uses the weighted pool. */
 class AntiBiasSelector
 {
 public:
@@ -1431,32 +1322,15 @@ private:
   int _selectedRun = 0;
 };
 
-/*  Anti-bias selection with a WEIGHTED within-side draw.
+/*  Anti-bias selection with a WEIGHTED within-side draw, so an animal meets new odors more often
+    without the session drifting to one side.
 
-    The use it exists for: an animal being worked up from two odors to six or
-    eight should meet the odors it is still learning more often than the ones
-    it already knows, without the session drifting to one side. So the side is
-    drawn exactly as AntiBiasSelector draws it -- same estimator, same clamps,
-    same run cap -- and only the pick within that side changes: each type is
-    drawn in proportion to its pool weight (poolWeights[slot], wire key
-    PW<slot+1>), the same numbers a pool task uses. An operator raises a new
-    odor's weight and lowers it again as the animal learns, per box, on the
-    SET lines, with no rebuild.
+    The side draw does not see the weights: a type's share is P(its side) x its share within the
+    side. All-zero weights on a side fall back to uniform (TSK109); a type weighted 0 is otherwise
+    never drawn; an empty side falls through to the other.
 
-    The overall share of a type is therefore P(its side) x its share WITHIN the
-    side. The side draw does not see the weights, so a heavily weighted type
-    cannot pull the session toward its side -- that is the point.
-
-    All-zero weights on a side fall back to a uniform draw, the same choice
-    generateTrials() makes for an all-zero pool (the app reports it as TSK109).
-    A type weighted 0 is never drawn, which is how a type is parked. An empty
-    side falls through to the other, as the base class does.
-
-    NO VIRTUALS, on purpose (see the header banner). TrialPolicy holds an
-    AntiBiasSelector* and the trial runner only ever calls recordChoice() and
-    recordAbstention() through it -- both base methods, both fine. selectNext()
-    and configure() are resolved statically on the concrete object, which the
-    sketch owns; that is why they are re-declared here rather than overridden. */
+    NO VIRTUALS: selectNext() and configure() are re-declared, not overridden, and resolve on the
+    concrete object the sketch owns. */
 class WeightedAntiBiasSelector : public AntiBiasSelector
 {
 public:
@@ -1758,21 +1632,12 @@ inline TrialOutcome checkResponse(const TrialType &trial, const TaskParams &p,
   return OUTCOME_CORRECT;
 }
 
-/*  bool runTrial(...) ->
-    Run one trial. Returns true when the trial ADVANCES the session, false when
-    the caller should re-present the same trial (an abort, or an under-budget
-    correction error). `completedTrials` is the advancing-trial count: it
-    decides whether the lazy penalty may escalate yet, and breaks a double
-    beam break (checkResponse).
+/*  Run one trial. Returns true when the trial ADVANCES the session, false when the caller should
+    re-present it (an abort, or an under-budget correction error). `completedTrials` decides
+    whether the lazy penalty may escalate and breaks a double beam break.
 
-    THE STREAM IT EMITS is the trial's timeline in time order, each moment
-    present only if reached, and exactly one outcome code, stamped when the
-    trial was scored (stream grammar 2). The
-    header before it and the footer after it are the caller's
-    (emitTrialHeader / emitTrialFooter below), because only the loop knows
-    which row it scheduled and whether it will come back. The three aborts --
-    LAZY_RAT, ODOR_UNPOKE_EARLY, ODOR_UNPOKE_EARLY_SAMPLING -- are each a
-    timeline moment AND the trial's outcome, emitted once. */
+    Emits the timeline in time order and exactly one outcome code. The header and footer are the
+    caller's, because only the loop knows the row and whether it repeats. */
 inline bool runTrial(const TrialType &trial, TaskParams &p, TrialClock &clock,
                      TrialPolicy *policy, int completedTrials)
 {

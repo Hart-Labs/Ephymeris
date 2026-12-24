@@ -409,22 +409,11 @@ def _profile_groups(
 def _parameter_mismatches(
     runs: list[dict[str, Any]], meta: dict[str, dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """Warn where one comparability set holds differently-tuned runs.
+    """Warn where one comparability set holds differently-tuned runs: the profile hash covers the
+    declaration, not the operator's parameters.
 
-    A profile hash covers the profile *declaration*, which is identical across
-    every run of a sketch. Once the timings became operator-set, that
-    stopped being enough to call two runs comparable: a rat run at a 10 ms poke
-    hold and one run at 500 ms share a hash and would be plotted on one axis as
-    though the task had not changed underneath them.
-
-    A warning rather than a split. Splitting would fragment a cohort's history
-    the first time anyone nudged a timeout, and most parameter edits genuinely
-    don't invalidate a comparison -- but the reader is the one who can judge
-    that, and silence denies them the chance.
-
-    Runs with no recorded parameters are ignored rather than counted
-    as a distinct set: they ran on firmware constants, so an unknown is not
-    evidence of a difference.
+    A warning, not a split, because most parameter edits don't invalidate a comparison. Runs with no
+    recorded parameters are ignored: an unknown is not a difference.
     """
     seen: dict[str, set[str]] = {}
     for run in runs:
@@ -447,21 +436,9 @@ def _parameter_mismatches(
 
 
 def _program_name(run: SessionAnimalRun) -> str:
-    """What this run says it ran, as opposed to what this machine can find.
-
-    `sketch_path` answers a different question — *where a `task.json` was
-    resolved* — and it is legitimately empty for a file recorded on another
-    rig: the archive walk adopts the file, the name lookup finds no sketch by
-    that name in this install's library, and the run scores by inference
-    with nothing left to name it. Read off the path alone, every such run
-    displays as "unknown", which reads as *the record is silent* when in fact
-    the file says exactly what it ran.
-
-    The name the document recorded therefore wins, and the path is only the
-    fallback for a run whose record predates carrying one. Split on both
-    separators deliberately: a path written on Windows is read on macOS and
-    vice versa, and `PurePath` on one platform does not split the other's.
-    """
+    """What this run says it ran. The name its document recorded wins; `sketch_path` is empty for a
+    file from another rig. Split on both separators, because a Windows path is read on macOS and
+    vice versa."""
     recorded = getattr(run, "sketch_name", None)
     if recorded:
         return recorded

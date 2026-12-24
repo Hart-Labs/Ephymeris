@@ -18,26 +18,12 @@ from .stats import _round, wilson_interval
 
 @dataclass(frozen=True)
 class TrialOutcomes:
-    """What actually happened on each trial.
+    """What actually happened on each trial. The declared metrics score the choice, not whether the
+    hold earned the drop, so this tally separates the two:
 
-    The declared metrics are **reward-unconditional**: `legacy/trials.py` scores
-    a `WATER_POKE_L/R` the instant the poke is detected, so an animal that
-    reaches the correct well and releases before the fluid hold still scores a
-    hit. That is the right definition for a live discrimination readout — it
-    measures the choice, not the consummatory hold — but it is not the same
-    question as "how often did this animal actually earn water", and averaging
-    the two together would quietly answer neither.
-
-    So this tally separates them:
-
-    * **rewarded accuracy** = `rewarded / administered` — fluid actually
-      delivered. Conservative: a hold failure counts against it.
-    * **side accuracy** = `(rewarded + hold_failed) / administered` — the
-      correct *side* was chosen, whether or not the hold earned the drop. This
-      is the discrimination figure, and is always ≥ rewarded accuracy.
-
-    The gap between the two is the consummatory hold failure rate, which is a
-    real and separately interesting behaviour rather than noise.
+    - **rewarded accuracy** = `rewarded / administered`: fluid delivered.
+    - **side accuracy** = `(rewarded + hold_failed) / administered`: the correct *side* was chosen.
+      The discrimination figure.
     """
 
     #: Every trial boundary seen — **one per odor onset**, which is not the same

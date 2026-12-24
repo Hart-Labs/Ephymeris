@@ -209,38 +209,14 @@ export function Select<T extends string | number>({
 }
 
 /**
- * The one numeric entry control — every tunable number in the app types through
- * this.
+ * The one numeric entry control.
  *
- * IT HOLDS A DRAFT WHILE FOCUSED, and that is the whole design. Three separate
- * inputs used to parse and commit on every keystroke, which made the field
- * uneditable in three compounding ways:
+ * IT HOLDS A RAW-TEXT DRAFT WHILE FOCUSED, so an emptied field, a half-typed "5." and a first digit
+ * below `min` all stay as typed. What parses is reported up live and unclamped. Blur COMMITS:
+ * clamped, or `fallback` if it is not a number. Focus selects the whole entry.
  *
- *  - **Backspace could not clear it.** An emptied input committed immediately —
- *    to the default here, to `0` in the ramp table — so the character came back
- *    as fast as it was deleted and the only way to change a value was to append
- *    to it.
- *  - **Clamping fought the typist.** `min` applied per keystroke, so on a field
- *    floored at 100 the first digit of "250" snapped to 100 and the rest landed
- *    on the end of it. The operator got 1002 and no indication why.
- *  - **Decimals could not be typed.** `parseFloat("5.")` is 5, which re-rendered
- *    as "5" and ate the point; the next digit made 55 rather than 5.5.
- *
- * The draft is raw text, so a half-typed value stays exactly as typed. What
- * parses is reported up **live and unclamped** — the preview, the state machine
- * and the diagnostics keep following along — and blur is what COMMITS: clamped
- * into range, or back to `fallback` if what is on screen is not a number. So the
- * transient disagreement lasts exactly as long as the caret is in the box, and
- * a field left holding nonsense visibly snaps to the value the box would run on
- * rather than quietly disagreeing with it.
- *
- * FOCUS SELECTS THE WHOLE ENTRY, so typing replaces the line rather than
- * inserting into it — the ordinary way to retune a number is to click it and
- * type the new one.
- *
- * `type="text"` rather than `type="number"`: a number input refuses to display
- * text it cannot parse, so it blanks itself on "1." or "-" and takes the draft
- * with it. It also treats a stray scroll over a focused field as an edit.
+ * `type="text"`, because a number input blanks text it cannot parse and treats a stray scroll as an
+ * edit.
  */
 export function NumberInput({
   value,

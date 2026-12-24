@@ -9,19 +9,10 @@ import { useSettings } from "@/features/settings/context";
 import { INTAN_DIGITAL_INPUTS } from "@/features/settings/schema";
 
 /**
- * Box → recording-controller digital input.
+ * Box → recording-controller digital input (`intanDigitalIn` in `settings.boxes`).
  *
- * A box has a USB lead to this machine and, if it records, a sync line to one
- * of the controller's sixteen digital inputs. Both are bindings between two
- * instruments rather than facts about the box, and both live in
- * `settings.boxes` — this table edits `intanDigitalIn` there, beside the
- * board binding the Rig tab edits. The editor is on the Recording tab because
- * the far end of this cable is the recording controller and the person
- * plugging it in is setting up a recording, not the rig.
- *
- * An input another box holds is not offered: two boxes on one input are
- * indistinguishable in the recording. The lower box number keeps a duplicate
- * on load (`normalizeBoxes`), the same rule the sidecar applies.
+ * An input another box holds is not offered: two boxes on one input are indistinguishable in the
+ * recording. On load the lower box number keeps a duplicate (`normalizeBoxes`), as in the sidecar.
  */
 
 const HEALTH_TITLE: Record<BoxHealth, string> = {

@@ -9,24 +9,8 @@ import { useLiveTrials } from "@/features/sessions/useLiveTrials";
 import { metricLabels } from "@/features/sessions/useTaskProfiles";
 
 /**
- * Mission Control's live readouts, for a task started by hand in Debug Mode.
- *
- * Nothing here is a Debug Mode version of anything. It is `MetricStrip` and
- * `LivePanels` — the components `StarPanel` mounts — fed from the same two
- * sources they read there:
- *
- *  - the **trial panels** fold the session store's strobe log, which is parsed
- *    out of `port.output` for every box in every state, so it was already
- *    filling up while a console was open and simply had nowhere to be drawn;
- *  - the **rolling metrics** are the sidecar's own `MetricSet`, which used to
- *    run only inside a session and now also runs for a task armed with
- *    `port.sendStart` (`ports/debug_run.py`), arriving as `port.telemetry` into the
- *    same per-box slot `session.telemetry` fills.
- *
- * So a number on this panel and the same number in Mission Control cannot
- * disagree: there is one scorer, one trial fold and one set of charts. The
- * difference is only what happens to the strobes afterwards — here, nothing.
- * A Debug run is not recorded and never becomes data.
+ * Mission Control's live readouts, for a task started by hand in Debug Mode. The same components,
+ * fed from the same scorer and trial fold, so the two cannot disagree. A Debug run is not recorded.
  */
 
 /** The window `StarPanel` averages over, so the two readouts agree. */

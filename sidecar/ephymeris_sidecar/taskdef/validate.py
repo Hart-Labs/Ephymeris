@@ -1,39 +1,22 @@
-"""Everything wrong with a task definition, located.
+"""Everything wrong with a task definition, located. A WELL-FORMED definition of an impossible task
+is a successful reply carrying problems; `TASK_INVALID` is for a document that is not a document.
 
-The rule this shares with the rig document: a definition that is WELL-FORMED and
-describes an impossible task is not an error, it is a successful reply carrying
-problems. `TASK_INVALID` is reserved for a document that is not a document.
+Each would otherwise fail QUIETLY. The starred ones produce plausible wrong DATA:
 
-Every rule here fails QUIETLY without a check, which is why each is an error
-rather than a warning:
-
-  TSK101  a channel this rig does not have     -> the pin never fires
-  TSK102  a channel of the wrong kind          -> a valve driven as a sensor
-  TSK103  a reward line serving the other well -> water to the wrong side
-  TSK104  a strobe code that is not declared   -> an unlabelled event in the data
-  TSK105  two types sharing an onset code      -> two conditions, one label
-  TSK106  a stage schedule that is not ordered -> a row that never engages
-  TSK108  a table with no presentable trial    -> a session that runs nothing
-  TSK109  a pool whose weights are all zero    -> a uniform pool, silently
-  TSK110  a condition with no name             -> a chart titled after a channel
-  TSK111  two conditions sharing a name        -> two curves, one title
-  TSK113  a go condition paying 0 ms           -> a dry well scored as rewarded
-  TSK114  an onset code not its line's own      -> a condition labelled as another odor
-  TSK115  a row with no TRIAL_TYPE code         -> a trial header nothing can decode
-
-(TSK112 is the Task tab's own, derived client-side: an onset code no live
-metric scores.)
-
-TSK103, TSK105, TSK109, TSK113 and TSK114 are the five that produce
-plausible-looking wrong DATA rather than an obvious failure, and are the reason
-this file exists at all.
-
-TSK110 and TSK111 are the naming pair, and they are errors for the same reason
-TSK105 is: a condition is only ever read back by its NAME. It titles the live
-sparkline, the learning curve and a strategy axis, and it is recorded into the
-profile — so an unnamed one is read back as whichever channel happened to carry
-it, and two identically named ones are two curves the operator cannot tell
-apart. Naming every condition is the one thing the trial table cannot derive.
+TSK101  a channel this rig does not have     -> the pin never fires
+TSK102  a channel of the wrong kind          -> a valve driven as a sensor
+TSK103* a reward line serving the other well -> water to the wrong side
+TSK104  a strobe code that is not declared   -> an unlabelled event in the data
+TSK105* two types sharing an onset code      -> two conditions, one label
+TSK106  a stage schedule that is not ordered -> a row that never engages
+TSK108  a table with no presentable trial    -> a session that runs nothing
+TSK109* a pool whose weights are all zero    -> a uniform pool, silently
+TSK110  a condition with no name             -> a chart titled after a channel
+TSK111  two conditions sharing a name        -> two curves, one title
+TSK112  is the Task tab's own: an onset code no live metric scores
+TSK113* a go condition paying 0 ms           -> a dry well scored as rewarded
+TSK114* an onset code not its line's own     -> a condition labelled as another odor
+TSK115  a row with no TRIAL_TYPE code        -> a trial header nothing can decode
 """
 
 from __future__ import annotations
@@ -335,23 +318,11 @@ def _name_key(name: str) -> str:
 
 
 def _pool_problems(definition: TaskDefinition) -> list[Diagnostic]:
-    """A weighted pool that adds up to nothing.
+    """A weighted pool that adds up to nothing. The firmware falls back to weighting every row
+    equally and reports nothing, so the box would present a table other than the one on screen.
 
-    THE FIRMWARE ALREADY SURVIVES THIS, which is exactly why it needs saying.
-    `generateTrials()` sums the weights and would divide by that total, so an
-    all-zero pool falls back to weighting every row equally — on AVR a division
-    by zero is a silent wrong answer rather than a trap, and a hung box
-    mid-shaping would be worse than a defined session. The consequence is that
-    the box runs a UNIFORM pool and reports nothing unusual: the table on screen
-    says one thing and the session presents another, for as long as nobody
-    checks the trial counts.
-
-    The likeliest way to arrive here is zeroing rows to disable them and then
-    zeroing the last one too. A zero on SOME rows is deliberate and supported —
-    that row is inert, which is how a type is parked without deleting it — so
-    this fires only on the total, and only in the modes that read weights at
-    all: the pool, and weighted anti-bias, whose within-side draw makes the
-    same uniform fallback. Plain anti-bias draws a side and weights nothing.
+    A zero on SOME rows parks them and is fine. Fires only on the total, and only in the two modes
+    that read weights.
     """
     if definition.selection_mode == "antibias" or not definition.trials:
         return []

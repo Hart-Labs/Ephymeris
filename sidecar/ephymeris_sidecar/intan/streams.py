@@ -1,26 +1,12 @@
-"""Pure parsers for RHX's two data sockets. No I/O; bytes in, records out.
+"""Pure parsers for RHX's two data sockets. Little-endian.
 
-WAVEFORM SOCKET. RHX writes *data blocks* of 128 frames. A block is a 4-byte
-magic number, then 128 frames; a frame is an int32 timestamp (in samples since
-acquisition began) followed by one uint16 per enabled output, in RHX's own
-order: every enabled band of every amplifier channel (wide, low, high per
-channel), then auxiliary inputs, then board ADCs, and last -- once, however
-many digital inputs are enabled -- ONE uint16 word holding all sixteen. So the
-frame's shape is a function of what has been enabled over the command socket,
-and nothing in the stream says what that is: `FrameLayout` is the reader's copy
-of a fact that lives in RHX, and a wrong copy parses garbage without complaint.
+WAVEFORM: blocks of a 4-byte magic and 128 frames. A frame is an int32 timestamp, one uint16 per
+enabled output in RHX's order, and last ONE uint16 holding all sixteen digital inputs. Nothing in
+the stream says what is enabled, so a wrong `FrameLayout` would parse garbage without complaint: a
+block is believed only when the next one's magic sits exactly one block later.
 
-That is what the magic number is for, and it is checked at BOTH ends of a
-block: a block is only believed when the next block's magic sits exactly one
-block-length later. Intan's example reads with a single blocking `recv` and
-checks `len % blockSize`; a real stream splits blocks across reads, so the
-parser accumulates. The layout is set once, at `intan.configure`, and never
-changes during a recording: Ephymeris streams only the digital-input word.
-
-SPIKE SOCKET. Fixed 14-byte chunks: magic, a 5-character native channel name
-("A-010"), a uint32 timestamp, a uint8 spike id.
-
-Everything is little-endian.
+SPIKE: 14-byte chunks of magic, a 5-character native channel name, a uint32 timestamp and a uint8
+spike id.
 """
 
 from __future__ import annotations

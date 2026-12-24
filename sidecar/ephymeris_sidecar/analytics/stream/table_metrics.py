@@ -60,24 +60,13 @@ def legacy_metrics(table: LegacyTable, *, min_counted: int = 10) -> list[MetricS
 
 
 def legacy_overall(metrics: Sequence[MetricSummary], *, min_counted: int = 10) -> MetricSummary | None:
-    """Accuracy pooled across every condition — correct trials over scored trials.
+    """Accuracy pooled across every condition, every per-run readout's default: **a single metric
+    cannot show a side bias.** An animal that always pokes right scores ~1.0 on one condition and
+    ~0.0 on the other; pooled, it is at chance.
 
-    Why this exists, and why it is every per-run readout's default: **a single
-    metric cannot show a side bias.** An animal that pokes right on every trial
-    scores ~1.0 on "P(R | Odor 1)" and ~0.0 on "P(L | Odor 3)", so a readout
-    keyed on the first metric alone paints a completely bias-locked animal as one of the
-    best in the cohort. Pooling puts it at chance, which is the truth.
-
-    Pooled by summing hits and trials rather than averaging the two
-    proportions, so a session that scored 90 odor-1 trials and 10 odor-3 trials
-    is weighted the way it actually happened.
-
-    **The rate pools only conditions that scored; the trial counts pool all of
-    them.** A condition that fired twenty times and was never answered
-    contributes nothing to P, but those twenty trials are exactly what
-    `triggered` and `excluded` exist to report. Counting all of them keeps
-    `triggered == counted + excluded` true of the pooled row. None when no
-    condition counted a trial.
+    Sums hits and trials rather than averaging proportions. **The rate pools only conditions that
+    scored; the trial counts pool all of them**, so `triggered == counted + excluded` holds. None
+    when no condition counted a trial.
     """
     scored = [m for m in metrics if m.p_session is not None and m.counted > 0]
     if not scored:

@@ -22,37 +22,14 @@ import { useBoundBoxes, useSettings } from "@/features/settings/context";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
 /**
- * The Debug landing constellation.
+ * The Debug landing constellation: every bound box is a star.
  *
- * The same 3D browser as Mission Control — same camera, same orbit/pan/zoom,
- * same hover reticle, nameplates and arrival flight, all from
- * `constellation3d/Scene` — pointed at the rig instead of at a cohort. Every
- * bound box is a star at its assigned slot, nicknamed; selecting one flies the
- * camera in and docks the box's detail panel over the still-running scene.
+ * **Colour is temperature**: the mean accuracy of the animals assigned to that box
+ * (`useBoxStellar`). Status animates instead:
  *
- * **Colour is temperature here too** (revised 2026-07-29 — this view
- * originally kept colour for status). A box's star takes Mission Control's
- * stellar ramp (`StellarSurface`), tinted by the **mean recorded accuracy of
- * the animals assigned to that box** across all scored sessions
- * (`useBoxStellar`), so the rig view answers "which boxes house working
- * animals" with the same vocabulary the session view taught. The assigned
- * animals themselves ride the star as named satellites, running or not.
- *
- * Status still animates, it just no longer colours the photosphere — the 2D
- * widget's grammar, lifted into three dimensions:
- *
- *  - a *detected* box's surface churns and carries a mote in orbit (alive on
- *    the bus); an undetected box's surface is frozen — stillness is the
- *    status, carried into the star itself;
- *  - an *open* box (passthrough / in session) adds the slow dashed instrument
- *    ring — the instrument-HUD read, never a glow;
- *  - a *faulted* box wears a thin steady ring in Error red — the one place
- *    status still owns a colour, because a fault must not be mistakable for a
- *    cool star.
- *
- * Unlike Mission Control there is no seeded fallback: `resolveLayout` answers
- * with the pre-zodiac `legacyLayout` when no constellation has been chosen, and
- * that already pins a position per box number.
+ * - a detected box's surface churns; an undetected one is frozen
+ * - an open box adds a slow dashed ring
+ * - a *faulted* box wears a steady red ring, the one status with a colour
  */
 export function DebugConstellation({
   selected,

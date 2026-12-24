@@ -20,23 +20,11 @@ import { useSetupResume } from "./setupResume";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * The session dock — everything `sessions.active` reports, docked beside the
- * Dashboard's hero CTA. This is the former Launch
- * page's content in panel form: the running session with its way back into
- * Mission Control, set-ups still in `configuring` with Resume/Discard, and
- * crash-orphaned `stale` rows shown read-only. The dock renders whatever the
- * sidecar reports and stays current via `session.lifecycle` — nothing here is
- * predicted client-side, per the sidecar-is-authoritative rule. Per-box
- * liveness comes from `port.state`, not the snapshot's point-in-time flags.
+ * Everything `sessions.active` reports, docked beside the Dashboard's main button. Nothing is
+ * predicted here: it follows `session.lifecycle`, and per-box liveness comes from `port.state`.
  *
- * Renders nothing when there is nothing to act on — the hero alone is the
- * whole story then — and nothing before `sessions.active` has answered, per
- * the Dashboard's no-spinner rule.
- *
- * Crash-orphaned sessions (`stale`) keep their data on disk via the write-ahead
- * `.tsv`. Resuming a round mid-run after a restart is out of scope by decision,
- * but a same-day one can be continued WITH ANOTHER ROUND — the usual story is
- * the app closed between rounds — which re-holds it and opens the Boxes step. Close Out marks one completed as it stands.
+ * A crash-orphaned (`stale`) session keeps its data. A same-day one can be continued WITH ANOTHER
+ * ROUND; Close Out marks it completed.
  */
 export function SessionDock() {
   const navigate = useNavigate();

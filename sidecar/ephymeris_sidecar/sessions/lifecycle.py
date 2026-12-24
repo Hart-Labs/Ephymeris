@@ -674,20 +674,14 @@ class SessionLifecycle:
     def _record_run(
         self, record: SessionAnimalRun, profile: task_profile.TaskProfile | None
     ) -> None:
-        """Snapshot the run's profile and record the run, in one unit of work. Runs in a worker thread.
+        """Snapshot the run's profile and record the run, in one unit of work, so the run can never
+        name a profile with no row. Runs in a worker thread.
 
-        The snapshot is the profile that actually decoded this run: a `task.json` lives beside
-        its sketch and can be edited or deleted long after a session, so
-        without it the run would silently be re-interpreted years later with
-        whatever codes are current. One unit, because apart, another writer's
-        rollback between the two would throw the snapshot away and leave the
-        run naming a profile with no row.
+        The snapshot is the profile that decoded this run: its `task.json` can be edited or deleted
+        later.
 
-        A snapshot that fails never costs the run: it is recorded with no
-        profile hash. When the failure took the whole unit with it -- SQLite
-        rolled the transaction back, as a full disk or an I/O error may -- the
-        run is recorded again on its own, in a unit of its own. If that fails
-        too, the finalization fails loudly.
+        A snapshot that fails never costs the run: it is recorded without a profile hash, in its own
+        unit if the first was rolled back. If that fails too, the finalization fails loudly.
         """
         try:
             with self._db.write() as tx:

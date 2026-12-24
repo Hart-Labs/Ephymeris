@@ -18,20 +18,7 @@ import type { Animal, CohortSummary } from "./types";
 /**
  * The focused cohort's panel: who is in it, and what its world looks like.
  *
- * Docked beside the planet rather than living in the cohort editor, because you
- * are tuning the thing you are looking at, at the size you will see it — a hue
- * chosen against a 64px preview is a hue chosen for a different object. It
- * follows the scene's existing grammar, where focusing a star docks a panel and
- * the camera composes the frame around it (`docksPanel`).
- *
- * **It stops short of the bottom of the window.** A panel that runs edge to
- * edge reads as a sidebar — a permanent fixture — and this is a card about one
- * thing you clicked. The scene's pan legend also lives down there.
- *
- * **Edits are live and unsaved until Save.** The uniforms update every frame
- * (`PlanetarySurface` mutates rather than rebuilds), so dragging the hue turns
- * the real world in real time — but a drag is not a decision, and writing on
- * every step would put a `cohorts.update` and a `cohorts.updated` broadcast
+ * **Edits are live and unsaved until Save**: writing on every step would put a `cohorts.update`
  * behind each pixel of slider travel.
  */
 export function AppearancePanel({

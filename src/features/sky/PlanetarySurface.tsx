@@ -15,23 +15,9 @@ import { MAX_FRAME_SECONDS } from "./CameraRig";
 import { ATMOSPHERE_SPHERE, PLANET_LAYERS, PLANET_SPHERE } from "./planetMaterials";
 
 /**
- * A cohort's world — the body a `SceneNode` in the cohort browser draws.
- *
- * Named for its shader module the way `StellarSurface` is for `starSurface.ts`;
- * the extra syllable is only there because a case-insensitive filesystem
- * cannot hold `PlanetSurface.tsx` beside `planetSurface.ts`.
- *
- * The sibling of `StellarSurface`, and built the same way: a shaded sphere,
- * a fresnel shell outside the spin, and everything eased by exponential lerp
- * rather than by a spring (the canvas's convention).
- *
- * Four layers, and each one is outside the spin unless it has a reason to be
- * inside it. Turning a rotationally symmetric shell is work with nothing to
- * show for it — the note `StellarSurface` leaves about its corona.
- *
- * **The light is a fixed direction, not a light.** See `planetSurface.ts`: the
- * scene contains no lights, by rule, because a light count is part of every
- * program's cache key.
+ * A cohort's world: the body a `SceneNode` in the cohort browser draws, built like
+ * `StellarSurface`. Named so because a case-insensitive filesystem cannot hold `PlanetSurface.tsx`
+ * beside `planetSurface.ts`. **The light is a fixed direction, not a light** (`planetSurface.ts`).
  */
 export function PlanetarySurface({
   radius,

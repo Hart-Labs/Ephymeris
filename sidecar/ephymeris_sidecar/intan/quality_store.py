@@ -1,18 +1,8 @@
-"""Each recorded run's site measurements, and a cohort's recorded runs as the
-Logbook reads them.
+"""Each recorded run's site measurements (`run_site_quality`, keyed by run), and a cohort's recorded
+runs as the Logbook reads them.
 
-The `run_site_quality` table, keyed by run as `run_spike_counts` is
-(`yield_store`): the run record says which animal and session, and already
-follows the animal through a cohort move or a tidy. One row is one
-`site_quality.RunQuality`, written once the recording has stopped and its
-spike export has read RHX's file.
-
-`cohort_signals` joins it with the live counts into the wire's `RunSignal`:
-either source may be missing (a recording that saved no snapshots has counts
-only; a run whose spike stream was down has measurements only), and what a
-source lacks is null, never zero.
-
-Raw measurements only. What makes a site unit-like is judged in the webview.
+`cohort_signals` joins them with the live counts. Either source may be missing, and what it lacks is
+null, never zero. Raw measurements only: the webview judges what is unit-like.
 """
 
 from __future__ import annotations

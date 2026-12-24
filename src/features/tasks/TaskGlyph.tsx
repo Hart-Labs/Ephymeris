@@ -4,32 +4,14 @@ import { seededRandom } from "@/lib/prng";
 import type { TaskEntry } from "./types";
 
 /**
- * A task's mark — what it IS, drawn small enough to sit on a card.
+ * A task's mark, derived from its id, so nothing is stored. Read off the task:
  *
- * The same idea as a cohort's world (`PlanetDisc`) and the same generator
- * (`prng.seededRandom`):
- * derived from the id, so nothing is stored and a task's mark never drifts
- * between renders, sessions or machines. What differs is that this one is not
- * only decorative — three of its four dimensions are read off the task:
+ * one node per CONDITION, in the series ramp
+ * concentric rings = STAGES
+ * the arrangement = SELECTION MODE
  *
- *   one node per CONDITION, in the series ramp   what the animal is shown
- *   concentric rings = STAGES                    whether it eases in
- *   the arrangement = SELECTION MODE             how the next trial is drawn
- *
- * so a shelf of cards is scannable before a single name is read: two dots and
- * one ring is a plain two-odor discrimination, six dots and five rings is a
- * shaped pool task.
- *
- * THE SERIES RAMP, NOT NEW COLOURS. `colorForIndex` is already the app's
- * per-item identity ramp — it colours an animal
- * across its card, its curve and its trail. A condition is the same kind of
- * thing, so it borrows the same six rather than introducing a seventh idea of
- * "colourful". Emitted as `var(--…)` strings and never as templated Tailwind
- * classes, which the v4 scanner cannot see (`analytics/view.ts`).
- *
- * The seed's whole job is JITTER — a few degrees of rotation and a little
- * radial wobble, so two tasks with the same shape are still telling apart. It
- * never decides the counts, because those are facts.
+ * The seed only adds JITTER and never decides a count. Colours are `var(--…)` strings: the Tailwind
+ * v4 scanner cannot see templated classes.
  */
 export function TaskGlyph({
   task,

@@ -1,43 +1,12 @@
-/*
-Author: Chase Johnston
-Purpose:
-  THE olfactory behaviour task. One sketch for every profile the lab runs --
-  two-odor discrimination, shaping, eased variants of either.
+/*  Author: Chase Johnston
+    THE olfactory behaviour task: one sketch for every profile the lab runs.
 
-  It replaced six near-identical sketches (GRGL_2-Odor, GRGL_2-Odor_EZ,
-  shaping_GR/GL and their _EZ siblings). Those differed by ONE substantive line
-  each: which bare-START defaults they applied, and which pool weight they set.
-  Everything an experiment actually varies -- the trial table, the pin map, the
-  ramp, every timing and penalty -- now arrives from Ephymeris instead:
+    Compiled in, from the generated headers: the trial table, pins, strobe codes, ramp rows and
+    selector. Sent at START, on SET lines confirmed by CRC: every timing, penalty, reward, weight
+    and threshold.
 
-    * at COMPILE time, in the two generated headers included below. The trial
-      table, the pin map, the strobe selection, how many ramp rows exist and
-      which selector runs. None of these fit on a SET line, and pins have to
-      be constants anyway.
-    * at START time, on SET lines the app confirms by CRC before it sends START.
-      Every timing, hold, window, penalty,
-      per-condition reward volume, pool weight, anti-bias clamp and stage
-      threshold. So tuning a run costs a serial line, not a rebuild -- which is
-      what lets one flashed binary serve six boxes running the same task with
-      different reward volumes.
-
-  What it prints is stream grammar 2 (BehaviorBox.h):
-  every trial opens with a header naming its row and the answer it rewards,
-  carries exactly one outcome code, and closes with END_TRIAL -- so a reader
-  decodes each trial without matching patterns, whatever happened in it.
-
-  Features, all of them driven by the profile rather than by this file:
-  - anti-bias selection (uniform or weighted within a side), or a
-    block-shuffled weighted pool
-  - a shaping ramp of any length, including none
-  - the escalating lazy-rat penalty, stage-gated
-  - per-side correction trials
-
-  This sketch is ONLY the session policy objects and the setup/loop wiring. The
-  trial runner lives in BehaviorBox.h, shared with every other sketch here --
-  which is what kept the six copies from drifting, and is why deleting them cost
-  nothing.
-*/
+    Only the session policy objects and setup/loop live here; the trial runner is in
+    BehaviorBox.h. */
 
 #include "TaskPins.h"    // GENERATED: pins, strobes, counts, selection mode.
                          // Must precede BehaviorBox.h -- it overrides that

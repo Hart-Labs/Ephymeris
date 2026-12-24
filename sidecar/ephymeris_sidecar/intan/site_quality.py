@@ -1,25 +1,14 @@
-"""How much signal each electrode site carried.
+"""How much signal each electrode site carried, from the snapshots around each threshold crossing.
+Not spike sorting.
 
-Not spike sorting. For every site of one animal, from the snapshots RHX saved
-around each threshold crossing:
+- noise: a robust SD of the samples *before* each spike
+- amplitude: each spike's extremum near the crossing, in those SDs
+- artifacts: flagged by RHX, on half the animal's sites at once, or past the amplitude cap; set
+  aside and counted
 
-    noise      a robust standard deviation of the samples each snapshot keeps
-               *before* its spike, the only stretch of signal the file holds
-               that is not a spike
-    amplitude  each spike's extremum near the crossing, in those noise SDs
-    artifacts  spikes RHX flagged, spikes landing on half the animal's sites
-               at once, and spikes past the amplitude cap: set aside, counted
-
-What is kept per site is a count of its remaining spikes by amplitude over
-noise (`SNR_EDGES`). Raw measurements only: what makes a site *unit-like* is
-judged in the webview, so a new bar re-judges history with nothing to
-re-measure.
-
-**Memory is bounded by the animal's own spikes**, as the export's is
-(`sort_export`): the noise is a histogram of ADC levels per site, filled chunk
-by chunk, never the lead-in samples themselves; each spike adds 9 bytes.
-
-numpy is imported by the caller and handed in.
+Kept per site: spike counts by amplitude over noise (`SNR_EDGES`). The webview judges what is
+unit-like, so a new bar needs no re-measuring. Memory is bounded: noise is a histogram, and each
+spike adds 9 bytes.
 """
 
 from __future__ import annotations

@@ -27,21 +27,8 @@ import { springSnappy } from "@/lib/motion";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
 /**
- * The shared 3D constellation browser — camera, controls, and the animation
- * grammar.
- *
- * Two views use it and they are deliberately the *same instrument*: Mission
- * Control browses a cohort's animals, Debug Mode browses the rig's boxes. Both
- * orbit, pan and zoom identically at the overview, both narrow to **orbit
- * alone** once a star is focused, both hover with the same reticle, both fly to
- * a star on selection and dock a panel over the still-rendering scene. An
- * operator who learns one has learned the other.
- *
- * What the two do **not** share is what a star *says*. That is the `body` of
- * each node, supplied by the caller: Mission Control renders a stellar surface
- * whose temperature is the animal's rolling accuracy; Debug renders a matte
- * core whose colour is the box's health. Colour means different things in the
- * two views on purpose, so it is the one thing this module refuses to own.
+ * The shared 3D constellation browser: camera, controls and the animation grammar, the *same
+ * instrument* in every view. What a star *says* is each node's `body`, supplied by the caller.
  */
 
 /**

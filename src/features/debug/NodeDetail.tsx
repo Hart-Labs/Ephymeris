@@ -30,51 +30,17 @@ import type { UtilityBaselineState } from "@/lib/ws/protocol";
 import { sketchName, startConfig, type ReadProfile, type TaskProfile } from "@/features/sessions/types";
 
 /**
- * One box, up close.
+ * One box, up close: identity, **Connection**, **Sketch** and **Console**, docked over the live
+ * constellation.
  *
- * Docked and translucent over the still-rendering constellation rather than
- * replacing it, exactly as Mission Control's `StarPanel` is: arrival means the
- * camera is now close to that box's star with an instrument panel open, not a
- * cut to a different screen. That is also why the panel no longer carries a 3D
- * star of its own — the real one is right there behind it, in the box's own
- * health colour, still turning.
+ * The console is two tabs, because a utility sketch's ~1 s `STATUS` heartbeat buries the command
+ * echoes and errors.
  *
- * Every debugging utility is here, grouped by what the user is trying to do —
- * identity, **Connection** (open/close, baud, reset, acknowledge), **Sketch**
- * (flash, utility controls), **Console** (scrollback, send, copy). The old
- * ConsolePanel packed all of this into one header row; the groups are the same
- * capabilities, organized instead of compressed.
+ * What the UI disables is a courtesy; the sidecar enforces the rules, and its rejections show in
+ * Connection.
  *
- * The console itself is two tabs. A utility sketch emits a `STATUS` line on
- * every state change *and* a ~1 s heartbeat, which interleaved buries the
- * command echoes and error text the console exists to show — so telemetry gets
- * its own scrollback and the main one carries everything else.
- *
- * The UI disables what the current state forbids, but that's a courtesy — the
- * sidecar enforces the rules, and any rejection it returns is surfaced in the
- * Connection group rather than swallowed.
- *
- * **Two columns, sized so nothing needs scrolling.** Identity, Connection and
- * the console stack in a fixed-width left column — the console takes whatever
- * height those two leave, which keeps it a working scrollback without letting
- * it dominate the panel. The Sketch tile owns the flexible right column,
- * because it is the one section whose size is the sketch's to declare: a
- * profile with eighteen channel controls needs the room, and the wide toggle
- * gives that column (and its grids a third column) more of it.
- *
- * The body grid pins its single row to the panel's free space
- * (`grid-rows-[minmax(0,1fr)]`) — an `auto` row sizes to its tallest item's
- * *content*, so a tall utility grid silently grew the row past the panel's
- * bottom edge and the viewport (which never scrolls) clipped it. With the row
- * pinned, each column is genuinely height-constrained and handles its own
- * overflow: the console scrolls because a scrollback is a scrolling thing, and
- * the Sketch tile scrolls only as a last resort on a window too short for its
- * grid — the wide toggle is the intended answer there.
- *
- * **The panel widens on request.** Widening is a deliberate toggle rather than
- * something that happens on its own: the panel covers the constellation it is
- * docked over, so how much of the scene to trade for control real estate is
- * the operator's call, not a heuristic on a sketch's control count.
+ * **The body grid's row is pinned** (`grid-rows-[minmax(0,1fr)]`): an `auto` row grows past the
+ * panel's bottom edge, which never scrolls.
  */
 
 /**
@@ -212,20 +178,11 @@ export function NodeDetail({
   }
 
   /*
-   * **A console opened at a new baud must not show the old one's output.**
+   * **A console opened at a new baud must not show the old one's output**, or a mismatched baud
+   * reads as working.
    *
-   * The sidecar clears its decode buffer on every open (`handler.py`), but the
-   * client-side scrollback accumulated across opens, so reopening at a
-   * different rate left the previous session's legible lines sitting above the
-   * new garbage. That inverts the one diagnosis this console exists to make: a
-   * mismatched baud reads as *working* for as long as the stale lines are the
-   * ones on screen, and mute-reads-as-dead is already the failure mode
-   * of a wrong baud rate.
-   *
-   * Only the explicit user-initiated open clears. A passthrough that resumes on
-   * its own — after a flash, or after a bench upload — must keep what is
-   * already there, since the uploader's mirror (`handler.echo`) is written into
-   * this same scrollback and is the record of the upload the operator just ran.
+   * Only the user's own open clears. A passthrough that resumes after a flash keeps the upload's
+   * record.
    */
   const openPort = () => {
     store.clearLines(box);
@@ -234,21 +191,8 @@ export function NodeDetail({
   const closePort = () => void run(() => client.call(CMD.PORT_PASSTHROUGH_CLOSE, { box }));
 
   /*
-   * **A console left open must not outlive the panel that opened it.**
-   *
-   * Passthrough is opened from this panel and, until now, only ever closed
-   * from it — so navigating away with a console open left the port in
-   * `PASSTHROUGH` indefinitely. That is invisible from anywhere else and wrong
-   * twice over: the box's star keeps wearing the "open box" instrument ring on
-   * the Dashboard, and the port stays claimed by a panel nobody can see.
-   *
-   * The same shape as `useHandshakeTest`'s cleanup, which already closes
-   * in-flight ports on unmount for exactly this reason. Best-effort: a failed
-   * close on the way out is no worse than the leak it replaces, and there is
-   * no longer a panel to report it to.
-   *
-   * Reads the live state through a ref so the effect runs on unmount only —
-   * depending on `port.state` would close the port every time it changed.
+   * **A console left open must not outlive the panel that opened it**, or the port stays claimed by
+   * a panel nobody can see. Reads the live state through a ref so the effect runs on unmount only.
    */
   const openStateRef = useRef(port.state);
   openStateRef.current = port.state;
@@ -262,20 +206,10 @@ export function NodeDetail({
   const ackError = () => void run(() => client.call(CMD.PORT_ERROR_ACK, { box }));
 
   /*
-   * **Send START** — a behaviour sketch boots, prints `READY`, and blocks until
-   * it is told to start. In a session the runner does that; here nothing did,
-   * so a flashed task sat inert and the only way forward was to know the
-   * `START` grammar and type it.
+   * **Send START**: a behaviour sketch waits for it, and only a session's runner sends it.
    *
-   * The values are the ones a session would send — the profile's defaults under
-   * this rig's `taskDefaults`, merged by the same `defaultConfig` — so it
-   * waits for this sketch's profile, without which the rig's are dropped. The
-   * line is built by the sidecar, which owns the wire keys and the firmware's
-   * length cap. Sending it twice is harmless: a sketch already running reads
-   * `START` as an unknown command.
-   *
-   * The last run's trials are forgotten by the session store when the sidecar
-   * arms this one, not here: a refused START leaves them on screen.
+   * The values are the ones a session would send (`defaultConfig`), so it waits for this sketch's
+   * profile. The sidecar builds the line. Sending it twice is harmless.
    */
   const startWith = effectiveSketch
     ? startConfig(
@@ -299,19 +233,9 @@ export function NodeDetail({
   };
 
   /*
-   * **End** — Mission Control's Stop, from the console.
-   *
-   * What it sends is the `STOP` line. What ends the task is the board: the
-   * firmware polls for `STOP` once per trial boundary — never mid-trial, so a
-   * stop cannot truncate one — then shuts its hardware down and emits
-   * `BF_END_SESSION` itself. The host cannot send that strobe; a strobe is
-   * something only firmware emits, and the panel shows `running` until the
-   * sidecar has actually seen it come back. So on a bench with nobody poking,
-   * End takes effect when the current trial times out, not on the click.
-   *
-   * Sent through `port.send` like anything typed into the console — it IS
-   * something the operator could type, and it shows up in the scrollback as
-   * such.
+   * **End** sends the `STOP` line. The board ends the task: it polls once per trial boundary, never
+   * mid-trial, and emits `BF_END_SESSION` itself. So with nobody poking, End takes effect when the
+   * current trial times out.
    */
   const sendStop = () =>
     void run(() => client.call(CMD.PORT_SEND, { box, text: "STOP", lineEnding: "lf" }));

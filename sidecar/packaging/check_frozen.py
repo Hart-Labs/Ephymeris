@@ -1,20 +1,10 @@
 """Start the packaged sidecar and have it do a piece of real work.
 
-    python packaging/check_frozen.py <executable> [its arguments...]
+python packaging/check_frozen.py <executable> [its arguments...]
 
-The sidecar is launched as the shell launches it: stdin held open, so its
-parent watch is parked on a read, and stdout read for the handshake line. Over
-its WebSocket it is asked to recover a crashed run, a `.tsv` written here by
-the real writer. The `.mat` it rebuilds is read back here and compared with
-the strobes that went in, since recovery reports a run recovered whether or
-not its `.mat` was written. Closing stdin must then end it cleanly.
-
-That is what only a frozen build gets wrong and nothing else notices: an import the freeze left
-out, the scipy load that hangs the launch, a `.mat` quietly not written.
-
-`tests/test_check_frozen.py` runs the same check against this interpreter's
-own sidecar, so a change to the wire that breaks the check is caught by the
-suite, not by the next release.
+It is launched as the shell launches it, asked to recover a crashed run, and its `.mat` is read back
+and compared, because recovery reports success whether or not the `.mat` was written. Closing stdin
+must end it cleanly. `tests/test_check_frozen.py` runs the same check unfrozen.
 """
 
 from __future__ import annotations

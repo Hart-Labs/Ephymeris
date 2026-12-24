@@ -1023,24 +1023,11 @@ def test_values_are_rounded_on_the_wire() -> None:
 
 
 def test_the_payload_shape_is_spelled_out() -> None:
-    """A cached row is served VERBATIM, so the payload's shape is part of what
-    the cache must answer to, whether or not the arithmetic moved.
+    """A cached row is served VERBATIM, so its shape is part of what the cache version must cover,
+    whether or not the arithmetic moved.
 
-    This is the check that would have caught the `answerSide` regression. Adding
-    two fields to every metric summary changed nothing about the numbers, so
-    the old `CODEC_VERSION` was left alone — and every run already in a warm
-    cache went on answering with a payload that had no `answerSide` in it at
-    all. The strategy plane read that as "no condition says which well it
-    rewards" and refused to draw, on an archive whose profiles say exactly
-    that. Nothing threw; the cache was simply older than the question.
-
-    The cache version now moves by itself when the shape does (the score
-    canary hashes the whole payload, keys included —
-    `test_analytics_scoring.py`'s pin), so this list is the readable spec: a
-    change to it is a change every machine's cache re-reads for. Spelled out as
-    a literal rather than derived from today's dataclasses, for
-    `test_migrations.py`'s reason — a shape derived from the code under test
-    agrees with it by construction and proves nothing.
+    A literal, not derived from today's dataclasses, which would agree with the code by
+    construction. A change here is a change every machine's cache re-reads for.
     """
     payload = stream.summarize(document((HIT_1 + HIT_3) * 12), FULL_PROFILE).to_json()
 
@@ -1069,28 +1056,12 @@ def test_the_payload_shape_is_spelled_out() -> None:
 
 
 def test_an_unevidenced_condition_gets_a_stable_arbitrary_side() -> None:
-    """A known limit of the inferred path, pinned so it stays known.
+    """A known limit of the inferred path, pinned: a condition whose trials never settle has no
+    evidence for its side, so `infer.py` orients it arbitrarily, but the **same way on every pass**,
+    so a rescan never moves a run between profile groups.
 
-    `infer.py` votes on the codes `checkResponse()` only ever emits at the
-    correct well (`FLUID_x`, `WATER_UNPOKE_EARLY_x`) or only at the wrong one
-    (`WATER_POKE_ERROR_x`). A bare `WATER_POKE_x` is not evidence either way —
-    it says an answer happened, not whether it was right — so a condition whose
-    trials never settle is oriented by a deterministic fallback instead.
-
-    Two things follow, and the second is why this is tolerable:
-
-    * That orientation is **arbitrary**, so such a condition can land on either
-      axis of the strategy plane.
-    * It is arbitrary the **same way on every pass**, so a rescan never moves a
-      run between profile groups — which is the failure that would actually
-      hurt, since a group is a comparability set.
-
-    In real data the case is close to unreachable: every settled trial emits one
-    of the evidence codes, so a condition with trials has evidence. Fixing it
-    properly would mean recording "inferred without evidence" on the metric,
-    which changes `LiveMetric`, the wire, and therefore `profile_hash` —
-    splitting every historical run from its future ones to correct an edge that
-    real streams do not reach.
+    Recording "inferred without evidence" would change `profile_hash` and split every historical run
+    from its future ones.
     """
     from ephymeris_sidecar.analytics.stream.legacy import infer
 

@@ -1,19 +1,10 @@
 /**
- * The house chart primitive — a 0–1 × 0–1 domain in unit space.
+ * The house chart primitive: a 0–1 × 0–1 domain, stretched to its container by
+ * `preserveAspectRatio="none"`.
  *
- * Generalises the idiom the metric sparklines established: `viewBox="0 0 100 H"`
- * with `preserveAspectRatio="none"` so the chart stretches to its container
- * without measuring it, `vectorEffect="non-scaling-stroke"` so that stretch
- * never distorts line weight, and y flipped manually as `(1 - v) * H`.
- *
- * **No text goes inside this SVG.** `preserveAspectRatio="none"` scales
- * non-uniformly, which is fine for strokes and ruinous for glyphs — labels
- * belong in the HTML beside it, which is what `ChartFrame` is for.
- *
- * Layers that subscribe to shared state — the per-animal highlight above all —
- * render as `children` inside the SVG rather than as `series` props, so a
- * hover re-renders one small layer and never the chart that contains it.
- * `unitX`/`unitY`/`ribbon` are exported for exactly those layers.
+ * **No text goes inside this SVG**: it would stretch. Labels go in the HTML beside it
+ * (`ChartFrame`). Layers that subscribe to shared state render as `children`, so a hover re-renders
+ * one small layer.
  */
 
 import type { ReactNode } from "react";

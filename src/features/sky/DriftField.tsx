@@ -9,24 +9,11 @@ import { MAX_FRAME_SECONDS } from "./CameraRig";
 import { makePointsMaterial, stellarTint } from "./farMaterials";
 
 /**
- * A layer of stars we are drifting past.
+ * A layer of stars we are drifting past. The vertex shader wraps each one back into the box, so a
+ * fixed buffer streams forever.
  *
- * The stars fill a box centred on the origin and slide through it along
- * `DRIFT_DIR`; the vertex shader wraps each one back into the box, so a fixed
- * buffer streams forever and the only per-frame cost is one offset uniform.
- * Three fades keep the stream honest:
- *
- * - **The data bubble.** A star fades out before it comes within
- *   `DRIFT_CLEARANCE` of the origin, so none ever passes between the camera
- *   and a box star or a world.
- * - **The camera.** Fades out near the eye, and the point size is capped, so
- *   a camera orbiting at full distance never has a star in its face.
- * - **The wrap.** Fades out approaching the box's faces, so a star that wraps
- *   leaves invisibly and arrives invisibly on the other side.
- *
- * Every layer moves at the same speed; nearer layers cross the frame faster
- * only because they are nearer. That difference is the parallax that reads as
- * travel. Held, not hidden, when `still`.
+ * Three fades: before `DRIFT_CLEARANCE` of the origin, so none passes in front of the data; near
+ * the camera; and at the box's faces, so the wrap is invisible.
  */
 export function DriftField({
   seed,

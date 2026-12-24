@@ -20,20 +20,8 @@ import { useSidecar } from "@/lib/ws/context";
 const FETCHING = "Fetching the channel set";
 
 /**
- * Rig wiring — the channel→pin map, on its own page.
- *
- * A subpage of Rig rather than a group on it: the editor is a workbench —
- * board map, inspector rail, problems, break preview — and as one section of a
- * scrolling form it fought four neighbours for width and attention. Behind the
- * landing's Wiring door it gets the room, and the landing reads as the HUD of
- * tiles it is. The route nests under `/config` because the subject is the
- * rig's (`App.tsx`).
- *
- * THE PAGE OWNS THE SESSION AND THE SELECTION, the editor and the table rent
- * them: both surfaces must read one document and agree about the selected
- * channel, or clicking a table row and clicking its pin would become two
- * different gestures. The editor's own rules: the map selects and moves, the
- * rail edits, and the save previews what it would break and asks (`RigWiringEditor`).
+ * Rig wiring, the channel→pin map. THE PAGE OWNS THE SESSION AND THE SELECTION, so the editor and
+ * the table read one document and agree about the selected channel.
  */
 export function RigWiring() {
   const navigate = useNavigate();

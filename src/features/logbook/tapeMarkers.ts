@@ -1,17 +1,9 @@
 /**
- * Where a log note falls on one run's trial tape. Pure.
+ * Where a log note falls on one run's trial tape: **before the first trial that opened at or after
+ * it**. Pure.
  *
- * The tape's axis is trial order, not time, so a note is placed **before the
- * first trial that opened at or after it**. Two clocks meet here and neither is
- * exact: the run's `startedAt` is stamped to the second before the board
- * handshake, and a trial's `atMs` counts from the file's first timestamp. The
- * placement is therefore good to a few seconds — a trial or two on a fast task
- * — and is drawn and labelled as approximate.
- *
- * A note only marks a run it could be about: a session note marks every run,
- * an animal or box note only that animal's or box's. And only while the run
- * was going — a box note from the afternoon round says nothing about the
- * morning animal that sat in the same box.
+ * Good to a few seconds, and labelled approximate, because `startedAt` is stamped before the board
+ * handshake. A note marks only a run it could be about, and only while that run was going.
  */
 
 import type { TrialRecord } from "@/features/analytics/types";

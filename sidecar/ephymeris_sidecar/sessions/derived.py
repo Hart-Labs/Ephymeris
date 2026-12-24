@@ -1,30 +1,13 @@
-"""A run's derived trial table, written into its `.json` and `.mat`.
+"""A run's derived trial table, written into its `.json` and `.mat` as one block: `trials` in a
+version-2 document, `derived` in a version-1 one. Stamped with the board's `INTERP` and
+`trial_table.REPLAY_VERSION`; a grammar-1 or profile-less run gets none.
 
-Finalization and recovery derive it once and `run_document.with_trial_table`
-writes what it gives into the document as one block: `trials`, its rows under
-`rows`, in a version-2 document; `derived`, its rows under `trials`, in a
-version-1 one. The block is shown here as it is derived: a stream-grammar-2
-run's per-trial table, read off its headers and outcome codes
-(`analytics/stream/grammar2.py`'s `rows_of`):
+**The app never reads it**: Analytics decodes afresh. Re-derive (`rederive_cohort`) rewrites it
+after the decoder changes.
 
-    "derived": {"status": "ok", "detail": null, "interp": 1, "replay_version": 3,
-                "grammar": 2, "phases": [],
-                "trials": [{"index": 0, "type_slot": 1, "side": "right", ...}, ...]}
-
-stamped with the `INTERP` the board announced and `trial_table.REPLAY_VERSION`.
-A grammar-1 or profile-less run gets none, and neither does a run another
-firmware interpreter recorded. **The app never reads it**:
-`analytics/reader.py` drops it, and Analytics decodes afresh. Re-derive
-(`rederive_cohort`) rewrites it, and nothing else, after the decoder changes.
-
-A trial row is written by walking the row dataclass's fields (a grammar-2
-run's `TrialRow`; `ReplayTrial` for a block with no `grammar`, as an older
-build wrote), so a column added there is written here with no change. Its `.mat` class comes from each field's type hint (`_kind`): a
-number is a `double` (null is `NaN`, never `[]`, so `[trials.latency_ms]` stays
-one value per trial), a bool a `logical`, a string `char` (null is `''`), a
-tuple of numbers a row vector, and a tuple of dataclasses an N×1 struct array.
-
-numpy is imported on use only.
+Rows are written by walking the row dataclass's fields, so a new column needs no change here. MATLAB
+classes come from the type hints (`_kind`): a null number is `NaN`, never `[]`, so
+`[trials.latency_ms]` stays one value per trial.
 """
 
 from __future__ import annotations
@@ -290,23 +273,14 @@ def _mat(kind: _Kind, value: Any) -> Any:
 
 
 def rederive_file(json_path: Path) -> dict[str, Any] | None:
-    """Re-derive one run's block, as a `RederivedRun`
-    entry plus `written`, the files it wrote; or None for a file that is not
-    derived (or does not parse). The `.tsv` is never opened.
+    """Re-derive one run's block, as a `RederivedRun` entry plus `written`; None for a file that is
+    not derived. The `.tsv` is never opened.
 
-    - A document from a newer build (`run_document.unreadable_reason`) is
-      `skipped` whole.
-    - A block this build may not replace is `skipped`: one a newer build
-      derived.
-    - A block that differs from what this build derives is written into the
-      `.json`, every other key as read. A `.json` that fails changes nothing.
-    - Then the `.mat`, from the same document, whenever the `.json` changed or
-      the `.mat`'s own derived block is not what this build would write (judged
-      by content; one a newer build wrote is `skipped`). One that fails never
-      holds the `.json` back: it is reported as `matError`, and the next
-      Re-derive finds it stale and writes it. One no build can write (an
-      animal name outside the BMP) is `skipped` once the `.json` is current.
-    - Otherwise the run is `current` and nothing is written.
+    - `skipped`: a document or block from a newer build.
+    - A block that differs is written into the `.json`, every other key as read.
+    - Then the `.mat`, whenever the `.json` changed or its own block is stale. One that fails is
+      reported as `matError` and retried by the next Re-derive; one no build can write is `skipped`.
+    - Otherwise `current`, and nothing is written.
     """
     # Here, not at the top: both import this module.
     from . import matwriter, writer

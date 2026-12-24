@@ -72,28 +72,16 @@ class MatchedEvent:
 class EdgeMatcher:
     """Pair a box's serial strobes with the sync edges its pin produced.
 
-    Each edge is one STROBING TIME: one strobe, from the trial runner, which
-    pulses once per strobe; or one tick, from a board that announced itself
-    tick-pulsed (`tick_pulsed`), which pulses once per tick that strobes, so
-    every strobe of a tick (all sharing its millisecond) takes that tick's
-    edge. So the Nth edge is the Nth strobing time -- in principle. Matching
-    by count alone is exactly as fragile as that sentence: ONE extra edge (the
-    line twitching as the Mega resets, a glitch on a long cable) and every
-    later event is attributed to its neighbour, which draws a PSTH that looks
-    like data. So order proposes and TIME disposes: an edge is accepted for a
-    strobing time only if it lands where that time's own timestamp says it
-    should, measured from the last accepted pair. An early edge is spurious
-    and dropped; a late one means this time's pulse went missing, and its
-    strobes are released unmatched.
+    Each edge is one strobing time: one strobe, or, from a tick-pulsed board (`tick_pulsed`), every
+    strobe that shares a tick.
 
-    The tolerance is relative because the Mega's clock is a ceramic resonator,
-    good to about half a percent: over a ten-second gap the two clocks
-    legitimately disagree by tens of milliseconds. Measuring from the LAST pair
-    rather than the first keeps that error from accumulating.
+    Matching by count alone would let ONE extra edge shift every later event onto its neighbour,
+    which still looks like data. So an edge is accepted only where the strobe's own timestamp says
+    it should land, measured from the last accepted pair. An early edge is dropped; a late one
+    releases its strobes unmatched.
 
-    The first pair has nothing to be measured from, so it is chosen as the
-    earliest alignment under which two consecutive gaps agree -- which is what
-    lets a leading spurious edge be discarded instead of anchoring everything.
+    The tolerance is relative because the Mega's clock is good to about half a percent. The first
+    pair is the earliest alignment under which two consecutive gaps agree.
     """
 
     ABS_TOLERANCE_MS = 4.0

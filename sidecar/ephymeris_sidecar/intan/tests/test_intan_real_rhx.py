@@ -1,17 +1,10 @@
-"""The questions only a REAL Intan RHX can answer.
+"""The questions only a REAL Intan RHX can answer. Needs RHX's command server on 127.0.0.1:5000 with
+no other client, so close Ephymeris first:
 
-Opt-in, and doubly so: it needs `EPHYMERIS_REAL_RHX=1` AND RHX's command server
-free on 127.0.0.1:5000. RHX accepts ONE command client, so Ephymeris itself
-must be closed (or disconnected on the Recording tab) while this runs:
+EPHYMERIS_REAL_RHX=1 pytest intan/tests/test_intan_real_rhx.py -v -s
 
-    set EPHYMERIS_REAL_RHX=1
-    pytest intan/tests/test_intan_real_rhx.py -v -s
-
-It is polite: RHX must be stopped (it refuses to run otherwise rather than
-interrupt a recording), it starts acquisition only in `run` mode -- never
-`record`, so nothing is written to disk -- and every value it changes is put
-back. Each test PRINTS its finding; the ones whose bad answer the integration
-already handles pass either way, and say which way it went.
+RHX must be stopped. It only acquires in `run` mode, never `record`, and every value changed is put
+back. Each test PRINTS its finding.
 """
 
 from __future__ import annotations

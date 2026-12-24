@@ -11,25 +11,11 @@ import { springSnappy } from "@/lib/motion";
 import { binFor, daysBetween } from "./view";
 
 /**
- * The session browser, and a visualization in its own right.
+ * The session browser, a sparkline of progress you also click. Marks are placed by **real calendar
+ * date**, so a break in training shows as a gap.
  *
- * Marks are placed by **real calendar date**, not evenly by index, so a
- * five-day break in training renders as five days of empty axis — which is
- * frequently the thing that explains the dip after it. Each mark carries the
- * cohort's mean P for that session, making the rail a sparkline of progress
- * that you also click.
- *
- * **Laid out in pixels, not a stretched viewBox.** The rail scrolls, so its
- * width is data-dependent; a `viewBox` scaled to that width with
- * `preserveAspectRatio="none"` turned every mark into an ellipse that grew
- * wider the longer the archive got. Pixel space also lets the marks be real
- * buttons — focusable, with hit targets larger than the dot they draw.
- *
- * Two things a date axis cannot express on its own, handled here:
- * same-day sessions (a supported workflow — reruns share a date and so share a
- * position) fan out horizontally around their date, and a day is never
- * narrower than the widest such fan, so one date's cluster can't drift into
- * the next and make a real gap look smaller than it is.
+ * **Laid out in pixels, not a stretched viewBox**, which would turn the marks into ellipses.
+ * Same-day sessions fan out around their date, and a day is never narrower than its fan.
  */
 
 /** Dot diameter; the button around it is deliberately larger. */

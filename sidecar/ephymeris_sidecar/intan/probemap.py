@@ -1,21 +1,9 @@
-"""Intan's probe-map XML -> the JSON the probe map draws.
+"""Intan's probe-map XML (`ProbeMap_XMLDocumentation.pdf`) -> the JSON the probe map draws. RHX has
+no command to load one.
 
-RHX can load one of these itself, but not over TCP -- there is no command for
-it -- so Ephymeris reads the same file the operator would have loaded there and
-draws it. The format is `ProbeMap_XMLDocumentation.pdf`: a `ProbeMapSettings`
-element holding `Page`s; a page holds `Line`s, `Text`s and `Port`s; a port
-holds `ElectrodeSite`s. Five attributes INHERIT -- settings -> page -> port ->
-site -- and resolving that here means the window draws what it is given and
-never re-implements the cascade.
+Five attributes INHERIT, settings -> page -> port -> site, and are resolved here.
 
-Coordinates pass through untouched, in the file's own units (micrometres, in
-the lab's maps). Intan's y axis points UP; flipping it is the renderer's job,
-because a parser that flipped would make the numbers in this JSON disagree
-with the numbers in the file someone is debugging.
-
-`xml.etree` on a file the operator picked from their own disk. It does not
-fetch external entities, and the billion-laughs shape is refused by size long
-before it matters.
+Coordinates pass through in the file's own units. Intan's y axis points UP; the renderer flips it.
 """
 
 from __future__ import annotations

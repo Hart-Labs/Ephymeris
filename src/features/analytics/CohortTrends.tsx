@@ -10,22 +10,11 @@ import type { AnalyticsSummary } from "./types";
 import { sessionOutcomePoints, taskLabels } from "./view";
 
 /**
- * The cohort compared with itself over time — one
- * layout for the dashboard's all-sessions scope and its PNG sheet, so the two
- * cannot drift apart.
+ * The cohort compared with itself over time: one layout for the dashboard and its PNG sheet.
  *
- * The first row answers "how is each animal doing": the roster, the strategy
- * plane, then the accuracy trend with the task strip over it. The strategy
- * plane is square and sits left of the trend at a fixed width, so the trend
- * keeps the rest of the row — slimmer below `2xl`, so a 1280px window still
- * leaves the trend half the row rather than a sliver. **The strip and the trend stay one column**: they
- * share x slots (`sessionOutcomePoints`), so a session must sit directly above
- * itself, and nothing may come between them. Effort and the outcome mix follow
- * as the second row — what the accuracy cost, and what happened instead.
- *
- * `sheet` swaps every responsive grid for a fixed one: Tailwind's breakpoints
- * measure the window, and a report sheet's authored width has nothing to do
- * with the window's.
+ * **The task strip and the accuracy trend stay one column**: they share x slots, so a session must
+ * sit directly above itself. `sheet` swaps responsive grids for fixed ones, because breakpoints
+ * measure the window.
  */
 export function CohortTrends({
   summary,

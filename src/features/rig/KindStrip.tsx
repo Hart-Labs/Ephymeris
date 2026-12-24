@@ -3,19 +3,8 @@ import { useMemo } from "react";
 import { KINDS, KIND_COLOR, kindColor, type RigDocument } from "./types";
 
 /**
- * What the wiring is made of, as a strip: one segment per channel kind, each
- * as wide as its share of the channels, in the colour that kind wears on the
- * board map, in the pin table, and in every task's trial-table dropdowns.
- *
- * The Task landing's condition strip, on the Rig tab's own noun. Both exist
- * for the same reason — a landing tile has to say what the room behind it
- * holds before anyone opens it, and a count in prose ("14 channels") says how
- * many without saying what. A rig with twelve odor lines and a rig with two
- * odor lines and ten cues have the same count and are different benches.
- *
- * The legend is the same colours as words, for anyone who has not yet learned
- * them — and in `KINDS` order, which is the rail's, so the legend and the
- * editor list the kinds the same way round.
+ * What the wiring is made of: one segment per channel kind, as wide as its share, in the colour
+ * that kind wears on the board map. The legend is in `KINDS` order.
  */
 export function KindStrip({ doc, className = "" }: { doc: RigDocument; className?: string }) {
   const counts = useMemo(() => {

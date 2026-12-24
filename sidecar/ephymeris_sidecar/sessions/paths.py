@@ -1,23 +1,10 @@
-"""Session directory and file naming.
+"""Session directory and file naming. Pure.
 
-Pure string/path construction, no I/O, so the naming scheme is testable on its
-own. The scheme itself does the collision-avoidance work: the per-animal
-filename's `HHMMSS` suffix means same-day reruns never collide — though
-the writer no longer *relies* on that, opening its `.tsv` exclusively so an
-unreachable collision fails loudly instead of overwriting.
+**Dates are ISO `YYYY-MM-DD`**, hyphenated on purpose: the older `MM_DD_YY` split into the same
+number of `_` tokens as `YYYY_MM_DD` would, so an analysis script parsing by position would silently
+misread it. One hyphenated token makes it break loudly.
 
-**Dates are ISO `YYYY-MM-DD`.** This replaced the lab's original `MM_DD_YY`,
-which sorted wrongly across a year boundary (`12_31_26` before `01_01_27`).
-Hyphenated rather than underscored on purpose: `MM_DD_YY` and `YYYY_MM_DD`
-split into the same number of `_`-separated tokens, so an analysis script
-parsing positionally would have kept working and silently read the date wrong.
-One hyphenated token changes the token count, so such a script breaks loudly.
-
-Folders and files already written under the old format are left exactly where
-they are — nothing in this project renames a user's data. `parse_name_date`
-below therefore reads **both** spellings, so anything that later walks the
-archive (Analytics, the crash-recovery backfill) sees the whole history rather
-than only what was written after this change.
+Nothing renames files already written, so `parse_name_date` reads **both** spellings.
 """
 
 from __future__ import annotations

@@ -188,19 +188,10 @@ export function programOf(run: RunSummary): string {
 }
 
 /**
- * How one profile's conditions fold onto the strategy plane's two axes.
+ * How one profile's conditions fold onto the strategy plane's two axes: **sides, not conditions**,
+ * so an animal answering the same way whatever the stimulus sits on `x + y = 1`.
  *
- * **Sides, not conditions.** The plane's whole meaning is that an animal
- * answering the same way regardless of stimulus sits on `x + y = 1`, so its
- * axes have to be opposing answers. With two conditions that was automatic —
- * one per well — and the panels simply took `liveMetrics[0]` and `[1]`. A
- * four-odor task has four metrics and no pair to take, so both panels went
- * blank on exactly the task that most needs reading. Folding by side
- * generalizes without changing what a position means.
- *
- * x takes the side of the FIRST declared metric, matching
- * `stream.strategy_axes` so the session walk and the cross-session trail agree
- * — and so a two-condition task keeps precisely the orientation it always had.
+ * x takes the side of the FIRST declared metric, matching `stream.strategy_axes`.
  */
 export interface StrategyAxis {
   side: string;
@@ -671,26 +662,11 @@ export interface SessionOutcomePoint {
 }
 
 /**
- * One point per session with at least one run that carries an outcome tally —
- * **every** such session, whatever tasks it ran. The outcome tally is defined
- * by the shared strobe vocabulary, not by any
- * task's metrics, so "fluid delivered / administered" is the same measurement
- * on a shaping day and a discrimination day. What differs is difficulty — which
- * is why each point carries its task mix and the panels draw the task changes,
- * instead of hiding every session that wasn't on one task.
+ * One point per session with at least one run that carries an outcome tally, whatever tasks it ran.
+ * Every across-session outcome panel builds from this list, so their x slots are identical.
  *
- * Every across-session outcome panel — rewarded accuracy, response accuracy,
- * effort, outcome mix — builds from this one list, so their x slots are
- * identical and a session sits above itself in all of them. The rewarded and
- * response panels depend on that especially: the gap between their curves only
- * means anything if a session is at the same x in both.
- *
- * A session whose runs all report `outcomes: null` contributes nothing: no
- * task in it has a reward vocabulary, which is not a session that earned
- * nothing. But a session whose
- * administered count is zero *stays* — "ran and aborted everything" is data,
- * and the panels that can't plot it show a gap rather than pretending the
- * session never happened.
+ * A session whose runs all report `outcomes: null` contributes nothing. One whose administered
+ * count is zero *stays*: "ran and aborted everything" is data.
  */
 export function sessionOutcomePoints(summary: AnalyticsSummary): SessionOutcomePoint[] {
   const bySession = new Map<string, RunSummary[]>();
@@ -845,19 +821,11 @@ export function chronological(
 }
 
 /**
- * The `SessionListItem` a Dashboard row's on-disk session folder refers to, or
- * `null` when this machine hasn't indexed it.
+ * The `SessionListItem` a Dashboard row's on-disk session folder refers to, or `null` when this
+ * machine hasn't indexed it.
  *
- * The Dashboard's recent-session rows come from `analytics.recentSessions`,
- * which walks directory *names* and never opens a file — so a row carries a
- * folder path and no session id. This is where the two meet.
- *
- * Matched on the normalized path first, then on the identity the folder name
- * encodes. Both are needed. The sidecar compares these same two paths through
- * `Path.resolve()` (`analytics/service.py`'s `_normalize`) precisely because
- * the database's stored path and the walked one are not guaranteed to be the
- * same string, and a browser has no `resolve()` to reach for; the identity
- * fallback covers what separator-and-case folding can't.
+ * Matched on the normalized path, then on the identity the folder name encodes, because the stored
+ * and the walked path are not always the same string.
  */
 export function findSessionByFolder(
   sessions: SessionListItem[],

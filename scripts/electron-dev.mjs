@@ -1,19 +1,11 @@
 #!/usr/bin/env node
 /**
- * `npm run electron:dev` (and `npm start`): the full app in development.
+ * `npm start`: the full app in development. Closing the app stops Vite; Ctrl+C stops both.
  *
- *   1. stop unless `node_modules` matches `package-lock.json` (`check-install.mjs`)
- *   2. regenerate the wire mirrors (what `predev` does for `npm run dev`)
- *   3. compile `electron/` to `dist-electron/`
- *   4. start Vite on 1420 and wait for it
- *   5. launch Electron at the repo root, pointed at Vite
+ * The main process is compiled once: after editing `electron/`, quit and run this again.
  *
- * Closing the app stops Vite; Ctrl+C stops both. The main process is compiled
- * once: after editing `electron/`, quit and run this again. Webview edits
- * reload through Vite as usual.
- *
- * Every tool runs through Node against its package's own entry point, never
- * `npx`: on Windows that is a `.cmd`, which `spawn` refuses without a shell.
+ * Every tool runs through Node, never `npx`, which on Windows is a `.cmd` that `spawn` refuses
+ * without a shell.
  */
 
 import { spawn, spawnSync } from "node:child_process";

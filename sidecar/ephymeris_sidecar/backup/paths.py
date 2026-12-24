@@ -1,22 +1,9 @@
-"""Mirror path resolution.
+"""Mirror path resolution: <backupDirectory>/<cohort folder basename>/<path relative to that
+folder>.
 
-A cohort's data folder can be relocated anywhere via `cohorts.setDataFolder`, so a mirror path **cannot** be derived by subtracting
-`Settings.dataDirectory` from a source path — the source may not live under it.
-Every mirrored file is anchored on the cohort folder that contains it instead:
-
-    <backupDirectory>/<cohort folder basename>/<path relative to that folder>
-
-In the normal case — cohort folders sitting directly under `dataDirectory` —
-that reproduces the familiar layout exactly, so the backup stays browsable by a
-human who has never read this file. That property is the point: a last-resort
-archive nobody can navigate is worth much less than one they can.
-
-Two cohorts can only collide here if *both* had their folders relocated by hand
-to different parents that share a basename. When that happens every member of
-the colliding set gets a short path-derived suffix, so the layout is stable
-regardless of which order the cohorts are enumerated in.
-
-Pure path arithmetic, no I/O, so the layout is testable on its own.
+Anchored on the cohort folder, because `cohorts.setDataFolder` can put it outside
+`Settings.dataDirectory`. Cohorts whose folders share a basename each get a short path-derived
+suffix, whatever order they are listed in. Pure path arithmetic.
 """
 
 from __future__ import annotations

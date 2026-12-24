@@ -1,39 +1,12 @@
-"""The hardware utility baseline.
+"""The hardware utility baseline: every idle, bound box is quietly returned to the box utility
+sketch (the bundled one that includes `UtilityChannels.h`), so the app can always talk to it. Only
+failure is announced.
 
-The baseline is one idea: **a box that isn't doing anything else is a box
-Ephymeris can talk to.** The sketch is not a choice: it is the box utility
-the app generates from this rig — the one bundled
-sketch that includes `UtilityChannels.h` — and the app quietly returns every
-idle, bound box to it — at startup, when a board appears, and whenever a run or
-session ends. Nothing about that is announced; it is the resting state, not an
-operation. What *is* announced is failure, because a box that can't be restored
-is a box whose firmware nobody knows.
-
-Two rules keep this from being hostile:
-
-* **A restore only ever takes an `IDLE` port.** Never a console the user has
-  open, never a flash, never a running session. Entering `FLASHING` may
-  force-release `PASSTHROUGH` — exactly what
-  must not happen here — so a restore's flash job takes `IDLE_ONLY`
-  (`ports/flashing.py`'s `TAKES`), and `PortHandler.release_for` refuses
-  anything else. `_decide` checks `IDLE` too, but only to report the box as
-  busy rather than queue a flash that would be refused.
-* **A confirmed session mapping holds the whole rig.** Between
-  `sessions.confirmMapping` and the session ending, boxes carry task sketches
-  and land in `IDLE` constantly; restoring then would erase the very sketch the
-  runner is about to start. `hold()`/`release()` bracket that window.
-* **A deliberate flash is pinned.** An operator who flashes a sketch from Debug
-  Mode has said what that box should carry, and the port falls `IDLE` the moment
-  the flash completes — which is exactly the trigger a restore listens for. With
-  no pin the task was overwritten by the baseline within seconds of being put
-  there, silently. The pin is respected by every *automatic* trigger and is
-  released only by something the operator did: asking for the baseline
-  (`utility.ensure`), running a session, replugging the board, or flashing the
-  utility sketch themselves.
-
-The payoff is `identify()`: with a known sketch on the board, the app can ask
-one box to point at itself. The commands come
-from the profile's `identify` pair, never from anything hardcoded here.
+- **A restore only ever takes an `IDLE` port** (`IDLE_ONLY`), never an open console.
+- **A confirmed session mapping holds the whole rig** (`hold()`/`release()`): a restore then would
+  erase the sketch the runner is about to start.
+- **A Debug Mode flash is pinned** against every automatic restore. Only the operator releases it:
+  `utility.ensure`, a session, a replug, or flashing the utility.
 """
 
 from __future__ import annotations

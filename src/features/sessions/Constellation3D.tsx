@@ -11,27 +11,11 @@ import { useRigSky } from "@/features/sky/useRigSky";
 import { assignShips } from "@/features/sky/ships";
 
 /**
- * The 3D constellation.
+ * The 3D constellation of a session: **the rig's own asterism**, through `useRigSky`. An animal
+ * stands on its box's star; one with **no** box gets no star; unoccupied stars are faint.
  *
- * **The scene is the rig's own asterism** — the very same one the Dashboard and
- * Debug Mode draw, resolved through the very same `useRigSky`. Whatever zodiac
- * Settings chose, and whichever star each box was slotted onto, is exactly what
- * gets drawn here; an install that never chose one gets
- * `legacyLayout`, which pins a position per box number. There is no second
- * placement mode and no second sky — see the caution in `stars.ts`.
- *
- * An animal stands on its box's star. Unoccupied stars of the asterism are still
- * drawn, faint, because a rig with two boxes would otherwise show two dots and
- * no constellation at all — and an animal with **no** box in the running round
- * gets no star, because it is not on the rig the sky is a picture of.
- *
- * Camera, controls and the whole animation grammar live in
- * `constellation3d/Scene` and are shared with Debug Mode. What this file owns
- * is what a star *says*: stars whose box is `IN_SESSION` are lit and clickable,
- * everyone else is present but dim and inert, and **a lit star's
- * temperature is that animal's pooled rolling accuracy** (`starSurface.ts`) —
- * red at chance through orange and yellow to blue-white as it works, so the
- * overview answers "who is doing well" without opening a panel.
+ * A star whose box is `IN_SESSION` is lit and clickable, and **its temperature is that animal's
+ * pooled rolling accuracy** (`starSurface.ts`).
  */
 
 export interface ConstellationAnimal {
@@ -130,21 +114,8 @@ export function Constellation3D({
       // strobes, a parked one holds its bearing (`Orbiters.tsx`, `ships.ts`).
       orbiters: point.box === null ? undefined : ships.get(point.box),
       /*
-       * **A star is a star whether or not it is recording.**
-       *
-       * An unlit box used to render as a flat matte dot, on the reasoning that a
-       * surface would imply it were running. In practice it read as a
-       * placeholder — the whole setup phase, before Start All, showed a sky of
-       * dots — and it was the last thing making this view look like a different
-       * sky from the Dashboard's: the same box was a dot here and a full star
-       * there, so navigating between them changed what the star *was*, which no
-       * amount of easing the camera can smooth over.
-       *
-       * So it takes Debug's treatment for a box that is bound but not on the
-       * bus: **burned down and frozen**. Stillness and dimness are the status,
-       * and neither is a colour — the temperature it earned still reads, which a
-       * dot could not show at all. The `dim` scale rides the existing colour
-       * lerp, so starting a box fades it up rather than popping it.
+       * **A star is a star whether or not it is recording.** An idle box is dimmed and frozen, as
+       * in Debug, so navigating between the two views never changes what the star *is*.
        */
       body: (
         <StellarSurface
@@ -177,20 +148,9 @@ export function Constellation3D({
       onFocus={onFocus}
       frameShift={frameShift}
       /*
-       * No camera key, because there is nothing to key. The camera is one
-       * permanent object (`Scene.tsx`), so a view does not remember a pose or
-       * restore one — it inherits whatever the last view left, and eases to the
-       * overview if it arrives with nothing focused.
-       *
-       * That used to be a `persistKey`, conditional on whether a constellation
-       * had been chosen: `"rig"` if so, `cohort:<id>` if not, because the
-       * fallback drew a per-animal sky the rig's pose pointed nowhere into.
-       * Unifying the skies removed the second case and the permanent camera
-       * removed the mechanism.
-       *
-       * Focus is still this view's own state. Selection is separate
-       * (`rigSelection`) and is the rig's alone, so a focused box never leaks in
-       * as a focused animal.
+       * No camera key: the camera is one permanent object (`Scene.tsx`) that stays where the last
+       * view left it. Focus is this view's own state, separate from `rigSelection`, so a focused
+       * box never leaks in as a focused animal.
        */
     />
   );

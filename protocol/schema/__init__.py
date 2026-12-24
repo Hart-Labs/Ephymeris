@@ -1,26 +1,12 @@
-"""The wire schema — the single source of truth for every command, event,
-error code and payload shape on the WebSocket between frontend and sidecar.
+"""The wire schema: every command, event, error code and payload shape between frontend and sidecar,
+one module per feature. An error any command can answer with is in `connection.py`.
 
-Everything else is generated from this package: the two code mirrors
-(`sidecar/ephymeris_sidecar/wire/protocol.py`, `src/lib/ws/protocol.ts`). Every
-`doc=` here becomes a doc comment in both, so a command's behaviour, refusals and
-reasons belong in its `doc=`.
+To change the wire, edit the feature's module, run `npm run gen:protocol` and commit the regenerated
+mirrors. Each `doc=` becomes a doc comment in both, and every command, event and error needs one.
 
-Each feature declares its own shapes, commands, events and error codes in its own
-module here; an error any command can answer with is in `connection.py`.
-
-To change the wire:
-    1. Edit the feature's module.
-    2. Run `npm run gen:protocol` (or `python protocol/generate.py`).
-    3. Commit the regenerated mirrors with your change —
-       `sidecar/tests/test_protocol_contract.py` fails if they are stale, or if
-       a command, event or error code has no `doc=`.
-
-Shape conventions, matching what the sidecar actually emits:
-  - `optional` (key may be absent) is distinct from `nullable` (key present,
-    value may be null). The validator enforces the difference.
-  - Timestamps are ISO-8601 strings; `ts` on the envelope is float seconds.
-  - `box` is always a box number 1–6, never a port address.
+`optional` (key may be absent) is distinct from `nullable` (value may be null). Timestamps are
+ISO-8601 strings, but `ts` on the envelope is float seconds. `box` is always a box number 1–6, never
+a port address.
 """
 
 from __future__ import annotations

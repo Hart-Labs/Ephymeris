@@ -1,42 +1,21 @@
-"""`IntanService` -- the long-lived recording subsystem `Application` owns.
+"""`IntanService`: the long-lived recording subsystem `Application` owns.
 
-Shaped like `UtilityBaseline` and `BackupManager`: built in `Application.start`,
-driven by commands, publishing a full status snapshot on every change. It owns
-three sockets to a local Intan RHX (`client.py`, `streams.py`), and from the
-two data sockets feeds the sync check and the live firing map (`analysis.py`).
+THE RULE: RHX may be slow, absent or dead and none of that may stall or fail a behavior session.
 
-THE RULE, which is the Backup mirror's: RHX may be slow, absent or dead and
-none of that may stall or fail a behavior session. Concretely --
+- Only `start_recording` is awaited on the session path. It refuses before any box is started,
+  because a session missing its recording cannot be re-run.
+- `stop_recording` swallows every RHX failure and is bounded (`STOP_TIMEOUT_S`). A stop that could
+  not reach RHX is OWED, and sent later only if RHX is still writing that run's file.
+- A started run is kept until it is stopped, through a lost link or a Stop pressed in RHX
+  (`run_open_for`).
+- Losing the data sockets costs the sync check and firing map, never the recording, and neither a
+  reconnect nor the sidecar exiting ends one.
 
-  * nothing on the session path awaits RHX except `start_recording`, which is
-    the one place a failure must be loud: a recording that cannot start refuses
-    before any box is started, because a behavior session silently missing its
-    electrophysiology cannot be re-run;
-  * `stop_recording` swallows every RHX failure, and is bounded
-    (`STOP_TIMEOUT_S`). By the time it runs the animals are done; the only
-    thing a raise could do is strand the session as `running`. A stop that
-    could not reach RHX is OWED, and sent once RHX answers again -- only if
-    RHX is still writing that run's file (`Filename.ActiveFileTimestamp`), so
-    a recording started by hand meanwhile is never stopped;
-  * a run, once started, is kept until it is stopped -- through a lost link or
-    a Stop pressed in RHX -- so the End that follows still waits for the
-    boxes, stops it and records it (`run_open_for`);
-  * the data sockets are a convenience. Losing them costs the sync check and
-    the firing map, never the recording, which RHX writes to disk on its own;
-  * closing the command socket does not stop RHX recording, so neither a
-    reconnect nor the sidecar exiting ever ends a recording.
+`on_strobe` hops from the session thread to the loop; everything else is loop-only, so there are no
+locks.
 
-STROBES ARRIVE FROM ANOTHER THREAD. `SessionRunner._on_strobe` runs on a port's
-session thread; `on_strobe` hops to the loop and everything else here is
-loop-only, so there are no locks.
-
-SYNTHETIC DATA HAS NO SYNC LINE. RHX's demo mode (`synthetic`, no controller
-attached) generates its own digital inputs, which no box's pin drives, so the
-edge matcher would report every real strobe missed and every generated edge
-stray -- a wiring diagnosis of wiring that does not exist. In synthetic mode
-the matcher is bypassed and `sync` is published empty. Real data never takes
-this path; there, an unmatched strobe is a fact about the wiring and is
-reported as one.
+RHX's demo mode (`synthetic`) makes its own digital inputs, so there the matcher is bypassed and
+`sync` is empty.
 """
 
 from __future__ import annotations

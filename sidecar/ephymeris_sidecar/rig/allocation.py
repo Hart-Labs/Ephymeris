@@ -1,27 +1,13 @@
-"""Edge codes: the strobe codes a channel-set save allocates.
+"""Edge codes: the strobe codes a channel-set save allocates. `plan` says which edges need one, and
+`issue` appends them to the vocabulary, inside the same write as the wiring.
 
-Every edge of every channel names the vocabulary code that announces it
-(`edges: {"on": "FLUID_2_ON", ...}`). A channel whose edge has no code yet gets
-one when the channel set is saved: `plan` says which, and `issue` appends them
-to the vocabulary. Both run inside the same rig definition write as the wiring
-(`RigDefinition.save_wiring`), and `hardware.preview` runs `plan` alone so the
-save preview can list what a save would issue.
+THE NAME IS CHOSEN ONCE, `<CHANNEL>_<EDGE>`, and stored in the channel's entry, so renaming a
+channel never renames its codes.
 
-THE NAME IS CHOSEN ONCE, then it is data. A code is named `<CHANNEL>_<EDGE>` on
-the day it is issued and stored inside the channel's entry, so renaming the
-channel carries its codes with it and renames none of them. Deriving the code
-from the name at each read is the mistake `generate._onset_macro` records.
-
-APPEND ONLY. A name the vocabulary ever gave to anything
-else -- live or retired -- is never reused; the plan suffixes `_2`, `_3`, ...
-instead. The one name a plan takes back is a live code this allocator issued
-(`CHANNEL_SET_ORIGIN`) under exactly the name it would issue, FOR THE SAME
-channel, edge, kind and role (`issued_for`), to an edge no channel in the
-document holds: a channel set reset to the shipped one, a channel deleted and
-added back as what it was, or a save that issued codes and then failed.
-Issuing those again under `_2` would only grow the vocabulary by codes that
-mean the same thing. A deleted reward line `lever` that returns as a cue is a
-different event, and gets fresh codes.
+APPEND ONLY. A name ever given to anything else, live or retired, is never reused; the plan suffixes
+`_2`, `_3`. The one name taken back is a live code this allocator issued for the SAME channel, edge,
+kind and role (`issued_for`) that no channel now holds. A reward line that returns as a cue is a
+different event and gets fresh codes.
 """
 
 from __future__ import annotations

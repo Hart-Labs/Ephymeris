@@ -13,22 +13,9 @@ import { taskGraph } from "@/features/tasks/topology";
 import { useLiveNode } from "@/features/tasks/useLiveNode";
 
 /**
- * The zoomed-in star view.
- *
- * Docked and translucent over the still-rendering scene rather than replacing
- * it — arrival means the camera is close to that star with an instrument panel
- * open, not a cut to a different screen.
- *
- * The panel is a wide HUD now, sized so **everything is on screen at once** on
- * the lab machines: a header band (who this is, its clock, its controls, its
- * rolling accuracy), the **trial flow** — the task's own state machine with a
- * token on the state this animal is in right now — and below it the live
- * charts beside a metrics-and-strobes column. The graph answers "what is it
- * doing"; the charts answer "how is it doing"; the sidecar's own rolling
- * metrics (`MetricStrip`) ride along so opening the panel loses nothing the
- * tile showed; and the strobe feed is always visible — it is how you check
- * that the box is still talking, which matters exactly when something looks
- * wrong.
+ * The zoomed-in star view, sized so **everything is on screen at once**: the header, the trial flow
+ * with a token on the current state, the live charts, the rolling metrics, and the strobe feed that
+ * shows the box is still talking.
  */
 
 /** Trials the star's temperature averages over — the same window the task's

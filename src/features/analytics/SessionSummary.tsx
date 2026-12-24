@@ -18,23 +18,10 @@ import { OUTCOME_ORDER, OUTCOME_STYLE, poolOutcomes } from "./view";
 import { springSnappy } from "@/lib/motion";
 
 /**
- * One session, per animal.
+ * One session, per animal: the headline, a comparison table, then one card each.
  *
- * The panel answers "what happened in this session" at a glance, which the
- * cohort-scale views deliberately cannot: they compare sessions, this one
- * opens a single one up.
- *
- * **Every animal that ran is here**, in name order — whatever sketch its box
- * carried (named on its tile and in the table) and whether or not its file
- * decoded (muted, with the reason). The across-session panels stay scoped to
- * one task profile because their metrics must be comparable; this one is a
- * roll call, and an animal missing from it reads as "didn't run", which is
- * the one thing the panel must never say wrongly.
- *
- * Reads top to bottom as: the headline, the comparison table (one row per
- * animal), then one card per animal — effort, each condition's counts with
- * how its trials resolved, the whole run's resolution — and clicking a card
- * opens the per-animal detail views.
+ * **Every animal that ran is here**, whatever its sketch and whether or not its file decoded: one
+ * missing would read as "didn't run".
  */
 export function SessionSummary({
   summary,

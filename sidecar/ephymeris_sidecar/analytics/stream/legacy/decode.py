@@ -1,24 +1,11 @@
-"""A legacy run as a trial table.
+"""A legacy run as a trial table (`table_of`). A row is, in stream order:
 
-`table_of(document, profile)` reads a legacy run's strobes, through the profile
-that names them, into `ReplayTrial` rows, as a grammar-2 run's are.
-Every legacy figure is then a function of those rows (`outcomes.py`,
-`engagement.py`, `table_metrics.py`, `curves.py`), and each comes out exactly as
-the strobe scorer reported it before the table existed
-(`tests/test_legacy_pin.py`).
+- **an odor-onset trial**: one per trigger code, ending at the next boundary code
+- **a presentation that never reached odor**: a trial-light window with no onset, which only the
+  engagement ladder counts
 
-A row is one of two things, in stream order:
-
-- **an odor-onset trial**: one per trigger code, ending at the next boundary
-  code;
-- **a presentation that never reached odor**: a trial-light window with no
-  onset in it, which only the engagement ladder counts.
-
-Each onset's verdict (hit, miss, excluded) comes from `MetricAccumulator`, the
-class Mission Control scores with, fed one strobe at a time: live ≡ offline
-still holds by construction. Its outcome comes from `strobes.classify_trials`.
-
-**Pure**, like the rest of `stream/`.
+Each verdict comes from `MetricAccumulator`, the class Mission Control scores with, so live and
+offline agree by construction. **Pure**.
 """
 
 from __future__ import annotations

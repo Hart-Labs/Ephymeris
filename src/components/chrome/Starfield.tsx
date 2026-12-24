@@ -5,21 +5,9 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useWindowFocus } from "@/lib/useWindowFocus";
 
 /**
- * Ambient drifting starfield.
- *
- * Deliberately constrained: a very slow loop at very low opacity, sitting
- * behind content. Two rules from the spec are load-bearing rather than polish —
- * it respects `prefers-reduced-motion`, and it **pauses when the window loses
- * focus**, because this app is watched during live data collection and ambient
- * effects must never compete for attention.
- *
- * It drifts the way the 3D sky's stars do from the default view — left and a
- * little up (`skyDrift.ts`) — because the sidebar shows this beside the canvas,
- * and two skies flowing different ways would read as two places.
- *
- * Plain CSS rather than Framer Motion: the spring physics of the theme govern
- * UI transitions, whereas this is a continuous linear drift, and a CSS
- * animation costs nothing per frame in JS.
+ * Ambient drifting starfield, in CSS. It respects `prefers-reduced-motion` and **pauses when the
+ * window loses focus**, because this app is watched during data collection. It drifts the way the
+ * 3D sky does (`skyDrift.ts`).
  */
 
 interface Star {

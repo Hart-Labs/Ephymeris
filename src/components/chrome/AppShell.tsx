@@ -65,24 +65,13 @@ export function AppShell() {
                 horizontal travel would flash a bottom scrollbar on every
                 guided-flow step. It clips to the *padding* box, so a sky layer
                 reaching left under the sidebar survives it. */}
-            {/* The scrollbar's track is reserved whether or not it is showing.
-                Without that, a page briefly taller than the frame — which every
-                route transition is, since the outgoing and incoming pages
-                overlap — pops a scrollbar into existence and takes it away
-                again, and every element in the content area shifts sideways and
-                back with it. **Including the stars**: the sky's canvas is sized
-                by this element's content box (`Scene.tsx`), so 10px there is a
-                renderer resize and a new `camera.aspect`, and the whole
-                constellation moves.
-
-                Reserved **twice**, and the belt matters more than the braces.
-                `scrollbar-gutter` is the property for this, but it only shipped
-                in Safari 18.2 and the macOS shell is a WKWebView — on anything
-                older it is simply ignored and the shift is back. `overflow-y:
-                scroll` reserves the track in every engine, and costs nothing
-                visible here because the track is already transparent
-                (`index.css`) and the thumb only paints when there is something
-                to scroll. */}
+            {/*
+             * The scrollbar's track is always reserved. Otherwise a route transition pops one in
+             * and out, which resizes the sky's renderer and moves the whole constellation.
+             *
+             * Reserved twice: `scrollbar-gutter` is ignored before Safari 18.2, and `overflow-y:
+             * scroll` works everywhere.
+             */}
             <main
               className="relative h-full overflow-x-hidden overflow-y-scroll pl-sidebar"
               style={{ scrollbarGutter: "stable" }}
@@ -103,28 +92,12 @@ export function AppShell() {
 }
 
 /**
- * The guided flow's steps are a sequence, so moving between them travels: a step slides in from the side it came from
- * and leaves toward the side you're going, which makes Back read as going
- * back rather than as another arrival. Everything outside the flow crossfades
- * instead — a lateral slide between unrelated destinations would imply an
- * order the sidebar doesn't have.
+ * The guided flow's steps slide in the direction of travel; everything else crossfades.
  *
- * Only the **travel** lives here. Each route already fades its own content in
- * on mount; animating opacity here too would double every entrance.
+ * **The page is never faded here, only moved**: the shared sky canvas lives in the active route's
+ * subtree, so fading the page would blink the sky.
  *
- * **The page is never faded here, only moved.** Every route now sits on the rig's
- * sky (`SkyBackdrop`), and the shared canvas physically lives in the active
- * route's subtree — so a page-wide opacity animation fades the constellation
- * along with the chrome, and since every route shows the same sky that made it
- * blink out and back on every single navigation. It also washes out the one
- * thing that should read: one chrome leaving as another arrives in its place.
- *
- * > [!IMPORTANT]
- * > **Every route must own its `exit`.** Nothing else will fade it. This used to
- * > be conditional — a `SKY_ROUTES` set, holding only the constellation views
- * > opaque — and the condition disappeared when the sky went behind everything.
- * > A route added without an `exit` on its chrome wrapper sits fully opaque over
- * > its successor for the length of the transition.
+ * **Every route must own its `exit`.** Without one it sits opaque over its successor.
  */
 
 function RouteTransition() {
@@ -185,30 +158,12 @@ const EXIT_DEADLINE_MS = 1200;
 type Presence = NonNullable<ContextType<typeof PresenceContext>>;
 
 /**
- * **A leaving page always leaves.** The page's own exits still run and still
- * decide when it goes. The difference is that no single one of them can keep it
- * on screen forever.
+ * **A leaving page always leaves**, when its own exits finish or at `EXIT_DEADLINE_MS`.
  *
- * `AnimatePresence` removes an exiting child only once every motion node inside
- * it has reported its exit finished, and only once **all** its exiting children
- * have. So one exit that never reports pins that page in the content area, and
- * every page left after it too: pinned, unclickable, stacked over the current
- * one, until you navigate back to the stuck page itself (re-entering is the one
- * thing that clears its unfinished mark). Two ordinary things never report:
- *
- *   - **A node that mounts while its page is already leaving.** framer
- *     registers it as unfinished and only starts an exit when presence
- *     *changes*, which for it never happens. Data landing on a page the operator
- *     just left (a sidecar event, an Analytics load) is enough.
- *   - **A nested `<AnimatePresence propagate>` with nothing in it.** It reports
- *     done only from its own children's exits, and there are none to run. Debug
- *     had one, and leaving Debug with no box open (every Back) piled up every
- *     page after it.
- *
- * So the page's motion nodes report to this scope rather than to the route's
- * presence. It forwards one completion upward when the page's exits are done,
- * or at `EXIT_DEADLINE_MS`, whichever comes first. A node that mounts mid-exit
- * has nothing to animate out, so it counts as finished.
+ * `AnimatePresence` waits for every motion node inside to report, and two never do: a node that
+ * mounts while its page is already leaving, and a nested `<AnimatePresence propagate>` with nothing
+ * in it. Either would pin the page over every later one. So the page's nodes report to this scope,
+ * which forwards one completion.
  */
 function BoundedExit({ children }: { children: ReactNode }) {
   const route = useContext(PresenceContext);

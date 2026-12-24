@@ -10,28 +10,9 @@ import { springModal } from "@/lib/motion";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
 /**
- * The end of a round — every box has finished, the operator's next act is to
- * carry the animals home, and then there is one question: run more animals
- * under this session, or end it.
- *
- * A pop-up rather than a centre-stage card, because the round is genuinely
- * *over*: nothing on the rails is the next step any more, and a prompt that
- * shares the screen with six Start buttons reads as one option among seven.
- * It takes the screen, says what happened, shows the placement scene played
- * backwards, keeps count of the animals going home, and then either opens the
- * Boxes step for the next round or ends the session, landing on Analytics
- * with this session already open.
- *
- * Both answers wait for every animal to be ticked out: the next round's
- * animals go into these same chambers, and a session ends on an empty rig.
- *
- * Still dismissable. "Not yet" puts the rails back for the operator who wants
- * to restart a box or read a tile first; the rail's Run more animals and End
- * Session are the same two actions and stay where they were.
- *
- * Matte throughout: the flourish is three flat rings
- * expanding from the Ion check — the constellation's arrival rings, on a
- * surface instead of a star — and it stands still under reduced motion.
+ * The end of a round: run more animals under this session, or end it. Both wait until every animal
+ * is ticked out, because the next ones go into these same chambers. "Not yet" dismisses it; the
+ * rail keeps the same two actions.
  */
 export function SessionWrapUp({
   open,

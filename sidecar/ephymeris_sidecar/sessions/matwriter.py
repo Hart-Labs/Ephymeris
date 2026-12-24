@@ -1,26 +1,15 @@
-"""The `.mat` mirror of a session document, via `scipy.io.savemat`.
+"""The `.mat` mirror of a session document, via `scipy.io.savemat`, which alone gets three things
+wrong:
 
-What this module owns is the mapping from the document's Python values to the
-MATLAB classes the lab's code expects, which `savemat` alone gets wrong in
-three places:
+- **Numbers are doubles.** `savemat` keeps an int as `int64`, and MATLAB integer arithmetic
+  saturates.
+- **An empty `ts_data` is `0×2`**, not `0×0`.
+- **Nothing is dropped or mis-sized silently.** `savemat` skips a name starting with `_`, and
+  mis-sizes a string with a character outside the BMP. Both raise here for a top-level string; the
+  trial table escapes such characters (`derived._bmp`).
 
-- **Numbers are doubles.** `savemat` keeps a Python int as `int64`, and MATLAB
-  integer arithmetic saturates and refuses to mix with doubles. Every number in
-  the file, `ts_data` included, is a `double`, as it always has been.
-- **An empty `ts_data` is `0×2`**, not the `0×0` an empty list becomes, so
-  `size(ts_data, 2)` is 2 whether or not the board said anything.
-- **Nothing is dropped or mis-sized silently.** `savemat` skips a name starting
-  with `_` with only a warning, and sizes a char array in code points where
-  MATLAB counts UTF-16 code units, so a character outside the BMP would yield
-  a char array whose dimensions disagree with its data. Both raise here
-  instead, for a top-level string such as an animal name. The fields that
-  carry operator-written labels can't trip the second: the task profile is
-  ASCII-escaped JSON, and the trial table escapes each such character the same way
-  (`derived._bmp`).
-
-scipy is imported on first use, never at module scope, so a broken install
-costs the `.mat` and nothing else; `preload` takes that first-use cost at
-startup instead of at the end of someone's run.
+scipy is imported on first use, so a broken install costs only the `.mat`; `preload` takes that cost
+at startup.
 """
 
 from __future__ import annotations

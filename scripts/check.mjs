@@ -1,27 +1,8 @@
 #!/usr/bin/env node
 /**
- * Every generated artifact in this repo, verified against its source.
+ * `npm run check`: the generated wire mirrors, both typechecks and the unit tests. Read-only.
  *
- * Two things are generated and committed, and they share a failure mode:
- * editing the source without regenerating leaves a mirror that still compiles,
- * still passes its own tests, and describes something that is no longer true.
- *
- *   protocol   protocol/schema/  →  the Python and TypeScript wire mirrors
- *   typecheck  the frontend against those mirrors
- *   electron typecheck  the Electron shell (`electron/`)
- *   unit       the frontend's pure layer (`src/lib/**`, `src/features/**`) and the Electron shell's
- *
- * All read-only. Run `npm run gen:protocol` to fix the first; the others are
- * fixed by fixing the frontend.
- *
- * The unit tests joined this list rather than staying a separate command
- * because what they cover is the same class of failure the other two do:
- * `topology.ts` and `graphLayout.ts` decode and lay out a drawing that looks
- * deliberate when it is wrong, so a green typecheck says nothing about them.
- *
- * Everything is attempted even after a failure, because the useful answer to
- * "did my schema edit land everywhere" is the whole list, not the first
- * casualty of it.
+ * Every step runs even after one fails, so one run shows the whole list.
  */
 
 import { spawnSync } from "node:child_process";

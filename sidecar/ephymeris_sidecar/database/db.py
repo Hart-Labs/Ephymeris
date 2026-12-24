@@ -1,24 +1,13 @@
-"""SQLite connection and schema.
+"""SQLite connection and schema: one connection behind a lock, reached only through `Database.write`
+and `Database.read`. Callers use `asyncio.to_thread`, because the event loop also owns six serial
+ports.
 
-One connection guarded by a lock rather than a pool: the write volume here is a
-handful of statements per user action, and a single serialized connection is far
-easier to reason about than concurrent writers. It is reached only through units
-of work, `Database.write` and `Database.read`. Callers run operations through
-`asyncio.to_thread` so the event loop — which also owns six serial ports — never
-blocks on disk.
+**Changing the schema.** A new *table* needs only `SCHEMA`. A new **column** needs a migration too,
+because `CREATE TABLE IF NOT EXISTS` leaves an existing table untouched: bump `SCHEMA_VERSION`,
+update `SCHEMA`, add to `MIGRATIONS` and extend `database/tests/test_migrations.py`.
 
-**Changing the schema.** `SCHEMA` is the final shape and is applied to every
-database on connect, so adding a *table* needs nothing else — `CREATE TABLE IF
-NOT EXISTS` covers both the fresh and the existing case. Adding a **column**
-does not work that way: the same statement leaves an existing table untouched,
-so the column would appear only on databases created after the change. That is
-what `MIGRATIONS` is for, and why `connect` reads `PRAGMA user_version` before
-it writes it. Bump `SCHEMA_VERSION`, update `SCHEMA`, add the migration, and
-extend `database/tests/test_migrations.py`.
-
-Indexes live in their own `INDEXES` block, applied *after* migrations rather
-than alongside the tables. An index on a column a migration is about to add
-would otherwise fail on exactly the databases the migration exists for.
+`INDEXES` are applied *after* migrations, since an index may name a column a migration is about to
+add.
 """
 
 from __future__ import annotations
@@ -37,55 +26,12 @@ log = logging.getLogger(__name__)
 
 DB_FILENAME = "ephymeris.db"
 
-#: Bumped when the schema changes. `PRAGMA user_version` records what a given
-#: file is at, and `connect` reads it before touching anything so migrations
-#: have something to branch on.
-#: v2 added prefixes / sessions / session_animal_runs.
-#: v3 added task_profiles / run_metrics_cache and session_animal_runs.profile_hash — the first change to need a real migration.
-#: v4 added sessions.duration_minutes — the
-#: optional per-box time limit.
-#: v5 added animals.cage — the home-cage grouping label.
-#: v6 added session_animal_runs.config_json / params_hash
-#: — the task parameters a run actually used, now that they are operator-set.
-#: v7 added adopted_runs.file_mtime_ns / file_size — the stat
-#: an adoption was taken from, so a rescan can skip a file it has already read.
-#: v8 added run_metrics_cache.params_hash and .scored_profile_hash
-#: — the parameters a run recorded in its own file, and
-#: the profile it was actually scored with when that came from the file rather
-#: than from resolution. — the operator's tuning of a cohort's
-#: world. NULL on every
-#: cohort that has never been tuned, which is the normal state: the whole record
-#: is derived from a hash of the cohort's `id` when absent.
-#: v10 added sessions.recording_json --
-#: whether a session is
-#: also an electrophysiology recording, and what each round's recording was.
-#: NULL on every behavior-only session, which is every session before this.
-#: v11 added session_notes / session_logs — new
-#: tables only, so no migration; the bump marks a file a v10 build should know
-#: was written by something newer.
-#: v12 added run_metrics_cache.config_json — the
-#: parameter values a recovered run's own file records, so the session log can
-#: compare a run this database never recorded.
-#: v13 re-keyed every stored profile hash
-#: — `profile_hash` stopped covering the `strobes` map once every profile's map
-#: became the machine's whole vocabulary — and added `strobe_scan_cache` and `run_flags`.
-#: v14 added former_animals and animal_moves — new tables only, so no
-#: migration, v11's pattern.
-#: v15 added folder_moves — the journal that lets a
-#: relocate move a cohort's files and its records' paths together. A table only.
-#: v16 added session_animal_runs.interp / channel_set_hash / diverged -- which interpreter ran a run and which channel set
-#: its sketch was generated against. `diverged` is no longer written.
-#: v17 removed groups: the `groups` table,
-#: animals.group_id and former_animals.group_name are gone, and
-#: sessions.group_runs became sessions.rounds. The first change that is not
-#: additive, so a build older than this cannot open a v17 file.
-#: v18 added implants -- a new table only, so no
-#: migration, v11's pattern.
-#: v19 added animal_health and run_site_quality -- new tables only, so no migration,
-#: v11's pattern.
-#: v20 added animal_health.removed_at -- a removed
-#: weigh-in is kept as a marker, so its removal travels in the session
-#: folder's log file and it is not read back in from an older copy.
+#: Bumped when the schema changes; `connect` reads `PRAGMA user_version` before touching anything,
+#: and `MIGRATIONS` says what each version changed. A version that only added tables has no
+#: migration.
+#:
+#: v17 is the one change that is not additive (it removed `groups`), so an older build cannot open a
+#: v17 file. `diverged` (v16) is no longer written.
 SCHEMA_VERSION = 20
 
 SCHEMA = """
@@ -584,19 +530,9 @@ def _to_v7(conn: sqlite3.Connection) -> None:
 def _to_v8(conn: sqlite3.Connection) -> None:
     """v7 → v8: what a run's own file records.
 
-    Two columns on the derived cache. `params_hash` is pure gain and NULL costs
-    nothing — it fills in on the next pass that recomputes a row.
-
-    `scored_profile_hash` needs one repair on top of the column, and it is the
-    reason this migration deletes anything. A row scored from an *inferred*
-    profile recorded its digest nowhere: the existing `profile_hash` column
-    holds what resolution reached, which for those rows is NULL by definition.
-    So they served a hash on the pass that computed them and NULL forever
-    after, dropping out of their own profile group once the cache warmed. The
-    new column fixes that going forward, but only for rows that recompute — and
-    those rows never will, because their freshness key still matches. Deleting
-    exactly them is what un-sticks it. It is a pure cache: the cost is re-reading
-    those files once.
+    Rows scored from an *inferred* profile never recorded its digest, and would never recompute
+    because their freshness key still matches. So exactly those rows are deleted. It is a pure
+    cache: the cost is re-reading those files once.
     """
     add_column(conn, "run_metrics_cache", "params_hash", "TEXT")
     if add_column(conn, "run_metrics_cache", "scored_profile_hash", "TEXT"):
@@ -1163,20 +1099,14 @@ class Database:
                 self._conn = None
 
     def snapshot_to(self, destination: Path) -> None:
-        """Write a consistent copy of the database to `destination`.
+        """Write a consistent copy of the database to `destination`, through SQLite's online backup
+        API: a plain file copy could capture a torn page.
 
-        Uses SQLite's own online backup API rather than copying the file, so
-        this is safe with the live connection open and mid-transaction — a
-        plain file copy could capture a torn page. Stdlib only; no dependency.
+        `destination` should be **local**. The lock is held throughout, so a network share's latency
+        would block every read.
 
-        `destination` should be **local**. The lock is held for the duration,
-        so pointing this straight at a network share would let that share's
-        latency block every cohort read in the app; the backup manager
-        snapshots locally and does the slow copy afterwards with nothing held.
-
-        Waits for any unit of work on another thread to end. Raises
-        `WriteInProgress`, copying nothing, inside this thread's own unit, or
-        if a bug left a write open.
+        Raises `WriteInProgress`, copying nothing, inside this thread's own unit of work or if a bug
+        left a write open.
         """
         destination.parent.mkdir(parents=True, exist_ok=True)
         with self.read():

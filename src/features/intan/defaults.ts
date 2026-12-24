@@ -1,18 +1,9 @@
 /**
- * The recording defaults — `settings.recordingDefaults`, fully shaped.
+ * The recording defaults (`settings.recordingDefaults`), without what is per session or per round.
+ * The sidecar never reads them.
  *
- * Everything the Record step collects that is NOT per session (the save
- * directory) or per round (the box list). The Recording tab edits them
- * outright; the Record step opens prefilled from them and writes back what
- * the operator confirmed. Shell-only on the wire (`Record<string, unknown>`;
- * the sidecar never reads the key), which is why the shape can live here in
- * full and why `RecordingDefaults` is a type ALIAS: an alias stays assignable
- * to the wire's record type, an interface would not.
- *
- * Normalization heals per key, never all-or-nothing — the tolerance
- * `normalizeBoxes` applies in `settings/schema.ts`. A stored file from an
- * older build, or one hand-edited into partial nonsense, keeps every value
- * that is still legal and falls back for the one that is not.
+ * `RecordingDefaults` is a type ALIAS, because an interface would not be assignable to the wire's
+ * record type. Normalization heals per key, never all-or-nothing.
  */
 
 import type { RecordingConfig } from "@/lib/ws/protocol";

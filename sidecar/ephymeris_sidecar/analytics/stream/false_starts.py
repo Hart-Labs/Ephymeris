@@ -1,32 +1,14 @@
-"""False starts: runs an animal restarted before they got going.
+"""False starts: runs an animal restarted before they got going. **Set aside, never hidden**: left
+out of every metric and comparison, still listed and labelled.
 
-A box is started, something is wrong (the wrong animal, a dry line, a door
-left open), it is stopped within a minute or two and started again. Both runs
-are real files and both are real runs, and no view may
-silently keep only one of them. But counting the first one makes every
-per-session figure lie a little: a second point on the strategy plane, a
-second curve, an unweighted session mean dragged by a run of three trials, and
-a "what changed" that diffs the real run against the aborted one and calls it
-unchanged.
+BOTH CONDITIONS ARE REQUIRED:
 
-So a false start is **set aside, never hidden**: left out of every metric and
-every comparison, still listed — muted and labelled — wherever runs are listed.
+1. **Restarted**: a later run of the same animal exists in the same session. An animal that quit
+after four trials is data.
+2. **Short**: fewer than `MAX_TRIALS` trials (`TrialOutcomes.trials`).
 
-THE RULE IS TWO CONDITIONS, AND BOTH ARE REQUIRED:
-
-1. **Restarted** — a later run of the same animal exists in the same session.
-   A run nobody restarted is the animal's session, however short; an animal
-   that quit after four trials is data, not a false start.
-2. **Short** — fewer than `MAX_TRIALS` trials (odor onsets, `TrialOutcomes.trials`).
-   A long first run interrupted for a real reason keeps counting.
-
-A run whose trial count is unknown (no profile could score it) is never set
-aside automatically: "I couldn't tell" must fail toward counting. A person can
-always decide otherwise — `run_flags` holds per-run overrides, in both
-directions, and an override beats the rule.
-
-Pure: facts in, verdicts out. The service gathers the facts from wherever it
-has them (a fresh index, or the cache for the session log).
+An unknown trial count is never set aside. A person's override in `run_flags` beats the rule, in
+both directions. Pure: facts in, verdicts out.
 """
 
 from __future__ import annotations

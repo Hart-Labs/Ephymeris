@@ -3,31 +3,9 @@ import * as THREE from "three";
 import { GL } from "@/components/chrome/constellationStyle";
 
 /**
- * The cage-ship's hull — lit by its star, **without a light**.
- *
- * The belt used to carry a `pointLight` at the star's centre and the hull was a
- * `meshStandardMaterial`, which is the obvious way to get a day side and a
- * night side and was quietly the most expensive thing in the scene. three
- * compiles a material's program against the scene's light COUNTS
- * (`WebGLPrograms.getProgramCacheKey` — `numPointLights` is in the key of
- * every non-raw material, lit or not). One light per belt therefore meant:
- *
- *  - the count changed on entering the cohort browser, whenever a cohort gained
- *    or lost its cages, and on **every keystroke in the search box** (a dimmed
- *    world drops its fleet), and each change relinked the physical shader with
- *    one unrolled BRDF evaluation per light — a dozen of them, blocking a frame;
- *  - every *other* program in the scene was keyed on the same count, so a planet
- *    shader warmed ahead of time (`ProgramWarmth.tsx`) could never be hit.
- *
- * The scene now contains no lights at all, which makes every program key in the
- * app a constant. What the light was FOR is kept exactly: a Lambert term from
- * the direction of the belt's centre, so the terminator still crawls across a
- * hull as it orbits, over a Halo floor that keeps the night side legible
- * instead of vanishing. At annotation scale that is the whole of what the
- * physical model was contributing.
- *
- * Fenced the way `starSurface.ts` and `planetSurface.ts` are, and still nothing
- * here lands on Pulsar.
+ * The cage-ship's hull, lit by its star **without a light**. three keys every program on the
+ * scene's light COUNTS, so a light per belt relinked every shader whenever a fleet came or went. A
+ * Lambert term from the belt's centre, over a floor that keeps the night side legible.
  */
 
 export const HULL_VERTEX = /* glsl */ `

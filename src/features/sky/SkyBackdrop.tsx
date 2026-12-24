@@ -1,43 +1,14 @@
 import { DebugConstellation } from "@/features/debug/DebugConstellation";
 
 /**
- * The rig's sky, as scenery — behind every route that isn't browsing it.
+ * The rig's sky, as scenery, behind every route that isn't browsing it. Inert:
+ * `interactive={false}`.
  *
- * > [!IMPORTANT]
- * > **Every route mounts a constellation, and that is a correctness requirement,
- * > not a look.** `ConstellationStage.release()` pulls the shared canvas host out
- * > of the document, parks the frameloop and unmounts the whole scene graph, and
- * > it only ever fires on a route that mounts *no* constellation — between two
- * > sky routes the incoming view steals the stage first and the outgoing release
- * > is a no-op. So a round trip through a bare route was the one path that paid
- * > for a full teardown and rebuild:
- * >
- * > - **~50 ms of blank canvas.** r3f gates its configure/render on a measured
- * >   width, a detached host measures 0, and the ResizeObserver that reports the
- * >   new size is debounced 50 ms. `frameloop` is not restored until then either.
- * > - **A GLSL recompile on the first frame back.** three refcounts programs, so
- * >   disposing every star at once destroys them; `ShaderMaterial` also drops its
- * >   shader-cache entry, so the next mount gets a new cache key. The link stall
- * >   lands on the first rendered frame.
- * > - **~1.2 MB of sphere geometry regenerated**, ~30–80 materials, and one drei
- * >   React root per nameplate and crew tag.
- * >
- * > The visible symptom was not the blank gap but what came *after* it: frame 2's
- * > `delta` carries the compile stall, and the camera flight integrates against a
- * > 1.5 s cubic ease-out, so a 300 ms stall consumes half the move in a single
- * > frame. That is the "focused star lingers, then jumps" this removes — by
- * > making the teardown unreachable rather than merely cheaper.
- * >
- * > If a new route ever needs a plain background, mount this and cover it with
- * > an opaque layer rather than omitting it, and pass `paused` once it is
- * > covered: the sky then stops drawing. **Never at `opacity: 0`**: the
- * > canvas drops out of compositing while its render loop keeps drawing, and the
- * > next route to show it again blocks for 0.2–0.5 s bringing it back. Leaving
- * > the Log did exactly that on every exit (`features/sky/sky.test.ts`).
+ * **Every route must mount a constellation.** A route without one releases the shared canvas, which
+ * tears the scene down; coming back then recompiles every shader and makes the camera jump.
  *
- * Inert by construction: `interactive={false}` stands the orbit controls down and
- * marks every star inactive, so there is no hover reticle, no click that goes
- * nowhere, and no pan pad over a scene that does not pan.
+ * For a plain background, cover this with an opaque layer and pass `paused`. **Never at `opacity:
+ * 0`**: the next route blocks for 0.2–0.5 s bringing it back (`sky.test.ts`).
  */
 export function SkyBackdrop({
   opacity = 1,

@@ -19,19 +19,9 @@ import { useSidecar } from "@/lib/ws/context";
 import { BOX_IDS, type PortStateName } from "@/features/rig/store";
 
 /**
- * The signature element.
- *
- * Box-status nodes joined by thin Pulsar lines. The layout is the user's
- * chosen zodiac constellation — boxes occupy stars, unoccupied stars
- * render as faint markers — or the legacy fixed six-node shape until one is
- * chosen. A line dims when either endpoint is not connected-and-nominal; a
- * node goes Error red on fault. This is the at-a-glance system-health readout,
- * not decoration — which is why it lives at the bottom of the sidebar and is
- * visible from every section.
- *
- * `<LiveConstellation>` below feeds it from the same two independent inputs
- * that drive the per-box state badges: the out-of-band presence poll and the
- * per-port state machine.
+ * Box-status nodes joined by thin lines, in the user's chosen constellation. A line dims when
+ * either end is not nominal; a node goes red on fault. `<LiveConstellation>` feeds it from the
+ * presence poll and the port state machine.
  */
 
 export type BoxHealth = "nominal" | "idle" | "absent" | "fault";

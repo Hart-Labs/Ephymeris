@@ -1,35 +1,12 @@
 """Live metrics for a task started by hand from Debug Mode.
 
-A session scores its strobes as they arrive (`sessions/runner.py` feeding a
-`MetricSet`) and Mission Control draws the result. A task flashed and started
-from Debug Mode produced the same strobes and showed none of that: the console
-is `PASSTHROUGH`, which has no runner, so the only readout of a task being
-bench-tested was a scrolling column of numbers.
+- **It scores with `MetricSet` and nothing else**, the class real sessions use.
+- **It records nothing**: a Debug run is not data.
+- **It is armed only by `port.sendStart`**, the one moment the sidecar knows which sketch is on the
+  board.
 
-This is the smallest thing that closes the gap, and what it deliberately is NOT
-matters as much as what it is:
-
-* **It scores with `MetricSet` and nothing else.** The rolling P(hit) definition
-  is the lab's scientific output and has three documented traps
-  (`analytics/stream/`); a second implementation for the bench
-  would drift from the one that scores real sessions, and the drift would read
-  as one of the two being wrong without saying which. Same class, same
-  boundary-code union, fed the same way.
-* **It records nothing.** No writer, no `.tsv`, no run row, no `SEED`. A Debug
-  run is not data (passthrough output is never persisted),
-  and nothing here can make it look like data later.
-* **It is armed only by `port.sendStart`**, because that is the one moment the
-  sidecar knows which sketch — and so which Task Profile — is on the board. A
-  `START` typed into the console by hand still starts the task; it just is not
-  scored, since there would be nothing to score it against.
-
-It ends the way a session does: on the profile's `END_SESSION` strobe, which
-the board emits itself at the next trial boundary after a `STOP` line. The host
-never sends that strobe — it cannot; a strobe is something only firmware emits
-— so Debug Mode's **End** button sends `STOP`, exactly as Mission Control's
-does, and the end is *observed* here rather than assumed. A port that leaves
-`PASSTHROUGH` for any reason (console closed, reset, flash) also ends it, since
-the board either rebooted or stopped being listened to.
+It ends on the profile's `END_SESSION` strobe, which only the firmware emits, or when the port
+leaves `PASSTHROUGH`.
 """
 
 from __future__ import annotations

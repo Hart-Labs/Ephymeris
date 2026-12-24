@@ -1,30 +1,13 @@
 /**
- * Which boxes a cohort can actually be assigned to on *this* machine.
+ * Which boxes a cohort can be assigned to on *this* machine. The stored `boxNumber` is an abstract
+ * slot 1–6, so a cohort written on one lab machine still loads on the other. Never narrow the
+ * stored range; only what is **offered** is machine-local.
  *
- * The stored `boxNumber` is an abstract
- * slot 1–6, validated against that range and nothing else, so a cohort written
- * on one lab machine still loads and saves on the other with different
- * bindings. What this module adds is a *machine-local* opinion layered on top:
- * the editor should only ever **offer** a box the rig in front of you has, and
- * should say something when a stored assignment can no longer be honoured.
+ * - **available**: bound in settings *and* its board is detected.
+ * - **disconnected**: bound, but nothing answers right now.
+ * - **unbound**: no board configured for that number.
  *
- * Those two halves must stay separate. Narrowing the stored range would make a
- * cohort un-editable on the machine with fewer boxes bound; widening what's
- * offered is how you get an animal assigned to a box that doesn't exist and
- * find out halfway down the flash sequence.
- *
- * Three tiers, and the deliberate choice between them:
- *
- * * **available** — bound in settings *and* its board is currently detected.
- * * **disconnected** — bound, but nothing is answering for it right now.
- * * **unbound** — no board is configured for that number at all.
- *
- * The dropdown is gated on *bound*, not on *detected*. Bindings are shell-owned
- * settings that load from disk with no sidecar involved, so the editor keeps
- * working with the backend down and the rig unplugged — configuring a cohort at
- * a desk is a real workflow. Detection only ever downgrades a label and raises
- * a warning; it never removes an option, because a box blinking out as USB
- * re-enumerates must not pull the control out from under a click.
+ * Offered means *bound*, not *detected*, so the editor works with the rig unplugged.
  */
 
 import { useMemo } from "react";

@@ -13,20 +13,8 @@ const MARK_STROKE: Record<SiteMark["tone"], string> = {
 };
 
 /**
- * One page of an Intan probe map, drawn from the JSON the sidecar parsed.
- *
- * Shared by the recording setup's preview (the geometry alone, so the
- * operator can see they picked the right file) and Mission Control's live
- * firing map (`LiveProbeMap`), which draws this once and then sets each
- * site's fill itself, every frame, by its `data-channel`.
- *
- * SVG, not canvas: a probe is tens to a few hundred sites, and changing one
- * attribute per site per frame costs well under a millisecond.
- *
- * THE FILE'S COLOURS ARE IGNORED, deliberately. A probe map carries its own
- * background, outline and text colours, chosen for RHX's UI. Honouring them
- * would put an arbitrary palette in the middle of the app's six tokens; the
- * geometry is the information, and it is drawn in ours.
+ * One page of an Intan probe map. `LiveProbeMap` draws this once, then sets each site's fill by its
+ * `data-channel` every frame. THE FILE'S COLOURS ARE IGNORED: they were chosen for RHX's UI.
  */
 export function ProbeMapView({
   map,

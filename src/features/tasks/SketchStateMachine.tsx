@@ -37,39 +37,12 @@ import { useGlidingWidth } from "./useGlidingWidth";
 import { useElementWidth } from "@/lib/useElementWidth";
 
 /**
- * The sketch's state machine, as the page's centrepiece tile.
+ * The sketch's state machine, drawn from `taskGraph()`. Each node carries chips for the parameter
+ * groups that govern it; hovering a group dims everything it does not govern, and hovering a state
+ * does the reverse. Outcome colours come from `fillFor`.
  *
- * The same drawing serves Mission Control's live panel as `LiveStateMachine`
- * below — one style for the machine everywhere it appears. The nodes and edges
- * come verbatim from `taskGraph()`, the derived-never-declared machine; the drawing is built around the mapping
- * between the trial and the parameters that govern it.
- *
- * **Every tunable group is pinned to the state it governs.** Each node carries
- * subtle mono chips naming the parameter groups that tune it (`governedBy`,
- * condensed: the six ramp groups collapse to one `holds` chip — six chips
- * saying "stage n" on every node was noise pretending to be information).
- * Chips are the map legend and the navigation: hovering one lights its group's
- * whole territory, clicking one jumps to the group's tile below.
- *
- * **The highlight dims the world instead of decorating the target.** Hovering
- * a parameter tile (or chip) drops everything the group does not govern to
- * near-invisible and rings what it does; hovering a state does the reverse —
- * the page lights the tiles that tune it — and the caption strip at the foot
- * says the relationship in words. One relationship, readable from either end,
- * stated three ways (geometry, colour, sentence).
- *
- * Outcome colours come from `fillFor`, the same mapping `OutcomeMix` and the
- * live panel use — "rewarded" is one colour everywhere in this app.
- *
- * **Drawn in CSS pixels, not a scaled viewBox.** The first version scaled a
- * fixed frame to the column's width, which made every window resize a
- * font-size change — the machine ballooned and shrank with the window. Here
- * type, node radii and strokes are constant, and the measured width goes into
- * the *layout*: columns spread to fill what the tile has, clamped to a band
- * (see the geometry section) so labels never collide at the narrow end and
- * edges never sprawl at the wide one. The width moves in steps and glides
- * between them (`useGlidingWidth`), so a resize slides the states to their new
- * places together; it never changes what a label reads like.
+ * **Drawn in CSS pixels, not a scaled viewBox**, so type stays constant: the measured width goes
+ * into the layout and glides (`useGlidingWidth`).
  */
 
 /** Node fill by kind, with outcomes borrowing the analytics palette so the
@@ -376,20 +349,8 @@ function ConditionRail({
 }
 
 /**
- * The same machine, live — Mission Control's panel.
- *
- * One drawing, two homes: this is `SketchStateMachine`'s geometry, glyphs and
- * palette with the parameter apparatus stripped away and a token added — the
- * running box's own state, decoded from its strobes (`useLiveNode`), wearing
- * the pulsing flat ring the session journey's current step wears. No chips
- * (mid-session is not the moment to tune parameters, and the vertical room
- * they needed belongs to the charts below — see `LIVE_GEOMETRY`), and the
- * caption strip reads the live state instead of a hover legend; hovering a
- * state still describes it, exactly as the viewer does.
- *
- * Counts are deliberately absent. The recorded figures come from analytics/stream/
- * over a finished run; showing a half-session's partial tallies beside a
- * moving token would invite reading them as the run's result (`topology.ts`).
+ * The same machine, live: a token on the running box's state (`useLiveNode`) and no parameter
+ * chips. It shows no counts: half a session's tallies would read as the run's result.
  */
 export function LiveStateMachine({
   model,

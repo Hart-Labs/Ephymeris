@@ -1,28 +1,11 @@
 import * as THREE from "three";
 
 /**
- * The stellar-surface material for Mission Control's constellation.
+ * The stellar-surface material, a bounded exception to the theme's flat-matte rule because the
+ * **colour is a reading: that animal's pooled rolling accuracy**.
  *
- * A deliberate, bounded exception to the theme's flat-matte rule: these are stars
- * standing in for animals, and a star that looks like a star carries real
- * information here — its **colour is its temperature, and its temperature is
- * that animal's pooled rolling accuracy**. Glancing at the constellation tells
- * you who is working. The exception stays inside this file and Mission
- * Control's 3D scene; nothing in the 2D chrome gains a gradient or a glow.
- *
- * Temperature follows the real stellar sequence, cool to hot:
- *
- * | Pooled accuracy | Reads as | Class |
- * |---|---|---|
- * | ≤ chance | deep red | M |
- * | ~0.6 | orange | K |
- * | ~0.7 | yellow | G, sun-like |
- * | ~0.85 | white | F/A |
- * | → 1.0 | blue-white | B |
- *
- * Chance is the floor rather than zero: below it an animal is not "colder",
- * it is doing something other than the task, and stretching the ramp down to
- * zero would spend half the visible range on a distinction nobody reads.
+ * At or below chance deep red; ~0.6 orange; ~0.7 yellow; ~0.85 white; towards 1.0 blue-white.
+ * Chance is the floor: below it an animal is doing something other than the task.
  */
 
 /** Where the ramp starts — chance on a two-choice task. */
@@ -54,21 +37,9 @@ export function temperatureFor(accuracy: number | null): number {
 }
 
 /**
- * Temperature also sets **size**, the way it does on the main sequence: a hot
- * B-star is a giant next to an M-dwarf, so the two readings agree rather than
- * competing, and a rig sorts at a glance by how big its stars are as well as by
- * what colour they are.
- *
- * A scale on the *visible* star only — the layout radius each star was placed
- * with (`sessions/stars.ts`) stays exactly what it was, because everything else
- * in the scene is derived from it: the hit sphere, the hover reticle, the
- * nameplate's drop, the arrival rings, and how far the cage-ships orbit. Sizing
- * those by accuracy would make a cool star harder to click, which is precisely
- * backwards.
- *
- * Modest for the same reason. The star has to stay inside its reticle and above
- * its nameplate at both ends of the ramp, so this is a legible difference side
- * by side rather than a dramatic one.
+ * Temperature also sets **size**. A scale on the *visible* star only: the hit sphere, reticle,
+ * nameplate and orbits use the layout radius, or a cool star would be harder to click. Modest, so
+ * the star stays inside its reticle.
  */
 const SIZE_AT_CHANCE = 0.82;
 const SIZE_AT_HOTTEST = 1.18;
@@ -97,36 +68,13 @@ export function rampColors(t: number): { core: THREE.Color; edge: THREE.Color } 
 }
 
 /**
- * Granulation: value-noise fBm over the surface position, plus limb darkening.
- *
- * Deliberately hash-based rather than a texture — a texture would need loading,
- * bundling, and a licence, and six animated spheres of this size cost nothing
- * either way. The noise scrolls slowly along one axis so the surface churns
- * without appearing to spin independently of the mesh.
- *
- * **`vPos` is object space, and that is what lets the mesh rotate.** The
- * granulation is sampled from the untransformed vertex position, so it is
- * rigidly attached to the sphere and simply rides any rotation applied to it
- * (`StellarSurface.tsx` spins the photosphere). Limb darkening is the deliberate
- * exception — it works off `vNormal`, which *is* transformed, so the bright side
- * keeps facing the camera as the star turns instead of rotating away with the
- * cells.
+ * Granulation: value-noise fBm over the surface position, plus limb darkening. **`vPos` is object
+ * space**, so the cells ride the mesh's rotation; limb darkening uses the transformed `vNormal`, so
+ * the bright side keeps facing the camera.
  */
 /**
- * Value noise and 4-octave fBm, shared by every procedural surface in the scene.
- *
- * Pulled out of `STAR_FRAGMENT` when the cohort planets arrived
- * (`planetSurface.ts`) rather than copied: two implementations of the same
- * noise would drift, and the drift would be invisible — a star and a planet
- * side by side would simply have subtly different grain, which reads as one of
- * them being wrong without saying which.
- *
- * Hash-based rather than a texture lookup or an imported library: it costs no
- * upload, no dependency, and `glsl-noise` is only on disk as a transitive of
- * drei (importing it would be an undeclared dependency).
- *
- * Lacunarity 2.02 rather than 2.0 on purpose — an exact doubling lines the
- * octaves' lattices up and prints a faint grid through the result.
+ * Value noise and 4-octave fBm, shared by every procedural surface. Lacunarity is 2.02, not 2.0: an
+ * exact doubling lines the octaves' lattices up and prints a faint grid.
  */
 export const GLSL_NOISE = /* glsl */ `
   float hash(vec3 p) {

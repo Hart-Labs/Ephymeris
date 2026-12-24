@@ -1,26 +1,14 @@
-/*
-  TaskTrials.h -- GENERATED, or the shipped default when nothing generated it.
+/*  TaskTrials.h -- the shipped default. Ephymeris generates the real one from the profile's trial
+    types.
 
-  THE TRIAL TABLE: which odor line is presented, which port answers it, which
-  fluid line pays, and which strobe codes report all three. Ephymeris writes this
-  from the profile's trial-type editor, resolving every channel NAME against the
-  rig's wiring -- so "odor line 3 means go-left here" is an edit on one screen
-  rather than a firmware change.
+    Odor 1 -> go RIGHT (sandalwood)
+    Odor 3 -> go LEFT (orange extract)
 
-  Included AFTER <BehaviorBox.h>, because it constructs TrialType and needs the
-  pin and strobe names. TaskPins.h is the half that comes first.
+    THE ORDER IS THE CONTRACT. Slot i is poolWeights[i] (PW<i+1>), rewardTimes[i] (RW<i+1>) and
+    the header code BF_TRIAL_TYPE_<i+1>. Reordering the table alone silently re-weights, re-pays
+    and renames every trial.
 
-  THIS COPY IS THE DEFAULT: the lab's historical GRGL 2-odor discrimination.
-    Odor 1  ->  go RIGHT  (sandalwood)
-    Odor 3  ->  go LEFT   (orange extract)
-  A checkout compiles and runs exactly that with no app involved.
-
-  THE ORDER IS THE CONTRACT. Slot i here is `poolWeights[i]` (wire key PW<i+1>)
-  AND `rewardTimes[i]` (wire key RW<i+1>) AND the row's header code
-  BF_TRIAL_TYPE_<i+1>, so reordering the table silently re-weights a pool task,
-  re-pays every condition and renames every trial in the stream. The generator
-  emits the table and both key lists together; a hand edit must too.
-*/
+    Included AFTER <BehaviorBox.h>, whose TrialType it constructs. */
 
 #ifndef TASK_TRIALS_H
 #define TASK_TRIALS_H

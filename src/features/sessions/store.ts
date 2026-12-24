@@ -1,18 +1,9 @@
 /**
- * Client-side mirror of prefix and live-session state.
+ * Client-side mirror of prefixes, per-box live telemetry and the active-session answer, in
+ * independent slices with keyed subscriptions.
  *
- * Independent slices with keyed subscriptions, same shape as
- * `HardwareStore`: the prefix list (fed by `prefixes.updated`, replayed on
- * connect), per-box live telemetry (fed by `session.telemetry`, which is
- * pushed per metric update rather than batched — far lower frequency than raw
- * strobes), and the active-session answer
- * (queried via `sessions.active` on connect, kept live by `session.lifecycle`).
- *
- * It also notices on its own when a run begins, and forgets the last one: no
- * caller tells it, because a caller can only guess when the sidecar's run
- * begins, and a guess made before a START is answered is wrong whenever the
- * START is refused. See `attach` for the
- * three events.
+ * It notices by itself when a run begins and forgets the last one (`attach`): a caller could only
+ * guess, and would be wrong whenever the START is refused.
  */
 
 import type { SidecarPort } from "@/lib/ws/port";

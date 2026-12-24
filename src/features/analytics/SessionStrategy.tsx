@@ -25,27 +25,11 @@ import {
 } from "./strategyPlane";
 
 /**
- * The strategy plane, walked **within one session**.
+ * The strategy plane walked **within one session**: one path per animal, from a hollow start to a
+ * filled end.
  *
- * `StrategySpace` plots one point per session, so a session is an endpoint
- * there and its shape is invisible: an animal that answered the same port for
- * the first eighty trials and then began discriminating lands in exactly the
- * same place as one that was steady throughout. Same axes, same reference
- * marks, same region meanings — walked at trial resolution instead.
- *
- * Each animal's walk is one path from a hollow start marker to a filled end
- * marker, fading dim → full along its length. That is the same
- * direction-of-travel grammar the across-session trail uses, deliberately: one
- * reading serves both panels, and the only thing that changes between them is
- * the clock.
- *
- * The coordinates are the **rolling** figure at the profile's authored window,
- * never the running whole-session average — the question is what strategy is
- * running right now, and a cumulative average is dominated by its own history,
- * which would flatten the very transition this panel exists to show. The walk
- * arrives on `analytics.series` as `trail`; it cannot be assembled here from
- * the per-metric series, whose indices are each metric's own counted trials and
- * therefore not a shared clock.
+ * The points are the **rolling** figure, because a cumulative average would flatten the very
+ * transition this shows. They arrive as `trail`; the per-metric series share no clock.
  */
 export function SessionStrategy({
   summary,

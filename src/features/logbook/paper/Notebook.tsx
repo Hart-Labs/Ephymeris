@@ -50,23 +50,11 @@ const TAB_INKS = [
 ] as const;
 
 /**
- * The open notebook: two pages on a
- * block of leaves, and the leaf that turns between spreads.
+ * The open notebook, and the leaf that turns between spreads. **It owns the turn and nothing
+ * else**: `renderSide` draws either page of any spread, so mid-turn it can show four.
  *
- * **It owns the turn and nothing else.** A spread is named by an id in
- * `order`; `renderSide` draws either page of any spread, so mid-turn this can
- * show four pages of two spreads at once: the two that stay flat and the two
- * faces of the leaf in the air. Going forward the right page lifts and lands
- * as the next spread's left; going back, the mirror.
- *
- * The leaf is a second mount of a page already on screen a frame ago, so each
- * page's scroll offset is remembered here by spread and side and put back on
- * mount. Without it a page scrolled to its last note would snap to its top as
- * it lifted.
- *
- * A turn asked for mid-turn completes the one in the air at once and starts
- * from where it landed: holding an arrow key riffles, and never queues.
- * Reduced motion swaps the spread with no leaf at all.
+ * The leaf is a second mount, so each page's scroll offset is remembered here. A turn asked for
+ * mid-turn completes the one in the air at once: holding an arrow key riffles, and never queues.
  */
 export function Notebook({
   order,

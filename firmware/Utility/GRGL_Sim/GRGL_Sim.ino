@@ -1,94 +1,25 @@
-/*
-GRGL_Sim.ino -- rig simulator for the GRGL 2-odor task.
-Author: Chase Johnston
+/*  GRGL_Sim.ino -- GRGL with a simulated animal, over the real serial protocol, on the real
+    parameters and in real time.
+    Author: Chase Johnston
 
-Emits the strobe stream the real GRGL sketch would, over the same serial
-protocol (announce "INTERP=<n>", "STREAM=<n>" and "READY", answer SET lines with PARAMS,
-wait for a "START" line, emit a "SEED<TAB>value" line, then send tab-separated "CODE<TAB>MS" lines), so the app can be exercised
-end-to-end with no animal in the box.
+    CAUTION: IT DRIVES THE REAL HARDWARE, FLUID LINES INCLUDED. A default session is 200 trials
+    and every correct one pulses a reward line. Run it with the lines dry or a catch vessel under
+    the wells.
 
-IT DRIVES THE REAL HARDWARE. Odor valves open, the trial light comes on, the
-vacuum closes, fluid lines pulse -- on this rig's own pins, because it includes
-the generated `TaskPins.h` exactly as a task profile does. So a session here is
-a full rehearsal of the box: you can stand at it and watch a trial happen. It
-used to talk serial only and run on any bare board; that made it a test of the
-APP and nothing else, and left the one thing you cannot check from a desk --
-that the wiring drives what the strobes claim -- untested.
+    The animal modelled warms up, learns both sides alike, then sates over the last ~15%
+    (FATIGUE_FRAC).
 
-> CAUTION: THE FLUID LINES OPEN. A default session is 200 trials and every
-> correct one pulses a reward line for that trial type's `rewardTime` milliseconds. Run it with
-> the fluid lines dry, or with a catch vessel under the wells, unless you mean
-> to dispense. Everything else it drives is a valve or a lamp.
+    SIM_SPEEDUP above 1 shortens every gap, so the printed timestamps are no longer a real
+    session's.
 
-It still runs on a board that is wired to nothing: `digitalWrite` to an
-unconnected pin is harmless, and the strobe stream is identical either way.
-
-A "STOP" line is honoured at the next trial boundary, exactly as the real
-firmware's checkForStop(): the trial in progress completes, then the session
-ends early with BF_END_SESSION -- so the host's Stop button and the session time
-limit both work against the sim.
-
-IT RUNS ON THE REAL PARAMETERS. Every phase duration below is read from the same
-TaskParams the real firmware fills from its SET lines, and the anti-bias draw
-is the firmware's own AntiBiasSelector rather than a copy of it. That is the
-point of the sim: it is the one sketch you can flash to a bare board and use to
-prove the app's whole parameter path -- a fully-declared task.json, a ~500-char
-parameter block, every token landing on the value the operator typed -- without an
-animal, a solenoid or a drop of fluid. A sim carrying its own private constants
-would pass while the rig's parameter path was broken. It also walks the stage
-ramp, so a ramped profile's stage boundaries are visible in the stream.
-
-It models a WELL-DISCRIMINATING, WARMING-UP, SATIATING rat so the live views all
-have something to render:
-  - Discrimination: POLICY_ODOR ramps accuracy ~10% -> ~80% SYMMETRICALLY for
-    both odor->side directions, so the scissor's two blades both open.
-  - Warm-up: early trials abstain more (low engagement), easing to a steady
-    mid-session rate -- an engagement warm-up on top of the accuracy ramp.
-  - Satiation: abstention rises again over the last ~15% (FATIGUE_FRAC), but
-    stays < 1 so administered trials persist to the end.
-MOVEMENT TIMES are drawn per trial (correct faster/tighter, errors slower/wider,
-go-left a touch slower) so the RT distributions stay distinct.
-
-TIMING IS REAL TIME. Every inter-strobe gap is the actual phase duration the
-real firmware would spend there, taken from the same TaskParams -- so the
-timestamps this sketch prints are the timestamps a real run of the same START
-line would print, and a simulated session takes as long as the real one. That
-includes the slow parts: a 20 s errorDelay is twenty seconds here too, and the
-abstention penalty escalates exactly as runTrial() escalates it. Anything the
-app derives from inter-event timing (hold durations, movement times, session
-length, the live views' pacing) is therefore being fed the real distribution
-rather than a compressed one.
-
-SIM_SPEEDUP survives as a debugging escape hatch, and 1 is the only value that
-tells the truth. Raising it divides every gap in ONE place (emit() and the
-inter-trial gap), leaving codes and order identical but making the printed
-timestamps a fraction of a real session's millis() -- useful for a quick smoke
-test of the app's whole strobe path, never for anything that reads the clock.
-
-Outcomes covered, with the strobe sequence each emits (stream grammar 2,
-mirroring emitTrialHeader() / runTrial() / checkResponse() / emitTrialFooter()
-in BehaviorBox.h). Every trial opens with the header TRIAL_START,
-TRIAL_GO_RIGHT|TRIAL_GO_LEFT, TRIAL_TYPE_<row> and closes with END_TRIAL:
-
-  Administered Go trial = header, LIGHTS_ON, ODOR_POKE, ODOR_x_ON,
-                          ODOR_OFF, ODOR_UNPOKE, LIGHTS_OFF, then one well outcome:
-    reward        -> WATER_POKE(side), CORRECT, FLUID(side), STOP_FLUID(side),
-                     WATER_UNPOKE(side), END_TRIAL
-    hold-fail     -> WATER_POKE(side), WATER_UNPOKE_EARLY(side), END_TRIAL
-                     (correct well, released before the fluidWellHold -- a
-                     consummatory hold failure, NOT a wrong choice; the
-                     firmware waits noPokeHoldTimeout before END_TRIAL)
-    wrong well    -> WATER_POKE(other), WATER_POKE_ERROR(other), END_TRIAL
-
-  Aborted trial (no ODOR_UNPOKE; the footer says it comes back):
-    lazy rat            -> header, LIGHTS_ON, LAZY_RAT, LIGHTS_OFF,
-                           INVALID_TRIAL, END_TRIAL
-    early odor (pre-vac)-> header, LIGHTS_ON, ODOR_POKE, ODOR_UNPOKE_EARLY,
-                           LIGHTS_OFF, INVALID_TRIAL, END_TRIAL   (no odor-on code)
-    early odor (sample) -> header, LIGHTS_ON, ODOR_POKE, ODOR_x_ON,
-                           ODOR_UNPOKE_EARLY_SAMPLING, LIGHTS_OFF,
-                           INVALID_TRIAL, END_TRIAL
-*/
+    Outcomes, all between the header and END_TRIAL:
+    - reward: LIGHTS_ON, ODOR_POKE, ODOR_x_ON, ODOR_OFF, ODOR_UNPOKE, LIGHTS_OFF, WATER_POKE,
+      CORRECT, FLUID, STOP_FLUID, WATER_UNPOKE
+    - hold failure (a consummatory failure, NOT a wrong choice): ... WATER_POKE,
+      WATER_UNPOKE_EARLY
+    - wrong well: ... WATER_POKE(other), WATER_POKE_ERROR(other)
+    - aborted, with INVALID_TRIAL: LAZY_RAT, ODOR_UNPOKE_EARLY (no odor-on code) or
+      ODOR_UNPOKE_EARLY_SAMPLING */
 
 #include "TaskPins.h"    // GENERATED: this rig's pins. Must precede BehaviorBox.h.
 #include <BehaviorBox.h> // strobe vocabulary, TaskParams, the shared anti-bias selector
@@ -175,22 +106,11 @@ unsigned long sessionStart = 0;
    Set once per trial by beginTrial(); never null after the first one. */
 const TrialType *activeTrial = NULL;
 
-/*  Drive the hardware this strobe reports.
+/*  Drive the hardware this strobe reports, as runTrial() does. If the two disagree the strobe is
+    right: the stream is what gets recorded.
 
-    ONE SWITCH, DERIVED FROM runTrial(). Every pin write the real trial runner
-    performs sits next to a strobe, so the strobe stream is a complete
-    description of what the box should be doing -- which is what makes this
-    faithful rather than a second animation of the same idea. If the two ever
-    disagree, the strobe is right and this is wrong: the stream is what gets
-    recorded.
-
-    The real runner writes some pins just before their strobe and some just
-    after (odor OFF before ODOR_OFF; the vacuum after the odor-on code). Doing
-    them all just before is a difference of microseconds against phases measured
-    in hundreds of milliseconds, and it keeps the mapping one table instead of
-    two. The one place the ordering carries real duration -- the fluid pulse --
-    is exact anyway: the line opens at FLUID and closes at STOP_FLUID, and the
-    gap between them IS the type's rewardTime. */
+    Every pin is written just before its strobe, where runTrial() writes some just after:
+    microseconds. */
 void actuate(int code)
 {
   if (code == BF_LIGHTS_ON)

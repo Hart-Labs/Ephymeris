@@ -6,21 +6,8 @@ import { springSnappy } from "@/lib/motion";
 import { shell } from "@/lib/shell";
 
 /**
- * Opens a folder the app already knows in the OS file manager — the cohort's
- * data folder from the Analytics header, a session's folder from its summary
- * panel.
- *
- * Shell-side (`shell.openPath`), like the dialog and debug-log saves:
- * showing a directory is the OS's job, and nothing about
- * it belongs on the wire. The shell opens paths only — the app never opens
- * URLs.
- *
- * The closed folder opens on hover — the affordance *is* the label. All of it
- * is CSS (`hover:` / `group-hover:`), the same mechanism as every button in
- * `controls.tsx`, so it degrades with them: a rig with no pointer hover simply
- * shows the resting state. Framer carries only the lift, which is decoration.
- * Colour stays within the outline-button vocabulary — border and text
- * brighten, no Pulsar fill, and no glow.
+ * Opens a folder the app already knows in the OS file manager, through the shell
+ * (`shell.openPath`), which opens paths only, never URLs.
  */
 export function FolderButton({
   path,

@@ -1,42 +1,15 @@
 import { GLSL_NOISE } from "./starSurface";
 
 /**
- * The planet-surface material for the cohort browser.
+ * The planet-surface material, the second bounded exception to the theme's no-gradients rule. Size
+ * is the cohort's roster, spin and daylight how recently anyone worked on it, ships its home cages;
+ * type, hue and ring are the operator's.
  *
- * A sibling of `starSurface.ts`, written the same way and under the same
- * licence: the theme forbids gradients
- * and glow, and this is the **second** bounded exception to it. The first was
- * the star, allowed because its colour is its temperature is an animal's pooled
- * accuracy. A planet earns it the same way — three of its four dimensions are
- * readings, not decoration:
+ * **Lighting is a uniform (`uLight`), never a light**: a light count is part of every program's
+ * cache key, and this shader takes seconds to link on Windows, so the warm-up in
+ * `ProgramWarmth.tsx` must hit.
  *
- *   size            the cohort's roster
- *   spin + daylight  how recently anyone worked on it
- *   ships in orbit   its home cages
- *   type, hue, ring  the operator's own, and identity IS information: picking
- *                    "the banded amber one" out of twelve at 8am beats reading
- *                    twelve similar names
- *
- * The exception stays inside this file, `PlanetarySurface.tsx` and the
- * browser's scene; nothing in the 2D chrome gains a gradient or a glow, and
- * `PlanetDisc` — the flat mark that stands in for a planet at 32px — is drawn
- * in the matte register like every other icon.
- *
- * **Lighting is a uniform, never a light.** The terminator comes from `uLight`,
- * exactly as the star's limb darkening comes from the view vector. The scene
- * contains no lights at all, and must not gain one: a light's mere presence is
- * part of every program's cache key, which is what made the per-belt light the
- * ships once carried relink the whole scene whenever a fleet came or went, and
- * what would make the programs `ProgramWarmth.tsx` links ahead of time miss
- * (`shipSurface.ts`). This shader is the expensive one — seconds to link on
- * Windows — so it is the one that most needs that warm-up to hit.
- *
- * **Topography is lit, not painted.** The first version coloured elevation and
- * left it at that, and every rocky world came out a flat tan: a height field
- * with no shading is a map, not terrain. The surface now perturbs its normal by
- * the height field's gradient before lighting, so a slope facing the light is
- * bright and the slope behind it is in shadow — which is the only thing that
- * makes a bump read as a mountain rather than as a stain.
+ * The normal is perturbed by the height field, so mountains are lit rather than painted.
  */
 
 /**
@@ -280,19 +253,8 @@ export const ATMOSPHERE_FRAGMENT = /* glsl */ `
 `;
 
 /**
- * The ring plane: several distinct annuli, grain, and the planet's shadow.
- *
- * The first version was one band of low-frequency noise and read as a picture
- * of a ring pasted around the planet. Three things fix that, and each is a
- * separate term below: **structure** (a handful of annuli with real gaps
- * between them, so it is a ring *system*), **grain** (high-frequency noise
- * along both the radius and the angle, so it is made of something), and
- * **shadow** (the planet's, cast across the far side, which is the figure that
- * says the two objects share a space). `PlanetarySurface` lays a field of
- * debris points over this plane for the third dimension the plane cannot have.
- *
- * `vUv.x` runs across a `ringGeometry`'s width, inner to outer, which is what
- * lets the annuli be a 1D function of it.
+ * The ring plane: several annuli with gaps, grain, and the planet's shadow. `vUv.x` runs inner to
+ * outer across a `ringGeometry`, so the annuli are a 1D function of it.
  */
 export const RING_VERTEX = /* glsl */ `
   varying vec2 vUv;

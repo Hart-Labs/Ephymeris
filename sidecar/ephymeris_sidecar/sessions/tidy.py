@@ -1,24 +1,11 @@
-"""Tidying a cohort's session records.
+"""Tidying a cohort's session records: planning only, and pure. `CohortArchive.tidy` applies it.
 
-Two kinds of leftover pile up when a day goes wrong:
+- **Split records**: two records with the same prefix, number and date, and so one folder. Merged
+  into the earliest.
+- **Empty records**: no run, recording, file or note behind them. Deleted, with their folder when it
+  holds no file.
 
-* **Split records.** Closing the app between rounds without continuing the
-  session (or ending a session too early) leaves the operator starting a
-  *second* session under the same number to finish the day. Both records write
-  into the one folder — the folder name is `<prefix>_<number>_<date>` — and
-  Analytics shows the day twice. They are merged into the earliest record.
-* **Empty records.** A set-up nobody started, a session closed out before a box
-  ran, an abandoned one: rows with no run, no recording, no file and no note
-  behind them. They are deleted, with their folder when it holds nothing.
-
-Everything here is planning, and pure: it is handed the facts (the rows, their
-run counts, what each folder holds) and returns what to do. Applying the plan is
-the cohort archive's (`CohortArchive.tidy`), under the same lock a rescan
-takes, and **it only ever changes the database** — a merge moves run records
-between session rows and never touches a data file, and a folder is removed
-only when it contains no file at all. Records are merged only when they share
-prefix, number and date, which is exactly when they share a folder, so no file
-ever ends up belonging to a session whose folder it is not in.
+**It only ever changes the database**, never a data file.
 """
 
 from __future__ import annotations

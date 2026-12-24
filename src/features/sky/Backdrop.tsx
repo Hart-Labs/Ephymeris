@@ -6,37 +6,12 @@ import { FarSky } from "./FarSky";
 import { SkyEvents } from "./SkyEvents";
 
 /**
- * The deep-sky backdrop behind every route: we are drifting through space.
+ * The deep-sky backdrop behind every route, in three depths: the far sky (`FarSky`), which never
+ * drifts, mid-field stars and near motes. Meteors and supernovae are `SkyEvents`.
  *
- * It used to be one shell of scenery turning about us as a piece, and however
- * rich the shell, a sky that turns as one reads as a globe, not a place you
- * are moving through. Travel is parallax — near things sliding past far ones
- * — so the sky is now three depths:
- *
- * - **The far sky** (`FarSky`): a baked dome of nebulae and a galactic band,
- *   the home galaxy, distant galaxies and faint fixed stars, all at infinity.
- *   It never drifts. It is the frame the motion is measured against.
- * - **Mid-field stars**, drifting slowly past.
- * - **Near motes**, faint dust drifting past at the same speed and so crossing
- *   the frame fastest, because they are nearest.
- *
- * And the things that happen — meteors, supernovae, the odd comet — on their
- * own seeded schedule (`SkyEvents`).
- *
- * Everything here is scenery, and scenery in this app obeys two rules. It is
- * **deterministic** — every position, hue, phase, event and the dome's noise
- * lattice are seeded through `mulberry32`, so the sky is the same sky on every
- * mount and every machine; only the clock is live. And it is **behind the
- * data**: the far sky is drawn at the far plane, the drifting layers fade
- * before they reach the camera's reach (`DRIFT_CLEARANCE`), and everything
- * renders with `depthWrite` off and a negative `renderOrder`, so no piece of
- * scenery ever occludes or competes with a star or a world an operator is
- * reading.
- *
- * All of it holds when the window loses focus, as the 2D `Starfield` does —
- * an event already under way plays out, but no new one starts. Under reduced
- * motion the whole backdrop holds still and no event fires — the field stays,
- * the theatre goes.
+ * It is **deterministic**, seeded through `mulberry32`, and **behind the data**: nothing here
+ * occludes a star an operator is reading (`DRIFT_CLEARANCE`, `depthWrite` off, negative
+ * `renderOrder`). It holds when the window loses focus and under reduced motion.
  */
 
 /** One backdrop seed — change it and a different (equally permanent) sky. */

@@ -2,24 +2,9 @@ import { Dropdown, type DropdownOption } from "@/components/common/Dropdown";
 import type { StrategyProfile } from "./view";
 
 /**
- * Which task profile the strategy plane is showing.
- *
- * **The list is what the cohort's data actually contains**, not a list of tasks
- * the app knows about: sessions recorded on this rig, sessions copied from
- * another and decoded from their own embedded snapshot, and
- * runs whose conditions were inferred from the strobes because no profile
- * resolved. All three are real profiles with real runs, so all three are here.
- *
- * **Profiles that cannot make a plane are shown and disabled, never hidden.**
- * A picker that silently omitted them would answer "why isn't my four-odor task
- * here" with an absence, which reads as a bug in the archive rather than as a
- * property of the task. Each carries its reason instead.
- *
- * A `Dropdown` rather than the `Segmented` this replaced: segments were fine
- * while the only eligible profiles were the one or two that declared exactly
- * two conditions, and they overflow the moment a cohort holds half a dozen —
- * which is now the normal case, since every distinct tuning of a task is its
- * own comparability set.
+ * Which task profile the strategy plane is showing: every profile **the cohort's data contains**,
+ * embedded and inferred ones included. One that cannot make a plane is shown disabled with its
+ * reason, never hidden.
  */
 export function ProfilePicker({
   profiles,

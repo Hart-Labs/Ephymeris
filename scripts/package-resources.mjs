@@ -1,32 +1,14 @@
 /**
- * Stage everything the installer bundles beyond the app itself.
+ * Stages what the installer bundles into `build/resources/` (`extraResources` in
+ * `electron-builder.yml`).
  *
- * Produces `build/resources/` (gitignored, regenerated on every run), which the
- * installer packages from (`extraResources` in `electron-builder.yml`):
+ * - sidecar/: frozen by PyInstaller, then started once here and made to do real work
+ * - arduino/: `arduino-cli` from PATH, and a clean `arduino:avr` seeded into an empty directory so
+ *   nothing from this machine's own Arduino15 rides along
+ * - tasksim/: the trial runner compiled for this machine, one executable per selection mode
+ * - sketches/: firmware/, without dotfiles or host-test output
  *
- *   resources/
- *     sidecar/                PyInstaller-frozen sidecar (onedir), started
- *                             once here and made to do real work
- *       ephymeris-sidecar[.exe]
- *       _internal/ephymeris_sidecar/rig/
- *         schema/ hardware/              the channel, pinout and strobe registries
- *     arduino/
- *       arduino-cli[.exe]     copied from this machine's PATH
- *       data/                 a clean `arduino:avr` install (core + avr-gcc +
- *                             avrdude) seeded via `core install` into an empty
- *                             directory, so nothing from the dev machine's own
- *                             Arduino15 rides along
- *     tasksim/                the task simulator: the trial runner compiled for
- *                             this machine, one executable per selection mode
- *     sketches/               the bundled sketch library: firmware/, copied
- *                             without dotfiles or host-test build output
- *
- * The shell resolves these through its resource directory and hands their
- * locations to the sidecar via EPHYMERIS_BUNDLED_* env vars; the sidecar
- * copies `data/` to a writable location on first use (`boards/cli_tool.py`).
- *
- * Run via `npm run package:electron` (which chains `electron-builder`), or
- * standalone with `node scripts/package-resources.mjs`.
+ * The shell passes these locations to the sidecar as EPHYMERIS_BUNDLED_* env vars.
  */
 
 import { execFileSync, spawnSync } from "node:child_process";

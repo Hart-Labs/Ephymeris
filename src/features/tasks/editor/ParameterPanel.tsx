@@ -21,23 +21,10 @@ import { Popover } from "./Popover";
 import { StageList } from "./StageList";
 
 /**
- * The task's parameters: the ones this task exposes,
- * as plain fields grouped the way the profile groups them, and the ramp.
+ * The task's parameters: the ones it exposes, grouped as the profile groups them, and the ramp.
  *
- * EVERYTHING STARTS HIDDEN. A new task's forty-odd parameters are all at
- * their defaults and none is on screen; the operator adds the ones they mean
- * to tune through the **Add parameter** picker, which lists every parameter by
- * group with its current value and its default, searchable. Only the exposed
- * ones are drawn here and offered in the Start dialog, and the list is saved
- * with the task (`definition.exposed`). A hidden parameter still rides the
- * `SET` lines at its default: exposure is presentation, never the wire.
- *
- * A field is a numeric input with its unit, a toggle, or a select, with the
- * profile's `min`/`max` enforced on the input (`FieldRow`). Reset-and-hide is
- * one click in the picker; a reset that keeps the field is the group header's.
- *
- * The ramp (`StageList`) is always here: it is the definition's own, with its
- * rows and not a parameter list, and a one-row ramp is a task that does not ramp.
+ * EVERYTHING STARTS HIDDEN; **Add parameter** exposes one, saved in `definition.exposed`. A hidden
+ * parameter still rides the `SET` lines at its default: exposure is presentation, never the wire.
  */
 export function ParameterPanel({
   profile,

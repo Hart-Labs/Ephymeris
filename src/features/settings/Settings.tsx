@@ -20,24 +20,8 @@ import { useSettings } from "./context";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Settings — storage and interface.
- *
- * Everything hardware-shaped (boxes, baud, arduino-cli, wiring)
- * lives on the Rig tab; this screen is what's left. Deliberately usable
- * while the sidecar is down — that's the whole reason settings are
- * shell-owned. Nothing here is gated on the WebSocket; only the backup
- * readout goes quiet.
- *
- * **A column of HUD tiles, in the Rig tab's idiom.** Each subject is a tile
- * with an icon header and one live fact on the glass — and the fact is the
- * point: the Storage tile's corner says whether the mirror is alive before
- * the row that configures it is read. `SettingGroup`'s title
- * used to sit above its card and read as a document heading; a settings
- * screen that is one of five glass pages over the sky should look like the
- * other four.
- *
- * The constellation lives on the Rig tab, beside the boxes it draws
- * (`features/rig/ConstellationTile.tsx`).
+ * Settings: storage and interface. Usable while the sidecar is down, because settings are
+ * shell-owned; only the backup readout goes quiet. Everything hardware-shaped is on the Rig tab.
  */
 export function Settings() {
   const { settings, update, loaded, saveError } = useSettings();

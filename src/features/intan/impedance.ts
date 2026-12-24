@@ -1,17 +1,11 @@
 /**
- * Judging electrode impedances. Pure.
+ * Judging electrode impedances, by the bounds in `RecordingDefaults.impedanceFlags`. Pure.
  *
- * The sidecar measures and keeps each animal's history; what counts as a bad
- * site is the lab's call, so the bounds are a recording default
- * (`RecordingDefaults.impedanceFlags`) and judged here. A site is flagged:
+ * - **open** above `openOhms`: a broken lead or a site out of tissue
+ * - **short** below `shortOhms`: bridged to a neighbour or to ground
+ * - **changed** by more than `changeFactor` since the previous measurement
  *
- *   - **open** above `openOhms` — a broken lead or a site out of tissue;
- *   - **short** below `shortOhms` — bridged to a neighbour or to ground;
- *   - **changed** when it moved by more than `changeFactor` either way since
- *     that animal's previous measurement — healthy now, but going somewhere.
- *
- * Open and short win over changed: they say what is wrong, not just that
- * something moved.
+ * Open and short win over changed.
  */
 
 import type { ImpedanceComparison, ImpedanceMeasurement } from "@/lib/ws/protocol";

@@ -1,49 +1,18 @@
 /**
- * The task's state machine, derived from a Task Profile's declared strobe names.
+ * The task's state machine, derived from a Task Profile's strobe **names**, never raw codes. Every
+ * sketch shares one `runTrial()`, so the names a profile declares say exactly which branches exist.
  *
- * WHY DERIVED RATHER THAN AUTHORED. Every behaviour sketch in this lab shares
- * one `runTrial()` in `BehaviorBox.h`, so the topology is genuinely identical
- * across them; what differs is which branches exist, and the strobe names a
- * profile declares say exactly that. Deriving is the accurate model, not a
- * shortcut. It also costs nothing: a `states` block in `task.json` would change
- * that profile's `profile_hash`, which is the key Analytics groups runs by
- * (`analytics/view.ts`'s `runsInProfile`), so adding one would split every
- * sketch's historical runs from its future runs on every plot — with nothing to
- * recompute the old hashes. A visualization must not cost that.
- *
- * Keyed off strobe **names**, never raw codes — the same rule `liveTrials.ts`
- * and `analytics/stream/` already follow. A code number means nothing
- * without the map that names it.
- *
- * The shape, whatever the task presents:
+ * NEVER ADD A `states` BLOCK TO `task.json`: it would change `profile_hash`, the key Analytics
+ * groups runs by, and split every sketch's past runs from its future ones.
  *
  *   Light → Poke → Odor → Unpoke → Light off → Answer →┬ Reward
  *                  ▮▯▯                                 ├ No hold
  *                                                      ├ Wrong well
  *                                                      └ No answer  → ITI
  *
- * **Left-to-right is real time, not narrative order.** The condition sits at
- * odor delivery because that is where the firmware strobes the odor-on code —
- * after `ODOR_POKE` and after the pre-odor hold verifies, when the vacuum closes
- * and odor reaches the nose (`BehaviorBox.h`'s `runTrial()`). The odor is primed
- * well before that and silently, so there is nothing earlier to draw.
- *
- * **ONE ODOR NODE, N IDENTITIES.** The conditions used to fan out as N nodes,
- * and that was a picture of a trial with N branches — which this task does not
- * have. The arms were *congruent*: same in-edge, same two out-edges, same
- * `governedBy`, same downstream, differing only in which odor was delivered, and
- * mutually exclusive. So the fan spent O(N) rows of the drawing's scarcest axis,
- * 2N edges and the suppression of three edge labels to encode a label — and at
- * four conditions the bottom arm landed on the abort band, at six it swept past
- * it. The identities are `variants` on the one node now (`▮▯▯` above is the tick
- * strip the renderer draws from them), the three edges have their labels back,
- * and the height of the drawing no longer depends on how many odors the operator
- * declared. `armsCongruent` is the guard: a task mixing go and no-go types is
- * not congruent and still fans.
- *
- * Pure: no React, no store, no fetch. `SketchStateMachine` draws what this
- * returns on the Task tab, and `LiveStateMachine` (same file) draws it in
- * Mission Control's panel with a token on the running box's state.
+ * Left to right is real time. The condition sits at odor delivery, where the firmware strobes the
+ * odor-on code. ONE ODOR NODE, N IDENTITIES: the conditions differ only in the odor, so they are
+ * one node unless their arms are not congruent (`armsCongruent`).
  */
 
 import type { TaskProfile } from "@/lib/ws/protocol";
@@ -61,19 +30,8 @@ export type NodeKind = "state" | "outcome" | "abort";
 export type EdgeKind = "advance" | "choice" | "abort" | "error" | "reward" | "return";
 
 /*
- * THE MODEL CARRIES NO COUNTS, DELIBERATELY.
- *
- * An earlier version tagged each edge with the `analytics/stream/` bucket that would
- * fill it, so a run's figures could be drawn onto the diagram. Nothing ever
- * passed them, because the only place a graph and a live run coexist is
- * Mission Control — and a partial mid-session tally is exactly the number that
- * must not be shown: it reads as a result while the trials it summarises are
- * still arriving. Analytics owns recorded figures, on panels built to caveat
- * them.
- *
- * So the machinery is gone rather than dormant. If per-edge figures are ever
- * wanted, they belong to a finished run and should arrive as a separate
- * overlay, not as an optional field every edge in this file has to think about.
+ * THE MODEL CARRIES NO COUNTS, DELIBERATELY: a partial mid-session tally would read as a result.
+ * Per-edge figures belong to a finished run, as a separate overlay.
  */
 
 /**
@@ -116,27 +74,12 @@ export interface TaskNode {
    */
   row: number;
   /**
-   * Which band this node belongs to, when its row is not simply authored.
+   * Which band this node belongs to, when its row is not simply authored. The renderer owns a laned
+   * node's y, because only it knows how tall the label and chips are. Order WITHIN a lane stays in
+   * `row`.
    *
-   * The renderer owns the final y of a laned node, because the thing that
-   * decides it — how tall a node's label-plus-chip stack actually is — is
-   * knowable only where the chips are known. `topology.ts` cannot see
-   * `profile.config`'s declared groups, and the live panel draws no chips at
-   * all, so a row computed here would be right for at most one of the two
-   * hosts. Absent means "the authored row is the answer".
-   *
-   *   `fan`   — one arm of the condition fan-out, which exists only on the
-   *             congruence fallback (see `armsCongruent`). Re-spaced by
-   *             measured stack height rather than by a constant fitted to N=2.
-   *   `floor` — the abort band. Its top is pushed below whatever the spine and
-   *             the fan actually occupy, so nothing can grow into it. THIS is
-   *             the defect that produced the overlap: a constant obstacle in a
-   *             field that grows.
-   *
-   * Order WITHIN a lane stays in `row`, which is why there is no second field
-   * for it — one of the floor's ties is load-bearing (`repeat` shares `lazy`'s
-   * depth so its collecting edges pass over the aborts they don't touch), and a
-   * duplicate ordering could disagree with it.
+   * `fan`: one arm of the condition fan-out, on the congruence fallback only
+   * `floor`: the abort band, pushed below whatever the spine and fan occupy
    */
   lane?: "fan" | "floor";
   /** One line of detail, shown on hover. */
@@ -279,25 +222,13 @@ export const GROUP_ORDER: readonly string[] = [
 ];
 
 /**
- * How the task editor files a profile's groups.
+ * How the task editor files a profile's groups. A tab is a *reading* of a profile, never a key in
+ * one: `group` is inside `profile_hash`, so re-filing a field server-side would split each task's
+ * past runs from its future ones, permanently.
  *
- * A tab is a *reading* of a profile, never a key in one. `group` rides in
- * `ConfigField.to_json`, so it is inside `profile_hash` — re-filing a field
- * server-side would give every regenerated `task.json` a new hash and split each
- * task's historical runs from its future ones in Analytics, permanently. The
- * same reasoning `QUICK_TUNE_GROUPS` below rests on, and the reason both
- * registries live in the app rather than in `fields.py`.
- *
- * Three homes besides a group's own section in the parameters panel:
- *
- * - **Holds & shaping** — the ramp's groups, edited as one stage list.
- * - **Trial generation** — how the next trial is chosen: the anti-bias side
- *   draw, the pool's block size, and the correction budgets, which the
- *   firmware runs as selection policy (pool has none of them).
- * - **Trial types** — reward volume, which the generator reads off each ROW.
- *
- * The state machine's chips keep the real group names, because a chip names
- * the parameter family; only where it opens is folded.
+ * - **Holds & shaping**: the ramp's groups, edited as one stage list.
+ * - **Trial generation**: the anti-bias side draw, the pool's block size, the correction budgets.
+ * - **Trial types**: reward volume, which the generator reads off each ROW.
  */
 export const HOLDS_TAB = "Holds & shaping";
 export const GENERATION_TAB = "Trial generation";
@@ -348,27 +279,11 @@ export function orderTabs(tabs: Iterable<string>): string[] {
 }
 
 /**
- * The groups the mapping step promotes to the top of per-box tuning.
+ * The groups the mapping step promotes to the top of per-box tuning: the values the lab turns
+ * session by session.
  *
- * These are the values the lab actually turns on the fly, animal by animal,
- * session by session — a correction budget opened for a rat that has started
- * side-biasing, the lazy-penalty escalation armed for one that has stopped
- * initiating. Everything else in a profile is set once on the Sketches page
- * and then left alone, so "first" here is decided by frequency of change,
- * not by trial order.
- *
- * Reward volume joined when it became per condition: a new odor is paid more
- * while it is being learned and less once it is, per animal. Trial pool is
- * the same story for the weighted selector — a stimulus's share is raised and
- * then decayed over days. Under plain anti-bias the weights are all `advanced`
- * (they do nothing there), and `TaskConfigForm` promotes only a group with a
- * front-row field, so that profile gets no empty strip.
- *
- * An app-level registry (like `GROUP_ORDER` above) rather than a `task.json`
- * flag, deliberately: any new key in a profile changes its `profile_hash` and
- * permanently splits a sketch's historical runs from its future ones in
- * Analytics. A profile that declares none of these groups simply gets no
- * quick-tune section.
+ * An app-level registry, never a `task.json` flag: any new key changes `profile_hash` and splits a
+ * sketch's past runs from its future ones.
  */
 export const QUICK_TUNE_GROUPS: readonly string[] = [
   "Correction trials",
@@ -458,20 +373,12 @@ function conditionsOf(profile: TaskProfile | null, names: Set<string>): Conditio
 /**
  * The answer a condition rewards, from the name of its metric's SUCCESS code.
  *
- * > [!CAUTION]
- * > **From `successCode` alone, and `null` whenever it cannot be proved.**
- * > The obvious convenience — falling back to `alternateCode` when the success
- * > code is not a well — is wrong in a way that prints a confident lie. A no-go
- * > type's alternates are every response port (the generator's `_enter_codes`,
- * > `infer.no_go_alternates`), so that
- * > fallback renders *"Odor 4 → left well"* for a condition whose correct answer
- * > is to poke nothing at all. This is the only figure the diagram ADDS rather
- * > than rearranges, so it is the only one that can be false — and it would be
- * > false silently, in a screenshot that outlives the session that made it.
+ * **From `successCode` alone, and `null` whenever it cannot be proved.** Never fall back to
+ * `alternateCode`: a no-go type's alternates are every response port, so that would print "left
+ * well" for a condition whose answer is to poke nothing.
  *
- * The side comes off the historical `_L`/`_R` suffix, read rather than assumed,
- * mirroring `infer.py`'s `_side_label`: a rig whose response ports carry no side
- * keeps its slot number instead of being called left or right.
+ * The side is read off the `_L`/`_R` suffix, mirroring `infer.py`'s `_side_label`; a port with no
+ * side keeps its slot number.
  */
 export function correctWellOf(successName: string | undefined): CorrectAnswer | null {
   if (!successName) return null;
@@ -800,20 +707,10 @@ export function taskGraph(profile: TaskProfile | null): TaskGraphModel {
 
   // --- the response window -------------------------------------------------
   /*
-   * The trial light going out is what separates presentation from response: the
-   * firmware writes it low immediately after the withdrawal, and only then does
-   * `checkResponse()` start watching the wells for the poll window's duration.
-   * Without this node the graph had nowhere to say "the animal is answering",
-   * and the live token spent that whole stretch on Unpoke.
-   *
-   * The code is emitted on every path through a trial, which is why it claimed
-   * no node before. Each abort strobes its code (LAZY_RAT, ODOR_UNPOKE_EARLY or
-   * ODOR_UNPOKE_EARLY_SAMPLING), then its LIGHTS_OFF, then serves its penalty
-   * delay in silence; the footer comes only after that delay. So LIGHTS_OFF
-   * after an abort code is part of the abort: `liveNodeId` keeps the token on
-   * the abort's node for the whole penalty, then moves it to `repeat` on the
-   * footer. This node holds the token only on the administered path, where
-   * LIGHTS_OFF follows ODOR_UNPOKE and opens the response window.
+   * The trial light going out separates presentation from response: only then does
+   * `checkResponse()` watch the wells. This node holds the token on the administered path only,
+   * where LIGHTS_OFF follows ODOR_UNPOKE. After an abort code, LIGHTS_OFF is part of the abort
+   * (`liveNodeId`).
    */
   const answerFrom = has("LIGHTS_OFF") ? "lights-off" : "sample";
   if (has("LIGHTS_OFF")) {
@@ -1135,22 +1032,12 @@ const TRIAL_BOUNDARY = new Set([
 /**
  * Which condition the CURRENT trial is presenting, if any.
  *
- * Four outcomes, and they are four different facts — which is the point.
- * Collapsing the fan turned a structural absence (a missing arm) into a
- * nameless presence, so the states a reader could otherwise not tell apart are
- * spelled out here instead of being flattened to `null`:
+ * `{kind: "condition"}`: a declared condition
+ * `{kind: "unlisted"}`: an odor this profile does not declare, usually a trial type the
+ * `liveMetrics` gate dropped
+ * `null`: no odor yet this trial
  *
- *   `{kind: "condition"}` — this trial is presenting a declared condition.
- *   `{kind: "unlisted"}`  — the firmware announced an odor this profile does
- *                           not declare. Almost always the `liveMetrics` gate
- *                           having silently dropped a trial type, which is the
- *                           single most useful thing this readout can catch.
- *   `null`                — no odor yet this trial: before the first one, after
- *                           a reconnect with an empty log, or on an abort that
- *                           never reached delivery. An honest nothing.
- *
- * NEVER falls back to `conditions[0]`. A wrong condition looks exactly like a
- * right one.
+ * NEVER falls back to `conditions[0]`: a wrong condition looks exactly like a right one.
  */
 export function liveConditionId(
   model: TaskGraphModel,
@@ -1217,23 +1104,16 @@ function abortOfTrial(names: readonly (string | undefined)[], before: number): s
 }
 
 /**
- * The node the last recognised strobe puts the token on, or `null` before the
- * first one. `strobes` is the profile's code→name map; `codes` are the raw
- * codes as they arrived, oldest first.
+ * The node the last recognised strobe puts the token on, or `null` before the first. `strobes` maps
+ * code to name; `codes` are raw, oldest first. Four codes are read by the trial they sit in:
  *
- * Most codes name one node (`entryNames`). Four are read by the trial they
- * sit in:
+ * - `LIGHTS_OFF` opens the response window only on the administered path; after an abort the token
+ *   stays on the abort's node.
+ * - `INVALID_TRIAL` and grammar 2's `END_TRIAL` put an aborted trial's token on `repeat`, not the
+ *   ITI.
+ * - Grammar 1's shared `ODOR_UNPOKE_EARLY` is split by `abortOfTrial`.
  *
- *   - `LIGHTS_OFF` opens the response window only on the administered path.
- *     Every abort strobes its code, then `LIGHTS_OFF`, then serves its penalty
- *     in silence, so after an abort the token stays on that abort's node.
- *   - The footer, `INVALID_TRIAL` and grammar 2's `END_TRIAL`, puts an aborted
- *     trial's token on `repeat`; grammar 2 sends `END_TRIAL` straight after
- *     `INVALID_TRIAL`, and it would otherwise read as the ITI.
- *   - Grammar 1's shared `ODOR_UNPOKE_EARLY` is split by `abortOfTrial`.
- *
- * A contextual reading is used only when the model draws that node; otherwise
- * the code keeps its own node, or the walk reads on when it has none.
+ * A contextual reading applies only when the model draws that node.
  */
 export function liveNodeId(
   model: TaskGraphModel,

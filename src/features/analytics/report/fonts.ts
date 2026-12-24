@@ -1,28 +1,9 @@
 /**
- * The report sheet's fonts, inlined as data URLs.
+ * The report sheet's fonts, inlined as data URLs by Vite's `?inline`. The rasterized sheet is a
+ * separate document that cannot load external resources.
  *
- * A rasterizer serializes the sheet into an SVG `<foreignObject>` and loads it
- * as an image, which is a separate document that may not load external
- * resources at all — so the faces have to travel *inside* it. Left to itself,
- * `modern-screenshot` gets there by walking `document.styleSheets` and
- * `fetch`ing every `@font-face` url it finds. Two reasons not to let it:
- *
- * `styles/fonts.ts` pulls in eight `@fontsource` stylesheets, and each ships
- * latin, latin-ext, cyrillic, cyrillic-ext, greek, greek-ext and vietnamese
- * subsets — roughly eighty files. Base64-ing all of them on every export is
- * megabytes of work for six faces of latin text.
- *
- * The second reason is the dangerous one. Dev serves over `http://localhost`,
- * but a packaged build serves over the shell's own `app://` scheme
- * (`electron/window.ts`), and a custom-scheme `fetch` is exactly the kind of
- * thing that returns an opaque failure. The library's fallback for a font it
- * couldn't load is to carry on without it — so the symptom is a PNG silently
- * set in Times New Roman, and the routine dev loop never exercises the risky
- * path.
- *
- * Importing the files with Vite's `?inline` sidesteps all of it: the bytes are
- * data URLs at build time, there is no request to fail, and dev and production
- * are byte-identical.
+ * Letting `modern-screenshot` fetch them would base64 some eighty files, and in a packaged build a
+ * failed `app://` fetch would silently set the PNG in Times New Roman.
  */
 
 import interRegular from "@fontsource/inter/files/inter-latin-400-normal.woff2?inline";

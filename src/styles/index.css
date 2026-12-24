@@ -194,21 +194,11 @@
 }
 
 @layer components {
-  /* Elevation: 1px Halo hairline + a subtle shadow. Flat and matte beats
-     skeuomorphic depth for this theme.
-
-     **Frosted, because there is no longer any page without sky behind it.** This
-     was opaque Nebula, which was right while Cohorts, Config, Task, Analytics and
-     Settings were plain scrolling documents. Every route now sits on the rig's
-     constellation (`SkyBackdrop` — for a reason that is about the shared canvas's
-     lifecycle, not about looks), and an opaque card over that punches a hole in
-     it. One definition here rather than a `.hud` swap in eighteen files.
-
-     `.surface` and `.hud` have converged to within a box-shadow, and that is
-     honest: they are the same material. What still separates them is *what they
-     dock over* — `.hud` sits on a live, close-up scene where a star can fill the
-     frame, `.surface` on the ambient sky. Keep both names; the distinction is
-     about intent and it is what tells you which one a new panel wants. */
+  /*
+   * Elevation: a 1px Halo hairline and a subtle shadow. Frosted, because every route sits on the
+   * constellation (`SkyBackdrop`). `.hud` is the same material, for a panel over a live close-up
+   * scene; `.surface` is for the ambient sky.
+   */
   .surface {
     background-color: color-mix(in srgb, var(--color-nebula) 55%, transparent);
     backdrop-filter: blur(20px);
@@ -323,50 +313,23 @@
     animation: attention-border 1.8s ease-in-out infinite;
   }
 
-  /* A route on its way out must not still be clickable.
-     `AnimatePresence mode="popLayout"` stamps this attribute on the exiting
-     child and pins it `position: absolute`, which makes it paint *above* the
-     page that replaced it — so its `pointer-events-auto` tiles stay hit-testable
-     while they fade, sitting invisibly over the incoming page.
-     Done here rather than in the route's `exit` target on purpose:
-     `pointer-events` is not an animatable value, and the attribute framer
-     already stamps describes exactly the state we want to style — so this needs
-     no React state, covers every `popLayout` exit in the app at once, and
-     applies for precisely the lifetime of the exit.
-
-     **The whole subtree, and `!important`.** On the attributed element alone
-     this only set an inherited default, which every `pointer-events-auto` tile
-     inside the page overrides — and Tailwind's utilities layer outranks this
-     one besides. The exiting page's controls stayed live while invisible, over
-     the incoming page — for the length of the exit, or for good if an exit
-     never finished — eating its clicks while the sky between them still
-     orbited.
-
-     The shared canvas included: r3f sets `pointer-events: auto` on its own
-     wrapper, so a sky still inside an outgoing page would otherwise cover the
-     whole incoming one. */
+  /*
+   * A route on its way out must not be clickable. `popLayout` stamps this attribute on the exiting
+   * child and pins it *above* the page that replaced it.
+   *
+   * **The whole subtree, and `!important`**: tiles set `pointer-events-auto` in a layer that
+   * outranks this one, and r3f sets it on the shared canvas's wrapper.
+   */
   [data-motion-pop-id],
   [data-motion-pop-id] * {
     pointer-events: none !important;
   }
 
-  /* A scroller with no scrollbar at all — for the HUD rails floating over the
-     sky (the Dashboard's two tile columns, Mission Control's two).
-
-     The rule above gives every scroller in the app a classic 10px scrollbar,
-     which is right for a document and wrong for these: the rails are
-     `pointer-events-none` so the sky between their tiles stays orbitable, which
-     means their scrollbars cannot be grabbed even in principle. All they do is
-     take 10px off the content box the moment a rail overflows, shrinking every
-     tile inside it and — in Mission Control, whose journey bar spaces itself
-     across the rail — visibly resizing chrome that has no business resizing.
-     Wheel and trackpad scrolling are untouched, which is the only way these
-     ever scrolled.
-
-     Deliberately *not* `scrollbar-gutter: stable` like `main`: that reserves the
-     10px permanently instead of transiently, which is the right trade for a page
-     whose scrollbar is real and the wrong one for a rail whose scrollbar is
-     decoration. */
+  /*
+   * A scroller with no scrollbar, for the HUD rails over the sky. They are `pointer-events-none`,
+   * so a scrollbar there can't be grabbed and would only shrink the tiles by 10px. Wheel and
+   * trackpad still scroll.
+   */
   .scrollbar-none {
     scrollbar-width: none;
   }

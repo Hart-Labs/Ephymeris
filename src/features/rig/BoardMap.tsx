@@ -7,35 +7,14 @@ import { kindColor, type RigDocument, type RigReservedPin } from "./types";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
 /**
- * The board, with a channel on each pin it uses.
+ * The board, with a channel on each pin it uses, LAID OUT LIKE THE ACTUAL MEGA, so the odor lines
+ * are visibly two interleaved rows.
  *
- * LAID OUT LIKE THE ACTUAL MEGA, not as an abstract grid, and that earns its
- * keep immediately: the double header runs 22/23, 24/25 … 52/53 in two rows,
- * so the odor lines — 22,24,26,28,30,32 on one row and 23,25,27,29,31,33 on the
- * other — are visibly two rows rather than a sequence. That interleaving is
- * what makes `of_kind()` (which sorts by pin) return `odor_line_7` as the
- * first emitter. A picture of the board is the shortest explanation of it.
+ * THE MAP SELECTS AND MOVES; THE RAIL EDITS. Every drag has a click-click equivalent, because a
+ * webview can swallow a gesture and a rig must stay wireable.
  *
- * THE MAP SELECTS AND MOVES; THE RAIL EDITS. Clicking a pin selects its
- * channel, dragging one moves it to another pin, and everything else about a
- * channel — its kind, its label, its strobe slot — is a field in the inspector.
- * Two surfaces for one field eventually disagree.
- *
- * Drag is raw pointer events, ported from `ConstellationBoard`: snapping needs
- * viewBox-space hit-testing anyway, and pointer capture on the SVG keeps the
- * gesture alive outside the element.
- *
- * CLICK-TO-CARRY IS NOT A COURTESY. `CageAssignment.tsx` documents how HTML5
- * drag fails quietly when the shell swallows drops; pointer-event drag has its
- * own hazards on a webview. A rig that cannot be
- * wired because a gesture does not land is a dead app, so every drag has a
- * click-click equivalent that uses no gesture at all.
- *
- * A RESERVED PIN IS DRAWN BUT NEVER A TARGET. The Mega's serial pins 0 and 1
- * (`reservedPins`, from `rig/board.py`) are on the header, so they keep their
- * cells, dashed; neither a drag nor a carried channel lands on one. A channel
- * a stored file already puts there still shows, lit by RIG102, so it can be
- * moved off.
+ * A RESERVED PIN (serial 0 and 1, `rig/board.py`) IS DRAWN BUT NEVER A TARGET. A channel a stored
+ * file already puts there still shows, so it can be moved off.
  */
 
 /** Rendering geometry, in viewBox units. */

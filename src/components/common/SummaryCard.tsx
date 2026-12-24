@@ -3,22 +3,8 @@ import { Children } from "react";
 import type { LucideIcon } from "lucide-react";
 
 /**
- * One HUD tile: a header (icon, label, live status) over that subject's
- * at-a-glance rows.
- *
- * HUD-styled — translucent over the scene, per the docked-panel treatment —
- * because every page that uses one floats it on the constellation.
- *
- * **`onOpen` is optional, and its absence is a statement.** A card with one is
- * a destination: the header is a button and carries the arrow. A card without
- * one is a *readout* — the Dashboard's Rig card, whose subject is the sky that
- * page is already showing, so there is nowhere for a header to go. Its rows
- * still act; the header just stops pretending to.
- *
- * SHARED because the Task tab grew its own flatter version of this — a 14px
- * static icon, no divider, no rows — and the two pages that are both "a column
- * of tiles over the rig's sky" stopped looking like one app. There is one tile
- * now, and the Dashboard's is the one that survived.
+ * One HUD tile: a header over that subject's at-a-glance rows. With `onOpen` the header is a button
+ * and carries the arrow; without it the card is a readout.
  */
 export function SummaryCard({
   icon: Icon,

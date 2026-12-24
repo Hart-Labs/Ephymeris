@@ -16,74 +16,14 @@ import { CameraRig, SceneControls } from "./CameraRig";
 import { ProgramWarmth } from "./ProgramWarmth";
 
 /**
- * The shared constellation stage: **one** WebGL canvas for the whole app.
+ * The shared constellation stage: **one** WebGL canvas for the whole app. The active view *adopts*
+ * its host `<div>` (`appendChild`: a reparented `<canvas>` keeps its GL context and listeners).
  *
- * Every view that shows a constellation — the Dashboard's full-bleed sky,
- * Debug Mode, Mission Control — used to mount its own `<Canvas>`, which meant
- * every navigation between them created a fresh WebGL context, recompiled
- * every shader, and regenerated the whole deep-sky backdrop, just to draw the
- * same instrument somewhere else. This module mounts the canvas once, at the
- * app shell, and the views take it in turns.
- *
- * The handoff is physical rather than geometric: the stage owns a plain host
- * `<div>` containing the canvas, and the active view *adopts* it into its own
- * tracking element (`appendChild` — a reparented `<canvas>` keeps its GL
- * context and its listeners). That sidesteps every hard problem a
- * fixed-position canvas would have — scroll tracking, z-index against docked
- * panels, the edge-fade mask — because the canvas is simply *in* the page,
- * wherever the view put it, exactly as it was when each view owned one.
- *
- * Rules of the stage:
- *  - **Last attach wins.** Route transitions overlap mounts (`AnimatePresence`
- *    keeps the outgoing page alive while it exits), so an incoming view steals
- *    the stage and the outgoing view's release becomes a no-op. The sky
- *    jumping to the incoming page instantly is the point — between the two
- *    rig views it reads as the sky holding still while the chrome changes.
- *  - **The backdrop lives here, not in the views.** It is deterministic
- *    scenery, identical in every view, and by mounting it beside (not inside)
- *    the swapped content its point-field geometry, nebula textures and
- *    shaders survive every navigation.
- *  - **The release path exists but is not meant to run.** With no view attached
- *    the host div comes out of the document and the frameloop parks
- *    (`frameloop="never"`), which was once a saving on pages without a
- *    constellation. Every route now mounts one (`SkyBackdrop`), so the only
- *    release that ever fires is the no-op kind above, and that is deliberate:
- *
- *    > [!CAUTION]
- *    > A **genuine** release is expensive in a way that is invisible until it
- *    > isn't. It unmounts the whole scene graph, which disposes every material,
- *    > which drops three's refcounted shader programs to zero and destroys them
- *    > — so coming back recompiles the star shader, the corona, and
- *    > `MeshStandardMaterial`'s entire physical chain, blocking the first frame.
- *    > It also regenerates ~1.2 MB of sphere geometry and a drei React root per
- *    > nameplate. Worse, r3f gates its configure/render on a measured width, a
- *    > detached host measures 0, and the ResizeObserver that reports otherwise
- *    > is debounced 50 ms — during which the canvas is blank and the frameloop
- *    > stays parked.
- *    >
- *    > The visible symptom was none of that directly. It was the *next* frame's
- *    > `delta` carrying the compile stall into whatever was mid-animation: a
- *    > 300 ms stall spends half of a 1.5 s cubic ease-out in one frame, which is
- *    > the camera "lingering, then jumping" that took five attempts to place.
- *    > `CameraRig` now clamps delta as a second line of defence, but the first
- *    > is simply never releasing.
- *
- *    The canvas is still created lazily on first use, so the app never builds a
- *    GL context it hasn't needed yet.
- *  - **A view that comes back takes the stage back.** Routes are keyed by
- *    path, so leaving a page and returning before its exit has finished
- *    brings back the same, still-mounted view rather than a new one: its
- *    container never changes, and the acquire that follows a container would
- *    never run. Meanwhile the page it left for has stolen the stage, and that
- *    page's unmount was a genuine release, the expensive kind below, leaving
- *    the returned view with no canvas at all. So a view re-acquires when its
- *    presence turns back on (Dashboard → Log → Dashboard inside half a second).
- *  - **The owner can pause it.** A view whose sky is covered by an opaque layer
- *    of its own (the Log's desk) parks the frameloop without letting go of the
- *    stage: nothing is unmounted, nothing leaves the document, and the canvas
- *    keeps its last frame. A pause belongs to the owner's token, so the next
- *    view's `acquire` always runs, and a late pause from a view already
- *    leaving cannot freeze the sky of the one that replaced it.
+ * - **Last attach wins.** Route transitions overlap mounts, so the outgoing view's release becomes
+ *   a no-op.
+ * - **The backdrop lives here, not in the views**, so it survives every navigation.
+ * - **A genuine release must not happen.** It disposes every material and recompiles every shader,
+ *   so every route mounts a constellation (`SkyBackdrop`).
  */
 
 /** What a view holds while it owns the stage. Opaque outside this module. */
@@ -125,17 +65,8 @@ export class ConstellationStage {
   /**
    * Adopt the stage into `container`, with the scene graph it should render.
    *
-   * **`content` is not optional, and must not be deferred to `setContent`.**
-   * Attaching with an empty stage produces a live canvas whose scene has no
-   * `CameraRig` in it — so it renders the backdrop from whatever pose the
-   * *previous* view left the shared camera in, for however many frames it takes
-   * the content to arrive. What that looks like is the last view's close-up
-   * lingering on screen and then snapping to the new view's framing; it reads
-   * as a camera jump, and nothing inside the scene can fix it because the code
-   * that places the camera is precisely the code that isn't mounted yet.
-   *
-   * Passing the content here collapses that to a single update, so the first
-   * frame the canvas draws after re-attaching is already this view's.
+   * **`content` must not be deferred to `setContent`**: an empty stage has no `CameraRig`, so the
+   * canvas would draw the previous view's pose until the content arrived.
    */
   acquire(container: HTMLElement, content: ReactNode, paused = false): StageToken {
     const token: StageToken = { id: this.nextId++ };

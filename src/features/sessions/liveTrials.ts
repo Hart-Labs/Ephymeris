@@ -1,21 +1,9 @@
 /**
- * Live per-trial derivation from the strobe stream.
+ * Live per-trial derivation from the strobe stream, the one trial record behind Mission Control's
+ * live panels. Pure.
  *
- * Pure functions over decoded strobes. Mission Control's live panels are three
- * views of the one trial record this builds, so they can never disagree with
- * each other about what happened.
- *
- * **Keyed off strobe *names*, never raw codes.** Every profile's `strobes` map
- * is the machine's one vocabulary, so resolving
- * `WATER_POKE_L` → whatever code it carries keeps the app free of per-sketch
- * knowledge. A sketch that declares
- * none of these names simply yields no trials, and the panels say so rather
- * than inventing structure.
- *
- * Reads the session store's own strobe log rather than the console ring: the
- * ring is capped at ~2000 lines and a real session emits several thousand
- * strobes, so deriving from it would silently drop the early trials — exactly
- * the part of a learning curve you most want.
+ * **Keyed off strobe *names*, never raw codes.** Reads the session store's strobe log, not the
+ * console ring, which is capped at ~2000 lines and would drop the early trials.
  */
 
 import type { StrobeEvent } from "./store";

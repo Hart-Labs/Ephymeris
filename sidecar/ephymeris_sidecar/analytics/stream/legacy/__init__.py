@@ -1,21 +1,9 @@
-"""The legacy decoder: the strobe scorer, frozen.
+"""The legacy decoder: the only code that reads meaning out of a grammar-1 run's strobe names, into
+the trial table every run is scored from (`decode.table_of`). `trials.MetricSet` is also the live
+runner's scorer.
 
-A grammar-1 run records what the trial runner's strobe names say. This package
-is the only code that reads meaning out of those names, and it reads them into
-the trial table every run is scored from (`decode.table_of`). Nothing outside
-it matches a strobe name.
-
-| Module | Answers |
-|---|---|
-| `decode` | A legacy run's trial table (`table_of`) |
-| `trials` | Is this trial a hit, a miss, or excluded? (also the live runner's scorer, `MetricSet`) |
-| `strobes` | Which outcome strobe settles a trial, where a presentation starts, which answer a condition rewards |
-| `infer` | Which conditions ran, read from the strobes when no profile declares them |
-
-Frozen: a change here moves a number the archive already reported, so
-`tests/test_legacy_pin.py` must still pass, unchanged.
-
-**Pure**, like the rest of `stream/`.
+**Frozen**: a change here moves a number already reported, so `tests/test_legacy_pin.py` must pass
+unchanged. **Pure**.
 """
 
 from __future__ import annotations

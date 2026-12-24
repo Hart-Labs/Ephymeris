@@ -179,23 +179,12 @@ class SidecarServer:
         self._shutdown.set()
 
     def watch_parent_via_stdin(self) -> None:
-        """Exit when the shell that spawned us goes away.
+        """Exit when the shell that spawned us goes away: it holds our stdin open, so EOF means it
+        died. A stale sidecar would keep the serial ports.
 
-        The shell holds our stdin open for the life of the app. If the shell dies or
-        is force-quit, stdin hits EOF and we shut down instead of lingering — a
-        stale sidecar would keep serial ports open and lock out the next launch.
-
-        The watch reads the raw descriptor and touches no Python stream, because
-        it is a daemon thread that is usually still parked in its read when the
-        interpreter exits (any shutdown but EOF: SIGTERM, Ctrl+C, or a shell
-        that sends both). `sys.stdin.buffer.read` would hold the buffer's lock
-        through that read, and closing `sys.stdin` at exit waits a second for
-        it, then aborts the process: "Python quit unexpectedly" on a Mac.
-        Logging is left to the loop for the same reason (stderr has a lock too).
-
-        A read that fails counts as EOF (stdin closed abruptly, or never open),
-        and a loop that has already closed needs no telling: the sidecar is
-        exiting regardless.
+        Reads the raw descriptor, never `sys.stdin.buffer`: this daemon thread is usually parked in
+        its read at exit, and holding the buffer's lock then aborts the interpreter. Logging is left
+        to the loop for the same reason. A read that fails counts as EOF.
         """
         loop = asyncio.get_running_loop()
 

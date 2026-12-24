@@ -37,19 +37,9 @@ const TAIL = 24;
 const CONDITION_TAIL = 160;
 
 /**
- * How long an outcome holds the token before it moves to the ITI.
- *
- * The strobes alone cannot say when a trial's delay begins, because on the
- * error paths the outcome strobe *is* the start of it: the firmware emits
- * WATER_POKE_ERROR_x or WATER_UNPOKE_EARLY_x and then goes quiet for the whole
- * errorDelay or noPokeHoldTimeout — twenty and ten seconds on the lab's
- * defaults — before END_INCORRECT_ITI closes the trial. Following the codes
- * literally therefore parked the token on "Wrong well" for twenty seconds, on a
- * box that was already counting down to the next trial.
- *
- * So the outcome gets long enough to be read and the token then advances to the
- * state the box is actually in. Long enough to register the outcome, short
- * enough to leave the delay itself legible as the ITI.
+ * How long an outcome holds the token before it moves to the ITI. On the error paths the outcome
+ * strobe *is* the start of the delay, and the firmware is then silent for all of it, so following
+ * the codes would park the token on "Wrong well" for 20 s.
  */
 const OUTCOME_SETTLE_MS = 1200;
 

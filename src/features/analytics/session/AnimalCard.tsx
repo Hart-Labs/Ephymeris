@@ -302,19 +302,11 @@ const CONDITION_GRID =
   "grid-cols-[minmax(0,1fr)_40px_76px_minmax(64px,1.2fr)_minmax(44px,1fr)]";
 
 /**
- * One declared condition's counts, resolution and trajectory.
+ * One declared condition's counts, resolution and trajectory, over **this condition's**
+ * administered trials.
  *
- * `rewarded` reads `count · rate` over **this condition's** administered
- * trials; the stacked bar beside it is those same administered trials split
- * by how they resolved — failed the hold, wrong well, or no answer — in the
- * run bar's colours, so the same behaviour is the same colour everywhere on
- * the card.
- *
- * When the profile declares no reward vocabulary there is no per-condition
- * tally to show, so the row falls back to the
- * metric's own scored-trial count and says nothing about outcomes — a dash
- * rather than a zero, because "this task has no notion of a reward" is not
- * "none was earned".
+ * With no reward vocabulary it falls back to the metric's scored-trial count and shows a dash, not
+ * a zero.
  */
 function ConditionRow({
   label,

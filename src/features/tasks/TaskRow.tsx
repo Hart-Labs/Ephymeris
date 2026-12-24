@@ -7,27 +7,9 @@ import type { TaskEntry } from "./types";
 import { TaskGlyph } from "./TaskGlyph";
 
 /**
- * One saved task profile, as a row in the Task landing's list.
- *
- * It was a card in a four-column grid, and before that a row in a text list.
- * The grid made a shelf of a dozen near-identical tasks hard to scan — the eye
- * zig-zags across cells, and the fact that separates two variants (a stage
- * count, a condition more) sits in a different place in each. A list lines the
- * facts up in columns, so the difference is where the eye already is. What the
- * card bought is kept: the glyph (`TaskGlyph`) still states a task's SHAPE — how
- * many conditions, whether it eases in, how the next trial is drawn — at a
- * glance, and its `layoutId` still flies into the editor it opens.
- *
- * **Colour is the condition strip.** Each square is one condition in the series
- * slot it wears everywhere — its glyph node, its trial-table badge, its
- * state-machine tick, its Analytics curve. Status colour is state only: Ion for
- * a task with nothing wrong, the error tone for a count of problems.
- *
- * DUPLICATE AND DELETE LIVE ON THE ROW, revealed on hover or keyboard focus.
- * Both are library gestures rather than edits: Duplicate opens an unsaved copy
- * in the editor, and the delete confirm is the caller's, because it names the
- * task. The row itself is not a `<button>` wrapping them — nested buttons are
- * invalid HTML and the actions would be unreachable by keyboard.
+ * One saved task profile, as a row in the Task landing's list. Each square is one condition, in the
+ * series colour it wears everywhere. The row is not a `<button>`: Duplicate and Delete sit on it,
+ * and nested buttons are invalid HTML.
  */
 export function TaskRow({
   task,

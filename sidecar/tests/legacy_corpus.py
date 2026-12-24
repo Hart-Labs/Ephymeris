@@ -1,24 +1,14 @@
-"""Pinning the legacy adapter to the scorer it replaced.
+"""Pinning the legacy adapter to the scorer it replaced: everything a legacy run reports, as one
+canonical value per run. From `sidecar/`, on a checkout of 2b851fd and then on this one:
 
-Everything a legacy run reports, as one canonical value per run: its summary
-payload, its rolling and cumulative series, its strategy trail and its tape.
-`outputs` builds it through calls the scorer before the adapter (2b851fd) and
-the adapter both answer, so the same file measures either side:
+python -m tests.legacy_corpus capture <archive> > before.json
+python -m tests.legacy_corpus check <archive> before.json
 
-    # on a checkout of 2b851fd, then on this branch:
-    python -m tests.legacy_corpus capture <archive> > before.json
-    python -m tests.legacy_corpus check <archive> before.json
+`capture` writes the per-sketch pin `test_legacy_corpus.py` reads, `check` names every sketch whose
+outputs moved, and `pin` writes the synthetic fixture for `test_legacy_pin.py`.
 
-`capture` writes the per-sketch pin `test_legacy_corpus.py` reads (run count,
-a digest over every run's outputs, summed totals); `check` re-scores the
-archive and names every sketch whose outputs moved. `pin` writes the
-synthetic fixture `test_legacy_pin.py` reads. Run it from `sidecar/`, as a module, so it
-scores with this checkout's code and not whatever the venv installed.
-
-The profile each run is scored with is the one `scoring._settle` reaches with
-no database: the file's own snapshot, else the bundled sketch for its name
-(folder or `legacyNames`), else inference, all under the shipped seed
-vocabulary, so the answer depends on the file and the code alone.
+Profiles resolve with no database and the shipped seed vocabulary, so the answer depends on the file
+and the code alone.
 """
 
 from __future__ import annotations

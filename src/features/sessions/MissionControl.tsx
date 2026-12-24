@@ -59,21 +59,9 @@ import { CMD } from "@/lib/ws/protocol";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Mission Control.
- *
- * The 3D constellation is the centerpiece, so it is the whole view: a
- * full-bleed sky with the chrome in two HUD rails over it, the same stage the
- * Dashboard is. The cards used to sit in a grid
- * *below* the sky, which meant six boxes pushed the constellation off the top of
- * the screen — the one thing this view exists to show, scrolled away by the
- * boxes it is showing. Now nothing scrolls but the rails themselves.
- *
- * Left rail: what this session is, and the three things you can do to it whole.
- * Right rail: one tile per box, which the focused star's panel swaps in for.
- * The tiles still exist alongside the stars because an unlit star is
- * deliberately inert — Start for a box that isn't running has to be reachable
- * somewhere — and the panel's controls are the same actions, just reachable
- * from the panel too.
+ * Mission Control: a full-bleed sky with two HUD rails. Left, the session and what you can do to it
+ * whole. Right, one tile per box, which the focused star's panel replaces. An unlit star is inert,
+ * so Start lives on the tiles.
  */
 
 /** Trials the star temperatures average over — matches `StarPanel`'s readout
@@ -385,24 +373,10 @@ export function MissionControl() {
           is transparent and fades at its edges, so it belongs to the page. */}
       <div className="absolute inset-0">
         {/*
-          **Mounted at once — never on a fetch.**
-
-          This view's scene has to claim the shared canvas (`SharedCanvas.tsx`)
-          before anything else can, because until it does, the canvas is still
-          owned by the view we just left and still rendering *that* camera. Wait
-          on `getCohort` and `sessions.status` first and you get exactly that:
-          the previous page's sky — its camera, its star colours — held on
-          screen for the length of two round trips, then the whole sky cutting
-          over at once the moment this scene finally mounts. It reads as a
-          camera jump and it is really a late handoff.
-
-          Rendering immediately is safe because the *asterism* comes from
-          settings, not from either fetch: with no animals yet the constellation
-          draws its unoccupied stars at exactly the positions the occupied ones
-          will use, so animals arriving later light up slots rather than moving
-          anything. The cohort id only keys the animals' ships, so it can be
-          empty while there are none.
-        */}
+         * **Mounted at once, never on a fetch**, so this scene claims the shared canvas before the
+         * previous page's sky is held on screen for two round trips. Safe because the asterism
+         * comes from settings; animals arriving later only light up slots.
+         */}
         <Constellation3D
           cohortId={cohortId ?? ""}
           animals={constellationAnimals}

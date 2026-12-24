@@ -1,30 +1,13 @@
-"""Backup Directory mirroring.
+"""Backup Directory mirroring, against losing the disk. The `.tsv` write-ahead log is what protects
+against a crash.
 
-Two guarantees protect two different failures, and conflating them is the
-mistake this module exists to avoid:
+**No failure or slowness of the target may ever reach a session:**
 
-* The `.tsv` write-ahead log protects against the app
-  or the power dying mid-session, on the **same** disk. It is already built, and per-line
-  `fsync` is what makes it real.
-* This module protects against losing that disk entirely — drive failure or
-  accidental deletion — by mirroring to a **different** location.
+- The strobe thread only calls the lock-free `track()`; finalization *queues* files and never waits.
+- `.tsv` mirroring is periodic, the interval counted from the end of the previous pass.
+- Every copy is whole-file, through a `.part` and `os.replace`.
 
-Everything here is therefore deliberately kept off the critical path. The
-backup target may be a slow or networked volume, and no failure of it may ever
-slow, stall, or fail a session:
-
-* The strobe thread never touches this module beyond a lock-free `track()`.
-* Session finalization *queues* files; it never waits for a copy.
-* `.tsv` mirroring is periodic (every ~10s), not per-line, and the interval is
-  measured from the end of the previous pass — a slow target stretches the
-  cadence instead of queuing overlapping passes.
-* Every copy is whole-file, so a mirrored `.tsv` can never be a torn partial
-  append; and every copy lands via a `.part` file plus `os.replace`, so a
-  crash mid-copy can't leave a half-written file where a good one was.
-
-The mirror is **additive**. Nothing is ever deleted from the backup directory
-because something disappeared from the source — a mirror that faithfully
-reproduces a deletion is no protection against one.
+**Additive**: nothing is ever deleted from the backup because it disappeared from the source.
 """
 
 from __future__ import annotations

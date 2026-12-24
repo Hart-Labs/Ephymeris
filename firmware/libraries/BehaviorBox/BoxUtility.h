@@ -1,64 +1,22 @@
-/*
-  BoxUtility.h
-  ============
-  The box utility: direct control, priming, and a hardware self-test, for
-  whatever box the Rig page describes.
+/*  BoxUtility.h -- the box utility: direct control, priming and the self-test. This is the logic;
+    the box's channels come from the generated UtilityChannels.h, and nothing here may name, count
+    or pin one.
 
-  This is the LOGIC, written once. The BOX -- which outputs exist, which pin
-  each is on, what the operator calls it, which inputs there are -- arrives as
-  a table in `UtilityChannels.h`, which Ephymeris generates from the rig's
-  channel set (types and roles) alongside `TaskPins.h`. A sketch is three includes and two calls:
+    Announces READY on boot, then does nothing until the app tells it to.
 
-      #include "TaskPins.h"          // GENERATED: pins + strobe codes
-      #include "UtilityChannels.h"   // GENERATED: the utility's channel table
-      #include <BehaviorBox.h>
-      #include <BoxUtility.h>
-      void setup() { box_utility::setup(); }
-      void loop()  { box_utility::loop(); }
+    COMMANDS (one a line, case-insensitive; an unknown one or a value out of range changes
+    nothing; <ch> is the Rig page's channel name)
+    - TOGGLE, PULSE, ON, OFF <ch>: a driven output is on as its drive says, never held HIGH
+    - DUTY, HZ <ch> <n>: a PWM line's duty; a tone's pitch or a train's rate. Kept through OFF
+    - SET PULSE=<ms>; ALLOFF; SELFTEST; STOP (aborts a self-test); STATUS?
 
-  Nothing here names a channel, counts one or knows a pin:
-  test_box_utility.py fails if it does.
+    TELEMETRY, on every change and about every second. Values never contain spaces:
+    STATUS mode=<idle|test> <output>=<0|1>... <output>.<duty|hz>=<n>... <input>=<1 if active>...
+    pulse=<ms> test=<phase> step=<i/n> pass=<p/n>
 
-  HANDSHAKE
-    On boot it announces READY, exactly as the behaviour sketches do, then does
-    nothing until the app tells it to. It never blocks for a START: there is no
-    session here.
-
-  COMMANDS (one line each, case-insensitive, unknown lines ignored)
-    TOGGLE <ch>        latch an output on/off
-    PULSE  <ch>        turn it on for exactly the pulse width, then off
-    ON <ch> | OFF <ch> explicit set, for scripted use
-    DUTY <ch> <n>      a PWM line's duty
-    HZ <ch> <n>        a tone line's pitch, or a train's rate
-                       (limits and defaults: the BOX_UTIL_* defines below)
-    SET PULSE=<ms>     pulse width, 10..5000 ms (default 200)
-    ALLOFF             turn everything off -- always safe, always available
-    SELFTEST           run the full hardware test
-    STOP               abort a running self-test
-    STATUS?            request a fresh snapshot
-  <ch> is the output's channel name on the Rig page. A DRIVEN output is on as
-  its drive says: a PWM line at its duty, a tone
-  line at its pitch, a train a test train of 5 ms pulses at its rate for as
-  long as it is on, never held HIGH. A setting applies at once if the line is
-  on, and is kept through OFF and ALLOFF. DUTY or HZ for the wrong kind of
-  line, or out of range, changes nothing, as an out-of-range SET PULSE does.
-
-  TELEMETRY
-    One STATUS line per state change plus a ~1 s heartbeat:
-      STATUS mode=<idle|test> <output>=<0|1>... <output>.<duty|hz>=<n>...
-             <input>=<1 if active>... pulse=<ms> test=<phase> step=<i/n>
-             pass=<p/n>
-    Values never contain spaces (the app splits on whitespace); prose goes to
-    the console as ordinary lines.
-
-  SAFETY
-    Every path that can leave fluid running -- boot, self-test entry and exit,
-    STOP, ALLOFF -- turns every output off, and the self-test is interruptible
-    at every wait. NOTHING STARTS ON ITS OWN: this is the resting firmware on
-    every idle box, and animals are placed into boxes while it runs, so a nose
-    poke must never fire anything. The app is the only thing that starts
-    anything.
-*/
+    SAFETY: boot, self-test entry and exit, STOP and ALLOFF each turn every output off. NOTHING
+    STARTS ON ITS OWN: animals are put into boxes while this runs, so a nose poke must never fire
+    anything. */
 
 #ifndef BOX_UTILITY_H
 #define BOX_UTILITY_H

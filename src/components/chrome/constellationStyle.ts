@@ -68,20 +68,10 @@ export const GL_HEALTH = {
 } as const;
 
 /**
- * Navigation lights on a cage-ship's hull — port red, starboard green, the
- * aviation convention that is the entire reason a lit hull reads as a *craft*
- * rather than a glowing dot.
+ * Navigation lights on a cage-ship's hull: port red, starboard green.
  *
- * **This is a deliberate, bounded exception to "status colours are state only,
- * never decorative".** Red earns its keep here only
- * because it arrives as half of a red/green *pair*, on a hull, at annotation
- * scale — and a fault is a ring around a *star*. The two cannot be read for one
- * another, and a lone red never appears on a ship. Reusing the existing
- * literals rather than inventing two more reds is the lesser of the two evils;
- * a second, nearly identical red in the palette would be the worse one.
- *
- * Do not extend this to a third colour, and do not use these anywhere but a
- * ship hull.
+ * **A bounded exception to "status colours are state only".** Red is safe here only as half of a
+ * pair on a hull; a fault is a ring around a *star*. Use these nowhere else.
  */
 export const GL_NAV = {
   port: GL_HEALTH.fault,

@@ -1,18 +1,8 @@
-"""Suite-wide test configuration.
+"""Suite-wide configuration: turns on wire-shape validation, so every event and reply is checked
+against `protocol/schema/`. Production leaves it off, so schema drift can never take down a live
+session.
 
-Turns on wire-shape validation (`protocol.wire_validation_enabled`) for every
-test: any event built via `protocol.event()` — the runner, backup manager, and
-analytics service all go through it — and any command reply dispatched through
-`SidecarServer` is checked against `protocol/schema/` and fails loudly on
-drift. Production leaves this off, so a benign schema lag can never take down
-a live session.
-
-Also fixtures that fake the filesystem boundary, so a test reaches a failure
-through the code's real path rather than by replacing one of its steps:
-`coarse_volume` rounds mtimes, `hung_volume` stops answering mid-copy,
-`other_volume` is a second device a folder can't be renamed onto,
-`unreachable_volume` can't be read at all, and `power_cut` kills the process
-at the nth copy, delete or file write below a folder.
+The fixtures fake the filesystem boundary, so a test reaches a failure through the code's real path.
 """
 
 from __future__ import annotations

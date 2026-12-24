@@ -1,18 +1,11 @@
-"""Carrying a file's freshness key across a transfer.
+"""Carrying a file's freshness key (mtime, size) across a transfer, for `run_metrics_cache`,
+`adopted_runs` and `strobe_scan_cache`.
 
-Three tables remember the (mtime, size) of the file each row was read from,
-so the next read can tell from a `stat` alone whether the file changed:
-`run_metrics_cache`, `adopted_runs` and `strobe_scan_cache`. A relocate or a
-move of animals puts a verified copy of the same content at a new path, and
-the copy's stat need not be the original's: a volume that keeps mtimes
-coarser than NTFS rounds them on the way in (exFAT to 10 ms, FAT32 to 1 s).
-A row left with the original's key then misses — and for an adopted run a
-miss is not only a re-read: the rescan matches it to an animal by name again,
-which a rename since adoption breaks.
+A coarser volume rounds mtimes, so a row left with the original's key would miss, and an adopted run
+would be matched to an animal by name again, which a rename breaks.
 
-So each row moves to the copy's stat — but only a row that was fresh for the
-original. One already stale stays stale, or the copy would vouch for a
-summary of content the file no longer has.
+Only a row that was fresh for the original moves: otherwise the copy would vouch for a summary of
+content the file no longer has.
 """
 
 from __future__ import annotations

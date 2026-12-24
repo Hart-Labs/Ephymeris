@@ -1,26 +1,13 @@
 import type { SceneOrbiter } from "./Orbiters";
 
 /**
- * Cage → spaceship assignment for the 3D constellation.
+ * Cage → spaceship assignment. Cagemates share one ship, which orbits one star:
  *
- * Cagemates share one satellite: the crew of animals housed
- * together rides a single craft, and that craft orbits exactly one star at a
- * time. Which star is a two-step rule, shared by Mission Control and the rig
- * view so the same cage never appears in two places:
+ * 1. the box of a currently *running* crew member
+ * 2. otherwise the box the most *recently ran* member ran on
  *
- *   1. a currently *running* crew member's box, if any member is running;
- *   2. otherwise the box of the most *recently ran* member — the box that
- *      member actually ran on, which is where the operator last saw the cage.
- *
- * An animal with no cage rides solo, which keeps a cohort that never assigned
- * cages looking exactly as it did before cages existed. A crew none of whose
- * members has ever run and none of whose members is mapped anywhere simply has
- * no ship — there is no star to hang it on.
- *
- * A crew is identified by **cohort *and* cage**, never cage alone: cage numbers
- * restart at 1 in each cohort, and the rig views (Dashboard, Debug) pool every
- * active cohort into one fleet, so the cage number by itself is not a unique
- * crew. See `ShipMember.cohortId`.
+ * An animal with no cage rides solo. A crew with neither has no ship. A crew is identified by
+ * **cohort *and* cage**: cage numbers restart at 1 in each cohort.
  */
 export interface ShipMember {
   id: string;
