@@ -48,7 +48,8 @@ async def tasks_stress_test(app: Application, args: Args) -> dict[str, Any]:
 
 def simulation_allowed(app: Application) -> None:
     """A simulation is computation on this process's threads, which a
-    running box's strobe writes must never wait behind (`LESSONS.md`)."""
+    running box's strobe writes must never wait behind: a scorer on a thread
+    once held the GIL until a strobe's fsync took about 200 s (p99)."""
     if app.lifecycle is not None and app.lifecycle.writing:
         raise simulation.SimulationError(
             "A box is running. Simulate once its run has finished: the simulation "

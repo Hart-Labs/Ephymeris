@@ -12,13 +12,9 @@ profile from one catalogue is the whole point of the task-profile system: two
 profiles differ in their VALUES and their trial table, never in what a parameter
 means.
 
-> [!CAUTION]
-> **This is a cross-repo mirror and nothing enforces it at runtime.** A key here
-> that the firmware does not parse is accepted, sent, and silently ignored — the
-> session runs on the compiled-in value with nothing reporting a problem. The
-> reverse (a firmware key nothing declares) is merely unreachable.
-> `tests/test_taskdef_fields.py` pins this catalogue against the shipped
-> `GRGL/task.json`, which is the closest thing to a check that exists.
+`test_fields.py` holds every key and type here to `TASK_PARAM_LIST`. A field's
+words and `group` are in the generated profile, so in its `profile_hash`:
+editing one splits every task's history at that edit.
 
 The three count-dependent families — the ramp rows, the pool weights, and the
 per-condition reward volumes — are NOT here. A profile's stage count and

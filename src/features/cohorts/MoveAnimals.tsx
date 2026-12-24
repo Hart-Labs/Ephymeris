@@ -106,6 +106,10 @@ export function MoveAnimals({
         files go to the other cohort's data folder, and its sessions and notes follow.{" "}
         <span className="text-starlight">Nothing changes until you click Move.</span>
       </p>
+      <p className="mt-2 text-[12px] leading-relaxed text-static">
+        If another computer uses this data folder, make the same move there before anyone rescans on
+        it. A rescan first would drop these runs from that computer's records.
+      </p>
 
       {destinations.length === 0 ? (
         <p className="mt-4 text-[12px] text-static">

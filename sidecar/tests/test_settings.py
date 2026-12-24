@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 from ephymeris_sidecar.settings import BOX_COUNT, DEFAULT_BAUD, SidecarSettings
 
 
@@ -121,3 +124,15 @@ def test_intan_endpoints_default_to_rhx_s_own_and_survive_garbage():
     )
     assert (settings.intan.command_port, settings.intan.waveform_port) == (6000, 5001)
     assert settings.intan.spike_port == 5002
+
+
+def test_the_app_the_sidecar_and_the_firmware_share_one_baud() -> None:
+    """A mismatch is silent: every box looks like a dead board."""
+    root = Path(__file__).parents[2]
+    declared = {
+        "src/features/settings/schema.ts": r"DEFAULT_BAUD = (\d+)",
+        "firmware/libraries/BehaviorBox/BoxPins.h": r"#define BOX_BAUD_RATE (\d+)",
+    }
+    for path, pattern in declared.items():
+        match = re.search(pattern, (root / path).read_text(encoding="utf-8"))
+        assert match and int(match[1]) == DEFAULT_BAUD, path

@@ -19,10 +19,9 @@ from typing import Any
 log = logging.getLogger(__name__)
 
 BOX_COUNT = 6
-#: Matches the `baudRate` every bundled sketch declares, and the interpreter
-#: firmware's `TG_BAUD_RATE`. Only a fallback here — the shell owns the real
+#: Matches the firmware's `BOX_BAUD_RATE`. Only a fallback here — the shell owns the real
 #: value and pushes it, and `src/features/settings/schema.ts` declares the same
-#: number in TypeScript. The two must move together.
+#: number in TypeScript (`test_settings.py` holds all three equal).
 DEFAULT_BAUD = 115200
 
 
