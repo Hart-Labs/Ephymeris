@@ -15,10 +15,10 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.logbook import logfile
 from ephymeris_sidecar.logbook.service import LogbookService
-from ephymeris_sidecar.protocol import validate_command_result
+from ephymeris_sidecar.wire.protocol import validate_command_result
 from ephymeris_sidecar.sessions.models import Round
 from ephymeris_sidecar.analytics.tests.test_analytics_service import HIT_1, Rig
 

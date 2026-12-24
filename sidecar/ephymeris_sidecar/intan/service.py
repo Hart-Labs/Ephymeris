@@ -421,7 +421,7 @@ class IntanService:
         return bool(self._info.get("synthetic", False))
 
     async def publish(self, *, force: bool = False) -> None:
-        from ..protocol import Evt, event
+        from ..wire.protocol import Evt, event
 
         status = self.status_json()
         if not force and status == self._last_status:
@@ -1382,7 +1382,7 @@ class IntanService:
                 log.exception("spike publish failed")
 
     async def _publish_spikes(self) -> None:
-        from ..protocol import Evt, event
+        from ..wire.protocol import Evt, event
 
         if not self._fired:
             return

@@ -17,7 +17,7 @@ A job's origin fixes its policy:
   one's sketch. Waits for its port; lands in `IDLE` for the runner.
 * **debug** — a sketch the operator chose. Waits for its port; resumes a
   console it took, or opens one at the requested baud. Pinned against
-  automatic restores (`utility.py`).
+  automatic restores (`utility/baseline.py`).
 * **baseline** — never waits: its `prepare` decides, at the job's turn,
   whether the box is still wanted. Its flash takes only an `IDLE` port
   (`IDLE_ONLY`, `PortHandler.release_for`), so "only an IDLE port" holds by
@@ -320,7 +320,7 @@ class FlashQueue:
         return {"boxes": boxes}
 
     async def publish(self) -> None:
-        from ..protocol import Evt, event
+        from ..wire.protocol import Evt, event
 
         await self._broadcast(event(Evt.FLASH_QUEUE, self.status()))
 
@@ -478,7 +478,7 @@ class FlashQueue:
         self._set_row(job, "done", detail)
 
     def _progress(self, job: FlashJob) -> Callable[[str, str, str], None]:
-        from ..protocol import Evt, event
+        from ..wire.protocol import Evt, event
 
         def on_progress(phase: str, stream: str, text: str) -> None:
             if job.origin == "baseline":

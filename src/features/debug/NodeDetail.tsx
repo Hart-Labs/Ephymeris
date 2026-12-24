@@ -17,7 +17,7 @@ import {
   useHardwareStore,
   usePortStatus,
   useUtilityStatus,
-} from "@/features/hardware/context";
+} from "@/features/rig/context";
 import { springSnappy } from "@/lib/motion";
 import { getTaskProfile } from "@/features/sessions/commands";
 import { useDebugRunning } from "@/features/sessions/context";

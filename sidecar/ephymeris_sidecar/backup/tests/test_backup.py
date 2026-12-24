@@ -34,7 +34,7 @@ from ephymeris_sidecar.backup.manager import (
     copy_if_stale,
 )
 from ephymeris_sidecar.backup.paths import MirrorLayout, mirror_segments
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.cohorts.repository import CohortRepository
 from ephymeris_sidecar.sessions.repository import SessionRepository
 from ephymeris_sidecar.sessions.runner import BoxConfig, SessionRunner

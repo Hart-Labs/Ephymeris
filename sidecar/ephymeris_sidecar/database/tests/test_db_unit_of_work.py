@@ -1,4 +1,4 @@
-"""The database unit of work — `cohorts/db.py`'s `write` / `read`,
+"""The database unit of work — `database/db.py`'s `write` / `read`,
 `DATA.md#transactions`.
 
 Over a real SQLite file. Committed state is read through a second, plain
@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from ephymeris_sidecar.analytics.repository import AnalyticsRepository
-from ephymeris_sidecar.cohorts.db import Database, NestedWrite, WriteInProgress
+from ephymeris_sidecar.database.db import Database, NestedWrite, WriteInProgress
 from ephymeris_sidecar.tasks.profile import parse_profile
 
 

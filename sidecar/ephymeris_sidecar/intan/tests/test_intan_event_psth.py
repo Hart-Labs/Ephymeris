@@ -235,10 +235,10 @@ def test_a_loaded_run_is_kept_until_a_file_changes(tmp_path):
 
 
 async def test_the_wire_finds_a_session_s_recorded_runs_and_serves_their_psth(tmp_path):
-    from ephymeris_sidecar.protocol import validate
+    from ephymeris_sidecar.wire.protocol import validate
     from ephymeris_sidecar.sessions.models import SessionAnimalRun
     from tests.live_sidecar import Refused, animal
-    from tests.test_utility import FakeTool
+    from ephymeris_sidecar.utility.tests.test_utility import FakeTool
     from tests.wire import dispatch, running_app
 
     run_path, _ = odor_session(tmp_path)

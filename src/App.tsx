@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from "react-router";
 
 import { AppShell } from "./components/chrome/AppShell";
 import { Analytics } from "@/features/analytics/Analytics";
-import { Config } from "@/features/hardware/Config";
+import { Config } from "@/features/rig/Config";
 import { CohortEditor } from "@/features/cohorts/CohortEditor";
 import { Cohorts } from "@/features/cohorts/Cohorts";
 import { Dashboard } from "@/features/dashboard/Dashboard";
@@ -11,7 +11,7 @@ import { DebugAll } from "@/features/debug/DebugAll";
 import { Log } from "@/features/logbook/Log";
 import { MissionControl } from "@/features/sessions/MissionControl";
 import { Recording } from "@/features/intan/Recording";
-import { RigWiring } from "@/features/hardware/RigWiring";
+import { RigWiring } from "@/features/rig/RigWiring";
 import { SessionConfig } from "@/features/sessions/SessionConfig";
 import { SessionMapping } from "@/features/sessions/SessionMapping";
 import { SessionRecording } from "@/features/intan/SessionRecording";
@@ -62,7 +62,7 @@ export default function App() {
             name is the user's word for the screen; the path is an internal
             address that every doc, and this app's own history, already spells
             this way — renaming it would churn both to no one's benefit, since a
-            desktop app never shows its URL. `features/hardware/Config.tsx` likewise. */}
+            desktop app never shows its URL. `features/rig/Config.tsx` likewise. */}
         <Route path="/config" element={<Config />} />
         <Route path="/config/wiring" element={<RigWiring />} />
         {/* Recording: the link to Intan RHX, the box->digital-input bindings

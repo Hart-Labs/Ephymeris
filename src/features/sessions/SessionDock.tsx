@@ -5,7 +5,7 @@ import { useNavigate } from "react-router";
 import { Button } from "@/components/common/controls";
 import { Modal } from "@/components/common/Modal";
 import { errorMessage } from "@/features/cohorts/commands";
-import { useAllPortStatuses } from "@/features/hardware/context";
+import { useAllPortStatuses } from "@/features/rig/context";
 import { abandonSession, endSession, resumeSession } from "./commands";
 import { useActiveLoaded, useActiveSessions } from "./context";
 import { sessionDoor, stepUrl } from "./flow";

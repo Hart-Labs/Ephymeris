@@ -18,7 +18,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..cohorts.db import Database, Tx
+from ..database.db import Database, Tx
 
 
 @dataclass(frozen=True)

@@ -99,7 +99,7 @@ def handshake(process: subprocess.Popen) -> tuple[int, str]:
 
 async def asked(ws: Any, cmd: str, **args: Any) -> Any:
     """The result of one command, passing over the events sent meanwhile."""
-    from ephymeris_sidecar.protocol import PROTOCOL_VERSION
+    from ephymeris_sidecar.wire.protocol import PROTOCOL_VERSION
 
     await ws.send(json.dumps({"v": PROTOCOL_VERSION, "id": cmd, "cmd": cmd, "args": args}))
     while True:

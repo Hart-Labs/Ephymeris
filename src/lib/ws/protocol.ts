@@ -6,7 +6,7 @@
  *
  * `docs/ARCHITECTURE.md` carries the prose (rationale, lifecycle,
  * invariants); `protocol/schema.py` is the shape authority this file,
- * `sidecar/ephymeris_sidecar/protocol.py` and `docs/PROTOCOL.md` are
+ * `sidecar/ephymeris_sidecar/wire/protocol.py` and `docs/PROTOCOL.md` are
  * generated from.
  */
 

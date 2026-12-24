@@ -14,7 +14,7 @@ import threading
 
 import pytest
 
-from ephymeris_sidecar.hardware import store
+from ephymeris_sidecar.rig import wiring_store as store
 from ephymeris_sidecar.rig import definition, registry
 from ephymeris_sidecar.strobes import store as strobe_store
 

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.hardware import service, store
+from ephymeris_sidecar.rig import wiring_service as service, wiring_store as store
 from ephymeris_sidecar.rig import definition, registry
 from ephymeris_sidecar.strobes import store as strobe_store
 
@@ -675,7 +675,7 @@ def test_half_a_pair_left_by_a_save_is_the_app_s_own_and_the_next_save_removes_i
 
 
 def test_the_first_start_mark_is_read_before_the_database_connects(tmp_path):
-    from ephymeris_sidecar.cohorts.db import Database, has_mark
+    from ephymeris_sidecar.database.db import Database, has_mark
 
     path = tmp_path / "ephymeris.db"
     assert has_mark(path, store.FIRST_START_MARK) is False, "no database: a first start"
@@ -774,7 +774,7 @@ def test_a_database_restored_from_before_the_upgrade_is_not_a_first_start(tmp_pa
 async def test_the_app_holds_after_a_database_restored_from_before_the_upgrade(tmp_path):
     import shutil
 
-    from ephymeris_sidecar.cohorts.db import DB_FILENAME, Database
+    from ephymeris_sidecar.database.db import DB_FILENAME, Database
     from tests.wire import running_app
 
     data = tmp_path / "data"

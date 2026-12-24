@@ -32,7 +32,7 @@ import type { RigSession } from "./useRig";
 /**
  * The channel→pin editor — the working half of the wiring page.
  *
- * The centrepiece of `/config/wiring` (`features/hardware/RigWiring.tsx`), behind the
+ * The centrepiece of `/config/wiring` (`features/rig/RigWiring.tsx`), behind the
  * Wiring door on the Rig landing. It binds a CHANNEL to a PIN: compiler input,
  * baked into every table, and wrong silently — which is why the preview round
  * trip, the problems list, and the would-break-tasks gate exist (`useRig`).

@@ -186,8 +186,8 @@ def library_root() -> tuple[Path | None, LibrarySource]:
     if bundled and bundled.strip():
         return _plain(bundled), "bundled"
 
-    # sidecar/ephymeris_sidecar/discovery.py -> <repo>/firmware
-    repo = Path(__file__).resolve().parent.parent.parent / "firmware"
+    # sidecar/ephymeris_sidecar/sketches/discovery.py -> <repo>/firmware
+    repo = Path(__file__).resolve().parents[3] / "firmware"
     if repo.is_dir():
         return repo, "bundled"
     return None, "bundled"

@@ -14,14 +14,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.intan import site_quality, sort_export
 from ephymeris_sidecar.intan.quality_store import SiteQualityStore
 from ephymeris_sidecar.intan.site_quality import SNR_EDGES, RunQuality, SiteQuality
 from ephymeris_sidecar.intan.sort_export import SortExport, export_run, export_spikes
 from ephymeris_sidecar.intan.yield_store import RunSpikes, SpikeYieldStore
 from ephymeris_sidecar.logbook.service import LogbookService
-from ephymeris_sidecar.protocol import validate_command_result
+from ephymeris_sidecar.wire.protocol import validate_command_result
 from ephymeris_sidecar.analytics.tests.test_analytics_service import HIT_1
 from ephymeris_sidecar.analytics.tests.test_analytics_service import Rig as LogRig
 from ephymeris_sidecar.sessions.tests.test_session_lifecycle import db, recording_rig  # noqa: F401

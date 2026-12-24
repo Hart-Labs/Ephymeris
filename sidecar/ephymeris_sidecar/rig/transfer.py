@@ -30,8 +30,8 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..hardware import service as hardware_service
-from ..hardware import store as hardware_store
+from . import wiring_service as hardware_service
+from . import wiring_store as hardware_store
 from ..strobes import store as strobe_store
 from . import board, registry
 

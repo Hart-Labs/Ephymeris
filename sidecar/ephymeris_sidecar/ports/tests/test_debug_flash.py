@@ -14,7 +14,7 @@ loop. The harness here hands the port manager the app's REAL
 flashed" and "the idle hook fires" is the order production has.
 
 The second half covers what makes a flashed task usable from the console:
-`port.sendStart`, and the live scoring it arms (`debug_run.py`).
+`port.sendStart`, and the live scoring it arms (`ports/debug_run.py`).
 """
 
 from __future__ import annotations
@@ -29,24 +29,24 @@ import pytest
 from ephymeris_sidecar import app as app_module
 from ephymeris_sidecar.app import Application
 from ephymeris_sidecar.rig.definition import RigDefinition
-from ephymeris_sidecar.debug_run import DebugRuns
+from ephymeris_sidecar.ports.debug_run import DebugRuns
 from ephymeris_sidecar.ports import handler as handler_module
 from ephymeris_sidecar.ports.flashing import FlashJob, FlashQueue
 from ephymeris_sidecar.ports.handler import OutputLine
 from ephymeris_sidecar.ports.manager import FQBN, PortManager
-from ephymeris_sidecar.protocol import Cmd, ErrCode, Evt
-from ephymeris_sidecar.server import SidecarServer
+from ephymeris_sidecar.wire.protocol import Cmd, ErrCode, Evt
+from ephymeris_sidecar.wire.server import SidecarServer
 from ephymeris_sidecar.settings import SidecarSettings
 from ephymeris_sidecar.analytics.stream.legacy import MetricSet
 from ephymeris_sidecar.tasks.profile import load_profile, parse_profile
 from ephymeris_sidecar.tasks.start_command import build_start_command
-from ephymeris_sidecar.utility import UtilityBaseline
-from ephymeris_sidecar.wire_errors import ERRORS
+from ephymeris_sidecar.utility.baseline import UtilityBaseline
+from ephymeris_sidecar.wire.wire_errors import ERRORS
 from tests.live_sidecar import Refused, live_sidecar, settings
 from tests.wire import dispatch
 
 from tests.scripted_board import Boards, clamping, running_params, silent
-from tests.test_utility import (  # noqa: F401 - rig_definition is a fixture
+from ephymeris_sidecar.utility.tests.test_utility import (  # noqa: F401 - rig_definition is a fixture
     ADDRESS,
     HWID,
     TASK_PATH,

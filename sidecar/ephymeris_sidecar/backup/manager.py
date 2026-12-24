@@ -40,7 +40,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Iterable
 
-from ..cohorts.db import WriteInProgress
+from ..database.db import WriteInProgress
 from .paths import MirrorLayout
 
 log = logging.getLogger(__name__)
@@ -218,7 +218,7 @@ class BackupManager:
         }
 
     async def _publish(self) -> None:
-        from ..protocol import Evt, event
+        from ..wire.protocol import Evt, event
 
         await self._broadcast(event(Evt.BACKUP_STATUS, self.status()))
 

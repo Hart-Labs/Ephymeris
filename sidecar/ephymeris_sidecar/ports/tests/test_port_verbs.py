@@ -21,13 +21,13 @@ import pytest
 
 from ephymeris_sidecar.boards.tool import FlashFailed
 from ephymeris_sidecar.ports.states import PortState
-from ephymeris_sidecar.protocol import ErrCode
+from ephymeris_sidecar.wire.protocol import ErrCode
 from tests.live_sidecar import Refused
 from tests.wire import dispatch
 
 from ephymeris_sidecar.ports.tests.test_debug_flash import flash, make_app
 from ephymeris_sidecar.ports.tests.test_flash_queue import Rig, rig  # noqa: F401 - rig is a fixture
-from tests.test_utility import (  # noqa: F401 - rig_definition is a fixture
+from ephymeris_sidecar.utility.tests.test_utility import (  # noqa: F401 - rig_definition is a fixture
     TASK_PATH,
     UTILITY_PATH,
     box_state,

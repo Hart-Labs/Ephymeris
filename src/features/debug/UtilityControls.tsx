@@ -3,13 +3,13 @@ import { Power, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Button, Select } from "@/components/common/controls";
-import { useBoxOutput } from "@/features/hardware/context";
-import { KIND_COLOR } from "@/features/hardware/types";
-import { readSetting, settingChoices } from "@/features/hardware/utility";
+import { useBoxOutput } from "@/features/rig/context";
+import { KIND_COLOR } from "@/features/rig/types";
+import { readSetting, settingChoices } from "@/features/rig/utility";
 import { springSnappy } from "@/lib/motion";
 import type { Control, ControlChannel, TaskProfile, TelemetrySpec } from "@/features/sessions/types";
 import type { ControlSetting } from "@/lib/ws/protocol";
-import type { ConsoleLine } from "@/features/hardware/store";
+import type { ConsoleLine } from "@/features/rig/store";
 import { useSidecar } from "@/lib/ws/context";
 import { CMD } from "@/lib/ws/protocol";
 

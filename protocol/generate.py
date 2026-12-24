@@ -4,7 +4,7 @@
     python protocol/generate.py --check    # exit 1 if either committed mirror is stale
 
 Emits:
-    sidecar/ephymeris_sidecar/protocol.py  — names, envelope builders, runtime
+    sidecar/ephymeris_sidecar/wire/protocol.py  — names, envelope builders, runtime
                                              shape specs + validator
     src/lib/ws/protocol.ts                 — names, payload types, per-command
                                              args/result maps, envelope types
@@ -40,7 +40,7 @@ from wire_dsl import (  # noqa: E402
 from schema import PROTOCOL  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-PY_OUT = REPO_ROOT / "sidecar" / "ephymeris_sidecar" / "protocol.py"
+PY_OUT = REPO_ROOT / "sidecar" / "ephymeris_sidecar" / "wire" / "protocol.py"
 TS_OUT = REPO_ROOT / "src" / "lib" / "ws" / "protocol.ts"
 MD_OUT = REPO_ROOT / "docs" / "PROTOCOL.md"
 
@@ -133,7 +133,7 @@ def emit_ts(protocol: Protocol) -> str:
     push(" *")
     push(" * `docs/ARCHITECTURE.md` carries the prose (rationale, lifecycle,")
     push(" * invariants); `protocol/schema.py` is the shape authority this file,")
-    push(" * `sidecar/ephymeris_sidecar/protocol.py` and `docs/PROTOCOL.md` are")
+    push(" * `sidecar/ephymeris_sidecar/wire/protocol.py` and `docs/PROTOCOL.md` are")
     push(" * generated from.")
     push(" */")
     push("")
@@ -655,7 +655,7 @@ def emit_md(protocol: Protocol) -> str:
         "One row per name: its type (a shape's field names) and the first sentence of its doc. "
         "Field types and the full description of "
         "every command, event, field and error is its `doc=` in `protocol/schema.py`, repeated "
-        "as a doc comment in the generated `protocol.ts` and `protocol.py`. `name?` marks a field "
+        "as a doc comment in the generated `protocol.ts` and `wire/protocol.py`. `name?` marks a field "
         "that may be absent, which is distinct from one whose type allows `null`; timestamps are "
         "ISO-8601 strings; `box` is always a box number 1–6, never a port address."
     )

@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.logbook.diff import ComparedRun, changes_for_runs, compare, param_changes
-from ephymeris_sidecar.protocol import validate
+from ephymeris_sidecar.wire.protocol import validate
 from ephymeris_sidecar.sessions.models import SessionAnimalRun
 from ephymeris_sidecar.tasks.profile import params_hash
 from ephymeris_sidecar.analytics.tests.test_analytics_service import Rig

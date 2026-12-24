@@ -366,7 +366,7 @@ def profile_hash(profile: TaskProfile) -> str:
     task's history the first time anyone added a code. Codes are never
     renumbered or repurposed, so the map says nothing about whether two runs
     are comparable. Stored hashes were re-keyed once when this changed
-    (`cohorts/db.py` `_to_v13`).
+    (`database/db.py` `_to_v13`).
 
     **The hash covers a profile's words too** (its labels and help text), and
     must: its stored hashes cannot be recomputed.

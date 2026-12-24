@@ -16,7 +16,7 @@ import json
 
 import pytest
 
-from ephymeris_sidecar.hardware import service, store
+from ephymeris_sidecar.rig import wiring_service as service, wiring_store as store
 from ephymeris_sidecar.rig import registry
 
 

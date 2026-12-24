@@ -115,7 +115,7 @@ An animal's **implant** (`cohorts/implants.py`, `Animal.implant` on the wire) is
 
 `cohorts.setDataFolder` (`cohorts/relocate.py`) with `moveExisting: true` moves the data into an **empty** folder; with `false` it points at data already there (how a pre-Ephymeris archive is attached for [adoption](#orphan-adoption)) and writes nothing.
 
-A move carries every stored absolute path with it (records, adoptions, cache rows with their [freshness keys](#caching), and RHX save locations and impedance CSVs inside the folder; all listed in `cohorts/db.py`'s `DATA_PATHS`, which a test keeps complete), journalled in `folder_moves`:
+A move carries every stored absolute path with it (records, adoptions, cache rows with their [freshness keys](#caching), and RHX save locations and impedance CSVs inside the folder; all listed in `database/db.py`'s `DATA_PATHS`, which a test keeps complete), journalled in `folder_moves`:
 
 ```mermaid
 flowchart LR
@@ -440,7 +440,7 @@ After a power loss, every strobe through the last complete line is in the `.tsv`
 
 ## SQLite database
 
-`ephymeris.db` lives in the **app data directory**, not `dataDirectory`. `cohorts/db.py` owns one connection behind a lock, used through [units of work](#transactions) via `asyncio.to_thread`; the version is `SCHEMA_VERSION`.
+`ephymeris.db` lives in the **app data directory**, not `dataDirectory`. `database/db.py` owns one connection behind a lock, used through [units of work](#transactions) via `asyncio.to_thread`; the version is `SCHEMA_VERSION`.
 
 ### Tables
 

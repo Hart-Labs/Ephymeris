@@ -95,7 +95,7 @@ CHANNEL_SET_FILENAME = "channel_set.json"
 PIN_MAP_FILENAME = "pin_map.json"
 #: The digests of the wiring saved on this machine, in the data dir itself.
 CONFIRMED_FILENAME = "wiring-confirmed.json"
-#: The database's mark (`cohorts/db.py`'s `machine_marks`) that this machine's
+#: The database's mark (`database/db.py`'s `machine_marks`) that this machine's
 #: first start, the one that may seed the record, has happened.
 FIRST_START_MARK = "wiring_record"
 #: The same fact in the data dir, beside the record: written at every start,
@@ -204,7 +204,7 @@ class _Record:
         }) + "\n"
 
 
-#: What the stored wiring on disk is, as `hardware/service.py` acts on it:
+#: What the stored wiring on disk is, as `rig/wiring_service.py` acts on it:
 #:   none          no stored wiring
 #:   loads         it passes every check and was saved here: it may be in force
 #:   held          it passes every check but was not saved or confirmed here
@@ -786,7 +786,7 @@ def _is_leftover(layout: _Layout, record: _Record) -> bool:
 
 def _unloaded(location: str, why: str | None) -> tuple[str, str]:
     """What is wrong with the FILE, and nothing about its consequence: that
-    depends on what is in force, which `hardware/service.py` says."""
+    depends on what is in force, which `rig/wiring_service.py` says."""
     return location, f"{location} did not load: {why or 'it could not be read'}."
 
 

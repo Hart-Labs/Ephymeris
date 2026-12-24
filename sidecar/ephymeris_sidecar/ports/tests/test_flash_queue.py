@@ -19,13 +19,13 @@ from ephymeris_sidecar.ports import flashing as flashing_module
 from ephymeris_sidecar.ports.flashing import FlashJob, FlashQueue, SharedBuilds
 from ephymeris_sidecar.ports.manager import FQBN, PortManager
 from ephymeris_sidecar.ports.states import PortState
-from ephymeris_sidecar.protocol import Evt
+from ephymeris_sidecar.wire.protocol import Evt
 from ephymeris_sidecar.settings import SidecarSettings
 from ephymeris_sidecar.tasks.start_command import build_start_command
-from ephymeris_sidecar.utility import UtilityBaseline
+from ephymeris_sidecar.utility.baseline import UtilityBaseline
 
 from tests.scripted_board import Boards
-from tests.test_utility import (
+from ephymeris_sidecar.utility.tests.test_utility import (
     TASK_PATH,
     UTILITY_PATH,
     UTILITY_PROFILE,

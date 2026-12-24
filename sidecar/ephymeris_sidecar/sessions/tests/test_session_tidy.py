@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.sessions import tidy
 from ephymeris_sidecar.sessions.models import Round
 from ephymeris_sidecar.sessions.repository import SessionRepository

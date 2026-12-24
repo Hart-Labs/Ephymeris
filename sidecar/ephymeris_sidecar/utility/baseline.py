@@ -44,13 +44,13 @@ import time
 from dataclasses import dataclass
 from typing import Any, Awaitable, Callable, Iterable
 
-from .ports.flashing import FlashJob, FlashQueue, sketch_name
-from .ports.handler import PortBusy
-from .ports.manager import BoardNotDetected, PortManager, PortNotBound
-from .ports.states import IllegalTransition, PortState, TakeRefused
-from .settings import BOX_COUNT, SidecarSettings
-from .tasks import profile as task_profile
-from .tasks.profile import TaskProfile
+from ..ports.flashing import FlashJob, FlashQueue, sketch_name
+from ..ports.handler import PortBusy
+from ..ports.manager import BoardNotDetected, PortManager, PortNotBound
+from ..ports.states import IllegalTransition, PortState, TakeRefused
+from ..settings import BOX_COUNT, SidecarSettings
+from ..tasks import profile as task_profile
+from ..tasks.profile import TaskProfile
 
 log = logging.getLogger(__name__)
 
@@ -392,7 +392,7 @@ class UtilityBaseline:
         operator the box number.
         """
         if (problem := self._wiring_problem()) is not None:
-            from .rig.definition import WiringNotLoaded
+            from ..rig.definition import WiringNotLoaded
 
             raise WiringNotLoaded(problem)
         entry = self._sketch_entry()
@@ -624,7 +624,7 @@ class UtilityBaseline:
         }
 
     async def publish(self) -> None:
-        from .protocol import Evt, event
+        from ..wire.protocol import Evt, event
 
         await self._broadcast(event(Evt.UTILITY_UPDATED, self.status()))
 
@@ -656,7 +656,7 @@ def _is_generated_utility(sketch: Any) -> bool:
     """A bundled sketch whose `.ino` asks for the generated channel table."""
     from pathlib import Path
 
-    from .taskdef.utility import wants_utility
+    from ..taskdef.utility import wants_utility
 
     return getattr(sketch, "source", "bundled") == "bundled" and wants_utility(Path(sketch.path))
 

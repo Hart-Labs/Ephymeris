@@ -4,7 +4,7 @@ import { LiveStateMachine } from "@/features/tasks/SketchStateMachine";
 import { LivePanels } from "./LivePanels";
 import { MetricStrip } from "./MetricStrip";
 import { PanelFrame, Readout, type PanelProps } from "./StarPanelFrame";
-import { usePortStatus } from "@/features/hardware/context";
+import { usePortStatus } from "@/features/rig/context";
 import { useBoxTelemetry } from "./context";
 import { rollingAccuracy } from "./liveTrials";
 import { useLiveTrials } from "./useLiveTrials";

@@ -16,7 +16,7 @@ dependencies = [
     "grpcio>=1.60",
     "protobuf>=5",
     # Validation for the two operator-authored documents: the rig wiring
-    # (hardware/store.py) and a task profile. A weaker fence than grpcio's —
+    # (rig/wiring_store.py) and a task profile. A weaker fence than grpcio's —
     # grpcio has the subprocess backend behind it, so a failed wheel degrades
     # flashing rather than removing it, and there is no second validator to
     # fall back to. So the

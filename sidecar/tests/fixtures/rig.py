@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import copy
 
-from ephymeris_sidecar.hardware.store import default_document
+from ephymeris_sidecar.rig.wiring_store import default_document
 from ephymeris_sidecar.rig import allocation, registry
 
 

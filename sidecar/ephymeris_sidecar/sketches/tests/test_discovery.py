@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.discovery import (
+from ephymeris_sidecar.sketches.discovery import (
     BUNDLED_ENV,
     LIBRARY_ENV,
     MAX_SCAN_DEPTH,

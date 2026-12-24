@@ -126,7 +126,7 @@ def repin_all(root: Path) -> int:
     in makes every source its own target, and `repin` clears the target first.
     Taking no list is what makes that unrepresentable.
     """
-    from .. import discovery as _discovery
+    from ..sketches import discovery as _discovery
 
     root = Path(root).resolve()
     # A bundle-only scan: no pinned root, no generated root. This is the one

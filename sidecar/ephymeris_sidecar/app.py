@@ -2,7 +2,7 @@
 
 Keeps `__main__` thin and owns the hardware layer. Each handler takes its
 command's schema-checked arguments and returns its result; the exceptions it
-lets through are answered by `wire_errors.py` (`ARCHITECTURE.md#dispatch`), so
+lets through are answered by `wire/wire_errors.py` (`ARCHITECTURE.md#dispatch`), so
 `ports/` and every other domain package stay protocol-free.
 """
 
@@ -26,12 +26,12 @@ from .boards import create_board_tool
 from .boards.tool import BoardTool
 from .cohorts import folders, move_apply, relocate
 from .cohorts.move import MoveRequest
-from .cohorts.db import DB_FILENAME, Database, has_mark
+from .database.db import DB_FILENAME, Database, has_mark
 from .cohorts.repository import CohortRepository
 from .sessions import run_document
 from .sessions.paths import resolve_session_folder
-from .hardware import service as hardware_service
-from .hardware import store as hardware_store
+from .rig import wiring_service as hardware_service
+from .rig import wiring_store as hardware_store
 from .intan import probemap as intan_probemap
 from .intan.impedance_store import ImpedanceStore, Measurement
 from .intan.offline import NotRecorded, OfflineRuns, psth_view
@@ -56,17 +56,17 @@ from .tasks import profile as task_profile
 from .tasks.start_command import build_start_command
 from .tasks.seed import new_trial_seed
 from . import simulation
-from .debug_run import DebugRuns
+from .ports.debug_run import DebugRuns
 from .ports.flashing import FlashJob, FlashQueue, Origin
 from .ports.handler import DEFAULT_LINE_ENDING, OpenSerial, OutputLine
 from .ports.manager import PortManager
 from .ports.states import PortState
-from .protocol import Cmd, ErrCode, Evt, event
-from .server import Args, CommandError, SidecarServer
+from .wire.protocol import Cmd, ErrCode, Evt, event
+from .wire.server import Args, CommandError, SidecarServer
 from .settings import BOX_COUNT, SidecarSettings
-from .sketch_library import SketchLibrary
-from .utility import UtilityBaseline
-from .wire_errors import ERRORS
+from .sketches.library import SketchLibrary
+from .utility.baseline import UtilityBaseline
+from .wire.wire_errors import ERRORS
 
 log = logging.getLogger(__name__)
 
@@ -115,7 +115,7 @@ class Application:
         #: what the operator authored, the other a build output the app can
         #: throw away and remake.
         self.pinned_root = data_dir / "rig" / "sketches"
-        #: Every flashable sketch, as of the last scan (`sketch_library.py`).
+        #: Every flashable sketch, as of the last scan (`sketches/library.py`).
         self.sketches = SketchLibrary(
             self.task_store.root,
             self.pinned_root,
@@ -130,7 +130,7 @@ class Application:
         #: Every flash: one compile at a time, restores side by side (`ports/flashing.py`).
         self.flashes: FlashQueue | None = None
         self.utility: UtilityBaseline | None = None
-        #: Tasks started by hand from Debug Mode, scored live (`debug_run.py`).
+        #: Tasks started by hand from Debug Mode, scored live (`ports/debug_run.py`).
         self.debug_runs = DebugRuns()
 
         self.db = Database(data_dir / DB_FILENAME)
@@ -751,7 +751,7 @@ class Application:
             written = await asyncio.to_thread(self._require_ports().send_start, box, command)
         # Armed only once the line is really on the wire, and only here: this is
         # the one moment the sidecar knows which profile the strobes that follow
-        # should be scored against (`debug_run.py`).
+        # should be scored against (`ports/debug_run.py`).
         await self.server.broadcast(
             event(Evt.PORT_TELEMETRY, self.debug_runs.arm(box, profile))
         )
@@ -768,7 +768,7 @@ class Application:
         """Every flash that landed, from the queue, before anything yields.
 
         A session or Debug flash is news to the baseline: a Debug flash is one
-        the operator asked for by hand, and it is pinned (`utility.py`). This
+        the operator asked for by hand, and it is pinned (`utility/baseline.py`). This
         port is about to fall IDLE, the idle hook is about to ask for a
         restore, and without the pin that restore overwrote the task within
         seconds of it landing. A restore reports its own outcome.

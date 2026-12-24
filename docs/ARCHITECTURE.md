@@ -189,8 +189,8 @@ replayed events.
 
 ### Dispatch
 
-`SidecarServer` (`server.py`) validates arguments against the schema (`BAD_MESSAGE`, `detail.problems`), runs
-`handler(args) -> result`, and maps an exception to its code through one table, `ERRORS` in `wire_errors.py`
+`SidecarServer` (`wire/server.py`) validates arguments against the schema (`BAD_MESSAGE`, `detail.problems`), runs
+`handler(args) -> result`, and maps an exception to its code through one table, `ERRORS` in `wire/wire_errors.py`
 (unmapped: `INTERNAL`). **One exception type, one code**: never catch a domain exception to recode it, since
 the frontend branches on codes; a new refusal gets a new exception and a row. Generic types map only
 narrowly: `OSError` only on a command naming a box (never a socket error), `KeyError` only as a
@@ -403,7 +403,7 @@ a per-port ring buffer (`RING_CAPACITY`), batched per tick, and force-flushed pa
 
 ## Hardware utility baseline
 
-`utility.py`. **Every bound box not flashing, in a console or in a session carries the box utility**
+`utility/baseline.py`. **Every bound box not flashing, in a console or in a session carries the box utility**
 ([TASKS.md](TASKS.md#the-box-utility)), so the app can light a box or prime a line without a flash.
 Rebuilding the utility forgets what every box carries and restores the idle, unpinned ones.
 
@@ -461,7 +461,7 @@ waits for the sketch's telemetry line, which catches a wrong baud.
 ### Running a task from Debug Mode
 
 **Send START** (`port.sendStart`) has the sidecar build and confirm the `SET` lines as a session does
-([TASKS.md](TASKS.md#confirming-the-parameters)) and arm `debug_run.py`, which scores with **the same
+([TASKS.md](TASKS.md#confirming-the-parameters)) and arm `ports/debug_run.py`, which scores with **the same
 `MetricSet`** and feeds Mission Control's own panels; never write a second scorer. **End** sends `STOP`. A
 Debug run records nothing. Send START waits for the sketch's Task Profile, without which `taskDefaults`
 can't be merged. **Prime** opens fluid lines with the utility's own commands.
@@ -824,7 +824,7 @@ The dependency policy lives in [DEVELOPING.md](DEVELOPING.md#dependency-policy).
 
 | Path | Holds |
 |---|---|
-| `sidecar/ephymeris_sidecar/` | `server.py` (socket, auth, dispatch), `app.py` (registers every handler: start here), `utility.py`, `debug_run.py`, `discovery.py`, `settings.py` |
+| `sidecar/ephymeris_sidecar/` | `wire/server.py` (socket, auth, dispatch), `app.py` (registers every handler: start here), `utility/baseline.py`, `ports/debug_run.py`, `sketches/discovery.py`, `settings.py` |
 | `…/ports/`, `…/boards/` | State machine, per-port handler, manager, flash queue; `arduino-cli` backends |
 | `…/sessions/` | Lifecycle, runner, writers, recovery ([DATA.md](DATA.md#per-animal-files)) |
 | `…/cohorts/`, `…/analytics/`, `…/backup/`, `…/logbook/` | [DATA.md](DATA.md#cohorts-and-animals), [ANALYTICS.md](../sidecar/ephymeris_sidecar/analytics/ANALYTICS.md#the-folder-at-a-glance) |

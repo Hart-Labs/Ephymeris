@@ -16,22 +16,22 @@ from __future__ import annotations
 
 from typing import Any
 
-from .analytics import ArchiveBusy
-from .analytics.archive import RigInUse as ArchiveRigInUse
-from .backup import BackupNotConfigured
-from .cohorts.folders import DataFolderError
-from .cohorts.models import CohortNotFound, NameTaken, NotArchived, ValidationError
-from .cohorts.move_apply import MoveRefused
-from .hardware.store import RigInvalid
-from .intan.client import RhxCommandFailed, RhxError, RhxUnavailable
-from .intan.probemap import ProbeMapError
-from .intan.service import IntanNotReady
-from .logbook.models import NoteInvalid, NoteNotFound
-from .ports.handler import PortBusy
-from .ports.manager import BoardNotDetected, PortNotBound
-from .ports.states import IllegalTransition
+from ..analytics import ArchiveBusy
+from ..analytics.archive import RigInUse as ArchiveRigInUse
+from ..backup import BackupNotConfigured
+from ..cohorts.folders import DataFolderError
+from ..cohorts.models import CohortNotFound, NameTaken, NotArchived, ValidationError
+from ..cohorts.move_apply import MoveRefused
+from ..rig.wiring_store import RigInvalid
+from ..intan.client import RhxCommandFailed, RhxError, RhxUnavailable
+from ..intan.probemap import ProbeMapError
+from ..intan.service import IntanNotReady
+from ..logbook.models import NoteInvalid, NoteNotFound
+from ..ports.handler import PortBusy
+from ..ports.manager import BoardNotDetected, PortNotBound
+from ..ports.states import IllegalTransition
 from .protocol import ErrCode
-from .rig.definition import (
+from ..rig.definition import (
     RigInUse,
     VocabularyInUse,
     WiringNotLoaded,
@@ -39,7 +39,7 @@ from .rig.definition import (
     WiringWouldBreakTasks,
 )
 from .server import Args, CommandError, ErrorTable, resolve_error
-from .sessions.lifecycle import (
+from ..sessions.lifecycle import (
     BoxesNotMapped,
     BoxRefused,
     MappingRefused,
@@ -47,15 +47,15 @@ from .sessions.lifecycle import (
     SketchNotCarried,
     StopRefused,
 )
-from .sessions.models import PrefixNameTaken, SessionNotFound
-from .rig.transfer import ChannelSetImportConflict, ChannelSetInvalid
-from .strobes.store import StrobeRefused
-from .simulation import SimulationError, SimulatorUnavailable
-from .taskdef.model import TaskDefinitionError
-from .taskdef.transfer import TaskImportConflict, TaskImportReplaces, TaskTransferInvalid
-from .tasks.profile import TaskProfileError
-from .tasks.start_command import StartRefused
-from .utility import UtilityUnavailable
+from ..sessions.models import PrefixNameTaken, SessionNotFound
+from ..rig.transfer import ChannelSetImportConflict, ChannelSetInvalid
+from ..strobes.store import StrobeRefused
+from ..simulation import SimulationError, SimulatorUnavailable
+from ..taskdef.model import TaskDefinitionError
+from ..taskdef.transfer import TaskImportConflict, TaskImportReplaces, TaskTransferInvalid
+from ..tasks.profile import TaskProfileError
+from ..tasks.start_command import StartRefused
+from ..utility.baseline import UtilityUnavailable
 
 
 def _box(exc: BaseException, args: Args) -> int | None:

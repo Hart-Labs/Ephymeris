@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { errorMessage, getCohort } from "@/features/cohorts/commands";
 import type { Cohort } from "@/features/cohorts/types";
-import { useAllPortStatuses } from "@/features/hardware/context";
+import { useAllPortStatuses } from "@/features/rig/context";
 import { useSidecar } from "@/lib/ws/context";
 import { EVT } from "@/lib/ws/protocol";
 

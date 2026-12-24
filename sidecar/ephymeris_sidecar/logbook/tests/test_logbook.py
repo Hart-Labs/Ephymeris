@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.logbook.models import (
     NoteInvalid,
     NoteNotFound,
@@ -21,7 +21,7 @@ from ephymeris_sidecar.logbook.models import (
     offset_ms,
 )
 from ephymeris_sidecar.logbook.service import LogbookService
-from ephymeris_sidecar.protocol import validate, validate_command_result
+from ephymeris_sidecar.wire.protocol import validate, validate_command_result
 from ephymeris_sidecar.sessions.models import Round, Session
 from ephymeris_sidecar.analytics.tests.test_analytics_service import Rig
 

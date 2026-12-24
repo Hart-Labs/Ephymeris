@@ -5,7 +5,7 @@ import { Button } from "@/components/common/controls";
 import { HudTile } from "@/components/common/HudTile";
 import { Modal } from "@/components/common/Modal";
 import { SettingRow } from "./SettingRow";
-import { useAllPortStatuses } from "@/features/hardware/context";
+import { useAllPortStatuses } from "@/features/rig/context";
 import { useIntanStatus } from "@/features/intan/context";
 import { useActiveLoaded, useRunningSession } from "@/features/sessions/context";
 import { shell } from "@/lib/shell";

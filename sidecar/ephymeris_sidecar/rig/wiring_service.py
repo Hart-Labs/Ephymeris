@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from typing import Any, NamedTuple
 
-from . import store
+from . import wiring_store as store
 
 
 class InForce(NamedTuple):

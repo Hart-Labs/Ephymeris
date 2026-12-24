@@ -15,7 +15,7 @@ import pytest
 
 from ephymeris_sidecar.tasks.start_command import build_start_command
 from ephymeris_sidecar.sessions.lifecycle import build_active_payload
-from ephymeris_sidecar.protocol import Evt, event, validate_command_result
+from ephymeris_sidecar.wire.protocol import Evt, event, validate_command_result
 from ephymeris_sidecar.sessions.models import Round, Session
 from ephymeris_sidecar.sessions.runner import BoxConfig, SessionRunner
 

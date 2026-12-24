@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.cohorts.db import (
+from ephymeris_sidecar.database.db import (
     MIGRATIONS,
     SCHEMA_VERSION,
     Database,
@@ -1207,7 +1207,7 @@ def test_a_v15_run_record_gains_interp_channel_set_and_diverged_as_null(tmp_path
             "SELECT interp, channel_set_hash, diverged FROM session_animal_runs WHERE id = 'r1'"
         ).fetchone()
         assert row == (None, None, None)
-        from ephymeris_sidecar.cohorts.db import MIGRATIONS
+        from ephymeris_sidecar.database.db import MIGRATIONS
 
         MIGRATIONS[16](conn)
     finally:

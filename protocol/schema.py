@@ -2,7 +2,7 @@
 error code and payload shape on the WebSocket between frontend and sidecar.
 
 Everything else is generated from this file: the two code mirrors
-(`sidecar/ephymeris_sidecar/protocol.py`, `src/lib/ws/protocol.ts`) and the
+(`sidecar/ephymeris_sidecar/wire/protocol.py`, `src/lib/ws/protocol.ts`) and the
 human-readable reference `docs/PROTOCOL.md`. Every `doc=` here is rendered into
 that reference, so a command's behaviour, refusals and reasons belong in its
 `doc=`. The rules that govern the wire (connection lifecycle, the envelope,
@@ -3410,7 +3410,7 @@ COMMANDS = (
         args=obj(f("token", STR)),
         result=obj(f("authenticated", BOOL)),
         doc="Must be the connection's first frame. A bad or missing token, any "
-        "other first message, or `AUTH_TIMEOUT_S` (`server.py`) of silence "
+        "other first message, or `AUTH_TIMEOUT_S` (`wire/server.py`) of silence "
         "closes the connection with code 1008 "
         "(`ARCHITECTURE.md#wire-protocol`). Consumed by the server's "
         "authentication step and never dispatched to a handler.",

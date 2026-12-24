@@ -59,7 +59,7 @@ run reads the sketch library from `firmware/` in place ([its README](../firmware
 | `npm run check:all` | Everything CI runs on Linux, side by side: the above, the sidecar suite, the firmware host tests and, with `arduino-cli`, the compiles |
 | `npm run audit:deps` | `npm audit` held to `scripts/audit-allowed.json` ([below](#npm-advisories)); needs the registry, not an install |
 | `npm run test` / `test:watch` | Vitest over `src/lib/**`, `src/features/**` and `electron/**` |
-| `npm run gen:protocol` | Regenerate `protocol.py`, `protocol.ts` and `PROTOCOL.md` from `protocol/schema.py` |
+| `npm run gen:protocol` | Regenerate `wire/protocol.py`, `protocol.ts` and `PROTOCOL.md` from `protocol/schema.py` |
 | `cd sidecar && .venv/bin/python -m ephymeris_sidecar.simulation --out DIR` | Compile the task simulator and run it through one trial ([TASKS.md](TASKS.md#simulating-a-task)). A checkout does this by itself on the first simulation, into `sidecar/build/tasksim`, and needs a C++ compiler on `PATH` |
 | `npm run package:electron` | Stage resources and build the Electron installer into `release/` ([below](#building-the-installer)) |
 | `pytest` in `sidecar/` | The sidecar suite; CI adds `-n 4 --dist worksteal` |

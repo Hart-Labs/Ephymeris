@@ -4,9 +4,9 @@ import { Minus, Plus } from "lucide-react";
 import { NODE_FILL, type BoxHealth } from "@/components/chrome/ConstellationStatus";
 import { Button, TextInput } from "@/components/common/controls";
 import { Dropdown, type DropdownOption } from "@/components/common/Dropdown";
-import { HandshakeIndicator } from "@/features/hardware/HandshakeIndicator";
-import type { useHandshakeTest } from "@/features/hardware/useHandshakeTest";
-import { useBoardPresence } from "@/features/hardware/context";
+import { HandshakeIndicator } from "@/features/rig/HandshakeIndicator";
+import type { useHandshakeTest } from "@/features/rig/useHandshakeTest";
+import { useBoardPresence } from "@/features/rig/context";
 import { springPanel } from "@/lib/motion";
 import {
   BOX_COUNT,

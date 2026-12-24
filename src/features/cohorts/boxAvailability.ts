@@ -29,7 +29,7 @@
 
 import { useMemo } from "react";
 
-import { useBoardPresence } from "@/features/hardware/context";
+import { useBoardPresence } from "@/features/rig/context";
 import { useBoundBoxes } from "@/features/settings/context";
 import { useSidecar } from "@/lib/ws/context";
 import type { Animal } from "./types";

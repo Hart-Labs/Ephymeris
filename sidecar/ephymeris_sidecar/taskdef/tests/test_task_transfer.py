@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.hardware import store as rig_store
+from ephymeris_sidecar.rig import wiring_store as rig_store
 from ephymeris_sidecar.rig import registry
 from ephymeris_sidecar.taskdef import transfer
 from ephymeris_sidecar.taskdef.model import TaskDefinition, TaskDefinitionError

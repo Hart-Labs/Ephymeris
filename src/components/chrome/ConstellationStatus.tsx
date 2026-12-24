@@ -13,10 +13,10 @@ import {
 } from "./constellationStyle";
 import { layoutFor, type ConstellationLayout } from "@/features/sky/slots";
 import { zodiacById } from "@/features/sky/zodiac";
-import { useAllPortStatuses, useBoardPresence } from "@/features/hardware/context";
+import { useAllPortStatuses, useBoardPresence } from "@/features/rig/context";
 import { useBoundBoxes, useSettings } from "@/features/settings/context";
 import { useSidecar } from "@/lib/ws/context";
-import { BOX_IDS, type PortStateName } from "@/features/hardware/store";
+import { BOX_IDS, type PortStateName } from "@/features/rig/store";
 
 /**
  * The signature element (`ARCHITECTURE.md#status-constellation`).

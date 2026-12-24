@@ -10,15 +10,15 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.discovery import LIBRARY_ENV, discover
+from ephymeris_sidecar.sketches.discovery import LIBRARY_ENV, discover
 from ephymeris_sidecar.rig import registry
-from ephymeris_sidecar.sketch_library import SketchLibrary
+from ephymeris_sidecar.sketches.library import SketchLibrary
 from ephymeris_sidecar.tasks import profile as task_profile
 from tests.fixtures import rig as fixture
 from tests.live_sidecar import Refused
 from tests.wire import dispatch, running_app
 
-FIRMWARE = Path(__file__).resolve().parents[2] / "firmware"
+FIRMWARE = Path(__file__).resolve().parents[4] / "firmware"
 GRGL_SIM = FIRMWARE / "Utility" / "GRGL_Sim"
 
 

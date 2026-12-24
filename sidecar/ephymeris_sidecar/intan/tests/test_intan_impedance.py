@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.intan.impedance import ImpedanceFileError, SiteImpedance, parse_csv
 from ephymeris_sidecar.intan.impedance_store import ImpedanceStore, Measurement
 from ephymeris_sidecar.intan.service import IntanNotReady

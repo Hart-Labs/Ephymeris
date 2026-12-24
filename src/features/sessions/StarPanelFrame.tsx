@@ -5,7 +5,7 @@ import { useEffect, useMemo, type ReactNode, type Ref } from "react";
 import { Button } from "@/components/common/controls";
 import { HudPanel, HudSection } from "@/components/common/HudPanel";
 import { ElapsedClock, StateChip } from "./BoxStatus";
-import { useBoxOutput, usePortStatus } from "@/features/hardware/context";
+import { useBoxOutput, usePortStatus } from "@/features/rig/context";
 import { springSnappy } from "@/lib/motion";
 import { useBoxEnded } from "./context";
 import type { SessionBox, TaskProfile } from "./types";

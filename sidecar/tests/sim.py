@@ -27,7 +27,7 @@ from websockets.asyncio.client import connect
 
 from ephymeris_sidecar.app import Application
 from ephymeris_sidecar.boards.tool import BoardTool, DetectedBoard
-from ephymeris_sidecar.server import SidecarServer
+from ephymeris_sidecar.wire.server import SidecarServer
 
 from ephymeris_sidecar.analytics.tests import test_grammar2 as grammar
 from tests.live_sidecar import LiveSidecar, animal, settings

@@ -2,7 +2,7 @@ import { Send } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Button, Select } from "@/components/common/controls";
-import type { ConsoleLine } from "@/features/hardware/store";
+import type { ConsoleLine } from "@/features/rig/store";
 
 import { DEFAULT_STATUS_MATCH, isStatusLine } from "../Scrollback";
 

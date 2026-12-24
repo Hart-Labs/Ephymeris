@@ -194,7 +194,7 @@ export class SessionStore {
         this.notify(`telemetry:${d.box}`);
       }),
 
-      // Debug Mode's counterpart to the above (`debug_run.py`). Same slot, same
+      // Debug Mode's counterpart to the above (`ports/debug_run.py`). Same slot, same
       // history: a port in PASSTHROUGH cannot also be IN_SESSION, so the two
       // sources can never be writing one box at once, and sharing the slot is
       // what lets Debug Mode mount Mission Control's own components unchanged.

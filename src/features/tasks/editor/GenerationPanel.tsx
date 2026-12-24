@@ -3,7 +3,7 @@ import { Check, Minus, TriangleAlert } from "lucide-react";
 import { useRef, type KeyboardEvent } from "react";
 
 import { colorForIndex } from "@/features/analytics/view";
-import type { RigDocument } from "@/features/hardware/types";
+import type { RigDocument } from "@/features/rig/types";
 import { springPanel, springSnappy } from "@/lib/motion";
 import { SELECTION_MODES, compositionOf, modeInfo } from "../selection";
 import { channelLabel, diagnosticsAt } from "../types";

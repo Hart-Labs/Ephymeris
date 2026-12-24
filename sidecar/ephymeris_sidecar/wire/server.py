@@ -23,7 +23,7 @@ from typing import Any, Awaitable, Callable, Sequence
 import websockets
 from websockets.asyncio.server import ServerConnection, serve
 
-from . import __version__
+from .. import __version__
 from .protocol import (
     COMMAND_ARGS,
     PROTOCOL_VERSION,

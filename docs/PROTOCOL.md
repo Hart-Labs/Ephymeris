@@ -5,7 +5,7 @@
 
 Protocol version **1**. Every command, event, error code and payload shape on the WebSocket between the frontend and the sidecar. The rules that govern the wire — connection lifecycle, the envelope, replay on connect, box numbers rather than ports, and how to change the schema — are in [ARCHITECTURE.md](ARCHITECTURE.md#wire-protocol).
 
-One row per name: its type (a shape's field names) and the first sentence of its doc. Field types and the full description of every command, event, field and error is its `doc=` in `protocol/schema.py`, repeated as a doc comment in the generated `protocol.ts` and `protocol.py`. `name?` marks a field that may be absent, which is distinct from one whose type allows `null`; timestamps are ISO-8601 strings; `box` is always a box number 1–6, never a port address.
+One row per name: its type (a shape's field names) and the first sentence of its doc. Field types and the full description of every command, event, field and error is its `doc=` in `protocol/schema.py`, repeated as a doc comment in the generated `protocol.ts` and `wire/protocol.py`. `name?` marks a field that may be absent, which is distinct from one whose type allows `null`; timestamps are ISO-8601 strings; `box` is always a box number 1–6, never a port address.
 
 ## Contents
 

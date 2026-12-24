@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from ..cohorts.db import Database, Tx
+from ..database.db import Database, Tx
 from .impedance import SiteImpedance
 
 

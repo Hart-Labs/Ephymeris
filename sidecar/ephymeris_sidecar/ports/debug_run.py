@@ -37,9 +37,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Iterable
 
-from .ports.handler import STROBE_RE, OutputLine
-from .analytics.stream.legacy import MetricSet
-from .tasks.profile import TaskProfile
+from .handler import STROBE_RE, OutputLine
+from ..analytics.stream.legacy import MetricSet
+from ..tasks.profile import TaskProfile
 
 
 @dataclass

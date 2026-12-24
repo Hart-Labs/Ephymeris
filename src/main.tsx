@@ -5,7 +5,7 @@ import { HashRouter } from "react-router";
 import App from "./App";
 import { AnalyticsProvider } from "@/features/analytics/AnalyticsProvider";
 import { CohortsProvider } from "@/features/cohorts/CohortsProvider";
-import { HardwareProvider } from "@/features/hardware/HardwareProvider";
+import { HardwareProvider } from "@/features/rig/HardwareProvider";
 import { IntanProvider } from "@/features/intan/IntanProvider";
 import { LogbookProvider } from "@/features/logbook/LogbookProvider";
 import { SessionsProvider } from "@/features/sessions/SessionsProvider";

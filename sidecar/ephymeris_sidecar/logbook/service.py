@@ -29,7 +29,7 @@ from typing import Any
 
 from ..analytics.scoring import current_version
 from ..intan.quality_store import SiteQualityStore
-from ..protocol import Evt, event
+from ..wire.protocol import Evt, event
 from ..sessions.models import Session, SessionNotFound
 from . import diff, logfile, mirror
 from .intake import Intake, LogIntake

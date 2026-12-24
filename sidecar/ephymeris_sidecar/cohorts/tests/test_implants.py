@@ -14,10 +14,10 @@ from pathlib import Path
 import pytest
 
 from ephymeris_sidecar.cohorts import implants
-from ephymeris_sidecar.cohorts.db import SCHEMA_VERSION, Database
+from ephymeris_sidecar.database.db import SCHEMA_VERSION, Database
 from ephymeris_sidecar.cohorts.implants import ImplantError, depth_on, parse_channels, parse_implant
 from ephymeris_sidecar.cohorts.models import ValidationError
-from ephymeris_sidecar.protocol import validate_command_result
+from ephymeris_sidecar.wire.protocol import validate_command_result
 from ephymeris_sidecar.cohorts.tests.test_cohort_move import Lab, give_b
 
 

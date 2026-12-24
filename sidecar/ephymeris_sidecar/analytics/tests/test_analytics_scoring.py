@@ -25,7 +25,7 @@ import pytest
 from ephymeris_sidecar.analytics import AnalyticsService, scoring, stream
 from ephymeris_sidecar.analytics.stream import summary, table_metrics
 from ephymeris_sidecar.analytics.stream.legacy import infer
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.rig import registry
 from ephymeris_sidecar.rig.registry import Vocabulary
 from ephymeris_sidecar.tasks import profile as task_profile

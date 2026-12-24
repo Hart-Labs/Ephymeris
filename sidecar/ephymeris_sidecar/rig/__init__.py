@@ -6,7 +6,7 @@ Two registries and the operator's own two documents, in one file:
   * `hardware/<pinout>.json`  -- WHERE it is on this box generation.
   * `<data_dir>/hardware/wiring.json` -- the operator's own wiring, when they
     have edited one: the channel set (lab-wide) and the pin map (this box). It REPLACES the shipped pair rather than merging with
-    it (`hardware/store.py` says why), and is composed here by `channels()`.
+    it (`rig/wiring_store.py` says why), and is composed here by `channels()`.
 
 Plus the strobe vocabulary: `<data_dir>/strobes/vocabulary.json`, seeded from
 `schema/strobe_vocab.default.json` and read through `vocabulary()`.

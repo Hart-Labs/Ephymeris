@@ -342,7 +342,7 @@ class CohortArchive:
 
     @asynccontextmanager
     async def exclusive(self, *, wait: bool = False) -> AsyncIterator[None]:
-        """Hold the archive. `server.py` runs every command as its own task,
+        """Hold the archive. `wire/server.py` runs every command as its own task,
         so two can arrive together.
 
         Only a summary waits (`wait=True`). Everything else is refused with
@@ -985,7 +985,7 @@ class CohortArchive:
     # --- progress ----------------------------------------------------------
 
     async def _progress(self, cohort_id: str, phase: str, done: int, total: int) -> None:
-        from ..protocol import Evt, event
+        from ..wire.protocol import Evt, event
 
         if self._broadcast is None:
             return

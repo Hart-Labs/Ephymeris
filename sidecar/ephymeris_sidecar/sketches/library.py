@@ -19,7 +19,7 @@ from pathlib import Path
 
 from . import discovery
 from .discovery import Sketch, SketchDiscovery
-from .tasks import profile as task_profile
+from ..tasks import profile as task_profile
 
 log = logging.getLogger(__name__)
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { PortStatus } from "@/features/hardware/store";
+import type { PortStatus } from "@/features/rig/store";
 import { installBlocker, type InstallContext } from "./blocker";
 
 const idle: PortStatus = { state: "IDLE", prev: "IDLE", reason: "" };

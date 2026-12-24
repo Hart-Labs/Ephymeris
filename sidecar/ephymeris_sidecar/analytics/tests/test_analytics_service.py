@@ -24,7 +24,7 @@ from ephymeris_sidecar.analytics import AnalyticsService, CohortArchive
 from ephymeris_sidecar.analytics import scoring, stream
 from ephymeris_sidecar.analytics.archive import ArchiveChange
 from ephymeris_sidecar.analytics.repository import AnalyticsRepository
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.cohorts.repository import CohortRepository
 from ephymeris_sidecar.sessions.models import Prefix, SessionAnimalRun
 from ephymeris_sidecar.sessions.repository import SessionRepository

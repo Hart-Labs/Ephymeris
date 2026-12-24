@@ -224,7 +224,7 @@ stamped before the board's reset and handshake). `clean = stopReason == "BF_END_
 ### Live scoring
 
 `sessions/runner.py` offers every strobe to a `MetricSet(profile)` and pushes its values in each
-`session.telemetry` event; Debug Mode's Send START uses the **same** `MetricSet` (`debug_run.py`), so never
+`session.telemetry` event; Debug Mode's Send START uses the **same** `MetricSet` (`ports/debug_run.py`), so never
 write a second scorer. `hits_total`/`counted_total` give an exact ratio. A telemetry metric carries `id`,
 `value`, `n`, never a label. The within-session [learning curves](../../../docs/DATA.md#learning-curves) and
 [strategy plane](../../../docs/DATA.md#strategy-plane) are read off the same accumulators' verdicts.

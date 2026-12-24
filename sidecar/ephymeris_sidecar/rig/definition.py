@@ -24,9 +24,9 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
 
-from ..hardware import service as hardware_service
-from ..hardware import store as hardware_store
-from ..protocol import Evt, event
+from . import wiring_service as hardware_service
+from . import wiring_store as hardware_store
+from ..wire.protocol import Evt, event
 from ..strobes import store as strobe_store
 from . import allocation, registry, transfer
 
@@ -274,7 +274,7 @@ class RigDefinition:
         self, document: dict[str, Any], *, confirm: bool, confirmed_pins: bool = False
     ) -> dict[str, Any]:
         """Raises `RigInUse`; `WiringSaveBlocked` when the rig's state refuses
-        a save or the draft breaks a wiring rule; `hardware.store.RigInvalid`
+        a save or the draft breaks a wiring rule; `wiring_store.RigInvalid`
         for a document that is not one; `WiringWouldBreakTasks` without
         `confirm`; or `StrobeRefused` when its edge codes cannot be issued.
         In that order, so a draft that is going to be refused never asks the

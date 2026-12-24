@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from ephymeris_sidecar.boards.tool import BoardTool, DetectedBoard, FlashFailed
-from ephymeris_sidecar.hardware.store import HardwareStore
+from ephymeris_sidecar.rig.wiring_store import HardwareStore
 from ephymeris_sidecar.ports.flashing import FlashQueue
 from ephymeris_sidecar.ports.manager import FQBN, PortManager
 from ephymeris_sidecar.ports.states import PortState
@@ -31,9 +31,9 @@ from ephymeris_sidecar.tasks.profile import (
     parse_profile,
     TaskProfileError,
 )
-from ephymeris_sidecar.utility import UtilityBaseline, UtilityUnavailable
+from ephymeris_sidecar.utility.baseline import UtilityBaseline, UtilityUnavailable
 
-from .scripted_board import Boards, ScriptedBoard
+from tests.scripted_board import Boards, ScriptedBoard
 
 HWID = "TESTBOARD01"
 ADDRESS = "/dev/cu.faketest"

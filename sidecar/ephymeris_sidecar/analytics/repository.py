@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
-from ..cohorts.db import Database, Tx
+from ..database.db import Database, Tx
 from ..tasks.profile import TaskProfile, TaskProfileError, parse_profile, profile_hash
 
 log = logging.getLogger(__name__)

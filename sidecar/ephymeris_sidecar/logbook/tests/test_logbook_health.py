@@ -11,12 +11,12 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.cohorts.models import CohortNotFound
 from ephymeris_sidecar.logbook import mirror
 from ephymeris_sidecar.logbook.models import HealthEntry, NoteInvalid
 from ephymeris_sidecar.logbook.service import LogbookService
-from ephymeris_sidecar.protocol import validate_command_result
+from ephymeris_sidecar.wire.protocol import validate_command_result
 from ephymeris_sidecar.analytics.tests.test_analytics_service import Rig
 from ephymeris_sidecar.logbook.tests.test_logbook_mirror import _session
 

@@ -1,7 +1,7 @@
 """Guards the generated protocol files against going stale.
 
 `protocol/schema.py` is the single source of truth for the wire;
-`ephymeris_sidecar/protocol.py`, `src/lib/ws/protocol.ts` and
+`ephymeris_sidecar/wire/protocol.py`, `src/lib/ws/protocol.ts` and
 `docs/PROTOCOL.md` are generated from it and committed. The check here
 regenerates all three in a subprocess and fails if any committed file differs —
 which catches a hand-edited output and a schema change committed without

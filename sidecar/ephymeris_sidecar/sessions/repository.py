@@ -15,7 +15,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Callable
 
-from ..cohorts.db import Database, Tx
+from ..database.db import Database, Tx
 from ..logbook.models import SessionLog, merge_logs
 from .models import (
     Round,

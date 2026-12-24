@@ -19,9 +19,9 @@ from websockets.asyncio.client import ClientConnection, connect
 
 from ephymeris_sidecar.app import Application
 from ephymeris_sidecar.boards.tool import BoardTool, DetectedBoard, FlashFailed
-from ephymeris_sidecar.protocol import PROTOCOL_VERSION
+from ephymeris_sidecar.wire.protocol import PROTOCOL_VERSION
 from ephymeris_sidecar.rig import registry
-from ephymeris_sidecar.server import SidecarServer
+from ephymeris_sidecar.wire.server import SidecarServer
 
 TOKEN = "test-token"
 

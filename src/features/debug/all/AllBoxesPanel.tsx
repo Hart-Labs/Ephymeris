@@ -11,8 +11,8 @@ import {
   useFlashedSketches,
   useHardwareStore,
   useUtilityStatus,
-} from "@/features/hardware/context";
-import { baselineColor, baselineLabel } from "@/features/hardware/utility";
+} from "@/features/rig/context";
+import { baselineColor, baselineLabel } from "@/features/rig/utility";
 import { CASCADE, RISE, springSnappy } from "@/lib/motion";
 import { getTaskProfile } from "@/features/sessions/commands";
 import { sketchName, startConfig, type ReadProfile, type TaskProfile } from "@/features/sessions/types";

@@ -19,7 +19,7 @@ import pytest
 
 from ephymeris_sidecar.boards.tool import DetectedBoard
 from ephymeris_sidecar.cohorts.models import Animal, Cohort
-from ephymeris_sidecar.discovery import (
+from ephymeris_sidecar.sketches.discovery import (
     LIBRARY_ENV,
     SketchDiscovery,
     SketchLibraryStatus,
@@ -27,7 +27,7 @@ from ephymeris_sidecar.discovery import (
     library_status,
 )
 from ephymeris_sidecar.ports.handler import OutputLine
-from ephymeris_sidecar.protocol import (
+from ephymeris_sidecar.wire.protocol import (
     Evt,
     WireShapeError,
     event,
@@ -200,7 +200,7 @@ def test_task_profile_payloads_match_schema() -> None:
 
 def test_utility_baseline_payloads_match_schema() -> None:
     """The baseline snapshot is one shape shared by two commands and an event."""
-    from ephymeris_sidecar.utility import BoxBaseline
+    from ephymeris_sidecar.utility.baseline import BoxBaseline
 
     box = BoxBaseline(box=2, state="restoring", detail="flashing BOX_Utility")
     assert validate(("ref", "UtilityBoxState"), box.to_json()) == []
@@ -465,7 +465,7 @@ def test_a_populated_discovery_matches_schema(
 
 
 def test_event_data_specs_cover_every_event() -> None:
-    from ephymeris_sidecar.protocol import ALL_EVENTS, EVENT_DATA
+    from ephymeris_sidecar.wire.protocol import ALL_EVENTS, EVENT_DATA
 
     assert set(EVENT_DATA) == set(ALL_EVENTS)
     assert validate_event_data("no.such.event", {}) != []

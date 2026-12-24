@@ -24,7 +24,7 @@ from ephymeris_sidecar.analytics import AnalyticsService, CohortArchive
 from ephymeris_sidecar.analytics.repository import AdoptedRun, AnalyticsRepository, CacheKey, CachedRun
 from ephymeris_sidecar.analytics.walk import _orphan_run_id
 from ephymeris_sidecar.cohorts import relocate
-from ephymeris_sidecar.cohorts.db import DATA_PATHS, OTHER_PATHS, Database
+from ephymeris_sidecar.database.db import DATA_PATHS, OTHER_PATHS, Database
 from ephymeris_sidecar.cohorts.folders import DataFolderError, relative_below
 from ephymeris_sidecar.cohorts.repository import CohortRepository
 from ephymeris_sidecar.intan.impedance import SiteImpedance

@@ -1,4 +1,4 @@
-"""The dispatch seam (`server.py`, `app.py`): every command's refusal reaches
+"""The dispatch seam (`wire/server.py`, `app.py`): every command's refusal reaches
 the wire under the code its cause names, and a client that connects late is
 told everything a client that was there all along was told.
 
@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from websockets.asyncio.client import connect
 
-from ephymeris_sidecar.protocol import PROTOCOL_VERSION
+from ephymeris_sidecar.wire.protocol import PROTOCOL_VERSION
 from tests.live_sidecar import TOKEN, LiveSidecar, Refused, animal
 from tests.wire import dispatch, running_app
 
@@ -233,7 +233,7 @@ async def test_every_declared_command_has_a_handler(app) -> None:  # noqa: ANN00
 
 
 def test_no_domain_module_knows_the_wire_error_type() -> None:
-    """Domain modules raise their own exceptions; `wire_errors.py` maps them.
+    """Domain modules raise their own exceptions; `wire/wire_errors.py` maps them.
     Only the wire layer may name `CommandError`."""
     package = Path(__file__).resolve().parents[1] / "ephymeris_sidecar"
     wire_layer = {"server.py", "app.py", "wire_errors.py"}
