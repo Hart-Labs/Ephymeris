@@ -759,6 +759,28 @@ async def test_a_stopped_recording_starts_its_spike_export_off_the_sessions_path
     assert files == [r.file_path for r in rig.sessions.runs_for(session.id) if r.file_path]
 
 
+def test_settling_does_not_spin_on_an_export_that_just_finished(recording_rig) -> None:
+    """The same trap as the runner's finalizations (`test_session_runner.py`):
+    a finished export is in the set until its `discard` callback runs. On a
+    thread of its own, so a regression fails instead of hanging the suite."""
+    lifecycle = recording_rig.lifecycle
+
+    async def scenario() -> None:
+        loop = asyncio.get_running_loop()
+        finished = loop.create_future()
+        finished.set_result(None)
+        lifecycle._exports.add(finished)  # type: ignore[arg-type]
+        loop.call_soon(lifecycle._exports.discard, finished)  # its callback, queued
+        await lifecycle.exports_settled()
+
+    thread = threading.Thread(target=asyncio.run, args=(scenario(),), daemon=True)
+    thread.start()
+    thread.join(timeout=5)
+    alive = thread.is_alive()
+    lifecycle._exports.clear()  # lets a spinning thread go
+    assert not alive, "exports_settled spun on a finished export"
+
+
 async def test_an_export_that_fails_costs_the_session_nothing(recording_rig) -> None:
     rig = recording_rig
     rig.intan.run_record = {"baseFilename": "rec", "fileTimestamp": "260417_095743"}

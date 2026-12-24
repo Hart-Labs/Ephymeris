@@ -907,9 +907,10 @@ class SessionLifecycle:
 
     async def exports_settled(self) -> None:
         """Wait for the after-stop passes under way. For shutdown and tests; no
-        session waits on this."""
-        while self._exports:
-            await asyncio.gather(*list(self._exports), return_exceptions=True)
+        session waits on this. Only the unfinished ones, as in the runner's
+        `end_all`: a gather over finished tasks never yields."""
+        while pending := [t for t in self._exports if not t.done()]:
+            await asyncio.gather(*pending, return_exceptions=True)
 
     def _record_recording_run(self, session_id: str, run: dict[str, Any]) -> None:
         session = self._sessions.get_session(session_id)
