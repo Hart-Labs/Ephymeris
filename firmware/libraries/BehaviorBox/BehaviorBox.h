@@ -771,6 +771,15 @@ inline bool escalationArmed(const TaskParams &p, int completedTrials)
   P_STAGE(0) P_STAGE(1) P_STAGE(2) P_STAGE(3) P_STAGE(4)
 #endif
 
+/*  A key list longer than its count is a SET token that writes past an array. */
+#define P_INT(key, field) + 1
+#define P_STAGE(n)        + 1
+static_assert((0 BOX_POOL_KEY_LIST) <= BOX_MAX_TRIAL_TYPES, "BOX_POOL_KEY_LIST has more keys than BOX_MAX_TRIAL_TYPES");
+static_assert((0 BOX_REWARD_KEY_LIST) <= BOX_MAX_TRIAL_TYPES, "BOX_REWARD_KEY_LIST has more keys than BOX_MAX_TRIAL_TYPES");
+static_assert((0 BOX_STAGE_KEY_LIST) <= NUM_STAGES, "BOX_STAGE_KEY_LIST has more rows than NUM_STAGES");
+#undef P_INT
+#undef P_STAGE
+
 /*  TASK_PARAM_LIST -- the single declarative list of wire keys.
 
     Every key the SET grammar accepts appears here exactly once, and the parser

@@ -109,6 +109,8 @@ SPIKES_PUBLISH_S = 1 / 30
 #: RHX writes to its data sockets every this many 128-sample blocks (its
 #: `TCPNumberDataBlocksPerWrite`, default 10: 43 ms at 30 kS/s). Two is 8.5 ms,
 #: and costs nothing here now that only spikes and one digital word stream.
+#: Measured on RHX 3.5.0: spike latency p95 38.6 ms at 10, 6.7 ms at 2, and no
+#: better at 1, whose worst case is a third longer.
 BLOCKS_PER_WRITE = 2
 
 FILE_FORMATS = ("Traditional", "OneFilePerSignalType", "OneFilePerChannel")
@@ -186,7 +188,7 @@ def digital_in_name(digital_in: int, controller: str | None) -> str:
 
     The USB Interface Board counts from zero (DIGITAL-IN-00 … 15); both
     controllers count from one. Two digits either way, as Intan's own streaming
-    example spells them.
+    example spells them. The zero-based USB board is untested on hardware.
     """
     if controller == "ControllerRecordUSB2":
         return f"DIGITAL-IN-{digital_in - 1:02d}"
@@ -844,6 +846,8 @@ class IntanService:
             raise IntanNotReady("Unknown threshold mode.")
         # The parameters above change nothing until this runs, and it applies
         # to ENABLED channels only -- which is why it follows the enables.
+        # Unverified on a real animal: an RMS multiple may need the board to
+        # have run first. If thresholds land wrong, `run` briefly before this.
         await client.execute("setspikedetectionthresholds")
 
     async def _copy_probe_maps(self, plan: Recording) -> None:
@@ -933,6 +937,8 @@ class IntanService:
                 raise RhxCommandFailed("set runmode record", "RHX entered Record but no samples are arriving")
             await asyncio.sleep(0.05)
 
+        # Unverified: whether this changes when RHX rolls to a new file. If it
+        # does, a lost link is not picked back up and RHX is stopped by hand.
         stamp = await client.get("filename.activefiletimestamp")
         self._recording.file_timestamp = None if stamp == "RecordingNotStarted" else stamp
         self._recording.started_at = _now()

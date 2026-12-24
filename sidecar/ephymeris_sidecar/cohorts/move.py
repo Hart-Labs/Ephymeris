@@ -7,6 +7,11 @@ agree on. Moving an animal therefore moves **its files** into the destination's
 data folder, and its run records, adoptions and notes with them, so its whole
 history is the destination's and none of it is the source's.
 
+The other machine must make the same move before it rescans: its records still
+point at the source folder, where the files are now absent, so a rescan would
+prune the runs. The move there finds the files moved and re-points its records
+(`MoveAnimals.tsx` tells the operator).
+
 This module only plans. It reads the database through a connection the caller
 holds the lock for, and the disk through stats and hashes; it writes nothing.
 `move_apply` carries a plan out, and re-plans inside its final transaction so a
