@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.cohorts.models import (
     CohortNotFound,
     NameTaken,

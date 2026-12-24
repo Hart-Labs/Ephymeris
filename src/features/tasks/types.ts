@@ -1,4 +1,4 @@
-import type { RigDocument } from "@/features/hardware/types";
+import type { RigDocument } from "@/features/rig/types";
 import type { TaskDiagnostic, TaskEntry } from "@/lib/ws/protocol";
 
 export type { TaskDiagnostic, TaskEntry };

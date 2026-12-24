@@ -6,7 +6,7 @@
  * editing the source without regenerating leaves a mirror that still compiles,
  * still passes its own tests, and describes something that is no longer true.
  *
- *   protocol   protocol/schema.py  →  the Python and TypeScript wire mirrors
+ *   protocol   protocol/schema/  →  the Python and TypeScript wire mirrors
  *   typecheck  the frontend against those mirrors
  *   electron typecheck  the Electron shell (`electron/`)
  *   unit       the frontend's pure layer (`src/lib/**`, `src/features/**`) and the Electron shell's

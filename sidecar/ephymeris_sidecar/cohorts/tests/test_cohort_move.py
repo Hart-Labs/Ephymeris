@@ -17,7 +17,7 @@ import pytest
 from ephymeris_sidecar.analytics import CohortArchive
 from ephymeris_sidecar.analytics.repository import AnalyticsRepository, CacheKey, CachedRun
 from ephymeris_sidecar.cohorts import move_apply, relocate
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.cohorts.move import MoveRequest
 from ephymeris_sidecar.cohorts.repository import CohortRepository
 from ephymeris_sidecar.logbook.models import SessionNote

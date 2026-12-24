@@ -654,12 +654,12 @@ class SessionRunner:
     # --- internals --------------------------------------------------------
 
     async def _push_telemetry(self, payload: dict[str, Any]) -> None:
-        from ..protocol import Evt, event
+        from ..wire.protocol import Evt, event
 
         await self._broadcast(event(Evt.SESSION_TELEMETRY, payload))
 
     async def _emit_start_refused(self, box: int, refused: StartRefused) -> None:
-        from ..protocol import Evt, event
+        from ..wire.protocol import Evt, event
 
         await self._broadcast(
             event(
@@ -673,7 +673,7 @@ class SessionRunner:
         )
 
     async def _emit_write_error(self, box: int, message: str) -> None:
-        from ..protocol import ErrCode, Evt, event
+        from ..wire.protocol import ErrCode, Evt, event
 
         await self._broadcast(
             event(

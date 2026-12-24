@@ -1,8 +1,8 @@
 """The wiring rules, RIG101-RIG107 and RIG109 (TASKS.md#wiring-rules).
 
 They judge a COMPOSED `ChannelMap`, never the file, so a problem is reported
-once whichever half of the wiring caused it. Two callers: `hardware/service.py`
-reports them against a draft, and `hardware/store.py` runs them at load, so a
+once whichever half of the wiring caused it. Two callers: `rig/wiring_service.py`
+reports them against a draft, and `rig/wiring_store.py` runs them at load, so a
 stored file that breaks one is never put in force.
 """
 

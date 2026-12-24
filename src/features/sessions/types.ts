@@ -1,7 +1,7 @@
 /**
  * Session and prefix types — `DATA.md#sessions-and-runs`.
  *
- * The wire shapes live in the generated protocol module (`protocol/schema.py`
+ * The wire shapes live in the generated protocol module (`protocol/schema/`
  * is their authority) and are re-exported here so callers keep one import
  * site; this file adds the client-side staging types and helpers.
  */

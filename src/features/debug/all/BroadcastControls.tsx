@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Power, Zap } from "lucide-react";
 
 import { Button } from "@/components/common/controls";
-import { KIND_COLOR } from "@/features/hardware/types";
+import { KIND_COLOR } from "@/features/rig/types";
 import { springSnappy } from "@/lib/motion";
 import type { Control, TaskProfile } from "@/features/sessions/types";
 

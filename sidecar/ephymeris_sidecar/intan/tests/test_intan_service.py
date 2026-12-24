@@ -22,7 +22,7 @@ from ephymeris_sidecar.intan.streams import (
     pack_spike,
     pack_waveform_block,
 )
-from ephymeris_sidecar.protocol import Evt, validate
+from ephymeris_sidecar.wire.protocol import Evt, validate
 from ephymeris_sidecar.settings import SidecarSettings
 from tests.fake_rhx import FakeRhx
 

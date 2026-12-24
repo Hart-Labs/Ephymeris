@@ -1,7 +1,7 @@
 """Guards the generated protocol files against going stale.
 
-`protocol/schema.py` is the single source of truth for the wire;
-`ephymeris_sidecar/protocol.py`, `src/lib/ws/protocol.ts` and
+`protocol/schema/` is the single source of truth for the wire;
+`ephymeris_sidecar/wire/protocol.py`, `src/lib/ws/protocol.ts` and
 `docs/PROTOCOL.md` are generated from it and committed. The check here
 regenerates all three in a subprocess and fails if any committed file differs —
 which catches a hand-edited output and a schema change committed without
@@ -46,4 +46,4 @@ def test_generated_files_are_current() -> None:
     + [pytest.param("error", e.name, e.doc, id=e.name) for e in PROTOCOL.errors],
 )
 def test_every_name_is_described(kind: str, name: str, doc: str | None) -> None:
-    assert doc and doc.strip(), f"{kind} `{name}` has no `doc=` in protocol/schema.py"
+    assert doc and doc.strip(), f"{kind} `{name}` has no `doc=` in protocol/schema/"

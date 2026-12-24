@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.hardware import service, store
+from ephymeris_sidecar.rig import wiring_service as service, wiring_store as store
 from ephymeris_sidecar.rig import allocation, definition, registry
 from ephymeris_sidecar.strobes import store as strobe_store
 from ephymeris_sidecar.taskdef import bundled, generate, utility
@@ -464,7 +464,7 @@ def _every_generated_file() -> dict[str, str]:
         out[f"{preset['id']}/TaskPins.h"] = generate.task_pins_h(task)
         out[f"{preset['id']}/TaskTrials.h"] = generate.task_trials_h(task)
         out[f"{preset['id']}/task.json"] = json.dumps(generate.profile_json(task), sort_keys=True)
-    from ephymeris_sidecar import discovery
+    from ephymeris_sidecar.sketches import discovery
 
     for sketch in discovery.discover().sketches:
         folder = Path(sketch.path)

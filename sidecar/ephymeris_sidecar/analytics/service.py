@@ -350,7 +350,7 @@ class AnalyticsService:
     # --- progress ----------------------------------------------------------
 
     async def _progress(self, cohort_id: str, phase: str, done: int, total: int) -> None:
-        from ..protocol import Evt, event
+        from ..wire.protocol import Evt, event
 
         await self._broadcast(
             event(

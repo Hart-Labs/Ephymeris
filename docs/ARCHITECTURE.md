@@ -167,7 +167,7 @@ operator's click. Checks run at launch and every 6 hours, never in dev. No downg
 
 ## Wire protocol
 
-`protocol/schema.py` is the one authority. `npm run gen:protocol` writes `sidecar/ephymeris_sidecar/protocol.py`,
+`protocol/schema/` is the one authority. `npm run gen:protocol` writes `sidecar/ephymeris_sidecar/wire/protocol.py`,
 `src/lib/ws/protocol.ts` and `docs/PROTOCOL.md`, committed with the schema and never hand-edited;
 `tests/test_protocol_contract.py` fails on stale output or an undocumented name. The frontend re-exports the
 generated shapes and never casts a reply or event. `EPHYMERIS_WIRE_VALIDATE=1` (on in tests) checks every
@@ -189,8 +189,8 @@ replayed events.
 
 ### Dispatch
 
-`SidecarServer` (`server.py`) validates arguments against the schema (`BAD_MESSAGE`, `detail.problems`), runs
-`handler(args) -> result`, and maps an exception to its code through one table, `ERRORS` in `wire_errors.py`
+`SidecarServer` (`wire/server.py`) validates arguments against the schema (`BAD_MESSAGE`, `detail.problems`), runs
+`handler(args) -> result`, and maps an exception to its code through one table, `ERRORS` in `wire/wire_errors.py`
 (unmapped: `INTERNAL`). **One exception type, one code**: never catch a domain exception to recode it, since
 the frontend branches on codes; a new refusal gets a new exception and a row. Generic types map only
 narrowly: `OSError` only on a command naming a box (never a socket error), `KeyError` only as a
@@ -403,7 +403,7 @@ a per-port ring buffer (`RING_CAPACITY`), batched per tick, and force-flushed pa
 
 ## Hardware utility baseline
 
-`utility.py`. **Every bound box not flashing, in a console or in a session carries the box utility**
+`utility/baseline.py`. **Every bound box not flashing, in a console or in a session carries the box utility**
 ([TASKS.md](TASKS.md#the-box-utility)), so the app can light a box or prime a line without a flash.
 Rebuilding the utility forgets what every box carries and restores the idle, unpinned ones.
 
@@ -461,7 +461,7 @@ waits for the sketch's telemetry line, which catches a wrong baud.
 ### Running a task from Debug Mode
 
 **Send START** (`port.sendStart`) has the sidecar build and confirm the `SET` lines as a session does
-([TASKS.md](TASKS.md#confirming-the-parameters)) and arm `debug_run.py`, which scores with **the same
+([TASKS.md](TASKS.md#confirming-the-parameters)) and arm `ports/debug_run.py`, which scores with **the same
 `MetricSet`** and feeds Mission Control's own panels; never write a second scorer. **End** sends `STOP`. A
 Debug run records nothing. Send START waits for the sketch's Task Profile, without which `taskDefaults`
 can't be merged. **Prime** opens fluid lines with the utility's own commands.
@@ -824,11 +824,11 @@ The dependency policy lives in [DEVELOPING.md](DEVELOPING.md#dependency-policy).
 
 | Path | Holds |
 |---|---|
-| `sidecar/ephymeris_sidecar/` | `server.py` (socket, auth, dispatch), `app.py` (registers every handler: start here), `utility.py`, `debug_run.py`, `discovery.py`, `settings.py` |
+| `sidecar/ephymeris_sidecar/` | `wire/server.py` (socket, auth, dispatch), `app.py` (startup and wiring), `<feature>/commands.py` (that feature's handlers), `utility/baseline.py`, `ports/debug_run.py`, `sketches/discovery.py`, `settings.py` |
 | `…/ports/`, `…/boards/` | State machine, per-port handler, manager, flash queue; `arduino-cli` backends |
 | `…/sessions/` | Lifecycle, runner, writers, recovery ([DATA.md](DATA.md#per-animal-files)) |
 | `…/cohorts/`, `…/analytics/`, `…/backup/`, `…/logbook/` | [DATA.md](DATA.md#cohorts-and-animals), [ANALYTICS.md](../sidecar/ephymeris_sidecar/analytics/ANALYTICS.md#the-folder-at-a-glance) |
-| `…/tasks/`, `…/taskdef/`, `…/rig/`, `…/strobes/`, `…/hardware/`, `…/simulation/` | [TASKS.md](TASKS.md#the-rig-definition), [simulating a task](TASKS.md#simulating-a-task) |
+| `…/tasks/`, `…/taskdef/`, `…/rig/`, `…/strobes/`, `…/simulation/` | [TASKS.md](TASKS.md#the-rig-definition), [simulating a task](TASKS.md#simulating-a-task) |
 | `…/intan/` | [RECORDING.md](RECORDING.md) |
 | `…/<feature>/tests/` | Each sidecar feature's own tests. `sidecar/tests/` keeps the suite's shared support and the tests of no one feature |
 | `src/features/<feature>/` | A webview feature whole: its page, components, store, pure modules and their tests |
@@ -840,7 +840,7 @@ The dependency policy lives in [DEVELOPING.md](DEVELOPING.md#dependency-policy).
 
 A feature's files live together, in one folder on each side of the wire, under one name: `sidecar/ephymeris_sidecar/<feature>/` holds its modules and, in `tests/`, its tests; `src/features/<feature>/` holds its page, components, store and pure modules, with their tests beside them. The folder's name is the thing to search for ([decision 0013](adr/DECISIONS.md#0013-one-folder-per-feature-on-each-side-of-the-wire)).
 
-- **A webview feature takes its sidecar package's name** (`intan`, `hardware`, `logbook`). One with no sidecar package (`dashboard`, `debug`, `settings`, `sky`, `updates`) is listed in `test_structure.py`.
+- **A webview feature takes its sidecar package's name** (`intan`, `rig`, `logbook`). One with no sidecar package (`dashboard`, `debug`, `settings`, `sky`, `updates`) is listed in `test_structure.py`.
 - **`src/lib/` and `src/components/` hold only what several features share**, and there are no route or component folders by kind.
 - **`sidecar/tests/` holds the suite's support** (`live_sidecar.py`, `fixtures/`) **and the tests of no one feature**: structure, docs, the wire, and the process's own modules.
 

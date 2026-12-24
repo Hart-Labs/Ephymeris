@@ -6,7 +6,7 @@ strobe code is an event that decodes as something else — neither raises, and
 neither is visible in a session that otherwise looks normal.
 
 `conftest.py` sets `EPHYMERIS_WIRE_VALIDATE=1` globally, so the payload shapes
-built here are checked against `protocol/schema.py` on the way out.
+built here are checked against `protocol/schema/` on the way out.
 """
 
 from __future__ import annotations
@@ -409,7 +409,7 @@ def test_a_row_past_the_declared_type_codes_is_reported():
 def test_a_repin_moves_the_generated_header_and_nothing_else():
     """A task profile names channels and never numbers, so re-wiring changes
     what every task compiles to while its identity is unchanged."""
-    from ephymeris_sidecar.hardware import store as rig_store
+    from ephymeris_sidecar.rig import wiring_store as rig_store
 
     before = generate.task_pins_h(a_task())
     doc = rig_store.default_document()
@@ -429,7 +429,7 @@ def test_the_sync_pin_is_always_stated_and_minus_one_means_none():
     document -- tells the operator the box has no sync line. So absence is
     written down, and a saved rig.json from before the channel existed (which
     REPLACES the shipped pair, and so has none) compiles the pulse out."""
-    from ephymeris_sidecar.hardware import store as rig_store
+    from ephymeris_sidecar.rig import wiring_store as rig_store
 
     for header in (generate.task_pins_h(a_task()), generate.bundled_pins_h("BOX_Utility")):
         assert "#define BOX_PIN_SYNC_OUT 49" in header
@@ -561,7 +561,7 @@ def test_an_onset_code_that_is_not_its_line_s_own_is_reported():
 def test_a_line_that_declares_no_onset_is_not_second_guessed():
     """An undeclared line is RIG106's problem, on the Rig tab. The trial row has
     nothing to disagree WITH, so TSK114 stays silent rather than inventing one."""
-    from ephymeris_sidecar.hardware import store as rig_store
+    from ephymeris_sidecar.rig import wiring_store as rig_store
 
     doc = rig_store.default_document()
     doc["channels"]["odor_line_3"].pop("onset_strobe")
@@ -575,7 +575,7 @@ def test_editing_a_line_s_onset_declaration_changes_no_generated_byte():
     """The declaration decides what the EDITOR writes into a row; the generator
     emits the row's own code. So rewiring an onset must leave every generated
     file — and with it `profile_hash` — exactly as it was."""
-    from ephymeris_sidecar.hardware import store as rig_store
+    from ephymeris_sidecar.rig import wiring_store as rig_store
 
     task = a_task()
     before = (generate.task_trials_h(task), generate.task_pins_h(task),
@@ -660,7 +660,7 @@ def _answered_at(channel: str | None) -> TaskDefinition:
 
 def _without_port_slots(*channels: str) -> None:
     """Rewire the rig so each of `channels` reports no strobe slot."""
-    from ephymeris_sidecar.hardware import store as rig_store
+    from ephymeris_sidecar.rig import wiring_store as rig_store
 
     doc = rig_store.default_document()
     for channel in channels:
@@ -687,7 +687,7 @@ def test_a_wrong_kind_port_that_declares_a_slot_is_still_not_a_port():
     """Nothing stops a slot being declared on a reward line. The generator must
     not answer a trial at the left well's codes because `fluid_1` says it is
     slot 1, and TSK108 must say the table presents nothing."""
-    from ephymeris_sidecar.hardware import store as rig_store
+    from ephymeris_sidecar.rig import wiring_store as rig_store
 
     doc = rig_store.default_document()
     doc["channels"]["fluid_1"]["port_slot"] = 1
@@ -710,7 +710,7 @@ def test_a_row_resolves_unless_one_thing_it_names_is_missing():
     """`resolve_row` is the rule both the validator and the generator lean on,
     so each reason to drop a row is pinned on its own here: the agreement test
     can only catch the two disagreeing, not this rule being wrong."""
-    from ephymeris_sidecar.hardware import store as rig_store
+    from ephymeris_sidecar.rig import wiring_store as rig_store
 
     doc = rig_store.default_document()
     doc["channels"]["fluid_1"]["port_slot"] = 1     # a slot on a non-response line
@@ -744,7 +744,7 @@ def test_a_row_the_generator_drops_gets_no_live_metric():
     drawing, so one for a row that is not in the trial table draws a branch for
     a trial that never runs."""
     from dataclasses import replace
-    from ephymeris_sidecar.hardware import store as rig_store
+    from ephymeris_sidecar.rig import wiring_store as rig_store
 
     doc = rig_store.default_document()
     doc["channels"]["fluid_1"]["port_slot"] = 1
@@ -785,7 +785,7 @@ def test_the_validator_and_the_generator_agree_on_what_a_presentable_row_is():
     """Pinned over the same definitions: TSK108 fires exactly when the generated
     trial table holds no row the selector can draw."""
     from dataclasses import replace
-    from ephymeris_sidecar.hardware import store as rig_store
+    from ephymeris_sidecar.rig import wiring_store as rig_store
 
     # A reward line that declares a slot, so "wrong-kind port" reaches the kind
     # check rather than being dropped earlier for having no slot.
@@ -999,7 +999,7 @@ def test_a_rewiring_regenerates_every_stored_sketch(tmp_path, library):
     so a folder generated under the old wiring flashes the old pins — silently,
     because it still compiles and the only symptom is a valve that never fires.
     """
-    from ephymeris_sidecar.hardware import store as rig_store
+    from ephymeris_sidecar.rig import wiring_store as rig_store
 
     s = store.TaskStore(tmp_path, library_root=library)
     definition = presets.instantiate("grgl_2odor", "probe")
@@ -1025,7 +1025,7 @@ def test_failures_reads_the_wiring_in_force(tmp_path, library):
     """`impact_of` asks again under a HYPOTHETICAL wiring, so this must
     consult the registries live rather than anything cached — that difference is
     the entire mechanism by which a rewiring's cost is known before the write."""
-    from ephymeris_sidecar.hardware import store as rig_store
+    from ephymeris_sidecar.rig import wiring_store as rig_store
 
     s = store.TaskStore(tmp_path, library_root=library)
     s.save(presets.instantiate("grgl_2odor", "probe"))
@@ -1066,7 +1066,7 @@ def _firmware_names() -> set[str] | None:
     The firmware holds no numbers any more — `BoxStrobes.h` refuses to compile
     without the generated ones — so names are all there is to compare.
     """
-    from ephymeris_sidecar import discovery
+    from ephymeris_sidecar.sketches import discovery
     from ephymeris_sidecar.strobes.usage import firmware_refs
 
     root, _ = discovery.library_root()
@@ -1079,7 +1079,7 @@ def test_the_firmware_defines_no_strobe_code_of_its_own():
     """ONE SOURCE. `BoxStrobes.h` used to hold a hand-written copy of every
     number, kept in step with the app's by a test; now it holds none, and stops
     the build when the generated header has not supplied them."""
-    from ephymeris_sidecar import discovery
+    from ephymeris_sidecar.sketches import discovery
 
     root, _ = discovery.library_root()
     header = (root / "libraries" / "BehaviorBox" / "BoxStrobes.h") if root else None
@@ -1199,7 +1199,7 @@ def test_a_sketch_opts_in_by_including_the_header(tmp_path):
 
 
 def test_a_rebuild_carries_this_rig_s_pins_and_the_rest_of_the_sketch(tmp_path):
-    from ephymeris_sidecar.hardware import store as rig_store
+    from ephymeris_sidecar.rig import wiring_store as rig_store
     from ephymeris_sidecar.taskdef import bundled
 
     library = _bundle(tmp_path / "lib", ("Utility", "Probe"))
@@ -1223,7 +1223,7 @@ def test_a_rebuild_replaces_the_bundled_entry_rather_than_joining_it(tmp_path, m
     """A rebuild is the SAME sketch with the right pins, not a second one.
     Offering both would make flashing a coin flip, and the picker would show a
     name twice with nothing to choose between."""
-    from ephymeris_sidecar import discovery
+    from ephymeris_sidecar.sketches import discovery
     from ephymeris_sidecar.taskdef import bundled
 
     library = _bundle(tmp_path / "lib", ("Utility", "Probe"))
@@ -1248,7 +1248,7 @@ def test_a_rebuild_of_a_sketch_this_version_no_longer_ships_is_reported(tmp_path
     """Not offered, and not silently dropped either. Flashing it would run
     firmware this build does not contain, and dropping it in silence would hide
     that the folder is there at all."""
-    from ephymeris_sidecar import discovery
+    from ephymeris_sidecar.sketches import discovery
     from ephymeris_sidecar.taskdef import bundled
 
     library = _bundle(tmp_path / "lib", ("Utility", "Probe"))
@@ -1272,7 +1272,7 @@ def test_a_rebuild_of_a_sketch_this_version_no_longer_ships_is_reported(tmp_path
 def test_repinning_sweeps_what_no_bundled_sketch_claims(tmp_path, monkeypatch):
     """Otherwise a renamed or dropped sketch stays discoverable forever — and it
     would be served in place of nothing at all."""
-    from ephymeris_sidecar import discovery
+    from ephymeris_sidecar.sketches import discovery
     from ephymeris_sidecar.taskdef import bundled
 
     library = _bundle(tmp_path / "lib", ("Utility", "Probe"))
@@ -1290,7 +1290,7 @@ def test_repinning_sweeps_what_no_bundled_sketch_claims(tmp_path, monkeypatch):
 
 
 def test_a_sketch_that_does_not_opt_in_is_left_alone(tmp_path, monkeypatch):
-    from ephymeris_sidecar import discovery
+    from ephymeris_sidecar.sketches import discovery
     from ephymeris_sidecar.taskdef import bundled
 
     library = _bundle(tmp_path / "lib", ("Utility", "Plain"), pins=False)
@@ -1312,7 +1312,7 @@ def test_every_bundled_sketch_that_drives_a_pin_asks_to_be_rebuilt():
     """
     from pathlib import Path
 
-    from ephymeris_sidecar import discovery
+    from ephymeris_sidecar.sketches import discovery
     from ephymeris_sidecar.taskdef import bundled
 
     result = discovery.discover()
@@ -1336,8 +1336,8 @@ def test_rebuilding_twice_keeps_the_copies_and_moves_their_pins(tmp_path, monkey
 
     One rebuild always worked. It took a second one to show.
     """
-    from ephymeris_sidecar import discovery
-    from ephymeris_sidecar.hardware import store as rig_store
+    from ephymeris_sidecar.sketches import discovery
+    from ephymeris_sidecar.rig import wiring_store as rig_store
     from ephymeris_sidecar.taskdef import bundled
 
     library = _bundle(tmp_path / "lib", ("Utility", "Probe"))

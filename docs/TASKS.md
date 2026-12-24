@@ -75,7 +75,7 @@ The host tests (`extras/host_test/`, against an `Arduino.h` shim) are `run.sh` (
 
 ## Sketch library
 
-Sketches ship with the app (`discovery.py`), so changing one needs a new build.
+Sketches ship with the app (`sketches/discovery.py`), so changing one needs a new build.
 
 ### Library roots
 
@@ -258,7 +258,7 @@ Each output but the sync line becomes a grid row named by its channel (`PULSE fl
 
 ## Rig wiring
 
-The rig's description of itself (`rig/`, `hardware/`; [PROTOCOL.md](PROTOCOL.md#rig-wiring)). Box↔board bindings are separate ([ARCHITECTURE.md](ARCHITECTURE.md#boxes-and-boards)).
+The rig's description of itself (`rig/`; [PROTOCOL.md](PROTOCOL.md#rig-wiring)). Box↔board bindings are separate ([ARCHITECTURE.md](ARCHITECTURE.md#boxes-and-boards)).
 
 ### The channel set and the pin map
 
@@ -290,7 +290,7 @@ flowchart TD
 
 ### The wiring page
 
-`/config/wiring` (`features/hardware/RigWiring.tsx`) edits the wiring. `hardware.preview` returns the codes a save would issue and the saved tasks it would newly break; saving a break needs `confirm`.
+`/config/wiring` (`features/rig/RigWiring.tsx`) edits the wiring. `hardware.preview` returns the codes a save would issue and the saved tasks it would newly break; saving a break needs `confirm`.
 
 On the Mega, odor pins are not in line order (lines 1 to 6 on pins 22, 24, …, 32, then 7 to 12 on 23, …, 33), so the [odor index](#order-is-meaning) comes from declaration order.
 

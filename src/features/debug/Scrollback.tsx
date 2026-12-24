@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import type { ConsoleLine } from "@/features/hardware/store";
+import type { ConsoleLine } from "@/features/rig/store";
 
 /**
  * The console scrollback (`ARCHITECTURE.md#passthrough-read`): batched output

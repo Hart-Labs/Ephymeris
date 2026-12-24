@@ -3,7 +3,7 @@
 Entered once, on the animal: the device, when it went in, an optional probe
 map, its **targets** (`GLOSSARY.md#target`: a group of the device's channels
 at one place in the brain) and the dated lowerings of its drive. Kept in the
-wire's own shape (`protocol/schema.py`'s `Implant`), as JSON, in a table
+wire's own shape (`protocol/schema/`'s `Implant`), as JSON, in a table
 keyed by the animal's id.
 
 **Its own table, with no foreign key.** `cohorts.update` deletes and

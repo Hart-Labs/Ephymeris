@@ -379,7 +379,7 @@ async def test_the_first_view_of_a_run_the_pass_missed_fills_its_files(tmp_path:
 
     from ephymeris_sidecar.sessions.models import SessionAnimalRun
     from tests.live_sidecar import animal
-    from tests.test_utility import FakeTool
+    from ephymeris_sidecar.utility.tests.test_utility import FakeTool
     from tests.wire import dispatch, running_app
 
     record(tmp_path)

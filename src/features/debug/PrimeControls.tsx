@@ -3,7 +3,7 @@ import { Check, Droplets, Square } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button, NumberInput, Segmented } from "@/components/common/controls";
-import { KIND_COLOR } from "@/features/hardware/types";
+import { KIND_COLOR } from "@/features/rig/types";
 import { springSnappy } from "@/lib/motion";
 import type { ControlChannel } from "@/features/sessions/types";
 

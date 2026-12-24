@@ -1,4 +1,4 @@
-import type { RigDocument } from "@/features/hardware/types";
+import type { RigDocument } from "@/features/rig/types";
 import type { StrobeVocabulary } from "@/lib/ws/protocol";
 
 import { channelLabel, type TrialTypeDef } from "./types";

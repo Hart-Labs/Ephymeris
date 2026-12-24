@@ -7,7 +7,7 @@ import tokenize
 from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parents[1] / "ephymeris_sidecar"
-GENERATED = {PACKAGE / "protocol.py"}
+GENERATED = {PACKAGE / "wire" / "protocol.py"}
 
 #: `#` comments in the sidecar. It only goes down: put a rule in a test, a
 #: name or a doc section instead, and lower this when you remove comments.
@@ -33,7 +33,7 @@ def test_the_comment_count_only_goes_down() -> None:
 
 def test_only_the_database_module_opens_a_connection() -> None:
     openers = {p.relative_to(PACKAGE).as_posix() for p in sources() if "sqlite3.connect(" in p.read_text("utf-8")}
-    assert openers == {"cohorts/db.py"}, "reach SQLite through db.read() / db.write() (DATA.md#transactions)"
+    assert openers == {"database/db.py"}, "reach SQLite through db.read() / db.write() (DATA.md#transactions)"
 
 
 def test_a_port_state_changes_only_behind_assert_transition() -> None:
@@ -58,10 +58,10 @@ REPO = PACKAGE.parents[1]
 #: What stays in `sidecar/tests/`: the tests of the suite, the docs, the wire and
 #: the process's own modules, which no one feature owns.
 SUITE_TESTS = {
-    "test_bundled_library_covers_archives.py", "test_check_frozen.py", "test_decode_only.py", "test_discovery.py",
+    "test_bundled_library_covers_archives.py", "test_check_frozen.py",
     "test_dispatch.py", "test_doc_links.py", "test_golden.py", "test_legacy_corpus.py",
     "test_legacy_pin.py", "test_parent_watch.py", "test_protocol_contract.py", "test_settings.py",
-    "test_structure.py", "test_utility.py", "test_wire_shapes.py",
+    "test_structure.py", "test_wire_shapes.py",
 }
 #: These four belong to `analytics` and `sessions`, and stay only because the
 #: agents' stop gate (`.claude/hooks/stop_gate.py`) runs them by path. Move each

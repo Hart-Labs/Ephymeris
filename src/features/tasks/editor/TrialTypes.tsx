@@ -5,7 +5,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "reac
 import { Dropdown, type DropdownOption } from "@/components/common/Dropdown";
 import { NumberInput } from "@/components/common/controls";
 import { colorForIndex } from "@/features/analytics/view";
-import type { RigDocument } from "@/features/hardware/types";
+import type { RigDocument } from "@/features/rig/types";
 import { springSnappy } from "@/lib/motion";
 import { codeNumber, declaredOnset, lineOptions } from "../lines";
 import { modeInfo, presentsNoGo, readsWeights } from "../selection";

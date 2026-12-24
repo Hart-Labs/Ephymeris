@@ -18,9 +18,9 @@ from typing import Any, AsyncIterator
 
 from ephymeris_sidecar.app import Application
 from ephymeris_sidecar.boards.tool import BoardTool
-from ephymeris_sidecar.protocol import PROTOCOL_VERSION
+from ephymeris_sidecar.wire.protocol import PROTOCOL_VERSION
 from ephymeris_sidecar.rig import registry
-from ephymeris_sidecar.server import SidecarServer
+from ephymeris_sidecar.wire.server import SidecarServer
 from tests.live_sidecar import NoBoards, Refused
 
 

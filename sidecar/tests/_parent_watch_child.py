@@ -17,7 +17,7 @@ from pathlib import Path
 # Make the sidecar package importable when run as a bare script.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ephymeris_sidecar.server import SidecarServer  # noqa: E402
+from ephymeris_sidecar.wire.server import SidecarServer  # noqa: E402
 
 #: Far longer than the watch thread takes to reach its read.
 SETTLE_S = 0.3

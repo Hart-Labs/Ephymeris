@@ -21,7 +21,7 @@ import pytest
 
 from ephymeris_sidecar.tasks.start_command import build_start_command
 from ephymeris_sidecar.analytics.repository import AnalyticsRepository
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.cohorts.repository import CohortRepository
 from ephymeris_sidecar.intan.service import IntanNotReady
 from ephymeris_sidecar.ports.manager import CarriedSketch, sketch_fingerprint
@@ -1558,8 +1558,8 @@ async def test_closing_out_an_orphan_leaves_the_live_session_alone(rig) -> None:
 
 def _mapped(exc: BaseException):  # noqa: ANN202
     """The reply the server's error table gives `exc`; None is INTERNAL."""
-    from ephymeris_sidecar.server import resolve_error
-    from ephymeris_sidecar.wire_errors import ERRORS
+    from ephymeris_sidecar.wire.server import resolve_error
+    from ephymeris_sidecar.wire.wire_errors import ERRORS
 
     return resolve_error(ERRORS, exc, {})
 
@@ -1572,7 +1572,7 @@ def _box_refused(box: int, cause: BaseException) -> BoxRefused:
 
 
 def test_each_refusal_reaches_the_wire_with_its_code() -> None:
-    from ephymeris_sidecar.server import CommandError
+    from ephymeris_sidecar.wire.server import CommandError
     from ephymeris_sidecar.sessions.lifecycle import MappingRefused
 
     cases = [

@@ -29,7 +29,7 @@ import { SessionJourney } from "./SessionJourney";
 import { MetricStrip } from "./MetricStrip";
 import { StarPanel } from "./StarPanel";
 import { errorMessage } from "@/features/cohorts/commands";
-import { useAllPortStatuses, usePortStatus } from "@/features/hardware/context";
+import { useAllPortStatuses, usePortStatus } from "@/features/rig/context";
 import { springPanel } from "@/lib/motion";
 import { useDeparture } from "@/lib/nav/departure";
 import {

@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 
 import { springSnappy } from "@/lib/motion";
-import type { PortStateName } from "@/features/hardware/store";
+import type { PortStateName } from "@/features/rig/store";
 
 /**
  * Per-box state badge (`ARCHITECTURE.md#states`).

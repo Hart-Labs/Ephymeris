@@ -38,7 +38,7 @@ from datetime import date as calendar_date
 from pathlib import Path
 from typing import Any
 
-from ..cohorts.db import Database, Tx
+from ..database.db import Database, Tx
 from ..sessions.models import Round, Session, SessionNotFound
 from ..sessions.tidy import session_key
 from . import logfile

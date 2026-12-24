@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.cohorts.members import name_from_paths
 from ephymeris_sidecar.cohorts.models import ValidationError
 from ephymeris_sidecar.cohorts.repository import CohortRepository

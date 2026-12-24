@@ -37,7 +37,7 @@ import { useSidecar } from "@/lib/ws/context";
  * other four.
  *
  * The constellation lives on the Rig tab, beside the boxes it draws
- * (`features/hardware/ConstellationTile.tsx`).
+ * (`features/rig/ConstellationTile.tsx`).
  */
 export function Settings() {
   const { settings, update, loaded, saveError } = useSettings();

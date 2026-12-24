@@ -19,7 +19,7 @@ import signal
 import sys
 from pathlib import Path
 
-from .server import SidecarServer
+from .wire.server import SidecarServer
 from .sessions import matwriter
 
 

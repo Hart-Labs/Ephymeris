@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from . import implants
-from .db import Database, Query, Tx
+from ..database.db import Database, Query, Tx
 from .members import former_members, referenced_animal_ids
 from .models import (
     IMPLANT_UNSAID,

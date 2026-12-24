@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import type { RigDocument } from "@/features/hardware/types";
+import type { RigDocument } from "@/features/rig/types";
 import type { StrobeVocabulary } from "@/lib/ws/protocol";
 
 import { declaredOnset, isRowOwnedField, lineOptions, onsetOptions } from "./lines";

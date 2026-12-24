@@ -19,7 +19,7 @@ import pytest
 from ephymeris_sidecar.ports import handler as handler_module
 from ephymeris_sidecar.ports.handler import PortHandler
 from ephymeris_sidecar.ports.states import PortState
-from ephymeris_sidecar.protocol import ErrCode
+from ephymeris_sidecar.wire.protocol import ErrCode
 from ephymeris_sidecar.tasks.profile import parse_profile
 from ephymeris_sidecar.tasks.start_command import StartRefused, build_start_command
 

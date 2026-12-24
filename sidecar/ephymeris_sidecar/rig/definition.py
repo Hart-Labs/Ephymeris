@@ -24,9 +24,9 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
 
-from ..hardware import service as hardware_service
-from ..hardware import store as hardware_store
-from ..protocol import Evt, event
+from . import wiring_service
+from . import wiring_store
+from ..wire.protocol import Evt, event
 from ..strobes import store as strobe_store
 from . import allocation, registry, transfer
 
@@ -97,7 +97,7 @@ class WiringNotLoaded(Exception):
 
 class WiringSaveBlocked(Exception):
     """A wiring save refused before anything is written: the rig's state does
-    not allow one yet (`hardware_service.save_blocked`: stored wiring with
+    not allow one yet (`wiring_service.save_blocked`: stored wiring with
     nothing to repair, which only Reset replaces, or pins read from a stored
     file that were not confirmed, RIG108), or the draft breaks a wiring rule
     (RIG101-RIG107, RIG109). The message says what to do."""
@@ -211,7 +211,7 @@ class RigDefinition:
     def __init__(
         self,
         *,
-        hardware: hardware_store.HardwareStore,
+        hardware: wiring_store.HardwareStore,
         vocabulary: strobe_store.VocabularyStore,
         tasks: Any,
         repin: Callable[[], int],
@@ -233,7 +233,7 @@ class RigDefinition:
         #: The wiring in force and, when stored wiring was not put in force,
         #: why. Set only by `_install_wiring`, from the same read that chose
         #: the pins in force, so the refusal and the pins never disagree.
-        self._installed = hardware_service.InForce(None, None)
+        self._installed = wiring_service.InForce(None, None)
         # The vocabulary first: installing the wiring checks its rules, and
         # RIG104/RIG106/RIG107 read codes from the vocabulary in force.
         registry.set_vocabulary_source(vocabulary.load)
@@ -274,7 +274,7 @@ class RigDefinition:
         self, document: dict[str, Any], *, confirm: bool, confirmed_pins: bool = False
     ) -> dict[str, Any]:
         """Raises `RigInUse`; `WiringSaveBlocked` when the rig's state refuses
-        a save or the draft breaks a wiring rule; `hardware.store.RigInvalid`
+        a save or the draft breaks a wiring rule; `wiring_store.RigInvalid`
         for a document that is not one; `WiringWouldBreakTasks` without
         `confirm`; or `StrobeRefused` when its edge codes cannot be issued.
         In that order, so a draft that is going to be refused never asks the
@@ -290,11 +290,11 @@ class RigDefinition:
             blocked = await asyncio.to_thread(self.save_blocked, confirmed_pins=confirmed_pins)
             if blocked:
                 raise WiringSaveBlocked(blocked)
-            problems = hardware_store.save_problems(document)
+            problems = wiring_store.save_problems(document)
             if problems:
                 # Before any code is issued: a refused wiring issues nothing.
-                raise hardware_store.RigInvalid(problems)
-            rules = await asyncio.to_thread(hardware_service.problems_for, document)
+                raise wiring_store.RigInvalid(problems)
+            rules = await asyncio.to_thread(wiring_service.problems_for, document)
             if rules:
                 # The editor holds Save on these too, but this is the guard: a
                 # save that bypassed it would put two channels on one pin in
@@ -327,7 +327,7 @@ class RigDefinition:
             self._install_wiring()
             payload = await asyncio.to_thread(
                 functools.partial(
-                    hardware_service.saved_payload, self._hardware, stored, in_force=self.in_force()
+                    wiring_service.saved_payload, self._hardware, stored, in_force=self.in_force()
                 )
             )
             payload["breaks"] = breaks
@@ -361,7 +361,7 @@ class RigDefinition:
             await asyncio.to_thread(self._hardware.reset)
             self._install_wiring()
             payload = await asyncio.to_thread(
-                hardware_service.document_payload, self._hardware, in_force=self.in_force()
+                wiring_service.document_payload, self._hardware, in_force=self.in_force()
             )
             await self._rebuild()
             await self._broadcast(event(Evt.HARDWARE_UPDATED, payload["status"]))
@@ -444,7 +444,7 @@ class RigDefinition:
                 if wiring_changed:
                     status = await asyncio.to_thread(
                         functools.partial(
-                            hardware_service.document_payload, self._hardware, in_force=self.in_force()
+                            wiring_service.document_payload, self._hardware, in_force=self.in_force()
                         )
                     )
                     await self._broadcast(event(Evt.HARDWARE_UPDATED, status["status"]))
@@ -482,7 +482,7 @@ class RigDefinition:
     def _wiring_in_force(self) -> dict[str, Any]:
         """The stored wiring in force, or the shipped one as a document."""
         document = self.in_force().document
-        return document if document is not None else hardware_store.default_document()
+        return document if document is not None else wiring_store.default_document()
 
     async def edit_vocabulary(
         self,
@@ -527,8 +527,8 @@ class RigDefinition:
 
     def save_blocked(self, *, confirmed_pins: bool) -> str | None:
         """Why the rig's state refuses a wiring save now, or None."""
-        return hardware_service.save_blocked(
-            hardware_service.rig_state(self._hardware, self.in_force()), confirmed_pins=confirmed_pins
+        return wiring_service.save_blocked(
+            wiring_service.rig_state(self._hardware, self.in_force()), confirmed_pins=confirmed_pins
         )
 
     def _install_wiring(self) -> None:
@@ -537,12 +537,12 @@ class RigDefinition:
         The registry gets a snapshot rather than a reader of the file, so what
         it composes, and when, cannot drift from what this read decided.
         """
-        installed = hardware_service.installed(self._hardware.inspect())
+        installed = wiring_service.installed(self._hardware.inspect())
         self._installed = installed
         document = installed.document
         registry.set_rig_source(lambda: copy.deepcopy(document))
 
-    def in_force(self) -> hardware_service.InForce:
+    def in_force(self) -> wiring_service.InForce:
         """The wiring in force -- the stored document installed, or None for
         the shipped one -- and why stored wiring is not in force, if it is not.
         What `hardware.get` describes."""

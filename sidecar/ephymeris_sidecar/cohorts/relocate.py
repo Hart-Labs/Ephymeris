@@ -46,7 +46,7 @@ from stat import S_ISDIR
 from typing import Callable
 
 from . import folders, freshness, transfer
-from .db import Database, Query, Tx
+from ..database.db import Database, Query, Tx
 from .folders import DataFolderError, relative_below, resolved
 from .models import CohortNotFound
 from .repository import CohortRepository

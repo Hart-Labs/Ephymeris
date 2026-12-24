@@ -22,7 +22,7 @@ import zlib
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..protocol import ErrCode
+from ..wire.protocol import ErrCode
 from .profile import ConfigField, TaskProfile, TaskProfileError
 
 #: The wire key carrying the host-drawn trial seed (`TASKS.md#seed`).

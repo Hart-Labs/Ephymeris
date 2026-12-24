@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from ephymeris_sidecar.analytics import reader
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.logbook import mirror
 from ephymeris_sidecar.logbook.models import SessionLog, SessionNote
 from ephymeris_sidecar.logbook.service import LogbookService

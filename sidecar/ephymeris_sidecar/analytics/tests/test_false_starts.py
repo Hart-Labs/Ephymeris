@@ -15,7 +15,7 @@ import pytest
 
 from ephymeris_sidecar.analytics.stream import false_starts
 from ephymeris_sidecar.analytics.stream.false_starts import RunFacts, classify
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.logbook import diff, mirror
 from ephymeris_sidecar.analytics.tests.test_analytics_service import HIT_1, MISS_1, Rig
 

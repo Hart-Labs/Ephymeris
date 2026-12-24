@@ -30,7 +30,7 @@ import threading
 from dataclasses import dataclass, field, replace
 from typing import Any, Awaitable, Callable
 
-from ..cohorts.db import Database
+from ..database.db import Database
 from ..rig import registry
 from ..rig.registry import Vocabulary
 from ..sessions import run_document

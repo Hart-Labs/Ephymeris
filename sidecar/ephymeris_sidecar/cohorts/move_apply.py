@@ -39,7 +39,7 @@ from ..sessions.models import Round
 from ..sessions.repository import SessionRepository
 from ..sessions.tidy import Merge, merged_fields
 from . import freshness, implants, relocate, transfer
-from .db import Database, Query, Tx
+from ..database.db import Database, Query, Tx
 from .move import (
     MovePlan,
     MoveRequest,

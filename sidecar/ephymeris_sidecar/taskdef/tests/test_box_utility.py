@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.hardware.store import default_document
+from ephymeris_sidecar.rig.wiring_store import default_document
 from ephymeris_sidecar.rig import registry
 from ephymeris_sidecar.taskdef import bundled, utility
 
@@ -115,8 +115,8 @@ def test_the_rebuild_writes_both_halves(tmp_path):
 def test_the_baseline_finds_the_utility_without_being_told():
     """No setting names it any more: discovery over the shipped firmware must
     yield exactly one box utility, and it must be BOX_Utility."""
-    from ephymeris_sidecar import discovery
-    from ephymeris_sidecar.utility import _is_generated_utility
+    from ephymeris_sidecar.sketches import discovery
+    from ephymeris_sidecar.utility.baseline import _is_generated_utility
 
     found = [s.name for s in discovery.discover().sketches if _is_generated_utility(s)]
     assert found == ["BOX_Utility"]
@@ -300,7 +300,7 @@ def test_identify_and_the_beam_mirror_never_take_a_driven_cue():
 def door_first_rig() -> dict:
     """A valid rig whose first output is a level line of role `port` (a door),
     shown with the cues but no cue: identify must not light it."""
-    from ephymeris_sidecar.hardware import service
+    from ephymeris_sidecar.rig import wiring_service as service
     from ephymeris_sidecar.rig import board
 
     doc = default_document()
@@ -443,7 +443,7 @@ def largest_rig() -> dict:
     """The shipped box with a train on pin 11 and a level cue with a 32-character
     name on every other free pin: the longest STATUS line a valid rig can have,
     which no 64-byte TX buffer holds."""
-    from ephymeris_sidecar.hardware import service
+    from ephymeris_sidecar.rig import wiring_service as service
     from ephymeris_sidecar.rig import board
 
     doc = default_document()
@@ -623,7 +623,7 @@ UTILITY_SOURCES = (
 DEBUG_MODE_SOURCES = (
     *sorted((REPO / "src" / "features" / "debug").rglob("*.tsx")),
     *sorted((REPO / "src" / "features" / "debug").rglob("*.ts")),
-    REPO / "src" / "features" / "hardware" / "utility.ts",
+    REPO / "src" / "features" / "rig" / "utility.ts",
 )
 
 

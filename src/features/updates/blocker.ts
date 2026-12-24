@@ -1,5 +1,5 @@
 import type { ConnectionStatus } from "@/lib/ws/port";
-import { BOX_IDS, type PortStatus } from "@/features/hardware/store";
+import { BOX_IDS, type PortStatus } from "@/features/rig/store";
 
 /**
  * Why an update can't be installed right now, or null when it can

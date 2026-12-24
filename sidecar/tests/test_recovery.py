@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from ephymeris_sidecar.analytics import reader
-from ephymeris_sidecar.protocol import validate_command_result
+from ephymeris_sidecar.wire.protocol import validate_command_result
 from ephymeris_sidecar.sessions import recovery, run_document
 from ephymeris_sidecar.sessions.paths import resolve_animal_files
 from ephymeris_sidecar.sessions.writer import AnimalWriter

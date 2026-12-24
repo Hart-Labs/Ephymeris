@@ -17,7 +17,7 @@ whole on every save and again on every wiring change. Storing them together
 would make "regenerate everything" indistinguishable from "delete the user's
 work".
 
-WHY THE SKETCH FOLDER IS SHAPED LIKE THE BUNDLE'S. Because `discovery.py` scans
+WHY THE SKETCH FOLDER IS SHAPED LIKE THE BUNDLE'S. Because `sketches/discovery.py` scans
 this root as a second library, a saved profile *is* a discovered sketch — so
 flashing, the session flow, `tasks.getProfile`, `settings.taskDefaults` and
 Analytics all work on it with no special case anywhere. `TASKS.md#library-roots`
@@ -121,7 +121,7 @@ class TaskStore:
 
         A file that will not parse is reported as None with a logged warning
         rather than raised: one broken document must not make the whole library
-        unlistable, which is the same reasoning `hardware/store.py` applies.
+        unlistable, which is the same reasoning `rig/wiring_store.py` applies.
         `list_entries` lists it as unreadable, with `read`'s reason.
         """
         definition, reason = self.read(task_id)
@@ -364,7 +364,7 @@ class TaskStore:
     def _root_sketch_source(self) -> str | None:
         root = self._library_root
         if root is None:
-            from .. import discovery
+            from ..sketches import discovery
 
             found, _ = discovery.library_root()
             root = found

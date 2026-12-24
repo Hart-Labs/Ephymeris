@@ -1224,7 +1224,7 @@ def vocabulary() -> Vocabulary:
 
 
 #: The rig's own wiring document, when it has one. Set once at startup and again
-#: after every write by `hardware/store.py`, via `set_rig_source`.
+#: after every write by `rig/wiring_store.py`, via `set_rig_source`.
 #:
 #: A MODULE-LEVEL INJECTION POINT rather than a parameter, because `channels()`
 #: is called from paths that have no argument to thread one through, for a value

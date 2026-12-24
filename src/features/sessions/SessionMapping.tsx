@@ -31,12 +31,12 @@ import {
   TaskConfigForm,
 } from "./TaskConfigForm";
 import { errorMessage } from "@/features/cohorts/commands";
-import { cancelFlashes } from "@/features/hardware/commands";
+import { cancelFlashes } from "@/features/rig/commands";
 import {
   useAllPortStatuses,
   useFlashQueue,
   useUtilityStatus,
-} from "@/features/hardware/context";
+} from "@/features/rig/context";
 import { springPanel, springSnappy } from "@/lib/motion";
 import { useSettings } from "@/features/settings/context";
 import { offeredSketches } from "@/features/settings/schema";

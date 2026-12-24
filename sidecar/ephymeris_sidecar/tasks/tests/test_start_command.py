@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.protocol import ErrCode
+from ephymeris_sidecar.wire.protocol import ErrCode
 from ephymeris_sidecar.tasks.profile import TaskProfileError, load_profile, parse_profile
 from ephymeris_sidecar.tasks.start_command import (
     SET_LINE_MAX,

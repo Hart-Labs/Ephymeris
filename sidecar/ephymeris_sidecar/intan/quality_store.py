@@ -22,7 +22,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any
 
-from ..cohorts.db import Database, Tx
+from ..database.db import Database, Tx
 from .site_quality import SNR_EDGES, RunQuality
 
 

@@ -5,8 +5,8 @@ import { useMemo } from "react";
 import { NODE_FILL, type BoxHealth } from "@/components/chrome/ConstellationStatus";
 import { TelemetryPanel } from "@/components/common/TelemetryPanel";
 import { useRigSky } from "@/features/sky/useRigSky";
-import { useAllPortStatuses, useUtilityStatus } from "@/features/hardware/context";
-import { baselineColor, baselineLabel } from "@/features/hardware/utility";
+import { useAllPortStatuses, useUtilityStatus } from "@/features/rig/context";
+import { baselineColor, baselineLabel } from "@/features/rig/utility";
 import { springSnappy } from "@/lib/motion";
 import { useBoundBoxes, useSettings } from "@/features/settings/context";
 

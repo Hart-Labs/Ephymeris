@@ -23,14 +23,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, AsyncContextManager, Awaitable, Callable, Iterable
 
-from ..cohorts.db import NestedWrite, TransactionAborted
+from ..database.db import NestedWrite, TransactionAborted
 from ..intan import sort_export
 from ..intan.quality_store import SiteQualityStore
 from ..intan.rhx_names import recording_folder_name
 from ..intan.yield_store import SpikeYieldStore
 from ..ports.flashing import FlashJob, FlashQueue
 from ..ports.manager import CarriedSketch, sketch_fingerprint
-from ..protocol import Evt, event
+from ..wire.protocol import Evt, event
 from ..rig import registry
 from ..rig.definition import WiringNotLoaded
 from ..tasks import profile as task_profile
@@ -40,11 +40,11 @@ from .runner import ActiveRun, BoxConfig
 
 if TYPE_CHECKING:
     from ..analytics.repository import AnalyticsRepository
-    from ..cohorts.db import Database
+    from ..database.db import Database
     from ..cohorts.repository import CohortRepository
     from ..intan.service import IntanService
     from ..logbook.service import LogbookService
-    from ..utility import UtilityBaseline
+    from ..utility.baseline import UtilityBaseline
     from .repository import SessionRepository
     from .runner import SessionRunner
 
@@ -58,6 +58,10 @@ RECORDING_GRACE_S = 45.0
 
 class SessionRefused(Exception):
     """The session can't make this transition now. The message says why."""
+
+
+class SessionNotReady(Exception):
+    """The cohort has nothing to run."""
 
 
 class SketchNotCarried(SessionRefused):

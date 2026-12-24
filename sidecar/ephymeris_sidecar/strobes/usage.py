@@ -32,7 +32,7 @@ from typing import Any
 
 from ..analytics import reader
 from ..analytics.stream import codes_of
-from ..cohorts.db import Database
+from ..database.db import Database
 from ..sessions.recovery import STROBE, LEGACY_HEADER, LEGACY_STROBE
 
 log = logging.getLogger(__name__)

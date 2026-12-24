@@ -7,7 +7,7 @@ write (`TASKS.md#the-rig-definition`): it rebuilds the same generated folders a
 wiring change does, so it goes through `RigDefinition.edit_vocabulary`.
 
 Every refusal is a `StrobeRefused` whose `reason` names the rule, or the rig
-definition's `VocabularyInUse`. Neither knows the wire: `wire_errors.py` maps
+definition's `VocabularyInUse`. Neither knows the wire: `wire/wire_errors.py` maps
 them.
 """
 
@@ -19,8 +19,8 @@ from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 from typing import Any
 
-from .. import discovery
-from ..protocol import Evt, event
+from ..sketches import discovery
+from ..wire.protocol import Evt, event
 from ..rig import definition as rig_definition
 from ..rig import registry
 from . import store as strobe_store

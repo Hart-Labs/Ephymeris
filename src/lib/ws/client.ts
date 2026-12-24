@@ -284,7 +284,7 @@ export class SidecarClient implements SidecarPort {
   /**
    * {@link SidecarPort.call}. Typed against the generated
    * `CommandArgsMap`/`CommandResultMap`, so a call whose args or result use
-   * drifts from `protocol/schema.py` fails `npm run typecheck` rather than a
+   * drifts from `protocol/schema/` fails `npm run typecheck` rather than a
    * lab session. Times out per `CALL_TIMEOUT_OVERRIDES`.
    */
   call<C extends CommandName>(cmd: C, ...rest: CallRest<C>): Promise<CommandResultMap[C]>;

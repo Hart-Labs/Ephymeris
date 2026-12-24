@@ -20,7 +20,7 @@ import { metricLabels } from "@/features/sessions/useTaskProfiles";
  *    filling up while a console was open and simply had nowhere to be drawn;
  *  - the **rolling metrics** are the sidecar's own `MetricSet`, which used to
  *    run only inside a session and now also runs for a task armed with
- *    `port.sendStart` (`debug_run.py`), arriving as `port.telemetry` into the
+ *    `port.sendStart` (`ports/debug_run.py`), arriving as `port.telemetry` into the
  *    same per-box slot `session.telemetry` fills.
  *
  * So a number on this panel and the same number in Mission Control cannot

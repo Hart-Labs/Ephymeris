@@ -30,7 +30,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-from .. import discovery
+from ..sketches import discovery
 
 BUNDLED_ENV = "EPHYMERIS_BUNDLED_TASK_SIM"
 

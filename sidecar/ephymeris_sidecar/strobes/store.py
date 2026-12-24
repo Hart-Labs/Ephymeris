@@ -14,7 +14,7 @@ machine copies the shipped default. Every later start reads the default again
 for one purpose: codes a newer build declares (`since` past this document's
 `shipped_since` watermark) are added at their shipped numbers (`catch_up`).
 A plain merge on every start would mean a code an operator removed came back
-with the next app update — the same argument `hardware/store.py` makes for the
+with the next app update — the same argument `rig/wiring_store.py` makes for the
 rig document — which is what the watermark prevents: a removed code's
 generation is already behind it, so it is never offered again. Nothing is ever
 removed, renumbered or reinstated by a start. There is deliberately no Reset: a
@@ -65,7 +65,7 @@ SHIPPED_SINCE = "shipped_since"
 class StrobeRefused(Exception):
     """An edit the rules do not allow, or allow only with `confirm`.
 
-    `reason` is one of the `ErrCode`s `wire_errors.py` maps it to, lower-cased:
+    `reason` is one of the `ErrCode`s `wire/wire_errors.py` maps it to, lower-cased:
     `invalid`, `required`, `in_recorded_session`, `would_break_tasks`,
     `import_conflict`, `unreadable`.
     """

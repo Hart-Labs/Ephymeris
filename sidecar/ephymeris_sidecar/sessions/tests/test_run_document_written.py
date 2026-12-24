@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from ephymeris_sidecar.cohorts.db import Database
+from ephymeris_sidecar.database.db import Database
 from ephymeris_sidecar.sessions import recovery
 from ephymeris_sidecar.sessions import run_document as rd
 from ephymeris_sidecar.sessions.runner import CLEAN_STOP_REASON
