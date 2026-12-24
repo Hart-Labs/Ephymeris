@@ -9,7 +9,7 @@ import { MAX_FRAME_SECONDS } from "./CameraRig";
 import { makePointsMaterial, stellarTint } from "./farMaterials";
 
 /**
- * A layer of stars we are drifting past (`ARCHITECTURE.md#one-sky`).
+ * A layer of stars we are drifting past.
  *
  * The stars fill a box centred on the origin and slide through it along
  * `DRIFT_DIR`; the vertex shader wraps each one back into the box, so a fixed

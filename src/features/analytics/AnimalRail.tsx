@@ -9,7 +9,7 @@ import type { AnalyticsSummary } from "./types";
 import { chronological, responseAccuracyOf } from "./view";
 
 /**
- * The roster, then its former members, with each animal's trend (`DATA.md#analytics-views`).
+ * The roster, then its former members, with each animal's trend.
  *
  * Doubles as the highlight selector — hover previews, click pins — and every
  * row carries that animal's identity colour, which is the same colour its
@@ -53,8 +53,7 @@ export function AnimalRail({
       collator.compare(a.name, b.name);
     const roster = summary.animals.filter((animal) => !animal.former).sort(byName);
     const groups = roster.length > 0 ? [{ key: "roster", label: "Roster", animals: roster }] : [];
-    // Animals taken off the roster whose runs are still here
-    // (`DATA.md#former-members`), in a bucket of their own and always labelled:
+    // Animals taken off the roster whose runs are still here, in a bucket of their own and always labelled:
     // they are off the roster, and the label is what says why.
     const former = summary.animals.filter((animal) => animal.former).sort(byName);
     return former.length > 0

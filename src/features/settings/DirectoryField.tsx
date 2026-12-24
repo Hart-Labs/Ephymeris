@@ -5,8 +5,7 @@ import { shell } from "@/lib/shell";
 
 /**
  * Native OS directory picker, provided by the shell — one of the reasons
- * settings live on the shell side rather than in the sidecar
- * (`ARCHITECTURE.md#who-owns-settings`).
+ * settings live on the shell side rather than in the sidecar.
  */
 export function DirectoryField({
   value,

@@ -1,10 +1,9 @@
 """The rig definition: the rig wiring plus the strobe vocabulary in force.
 
-Both halves feed every generated `TaskPins.h`, so they are owned together
-(TASKS.md#the-rig-definition, GLOSSARY.md#rig-definition). Three rules live
+Both halves feed every generated `TaskPins.h`, so they are owned together. Three rules live
 here and nowhere else:
 
-* A hypothetical is seen only by its asker (`impact_of`, ADR 0001).
+* A hypothetical is seen only by its asker (`impact_of`).
 * A write runs end to end -- refuse if in use, judge, store, install, rebuild,
   rescan, announce -- with no other write and no reader of a generated folder
   in between (`RigDefinition.writing`).
@@ -90,8 +89,7 @@ def impact_of(
 class WiringNotLoaded(Exception):
     """The rig's stored wiring was not put in force when it was installed --
     it did not load, or it was held because nobody saved or confirmed it on
-    this machine -- so the pins in force are the shipped ones, not the rig's
-    (`TASKS.md#the-channel-set-and-the-pin-map`). Nothing was started, flashed
+    this machine -- so the pins in force are the shipped ones, not the rig's. Nothing was started, flashed
     or identified. The message says why."""
 
 
@@ -198,7 +196,7 @@ class _ReadWriteLock:
 
 class RigDefinition:
     """Owns the rig definition's writes, and the lock everything that reads a
-    generated sketch folder takes (TASKS.md#the-rig-definition).
+    generated sketch folder takes.
 
     What it does not own is passed in, because each belongs elsewhere:
     `in_use` (the session lifecycle's "is a session set up or a box running?"),
@@ -280,7 +278,7 @@ class RigDefinition:
         In that order, so a draft that is going to be refused never asks the
         operator to accept the tasks it would break first.
 
-        Issuing the channel set's new edge codes (TASKS.md#edge-codes) is part
+        Issuing the channel set's new edge codes is part
         of this one write: the vocabulary gains them, then the wiring names
         them, then one rebuild serves both.
         """
@@ -369,7 +367,7 @@ class RigDefinition:
 
     # -- moving the channel set between machines ----------------------------- #
     #
-    # TASKS.md#moving-the-channel-set-between-machines. The rules are
+    # The rules are
     # `transfer.py`'s and pure; what is here is the order of the one write.
 
     def export_channel_set(self) -> dict[str, Any]:

@@ -53,7 +53,7 @@ describe("backupTone", () => {
     expect(backupTone(status("deferred"), failedSync)).toBe("error");
   });
 
-  // A refused command says nothing about the target (`DATA.md#failures`).
+  // A refused command says nothing about the target.
   it.each([
     ["ok", "ok"],
     ["deferred", "warning"],

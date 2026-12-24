@@ -1,8 +1,6 @@
-"""What actually happened on each trial — `ANALYTICS.md#rewarded-and-response-accuracy`,
-`ANALYTICS.md#per-condition-tally`, `ANALYTICS.md#per-trial-tape`.
+"""What actually happened on each trial.
 
-Every figure here is read off a legacy run's trial table
-(`ANALYTICS.md#how-a-legacy-run-becomes-a-trial-table`): its onset trials, each
+Every figure here is read off a legacy run's trial table: its onset trials, each
 classified once by the legacy decoder. The run's tally, the per-condition tally
 and the per-trial tape are all read off those rows, so they cannot disagree.
 """
@@ -20,7 +18,7 @@ from .stats import _round, wilson_interval
 
 @dataclass(frozen=True)
 class TrialOutcomes:
-    """What actually happened on each trial (`ANALYTICS.md#rewarded-and-response-accuracy`).
+    """What actually happened on each trial.
 
     The declared metrics are **reward-unconditional**: `legacy/trials.py` scores
     a `WATER_POKE_L/R` the instant the poke is detected, so an animal that
@@ -64,7 +62,7 @@ class TrialOutcomes:
     #: recognised vocabulary, and a no-go trial answered at a port carries no
     #: fluid or error evidence either. A task with a no-go type needs its own
     #: bucket before these numbers can be read; P(withhold) is a per-condition
-    #: metric and is unaffected (`ANALYTICS.md#trials-hits-misses-and-exclusions`).
+    #: metric and is unaffected.
     no_response: int = 0
     #: Odor was delivered and the animal left the port before sampling cleared.
     #: **Not** every unengaged trial — see `trials` above: a trial the animal
@@ -93,8 +91,7 @@ class TrialOutcomes:
 
     @property
     def p_response(self) -> float | None:
-        """**Response accuracy**: legacy P(hit)'s figure
-        (`ANALYTICS.md#rewarded-and-response-accuracy`)."""
+        """**Response accuracy**: legacy P(hit)'s figure."""
         return self.response_hits / self.responded if self.responded else None
 
     @property
@@ -137,8 +134,7 @@ class TrialOutcomes:
 
 @dataclass(frozen=True)
 class ConditionOutcomes:
-    """The same tally as `TrialOutcomes`, restricted to one declared condition
-    (`ANALYTICS.md#per-condition-tally`).
+    """The same tally as `TrialOutcomes`, restricted to one declared condition.
 
     A condition is a declared `liveMetrics` entry, identified by the trigger
     code that opens its trials — for GRGL that is odor 1 (answer right) and
@@ -171,7 +167,7 @@ class ConditionOutcomes:
 
 @dataclass(frozen=True)
 class TrialRecord:
-    """One classified trial (`ANALYTICS.md#per-trial-tape`) — the tape the tallies
+    """One classified trial — the tape the tallies
     are summed from."""
 
     #: 0-based position in the stream's trial order.
@@ -245,11 +241,10 @@ def tally_outcomes(table: decode.LegacyTable) -> TrialOutcomes | None:
 
 
 def tally_conditions(table: decode.LegacyTable) -> list[ConditionOutcomes]:
-    """The same tally, split per declared condition (`ANALYTICS.md#per-condition-tally`).
+    """The same tally, split per declared condition.
 
     Empty whenever `tally_outcomes` is None, and in the same authored order as
-    `liveMetrics` — the order the strategy space already treats as load-bearing
-    (`DATA.md#strategy-plane`), so a reader comparing the two panels is looking
+    `liveMetrics` — the order the strategy space already treats as load-bearing, so a reader comparing the two panels is looking
     at the same axes in the same order. A condition's trials are the rows scored
     under it: every trial its onset opened.
     """
@@ -267,7 +262,7 @@ def tally_conditions(table: decode.LegacyTable) -> list[ConditionOutcomes]:
 
 
 def tape_of(table: decode.LegacyTable) -> list[TrialRecord]:
-    """The per-trial tape (`ANALYTICS.md#per-trial-tape`), or `[]` when the
+    """The per-trial tape, or `[]` when the
     profile can't express outcomes.
 
     The same rows `tally_outcomes`/`tally_conditions` sum over, kept as a

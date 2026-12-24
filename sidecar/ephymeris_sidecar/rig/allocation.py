@@ -1,4 +1,4 @@
-"""Edge codes: the strobe codes a channel-set save allocates (TASKS.md#edge-codes).
+"""Edge codes: the strobe codes a channel-set save allocates.
 
 Every edge of every channel names the vocabulary code that announces it
 (`edges: {"on": "FLUID_2_ON", ...}`). A channel whose edge has no code yet gets
@@ -12,7 +12,7 @@ the day it is issued and stored inside the channel's entry, so renaming the
 channel carries its codes with it and renames none of them. Deriving the code
 from the name at each read is the mistake `generate._onset_macro` records.
 
-APPEND ONLY (TASKS.md#append-only). A name the vocabulary ever gave to anything
+APPEND ONLY. A name the vocabulary ever gave to anything
 else -- live or retired -- is never reused; the plan suffixes `_2`, `_3`, ...
 instead. The one name a plan takes back is a live code this allocator issued
 (`CHANNEL_SET_ORIGIN`) under exactly the name it would issue, FOR THE SAME

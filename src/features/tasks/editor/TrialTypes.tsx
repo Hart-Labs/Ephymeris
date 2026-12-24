@@ -20,14 +20,13 @@ const COMFORTABLE_H = 52;
 const COMPACT_H = 30;
 
 /**
- * The trial types — which odor means which answer, and what pays for it
- * (`TASKS.md#trial-types`).
+ * The trial types — which odor means which answer, and what pays for it.
  *
  * THE SCREEN THIS WHOLE SYSTEM EXISTS FOR, drawn as one row per condition so
  * every condition is on screen beside the machine at once.
  *
  * THE ODOR LINE IS THE ONE CHOICE. Its onset code is the line's own,
- * declared on the Rig tab (`TASKS.md#onset-codes`), so picking a line writes
+ * declared on the Rig tab, so picking a line writes
  * both and the code is shown, never picked. A line another row already
  * presents is listed but disabled — one line, one code, one condition.
  *

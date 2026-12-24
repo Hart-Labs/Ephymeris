@@ -1,5 +1,5 @@
 /**
- * The sidecar's one stdout line that matters (`ARCHITECTURE.md#startup-handshake`):
+ * The sidecar's one stdout line that matters:
  *
  *     EPHYMERIS_WS_PORT=<port> EPHYMERIS_WS_TOKEN=<token>
  *

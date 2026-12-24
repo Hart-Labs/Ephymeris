@@ -1,5 +1,5 @@
 /**
- * Client-side cache of each cohort's session log (`DATA.md#the-session-log`).
+ * Client-side cache of each cohort's session log.
  *
  * The sidecar owns every note; this mirrors what it reports and refetches on
  * `logbook.updated` rather than patching its own copy after a write — a write
@@ -37,16 +37,16 @@ export interface LogbookEntry {
   logs: Map<string, SessionLog>;
   changesBySession: Map<string, RunChange[]>;
   /**
-   * Runs set aside as false starts (`ANALYTICS.md#false-starts`), per session —
+   * Runs set aside as false starts, per session —
    * kept out of `changesBySession` so nothing that counts changes can count
    * one, and named under the list so nothing hides one either.
    */
   falseStartsBySession: Map<string, RunChange[]>;
   /** Unresolved carry-forward notes, oldest first. */
   openFlags: SessionNote[];
-  /** Each animal's weigh-ins, oldest first (`DATA.md#weigh-ins`). */
+  /** Each animal's weigh-ins, oldest first. */
   healthByAnimal: Map<string, HealthEntry[]>;
-  /** Every recorded run's site signal, oldest first (`RECORDING.md#unit-like-sites`). */
+  /** Every recorded run's site signal, oldest first. */
   signals: RunSignal[];
   signalsBySession: Map<string, RunSignal[]>;
 }

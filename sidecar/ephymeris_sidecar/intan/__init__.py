@@ -1,14 +1,14 @@
-"""Intan RHX integration (`docs/RECORDING.md`).
+"""Intan RHX integration.
 
 Ephymeris drives a locally-running Intan RHX over its TCP protocol: one command
 socket for get/set/execute, and RHX's two data sockets for the sync check and
-the live firing map (`RECORDING.md#live-firing-map`). The
+the live firing map. The
 governing rule is the Backup mirror's, restated: **RHX may be slow, absent or
 dead and none of that may stall or fail a behavior session.** The single
 exception is *starting* a recording, which refuses before any box is started.
 
 Stdlib only -- `asyncio` streams, `struct`, `xml.etree`. Nothing here may add a
-runtime dependency (`ARCHITECTURE.md#dependency-policy`).
+runtime dependency.
 
     client.py    the command socket: get / set / execute, with confirmation
     streams.py   pure parsers for the waveform and spike sockets

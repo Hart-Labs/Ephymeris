@@ -1,4 +1,4 @@
-"""The arduino-cli gRPC daemon backend — `ARCHITECTURE.md#flashing`.
+"""The arduino-cli gRPC daemon backend.
 
 Unit tests build protobuf messages directly, so the mapping and streaming
 logic is exercised without a daemon. The invariant most worth pinning: the
@@ -198,7 +198,7 @@ async def test_a_daemon_that_cannot_start_falls_back_to_the_subprocess(fake_ardu
     ]
 
 
-# --- what a failed flash says (`ARCHITECTURE.md#flashing`) -------------------
+# --- what a failed flash says -------------------
 
 
 async def test_a_failed_compile_names_its_error_line(fake_arduino_cli) -> None:  # noqa: ANN001
@@ -253,7 +253,7 @@ async def test_the_subprocess_upload_verifies(fake_arduino_cli) -> None:  # noqa
     assert "--verify" in fake_arduino_cli.calls[-1]
 
 
-# --- a stalled upload (`ARCHITECTURE.md#flashing`) ---------------------------
+# --- a stalled upload ---------------------------
 
 
 def test_the_stall_watch_passes_every_line_and_counts_only_avrdudes_timeouts() -> None:

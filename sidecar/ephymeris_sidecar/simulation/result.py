@@ -2,8 +2,7 @@
 
 The strobes go into the document the runner would have written and through
 `analytics.stream.summarize`, and the live metrics are the `MetricSet` a running
-box is scored by, so nothing here computes a number of its own
-(`TASKS.md#simulating-a-task`).
+box is scored by, so nothing here computes a number of its own.
 """
 
 from __future__ import annotations

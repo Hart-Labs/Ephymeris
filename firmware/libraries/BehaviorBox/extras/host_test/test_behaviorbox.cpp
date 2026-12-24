@@ -322,8 +322,7 @@ int main() {
     assert(OUTCOME_CORRECT != OUTCOME_ERROR); }             // still distinguishable
 
   // --- SET / PARAMS: the host sends capped SET lines, the board answers with
-  //     what it accepted, and the host refuses the start on a disagreement
-  //     (docs/TASKS.md#the-length-cap). The CRC is the standard CRC-32 -- the
+  //     what it accepted, and the host refuses the start on a disagreement. The CRC is the standard CRC-32 -- the
   //     one Python's zlib.crc32 computes -- over the accepted tokens exactly as
   //     received, joined by single spaces. The literals below come from zlib,
   //     not from this code; sidecar/ephymeris_sidecar/tasks/tests/test_start_command.py pins the same ones.

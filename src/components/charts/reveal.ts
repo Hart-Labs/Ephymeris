@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { useIsReport } from "@/features/analytics/report/context";
 
 /**
- * Arms a panel's draw-on reveal by visibility (`DATA.md#drawing-lines`).
+ * Arms a panel's draw-on reveal by visibility.
  *
  * The reveal exists to be watched — a line that draws itself below the fold
  * plays to nobody, and the reader scrolls down to an already-finished chart.
@@ -21,7 +21,7 @@ import { useIsReport } from "@/features/analytics/report/context";
  * worse outcome than a chart that simply appears without drawing itself. With
  * no `IntersectionObserver` to ask, the answer is therefore "shown".
  *
- * That is also why a report sheet forces it (`DATA.md#exporting-a-sheet`). The
+ * That is also why a report sheet forces it. The
  * sheet is laid out off-screen so a capture doesn't depend on where the reader
  * had scrolled to, and an honest `useInView` there answers "no" forever — which
  * would export a page of empty panels rather than an unanimated one. Note this

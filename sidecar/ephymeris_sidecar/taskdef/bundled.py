@@ -27,8 +27,7 @@ declaration to fall out of sync — and it is greppable.
 **It degrades rather than disappearing.** If a copy cannot be written — a full
 disk, a locked directory — the bundled entry stands and is offered as it ships.
 That original FAILS TO COMPILE, loudly: `BoxStrobes.h` defines no codes and
-`#error`s without this header's vocabulary block
-(`TASKS.md#strobe-vocabulary`). That is the intended trade — a flash refused with
+`#error`s without this header's vocabulary block. That is the intended trade — a flash refused with
 a reason beats firmware strobing numbers the machine decodes differently.
 """
 

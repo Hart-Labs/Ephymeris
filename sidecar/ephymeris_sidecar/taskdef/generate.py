@@ -1,7 +1,7 @@
 """A task definition + this rig's wiring -> a compilable sketch folder.
 
 Four files, and which of them a value lands in is decided by whether it fits on
-a capped `SET` line (`TASKS.md#two-places-a-value-can-come-from`):
+a capped `SET` line:
 
     <name>.ino      the root GRGL sketch, copied verbatim from the bundle
     TaskPins.h      pins, strobe codes, counts, selection mode  (preprocessor)
@@ -63,8 +63,7 @@ def profile_json(definition: TaskDefinition) -> dict[str, Any]:
     weight per trial type, one reward volume per go trial type.
 
     NO `strobes` MAP, and the live metrics name their codes rather than number
-    them: the vocabulary fills both in when the profile is loaded
-    (`TASKS.md#strobes`), so nothing written here can disagree with it.
+    them: the vocabulary fills both in when the profile is loaded, so nothing written here can disagree with it.
     """
     channels = registry.channels()
     vocab = registry.vocabulary()
@@ -88,10 +87,10 @@ def profile_json(definition: TaskDefinition) -> dict[str, Any]:
         "config": config,
         "liveMetrics": _live_metrics(definition, channels, vocab),
         "legacyNames": list(definition.legacy_names),
-        # Each row of the table the board runs, in words (`TASKS.md#trial-types-in-the-profile`):
+        # Each row of the table the board runs, in words:
         # what a run's odors table is built from. Left out of `profile_hash`.
         "trialTypes": _trial_types(definition, channels, vocab),
-        # Which parameters the Start dialog offers (`TASKS.md#parameters`). Left
+        # Which parameters the Start dialog offers. Left
         # out of `profile_hash`, so exposing one splits no history; a key the
         # catalogue no longer declares is dropped here, not carried.
         "exposed": [key for key in dict.fromkeys(definition.exposed)
@@ -262,8 +261,7 @@ _STAGE_ATTR = {
 }
 
 
-#: The outcome codes that score a go trial wrong (stream grammar 2,
-#: `TASKS.md#stream-grammar`): the wrong well, the correct well let go of
+#: The outcome codes that score a go trial wrong (stream grammar 2): the wrong well, the correct well let go of
 #: early, and no well at all. A no-go trial is wrong at either well: its false
 #: alarm is the same error code a go trial's wrong well emits.
 GO_ERROR_OUTCOMES = ("WATER_POKE_ERROR_L", "WATER_POKE_ERROR_R", "WATER_UNPOKE_EARLY_L",
@@ -308,7 +306,7 @@ def _live_metrics(definition, channels, vocab) -> list[dict[str, Any]]:
     archive's own metrics open on. THE VERDICT IS THE OUTCOME CODE (stream
     grammar 2): `CORRECT` is the hit, and the error outcomes are the misses,
     so a hold failure is a miss here where a grammar-1 metric, scored on the
-    first well poked, counted it a hit (`ANALYTICS.md#stream-grammar-2`). The
+    first well poked, counted it a hit. The
     header's `TRIAL_TYPE_<n>` code is what the per-trial table reads the slot
     from; the metric does not need it.
 
@@ -507,7 +505,7 @@ def _strobe_lines(vocab: registry.Vocabulary) -> list[str]:
     """
     lines = [
         "",
-        "/*  The strobe vocabulary (TASKS.md#strobe-vocabulary), every live code.",
+        "/*  The strobe vocabulary, every live code.",
         "    Never derived from an index -- the odor onsets run 101-109 and then",
         "    114-116, because 110-113 were taken when they were issued, and a",
         "    code is never renumbered. Retired codes are not defined, so firmware",
@@ -714,7 +712,7 @@ def _type_macro(slot_index: int) -> str:
     """`BF_TRIAL_TYPE_<slot+1>`: the row's code in every trial header, by name.
 
     The vocabulary keeps `TRIAL_TYPE_<n>` at 400 + n, and the firmware never
-    computes it (`TASKS.md#stream-grammar`). A slot past what the vocabulary
+    computes it. A slot past what the vocabulary
     declares is `TSK115`, reported by the validator; here it is written as the
     name it would have, so the build says so too (an undefined `BF_*`).
     """

@@ -1,6 +1,6 @@
 /**
  * Persistence for settings — `settings.json` in the app data dir, kept by the
- * shell (`shell.settings`, `ARCHITECTURE.md#persistence-and-push`).
+ * shell (`shell.settings`).
  *
  * Shell-owned rather than sidecar-owned on purpose: the fields most likely to
  * be *wrong* when something is misconfigured (save paths, `arduino-cli` path)

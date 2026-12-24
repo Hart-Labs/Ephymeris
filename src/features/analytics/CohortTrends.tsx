@@ -10,7 +10,7 @@ import type { AnalyticsSummary } from "./types";
 import { sessionOutcomePoints, taskLabels } from "./view";
 
 /**
- * The cohort compared with itself over time (`DATA.md#analytics-views`) — one
+ * The cohort compared with itself over time — one
  * layout for the dashboard's all-sessions scope and its PNG sheet, so the two
  * cannot drift apart.
  *
@@ -25,7 +25,7 @@ import { sessionOutcomePoints, taskLabels } from "./view";
  *
  * `sheet` swaps every responsive grid for a fixed one: Tailwind's breakpoints
  * measure the window, and a report sheet's authored width has nothing to do
- * with the window's (`DATA.md#exporting-a-sheet`).
+ * with the window's.
  */
 export function CohortTrends({
   summary,

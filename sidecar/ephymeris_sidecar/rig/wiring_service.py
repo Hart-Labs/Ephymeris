@@ -418,7 +418,7 @@ def preview_payload(
 
 
 def planned_allocations(document: Any) -> list:
-    """The edge codes a save of `document` would issue (TASKS.md#edge-codes),
+    """The edge codes a save of `document` would issue,
     against the vocabulary in force. Nothing for a document that fails the
     schema: it will not be saved, so it will issue nothing."""
     from ephymeris_sidecar.rig import allocation, registry

@@ -6,8 +6,7 @@ import { FarSky } from "./FarSky";
 import { SkyEvents } from "./SkyEvents";
 
 /**
- * The deep-sky backdrop behind every route: we are drifting through space
- * (`ARCHITECTURE.md#one-sky`).
+ * The deep-sky backdrop behind every route: we are drifting through space.
  *
  * It used to be one shell of scenery turning about us as a piece, and however
  * rich the shell, a sky that turns as one reads as a globe, not a place you

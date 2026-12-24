@@ -55,7 +55,7 @@ export function useBoxOutput(box: number): ConsoleLine[] {
 }
 
 /** The sketch the sidecar last flashed to a box's board, or null when that
- *  isn't known (`ARCHITECTURE.md#what-a-board-carries`). */
+ *  isn't known. */
 export function useFlashedSketch(box: number): FlashedSketch | null {
   const store = useHardwareStore();
   const subscribe = useCallback(
@@ -66,7 +66,7 @@ export function useFlashedSketch(box: number): FlashedSketch | null {
 }
 
 /**
- * Boards the out-of-band poll can currently see (`ARCHITECTURE.md#board-discovery`).
+ * Boards the out-of-band poll can currently see.
  * Feeds the Settings binding table, the console panels, and the constellation
  * widget from the same cache — including the on-connect replay, so a component
  * mounting between polls still sees the current picture.
@@ -78,7 +78,7 @@ export function useBoardPresence(): DetectedBoard[] {
 }
 
 /**
- * The hardware utility baseline (`ARCHITECTURE.md#hardware-utility-baseline`) — which boxes
+ * The hardware utility baseline — which boxes
  * are back on the utility sketch, and whether one can be asked to point at
  * itself. Pushed, not polled: restores happen on the sidecar's own schedule.
  */
@@ -89,7 +89,7 @@ export function useUtilityStatus(): UtilityStatus {
 }
 
 /**
- * The rig's one flash queue (`ARCHITECTURE.md#the-flash-queue`): what each box's
+ * The rig's one flash queue: what each box's
  * last flash is doing and what each board carries. Replayed on connect, so a
  * flash keeps reporting after the component that asked for it unmounts.
  */

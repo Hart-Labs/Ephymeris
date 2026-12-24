@@ -2,8 +2,7 @@ import type { ConnectionStatus } from "@/lib/ws/port";
 import { BOX_IDS, type PortStatus } from "@/features/rig/store";
 
 /**
- * Why an update can't be installed right now, or null when it can
- * (`ARCHITECTURE.md#updates`).
+ * Why an update can't be installed right now, or null when it can.
  *
  * Installing closes the app and its sidecar, so it waits for everything the
  * sidecar reports as in progress: a session, a recording, and any box that

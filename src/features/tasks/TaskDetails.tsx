@@ -15,7 +15,7 @@ import type { TaskBase } from "./types";
  *
  * `legacyNames` IS THE ONE THAT MATTERS, and it is the least obvious. A
  * pre-Ephymeris archive records `sketch` as a human label — `Shape - R`,
- * `GRGL_2-Odor` — and the archive walk (`ANALYTICS.md#which-profile-decodes-a-run`)
+ * `GRGL_2-Odor` — and the archive walk
  * resolves that to a task by matching this list. A name typed here is what
  * makes those runs decode against the profile that actually ran them instead of
  * falling through to inference. Declared rather than guessed on purpose:
@@ -24,7 +24,7 @@ import type { TaskBase } from "./types";
  *
  * The body only: the task editor shows it in its header's Details popover,
  * opened once on a new task because the category decides where the sketch
- * folder is written (`TASKS.md#editor`).
+ * folder is written.
  */
 export function TaskDetailsBody<T extends TaskBase>({
   definition,

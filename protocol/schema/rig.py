@@ -67,7 +67,7 @@ SHAPES = (
                 "edges and their code names) and the order they are declared in, "
                 "never where it is. Labels and prose are excluded, and so is every "
                 "pin, so two machines sharing one channel set agree on it whatever "
-                "their pin maps (`TASKS.md#registry-rules`). Always by the current "
+                "their pin maps. Always by the current "
                 "rule, `CHANNEL_SET_HASH_VERSION`.",
             ),
             f(
@@ -116,8 +116,7 @@ SHAPES = (
                 "with its channel set, or saved here when a save after it did not "
                 "finish -- so nobody has checked its "
                 "pins here: offer the operator a way to confirm them, sent as "
-                "`confirmedPins`. A restart never confirms them "
-                "(`TASKS.md#the-channel-set-and-the-pin-map`).",
+                "`confirmedPins`. A restart never confirms them.",
             ),
         ),
     ),
@@ -141,7 +140,7 @@ SHAPES = (
                 "reservedPins",
                 ListOf(Ref("RigReservedPin")),
                 doc="Pins inside `pin_range` that no channel may take: the board's "
-                "serial pins (`rig/board.py`, `TASKS.md#wiring-rules`). Adding a "
+                "serial pins (`rig/board.py`). Adding a "
                 "channel and the board map leave them out; RIG102 refuses a "
                 "channel on one.",
             ),
@@ -194,8 +193,7 @@ SHAPES = (
             ),
             f("code", INT, doc="The vocabulary number it is issued, the lowest free one."),
         ),
-        doc="One strobe code a channel-set save issues "
-        "(`TASKS.md#edge-codes`). Appended to the vocabulary inside the same rig "
+        doc="One strobe code a channel-set save issues. Appended to the vocabulary inside the same rig "
         "definition write as the wiring, never renumbered after.",
     ),
     Shape(
@@ -233,7 +231,7 @@ SHAPES = (
                 "`pin_range`), `only_here` (a "
                 "channel this rig has and the file lacks), `order` (a channel both "
                 "have, declared at another position: declaration order is the odor "
-                "index, `TASKS.md#order-is-meaning`), `no_code` (an edge the "
+                "index), `no_code` (an edge the "
                 "file names no code for), `rule` (a wiring rule, RIG101–RIG107 or RIG109, that the "
                 "imported channel set breaks here, judged against the merged "
                 "vocabulary), or `hash` (the file changed after it was exported).",
@@ -241,8 +239,7 @@ SHAPES = (
             f("channel", nullable(STR), doc="The channel it is about, when it is about one."),
             f("message", STR, doc="The difference, in words, naming both sides."),
         ),
-        doc="One way another machine's channel set disagrees with this one "
-        "(`TASKS.md#moving-the-channel-set-between-machines`). Any one refuses "
+        doc="One way another machine's channel set disagrees with this one. Any one refuses "
         "the whole import.",
     ),
     Shape(
@@ -267,7 +264,7 @@ SHAPES = (
             ),
         ),
         doc="A channel the imported channel set adds here, with what a pin picker "
-        "needs (`TASKS.md#moving-the-channel-set-between-machines`).",
+        "needs.",
     ),
     Shape(
         "ChannelSetImportPlan",
@@ -318,7 +315,7 @@ SHAPES = (
             f(
                 "fileHashVersion",
                 INT,
-                doc="The rule that made `fileHash` (`TASKS.md#registry-rules`): 2 "
+                doc="The rule that made `fileHash`: 2 "
                 "covers declaration order, 1 ignored it. 1 for a file from a build "
                 "before the hash had a version.",
             ),
@@ -346,8 +343,7 @@ COMMANDS = (
     Command(
         "hardware.get",
         result=Ref("RigDocument"),
-        doc="This rig's wiring and everything wrong with it "
-        "(`TASKS.md#rig-wiring`). A rig never edited gets the shipped pinout "
+        doc="This rig's wiring and everything wrong with it. A rig never edited gets the shipped pinout "
         "as an editable document, so the editor always opens something real "
         "rather than a blank form.",
         section="Rig wiring",
@@ -416,8 +412,7 @@ COMMANDS = (
         "rebuild. "
         "Refused with `RIG_IN_USE` while a session is set up or a box is running. "
         "A rig definition write: it waits for flashes already in progress, and "
-        "everything that reads a generated folder waits for it "
-        "(`TASKS.md#the-rig-definition`).",
+        "everything that reads a generated folder waits for it.",
     ),
     Command(
         "hardware.reset",
@@ -428,8 +423,7 @@ COMMANDS = (
         "`hardware.get`'s shape so the editor re-renders from one shape. "
         "Refused with `RIG_IN_USE` while a session is set up or a box is running. "
         "A rig definition write: it waits for flashes already in progress, and "
-        "everything that reads a generated folder waits for it "
-        "(`TASKS.md#the-rig-definition`).",
+        "everything that reads a generated folder waits for it.",
     ),
     Command(
         "hardware.exportChannelSet",
@@ -446,7 +440,7 @@ COMMANDS = (
             f("filename", STR, doc="`channel-set-<YYYY-MM-DD>.json`, the save dialog's default."),
         ),
         doc="The channel set and the vocabulary as they travel to the other lab "
-        "machine (`TASKS.md#moving-the-channel-set-between-machines`). "
+        "machine. "
         "`CHANNEL_SET_INVALID` while an edge has no code yet (save the wiring "
         "first); `RIG_WIRING_UNLOADED` while the stored wiring did not load or is held; "
         "`STROBE_VOCABULARY_UNREADABLE` while the vocabulary will not read.",
@@ -517,8 +511,8 @@ ERRORS = (
         "`hardware.save`, `hardware.reset`, `tasks.save`, `tasks.import` or `tasks.delete` while "
         "a session is set up or a box is running. Each regenerates sketch "
         "folders a box was or will be flashed from, under a session whose "
-        "profiles were read from the old ones (`TASKS.md#the-rig-definition`). "
-        "Also an archive write the rig refuses (`DATA.md#the-cohort-archive`): "
+        "profiles were read from the old ones. "
+        "Also an archive write the rig refuses: "
         "`cohorts.setDataFolder` moving the contents while a session is set up "
         "or a box is running, and `analytics.rescan`, `sessions.recover` or "
         "`sessions.rederive` while a box is running.",
@@ -542,7 +536,7 @@ ERRORS = (
         "would drive pins the operator never declared. `hardware.get` names the "
         "problem. Saving the wiring (its pins confirmed) or resetting it clears "
         "it; a file fixed by hand meanwhile does not, and a restart does only "
-        "onto the wiring last saved here (`TASKS.md#the-channel-set-and-the-pin-map`).",
+        "onto the wiring last saved here.",
     ),
     ErrorCode(
         "RIG_SAVE_BLOCKED",
@@ -552,7 +546,7 @@ ERRORS = (
         "`hardware.reset` replaces; a draft read from a stored file not in force, "
         "sent without `confirmedPins`; or a draft with a wiring-rule problem "
         "(RIG101–RIG107, RIG109), which the editor holds Save on too. Nothing was written "
-        "and no code was issued (`TASKS.md#the-channel-set-and-the-pin-map`).",
+        "and no code was issued.",
     ),
     ErrorCode(
         "CHANNEL_SET_INVALID",

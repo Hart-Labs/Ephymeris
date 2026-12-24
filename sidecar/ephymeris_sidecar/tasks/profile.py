@@ -1,11 +1,11 @@
-"""Parse and validate a sketch's `task.json` — `TASKS.md#task-profile`.
+"""Parse and validate a sketch's `task.json`.
 
 Kept lenient in one specific way: a **missing** `task.json` is not an error —
-it's the fully-supported profile-less case (`TASKS.md#overview`). A **malformed** one is an
+it's the fully-supported profile-less case. A **malformed** one is an
 error, surfaced so the operator can fix it, with the sketch otherwise treated as
 profile-less.
 
-Two sketch *kinds* share this file (`TASKS.md#top-level-keys`):
+Two sketch *kinds* share this file:
 
 * ``behavior`` (the default) — a scored ``IN_SESSION`` task, described by
   ``config`` / ``liveMetrics``, decoded through the strobe vocabulary.
@@ -35,20 +35,20 @@ log = logging.getLogger(__name__)
 
 TASK_FILENAME = "task.json"
 
-#: Config field types the pre-flight form and START builder understand (`TASKS.md#config-fields`).
+#: Config field types the pre-flight form and START builder understand.
 CONFIG_TYPES = {"int", "float", "bool", "string"}
 
-#: Sketch kinds (`TASKS.md#top-level-keys`). Anything else is a malformed profile.
+#: Sketch kinds. Anything else is a malformed profile.
 PROFILE_KINDS = {"behavior", "utility"}
 
-#: Control widget types a utility profile can declare (`TASKS.md#utility-controls-and-telemetry`).
+#: Control widget types a utility profile can declare.
 CONTROL_TYPES = {"button", "select", "grid"}
 
-#: Reserved across every profile (`TASKS.md#seed`). The host appends the run's seed itself,
+#: Reserved across every profile. The host appends the run's seed itself,
 #: so a profile claiming this key would collide and silently lose one of the two.
 RESERVED_WIRE_KEYS = {"SEED"}
 
-#: Python types a declared `default` may have, per the field's `type` (`TASKS.md#config-fields`).
+#: Python types a declared `default` may have, per the field's `type`.
 #: `bool` is checked before `int` everywhere below: in Python `bool` IS an `int`,
 #: so an unguarded isinstance would accept `true` as a valid int default.
 _DEFAULT_TYPES: dict[str, tuple[type, ...]] = {
@@ -65,12 +65,12 @@ class TaskProfileError(Exception):
 
 @dataclass(frozen=True)
 class ConfigField:
-    metadata_key: str  # the .json/.mat field name (`DATA.md#the-json-document`)
-    wire_key: str  # the START command token (`TASKS.md#building-the-line`)
+    metadata_key: str  # the .json/.mat field name
+    wire_key: str  # the START command token
     label: str
     type: str
     default: Any
-    # Presentation metadata (`TASKS.md#config-fields`) — all optional, all inert on the wire. A
+    # Presentation metadata — all optional, all inert on the wire. A
     # profile that declares none renders exactly as it did before these existed.
     group: str | None = None
     unit: str | None = None
@@ -113,7 +113,7 @@ class LiveMetric:
     success_code: int
     #: Every code that scores a miss, in declared order and never empty. A go
     #: type has one (the other well); a no-go type has one per response port,
-    #: because it is wrong at any of them (`ANALYTICS.md#trials-hits-misses-and-exclusions`).
+    #: because it is wrong at any of them.
     alternate_codes: tuple[int, ...]
     window_size: int
 
@@ -169,7 +169,7 @@ class SettingOption:
 
 @dataclass(frozen=True)
 class ControlSetting:
-    """A grid row's one setting (`TASKS.md#utility-controls-and-telemetry`): a
+    """A grid row's one setting: a
     driven output's duty or Hz, with the telemetry key it is reported under."""
 
     label: str
@@ -182,7 +182,7 @@ class ControlSetting:
 
 @dataclass(frozen=True)
 class ControlChannel:
-    """One row of a ``grid`` control (`TASKS.md#utility-controls-and-telemetry`) — a named output with its own
+    """One row of a ``grid`` control — a named output with its own
     commands and its own live state key."""
 
     label: str
@@ -212,7 +212,7 @@ class ControlChannel:
 
 @dataclass(frozen=True)
 class Control:
-    """A utility control the app renders in Debug Mode (`TASKS.md#utility-controls-and-telemetry`).
+    """A utility control the app renders in Debug Mode.
 
     ``button`` carries a single ``command``; ``select`` carries ``options`` (each
     with its own command); ``grid`` carries ``channels`` — a row per piece of
@@ -249,12 +249,12 @@ class TelemetryField:
 
 @dataclass(frozen=True)
 class Telemetry:
-    """How to parse a utility sketch's non-persisted ``STATUS`` lines (`TASKS.md#utility-controls-and-telemetry`).
+    """How to parse a utility sketch's non-persisted ``STATUS`` lines.
 
     A line from ``port.output`` beginning with ``match`` (default ``"STATUS"``)
     carries space-separated ``key=value`` pairs; ``fields`` names the ones worth
     labelling in the live status strip. Parsing happens client-side off
-    ``port.output`` — nothing here is stored (`ARCHITECTURE.md#invariants`).
+    ``port.output`` — nothing here is stored.
     """
 
     match: str
@@ -266,7 +266,7 @@ class Telemetry:
 
 @dataclass(frozen=True)
 class Identify:
-    """The two commands that make a box announce itself (`TASKS.md#identify`).
+    """The two commands that make a box announce itself.
 
     Declared by the sketch, never assumed by the app: "point at box 3" is a
     universal thing to want and ``ON trial_light`` is a Hart-lab detail. A utility
@@ -292,23 +292,21 @@ class TaskProfile:
     telemetry: Telemetry | None = None
     identify: Identify | None = None
     #: Names older software wrote into a run document's `sketch` field for this
-    #: same task (`TASKS.md#legacy-names`). Only the archive walk reads these, to
+    #: same task. Only the archive walk reads these, to
     #: decode historical runs whose recorded name isn't a folder name. Declared
     #: rather than inferred on purpose: matching "Shape - L" to `shaping_GL`
     #: by resemblance would be a guess, and a wrong guess decodes real data
     #: with the wrong strobe map.
     legacy_names: list[str] = field(default_factory=list)
-    #: The parameters the Start dialog offers, by `metadataKey`
-    #: (`TASKS.md#parameters`): a generated task's choice. None on a profile
+    #: The parameters the Start dialog offers, by `metadataKey`: a generated task's choice. None on a profile
     #: that declares none (a hand-written `task.json`), which offers every
     #: field. Written by `to_json` and left out of `profile_hash`: what is
     #: shown is presentation, and exposing a field must split no history.
     exposed: list[str] | None = None
-    #: A generated task's trial types, one per row of the table the board runs
-    #: (`TASKS.md#trial-types-in-the-profile`): its slot, the operator's name,
+    #: A generated task's trial types, one per row of the table the board runs: its slot, the operator's name,
     #: its onset strobe by name, the side it rewards (`left`, `right`,
     #: `no_go`), and which parameters carry its pool weight and reward. It is
-    #: what a run's odors table is built from (`DATA.md#the-odors-table`).
+    #: what a run's odors table is built from.
     #: None on a profile that declares none. Passed through verbatim, written
     #: by `to_json`, and left out of `profile_hash` as `exposed` is: it says
     #: again what the task already was, and must split no history.
@@ -338,7 +336,7 @@ class TaskProfile:
 
     @property
     def end_code(self) -> int | None:
-        """The strobe that marks a clean session end (`ARCHITECTURE.md#clean-exit`).
+        """The strobe that marks a clean session end.
 
         Identified by name in the strobes map — the code whose name contains
         `END_SESSION` (GRGL's `246 → END_SESSION`). A sketch that declares no
@@ -351,7 +349,7 @@ class TaskProfile:
 
 
 def profile_hash(profile: TaskProfile) -> str:
-    """A stable content address for a profile (`TASKS.md#profile-and-params-hashes`).
+    """A stable content address for a profile.
 
     Hashes the canonical JSON with sorted keys, so two profiles that mean the
     same thing hash the same regardless of authoring order. Used to snapshot
@@ -362,7 +360,7 @@ def profile_hash(profile: TaskProfile) -> str:
     holds a `dict` and lists, so the object itself is unhashable.
 
     **`strobes` is left out.** A loaded profile's map is the machine's whole
-    vocabulary (`TASKS.md#strobe-vocabulary`), so hashing it would split every
+    vocabulary, so hashing it would split every
     task's history the first time anyone added a code. Codes are never
     renumbered or repurposed, so the map says nothing about whether two runs
     are comparable. Stored hashes were re-keyed once when this changed
@@ -380,7 +378,7 @@ def profile_hash(profile: TaskProfile) -> str:
 
 
 def params_hash(config: dict[str, Any] | None) -> str | None:
-    """A stable content address for one run's task parameters (`TASKS.md#profile-and-params-hashes`).
+    """A stable content address for one run's task parameters.
 
     The companion to `profile_hash`, and needed for the same reason it was:
     that hash covers the profile *declaration*, which is identical across every
@@ -399,7 +397,7 @@ def params_hash(config: dict[str, Any] | None) -> str | None:
 
 
 # --------------------------------------------------------------------------- #
-# The snapshot a session file carries (`DATA.md#the-embedded-task-profile`)
+# The snapshot a session file carries
 # --------------------------------------------------------------------------- #
 
 # `SNAPSHOT_KEY` and `DERIVED_KEY` are defined with the rest of the document's
@@ -420,7 +418,7 @@ def embedded_profile(document: dict[str, Any]) -> TaskProfile | None:
 
     Returns None rather than raising for anything malformed: a file with a
     damaged snapshot is still a file full of real strobes, and the ladder below
-    it (`ANALYTICS.md#which-profile-decodes-a-run`) still scores it.
+    it still scores it.
     """
     raw = run_document.snapshot_of(document)
     if not isinstance(raw, dict):
@@ -437,11 +435,11 @@ def recorded_config(
 ) -> dict[str, Any] | None:
     """The parameter values this run actually ran on, out of its own file.
 
-    The document already carries every one of them (`DATA.md#the-json-document`),
+    The document already carries every one of them,
     and a version-1 one has them flat beside its core fields — so *which* of its keys are parameters
     is a question only the profile answers. With the snapshot beside them, a
     copied run can be given the same `params_hash` its own rig computed, which
-    is what completes the comparability pair (`TASKS.md#profile-and-params-hashes`) for data this machine never
+    is what completes the comparability pair for data this machine never
     recorded. Without it those runs carry a profile hash and no parameters, and
     two differently-tuned runs of one task pool silently.
 
@@ -469,8 +467,7 @@ def load_profile(sketch_dir: str | Path) -> TaskProfile | None:
 
     Raises `TaskProfileError` only when the file exists but is broken.
 
-    **The strobe map comes from the vocabulary, never from the file**
-    (`TASKS.md#strobes`). A sketch's `task.json` used to carry its own copy,
+    **The strobe map comes from the vocabulary, never from the file**. A sketch's `task.json` used to carry its own copy,
     and a copy is a thing that drifts: GRGL_Sim's once declared 23 of the 31
     codes it emitted. A `strobes` key still found in one is ignored, and said
     so once per file.
@@ -488,7 +485,7 @@ def load_profile(sketch_dir: str | Path) -> TaskProfile | None:
         _WARNED_STROBES.add(str(path))
         log.warning(
             "%s declares a strobes map; it is ignored — codes come from the strobe "
-            "vocabulary (TASKS.md#strobes)",
+            "vocabulary",
             path,
         )
     return parse_profile(raw, vocabulary=vocabulary())
@@ -567,8 +564,7 @@ def parse_profile(raw: Any, vocabulary: Vocabulary | None = None) -> TaskProfile
     )
 
 
-#: The sides a trial type can reward, in the trial header's own words
-#: (`TASKS.md#stream-grammar`).
+#: The sides a trial type can reward, in the trial header's own words.
 TRIAL_SIDES = ("left", "right", "no_go")
 
 
@@ -597,7 +593,7 @@ def _parse_exposed(raw: Any) -> list[str] | None:
 
 
 def _parse_identify(raw: Any) -> Identify | None:
-    """The `identify` pair (`TASKS.md#identify`) — absent is the norm, not an error.
+    """The `identify` pair — absent is the norm, not an error.
 
     Both halves are required together: a sketch that can be lit but not
     unlit would leave a box announcing itself forever.
@@ -616,7 +612,7 @@ def _parse_identify(raw: Any) -> Identify | None:
 
 
 def _parse_legacy_names(raw: Any) -> list[str]:
-    """The `legacyNames` list (`TASKS.md#legacy-names`) — absent is the norm, not an error."""
+    """The `legacyNames` list — absent is the norm, not an error."""
     if raw is None:
         return []
     if not isinstance(raw, list) or not all(isinstance(n, str) for n in raw):
@@ -680,7 +676,7 @@ def _parse_config(raw: Any) -> list[ConfigField]:
         if wire_key in RESERVED_WIRE_KEYS:
             raise TaskProfileError(
                 f"config entry {metadata_key} claims the reserved wire key "
-                f"{wire_key!r} (TASKS.md#seed) — the app supplies it"
+                f"{wire_key!r} — the app supplies it"
             )
         if metadata_key in seen_metadata:
             raise TaskProfileError(f"config declares metadataKey {metadata_key!r} twice")

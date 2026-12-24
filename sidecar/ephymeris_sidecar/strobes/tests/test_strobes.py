@@ -1,6 +1,6 @@
 """The strobe vocabulary: one document, its edits, and the evidence they need.
 
-`TASKS.md#strobe-vocabulary`. Every rule here guards against a mistake that
+Every rule here guards against a mistake that
 produces plausible data rather than an error: a reissued number decodes two
 events as one, a removed code that a recorded file contains leaves that file
 unlabelled, and a stale header strobes numbers the app decodes differently.

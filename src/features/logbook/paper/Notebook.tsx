@@ -50,7 +50,7 @@ const TAB_INKS = [
 ] as const;
 
 /**
- * The open notebook (`ARCHITECTURE.md#the-paper-exception`): two pages on a
+ * The open notebook: two pages on a
  * block of leaves, and the leaf that turns between spreads.
  *
  * **It owns the turn and nothing else.** A spread is named by an id in

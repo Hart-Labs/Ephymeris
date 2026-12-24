@@ -2,7 +2,7 @@
 
 Analytics resolves a historical run's `sketch` field against CURRENT discovery
 (`SketchLibrary.path_for_name`), by folder name with a `legacyNames` fallback.
-That resolution is load-bearing for orphan-adopted archives (`DATA.md#orphan-adoption`) —
+That resolution is load-bearing for orphan-adopted archives —
 runs with no database record, where the recorded name is the only key there is.
 Both of the lab's decoded archives are exactly that.
 

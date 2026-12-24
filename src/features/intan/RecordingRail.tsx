@@ -1,7 +1,7 @@
 import { RecordingStatus } from "./RecordingStatus";
 
 /**
- * Mission Control's rail block for a recording (`RECORDING.md#recording-walkthrough`):
+ * Mission Control's rail block for a recording:
  * what RHX is doing. Each recorded box's own surface is its `LiveProbeMap`.
  *
  * Rendered only for a recording session — a recording is an addition to

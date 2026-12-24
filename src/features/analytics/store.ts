@@ -1,5 +1,5 @@
 /**
- * Client-side analytics cache and selection state (`DATA.md#analytics-views`).
+ * Client-side analytics cache and selection state.
  *
  * Unlike the other slices this is request/response rather than event-mirrored,
  * but the *consumption* problem is identical — five panels, one shared cache,
@@ -90,7 +90,7 @@ export class AnalyticsStore {
     // invalidation is lazy: nothing refetches until a view asks.
     const offEnded = client.on(EVT.SESSION_ANIMAL_ENDED, () => this.invalidateAll());
     // A roster edit changes who a summary names — a removal makes a former
-    // member (`DATA.md#former-members`), a move takes runs to another cohort —
+    // member, a move takes runs to another cohort —
     // so a cached summary of a cohort that changed is stale. Only that
     // cohort's: the broadcast carries every cohort's `updatedAt`.
     const offCohorts = client.on(EVT.COHORTS_UPDATED, (data) => {

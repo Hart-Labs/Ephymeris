@@ -1,9 +1,9 @@
-"""SQLite connection and schema — `DATA.md#sqlite-database`.
+"""SQLite connection and schema.
 
 One connection guarded by a lock rather than a pool: the write volume here is a
 handful of statements per user action, and a single serialized connection is far
 easier to reason about than concurrent writers. It is reached only through units
-of work, `Database.write` and `Database.read` (`DATA.md#transactions`). Callers run operations through
+of work, `Database.write` and `Database.read`. Callers run operations through
 `asyncio.to_thread` so the event loop — which also owns six serial ports — never
 blocks on disk.
 
@@ -40,58 +40,50 @@ DB_FILENAME = "ephymeris.db"
 #: Bumped when the schema changes. `PRAGMA user_version` records what a given
 #: file is at, and `connect` reads it before touching anything so migrations
 #: have something to branch on.
-#: v2 added prefixes / sessions / session_animal_runs (DATA.md#sessions-and-runs).
-#: v3 added task_profiles / run_metrics_cache and session_animal_runs.profile_hash
-#: (DATA.md#tables) — the first change to need a real migration.
-#: v4 added sessions.duration_minutes (`ARCHITECTURE.md#configuration`) — the
+#: v2 added prefixes / sessions / session_animal_runs.
+#: v3 added task_profiles / run_metrics_cache and session_animal_runs.profile_hash — the first change to need a real migration.
+#: v4 added sessions.duration_minutes — the
 #: optional per-box time limit.
-#: v5 added animals.cage (`DATA.md#data-model`) — the home-cage grouping label.
-#: v6 added session_animal_runs.config_json / params_hash (`TASKS.md#three-layer-merge`)
+#: v5 added animals.cage — the home-cage grouping label.
+#: v6 added session_animal_runs.config_json / params_hash
 #: — the task parameters a run actually used, now that they are operator-set.
-#: v7 added adopted_runs.file_mtime_ns / file_size
-#: (`DATA.md#carrying-adoptions-forward`) — the stat
+#: v7 added adopted_runs.file_mtime_ns / file_size — the stat
 #: an adoption was taken from, so a rescan can skip a file it has already read.
 #: v8 added run_metrics_cache.params_hash and .scored_profile_hash
-#: (`DATA.md#the-embedded-task-profile`, `ANALYTICS.md#which-profile-decodes-a-run`)
 #: — the parameters a run recorded in its own file, and
 #: the profile it was actually scored with when that came from the file rather
-#: than from resolution.
-#: (`ARCHITECTURE.md#cohort-browser`) — the operator's tuning of a cohort's
+#: than from resolution. — the operator's tuning of a cohort's
 #: world. NULL on every
 #: cohort that has never been tuned, which is the normal state: the whole record
 #: is derived from a hash of the cohort's `id` when absent.
-#: v10 added sessions.recording_json (`RECORDING.md#what-is-written`) --
+#: v10 added sessions.recording_json --
 #: whether a session is
 #: also an electrophysiology recording, and what each round's recording was.
 #: NULL on every behavior-only session, which is every session before this.
-#: v11 added session_notes / session_logs (`DATA.md#the-session-log`) — new
+#: v11 added session_notes / session_logs — new
 #: tables only, so no migration; the bump marks a file a v10 build should know
 #: was written by something newer.
-#: v12 added run_metrics_cache.config_json (`DATA.md#what-changed`) — the
+#: v12 added run_metrics_cache.config_json — the
 #: parameter values a recovered run's own file records, so the session log can
 #: compare a run this database never recorded.
-#: v13 re-keyed every stored profile hash (`TASKS.md#profile-and-params-hashes`)
+#: v13 re-keyed every stored profile hash
 #: — `profile_hash` stopped covering the `strobes` map once every profile's map
-#: became the machine's whole vocabulary — and added `strobe_scan_cache`
-#: (`TASKS.md#strobe-vocabulary`) and `run_flags` (`ANALYTICS.md#false-starts`).
-#: v14 added former_animals (`DATA.md#former-members`) and animal_moves
-#: (`DATA.md#moving-animals-between-cohorts`) — new tables only, so no
+#: became the machine's whole vocabulary — and added `strobe_scan_cache` and `run_flags`.
+#: v14 added former_animals and animal_moves — new tables only, so no
 #: migration, v11's pattern.
-#: v15 added folder_moves (`DATA.md#data-folder`) — the journal that lets a
+#: v15 added folder_moves — the journal that lets a
 #: relocate move a cohort's files and its records' paths together. A table only.
-#: v16 added session_animal_runs.interp / channel_set_hash / diverged
-#: (`DATA.md#run-records`) -- which interpreter ran a run and which channel set
+#: v16 added session_animal_runs.interp / channel_set_hash / diverged -- which interpreter ran a run and which channel set
 #: its sketch was generated against. `diverged` is no longer written.
-#: v17 removed groups (`DATA.md#cohorts-and-animals`): the `groups` table,
+#: v17 removed groups: the `groups` table,
 #: animals.group_id and former_animals.group_name are gone, and
 #: sessions.group_runs became sessions.rounds. The first change that is not
 #: additive, so a build older than this cannot open a v17 file.
-#: v18 added implants (`DATA.md#implants`) -- a new table only, so no
+#: v18 added implants -- a new table only, so no
 #: migration, v11's pattern.
-#: v19 added animal_health (`DATA.md#weigh-ins`) and run_site_quality
-#: (`RECORDING.md#unit-like-sites`) -- new tables only, so no migration,
+#: v19 added animal_health and run_site_quality -- new tables only, so no migration,
 #: v11's pattern.
-#: v20 added animal_health.removed_at (`DATA.md#weigh-ins`) -- a removed
+#: v20 added animal_health.removed_at -- a removed
 #: weigh-in is kept as a marker, so its removal travels in the session
 #: folder's log file and it is not read back in from an older copy.
 SCHEMA_VERSION = 20
@@ -112,7 +104,7 @@ CREATE TABLE IF NOT EXISTS animals (
     cohort_id   TEXT NOT NULL REFERENCES cohorts(id) ON DELETE CASCADE,
     name        TEXT NOT NULL,
     -- The usual box: what session set-up offers first, nothing more. Any
-    -- number of animals may share one (DATA.md#data-model).
+    -- number of animals may share one.
     box_number  INTEGER,
     cage        INTEGER,
     sex         TEXT,
@@ -120,8 +112,7 @@ CREATE TABLE IF NOT EXISTS animals (
     notes       TEXT
 );
 
--- Animals taken off a roster that still have history in the cohort
--- (DATA.md#former-members). A table of their own rather than a removed_at
+-- Animals taken off a roster that still have history in the cohort. A table of their own rather than a removed_at
 -- column on `animals`: every roster edit deletes and re-inserts that table's
 -- rows, so a former member kept there would be deleted by the next save.
 CREATE TABLE IF NOT EXISTS former_animals (
@@ -135,7 +126,7 @@ CREATE TABLE IF NOT EXISTS former_animals (
     removed_at  TEXT NOT NULL
 );
 
--- An animal's implant (DATA.md#implants): its device, targets and lowerings,
+-- An animal's implant: its device, targets and lowerings,
 -- as the wire's JSON. Keyed by the animal's id with NO foreign key: every
 -- roster edit deletes and re-inserts the `animals` rows, so a cascade would
 -- wipe the implant on a rename. A cohort move re-keys it (`move_apply.py`).
@@ -145,8 +136,7 @@ CREATE TABLE IF NOT EXISTS implants (
     updated_at    TEXT NOT NULL
 );
 
--- The journal of a move of animals between cohorts
--- (DATA.md#moving-animals-between-cohorts): written before the first file is
+-- The journal of a move of animals between cohorts: written before the first file is
 -- copied, so a move a crash interrupted is finished, or undone, at the next
 -- start. No foreign keys: the record of a move outlives either cohort.
 CREATE TABLE IF NOT EXISTS animal_moves (
@@ -160,15 +150,14 @@ CREATE TABLE IF NOT EXISTS animal_moves (
     error             TEXT
 );
 
--- Facts about this machine that must outlive any file beside the database
--- (DATA.md#machine-marks): a row's presence is the fact. `wiring_record`
+-- Facts about this machine that must outlive any file beside the database: a row's presence is the fact. `wiring_record`
 -- says the first start that may seed the wiring record has happened.
 CREATE TABLE IF NOT EXISTS machine_marks (
     name  TEXT PRIMARY KEY,
     at    TEXT NOT NULL
 );
 
--- The journal of a "move existing contents" relocate (DATA.md#data-folder):
+-- The journal of a "move existing contents" relocate:
 -- written before the folder moves, so a crash between the files moving and
 -- the records following them is finished, or undone, at the next start.
 CREATE TABLE IF NOT EXISTS folder_moves (
@@ -182,7 +171,7 @@ CREATE TABLE IF NOT EXISTS folder_moves (
     error       TEXT
 );
 
--- Session prefixes (DATA.md#prefixes): global, shared across all cohorts.
+-- Session prefixes: global, shared across all cohorts.
 -- Delete is non-destructive on disk — it only removes the dropdown entry — so
 -- there's no soft-delete column, just a hard row delete.
 CREATE TABLE IF NOT EXISTS prefixes (
@@ -190,12 +179,11 @@ CREATE TABLE IF NOT EXISTS prefixes (
     name  TEXT NOT NULL UNIQUE COLLATE NOCASE
 );
 
--- One Starting-a-Session invocation (DATA.md#session-records).
+-- One Starting-a-Session invocation.
 CREATE TABLE IF NOT EXISTS sessions (
     id             TEXT PRIMARY KEY,
     cohort_id      TEXT NOT NULL REFERENCES cohorts(id) ON DELETE CASCADE,
-    -- Prefix is kept even if the prefix row is later deleted
-    -- (DATA.md#prefixes), so this
+    -- Prefix is kept even if the prefix row is later deleted, so this
     -- reference is intentionally *not* enforced with a foreign key.
     prefix_id      TEXT NOT NULL,
     prefix_name    TEXT NOT NULL,
@@ -206,18 +194,17 @@ CREATE TABLE IF NOT EXISTS sessions (
     status         TEXT NOT NULL,
     folder_path    TEXT NOT NULL,
     rounds         TEXT NOT NULL DEFAULT '[]',  -- JSON array, small and read whole
-    -- Optional per-box time limit (ARCHITECTURE.md#configuration). NULL = no
+    -- Optional per-box time limit. NULL = no
     -- limit; the runner STOPs each box this many minutes after ITS OWN start.
     duration_minutes INTEGER,
-    -- Set when the session is also an Intan recording
-    -- (RECORDING.md#what-is-written): a JSON
+    -- Set when the session is also an Intan recording: a JSON
     -- object holding one entry per round -- where RHX saved it, under what
     -- name, at what sample rate, and which digital input and headstage port
     -- each box was on. NULL = behavior only.
     recording_json TEXT
 );
 
--- One animal's run within a session (DATA.md#run-records). Forward-looking
+-- One animal's run within a session. Forward-looking
 -- infrastructure for Analytics; written at finalization.
 CREATE TABLE IF NOT EXISTS session_animal_runs (
     id          TEXT PRIMARY KEY,
@@ -229,13 +216,11 @@ CREATE TABLE IF NOT EXISTS session_animal_runs (
     started_at  TEXT NOT NULL,
     ended_at    TEXT,
     stop_reason TEXT,
-    -- Which Task Profile actually decoded this run
-    -- (ANALYTICS.md#which-profile-decodes-a-run). NULL
+    -- Which Task Profile actually decoded this run. NULL
     -- means the run predates snapshotting and must fall back to whatever
     -- task.json currently sits at its sketch_path — which may have changed.
     profile_hash TEXT,
-    -- The task parameters this run actually ran on, as authored JSON
-    -- (TASKS.md#three-layer-merge), plus a hash of them for indexed comparison.
+    -- The task parameters this run actually ran on, as authored JSON, plus a hash of them for indexed comparison.
     --
     -- profile_hash alone stopped being enough to say two runs are comparable
     -- once parameters became operator-set: the profile is the DECLARATION, so
@@ -245,8 +230,8 @@ CREATE TABLE IF NOT EXISTS session_animal_runs (
     -- predates the change, which is honest — those values are only on disk.
     config_json TEXT,
     params_hash TEXT,
-    -- What the board announced as `INTERP=<n>` (TASKS.md#the-start-line) and
-    -- the channel set the sketch was generated against (DATA.md#the-tsv-log),
+    -- What the board announced as `INTERP=<n>` and
+    -- the channel set the sketch was generated against,
     -- written at finalization. NULL on a run recorded before v16, or on one
     -- whose board announced no interpreter.
     interp           INTEGER,
@@ -255,8 +240,7 @@ CREATE TABLE IF NOT EXISTS session_animal_runs (
     diverged         INTEGER
 );
 
--- Content-addressed Task Profile snapshots
--- (ANALYTICS.md#which-profile-decodes-a-run). Keyed by
+-- Content-addressed Task Profile snapshots. Keyed by
 -- a hash of the canonical JSON, so identical profiles across hundreds of runs
 -- store once and comparability is an indexed equality test rather than a blob
 -- comparison.
@@ -268,10 +252,9 @@ CREATE TABLE IF NOT EXISTS task_profiles (
     first_seen_at TEXT NOT NULL
 );
 
--- Derived per-run metrics (DATA.md#caching). Pure cache: every row can be
+-- Derived per-run metrics. Pure cache: every row can be
 -- recomputed from the .json on disk, so losing it costs time and nothing else.
--- Deliberately NO foreign key on run_id — adopted orphans
--- (DATA.md#orphan-adoption) have no
+-- Deliberately NO foreign key on run_id — adopted orphans have no
 -- session_animal_runs row and carry a synthetic id instead.
 CREATE TABLE IF NOT EXISTS run_metrics_cache (
     run_id         TEXT PRIMARY KEY,
@@ -289,16 +272,14 @@ CREATE TABLE IF NOT EXISTS run_metrics_cache (
     -- computed it and NULL on every cached pass after -- so it silently left
     -- its own profile group the moment the cache warmed.
     scored_profile_hash TEXT,
-    -- The parameters the FILE recorded, hashed
-    -- (DATA.md#the-embedded-task-profile). Only ever read
+    -- The parameters the FILE recorded, hashed. Only ever read
     -- for a run with no session_animal_runs row of its own -- an adopted
     -- orphan, which is what a session copied from another rig arrives as.
     -- NULL for a run whose file carries no profile snapshot to name them.
     params_hash    TEXT,
     -- Those parameters' values, as JSON — what `params_hash` hashes. Like it,
     -- only ever read for a run with no session_animal_runs row of its own:
-    -- the session log compares it with the animal's previous run
-    -- (DATA.md#what-changed). NULL when the file names no parameters.
+    -- the session log compares it with the animal's previous run. NULL when the file names no parameters.
     config_json    TEXT,
     codec_version  INTEGER NOT NULL,
     computed_at    TEXT NOT NULL,
@@ -307,7 +288,7 @@ CREATE TABLE IF NOT EXISTS run_metrics_cache (
     summary_json   TEXT NOT NULL
 );
 
--- Which strobe codes each recorded file contains (TASKS.md#strobe-vocabulary),
+-- Which strobe codes each recorded file contains,
 -- for the scan that decides whether a code may be removed. Pure cache keyed
 -- on the same (path, mtime, size) freshness key as run_metrics_cache: a row
 -- whose file changed is simply re-read.
@@ -318,8 +299,7 @@ CREATE TABLE IF NOT EXISTS strobe_scan_cache (
     codes_json    TEXT NOT NULL      -- sorted JSON array of distinct codes
 );
 
--- A person's word on one run, overriding the false-start rule
--- (ANALYTICS.md#false-starts): 1 = set it aside, 0 = count it whatever the rule
+-- A person's word on one run, overriding the false-start rule: 1 = set it aside, 0 = count it whatever the rule
 -- says. No row means the rule decides. Keyed by run id, which for an adopted
 -- run is the id its cohort holds it under, so the decision survives a rescan.
 -- No FK, like run_metrics_cache: an adopted run has no run record.
@@ -329,7 +309,7 @@ CREATE TABLE IF NOT EXISTS run_flags (
     set_at      TEXT NOT NULL
 );
 
--- Orphans adopted by the archive walk (DATA.md#orphan-adoption) — files no
+-- Orphans adopted by the archive walk — files no
 -- session_animal_runs row points at, matched to an animal by the document's
 -- `rat` name. Deliberately NOT a sessions or session_animal_runs row: a
 -- fabricated session row would corrupt session-number suggestion and the
@@ -352,8 +332,7 @@ CREATE TABLE IF NOT EXISTS adopted_runs (
     sketch_path    TEXT,            -- that name resolved against the sketch library at adoption
     adopted_at     TEXT NOT NULL,
     -- The stat this row was adopted from, so the next rescan can tell an
-    -- already-adopted file from one it still has to read
-    -- (`DATA.md#carrying-adoptions-forward`).
+    -- already-adopted file from one it still has to read.
     -- Same freshness key `run_metrics_cache` uses, for the same reason: it is
     -- answerable without opening the file. NULL on rows adopted before v7,
     -- which simply re-read once and then carry a stat like everything else.
@@ -361,7 +340,7 @@ CREATE TABLE IF NOT EXISTS adopted_runs (
     file_size      INTEGER
 );
 
--- The session log's timestamped notes (DATA.md#the-session-log). The
+-- The session log's timestamped notes. The
 -- operator's own words, so — unlike every other table here — user data, not
 -- bookkeeping: tidy and prune keep a session that carries one.
 CREATE TABLE IF NOT EXISTS session_notes (
@@ -391,7 +370,7 @@ CREATE TABLE IF NOT EXISTS session_notes (
     resolved_in_session TEXT
 );
 
--- The session log's free fields (DATA.md#the-session-log): who ran it and what
+-- The session log's free fields: who ran it and what
 -- they made of it. A table of its own rather than columns on `sessions`, so
 -- the Session wire shape and every session code path stay untouched.
 CREATE TABLE IF NOT EXISTS session_logs (
@@ -401,8 +380,7 @@ CREATE TABLE IF NOT EXISTS session_logs (
     updated_at  TEXT NOT NULL
 );
 
--- Electrode impedances measured at a recording's setup
--- (RECORDING.md#impedance-tracking): one row per site per measurement, the
+-- Electrode impedances measured at a recording's setup: one row per site per measurement, the
 -- rows of one measurement sharing measured_at. Keyed by ANIMAL, since an
 -- implant's history spans sessions. No foreign keys: the roster is deleted
 -- and re-inserted on every cohort edit (as for session_notes), and the
@@ -421,7 +399,7 @@ CREATE TABLE IF NOT EXISTS electrode_impedances (
     PRIMARY KEY (animal_id, measured_at, channel)
 );
 
--- Each recorded run's threshold crossings per site (RECORDING.md#active-site-yield),
+-- Each recorded run's threshold crossings per site,
 -- counted live from RHX's spike socket. Keyed by run: the run record carries
 -- the animal and follows it through cohort moves and tidy. No foreign key, as
 -- for run_flags: `record_animal_run` writes with INSERT OR REPLACE. Pruned
@@ -435,7 +413,7 @@ CREATE TABLE IF NOT EXISTS run_spike_counts (
 );
 
 -- Each recorded run's sites as measured from RHX's saved snapshots once the
--- recording has stopped (RECORDING.md#unit-like-sites): noise, artifacts, and
+-- recording has stopped: noise, artifacts, and
 -- spikes by amplitude over noise. Raw measurements; the webview judges them.
 -- Keyed by run and without a foreign key, as run_spike_counts is, and pruned
 -- with its run the same way.
@@ -447,7 +425,7 @@ CREATE TABLE IF NOT EXISTS run_site_quality (
     sites_json        TEXT NOT NULL    -- one row per site, in RHX's order
 );
 
--- An animal's weigh-ins (DATA.md#weigh-ins): one per animal per day, the
+-- An animal's weigh-ins: one per animal per day, the
 -- operator's own measurement, so user data like a note. Keyed by ANIMAL and
 -- day, never by session: two sessions on one day share it, and a tidy or a
 -- prune of a session leaves it alone. No foreign key and no cohort: the
@@ -460,8 +438,7 @@ CREATE TABLE IF NOT EXISTS animal_health (
     baseline     INTEGER NOT NULL DEFAULT 0, -- marked as the animal's reference weight
     recorded_at  TEXT NOT NULL,
     -- Set when the operator removed the day's weigh-in: the row stays, as a
-    -- deleted note does, so the removal reaches the other machine's copy
-    -- (DATA.md#the-log-file). Never sent on the wire.
+    -- deleted note does, so the removal reaches the other machine's copy. Never sent on the wire.
     removed_at   TEXT,
     PRIMARY KEY (animal_id, date)
 );
@@ -475,7 +452,7 @@ CREATE TABLE IF NOT EXISTS animal_health (
 INDEXES = """
 CREATE INDEX IF NOT EXISTS idx_animals_cohort ON animals(cohort_id);
 CREATE INDEX IF NOT EXISTS idx_former_cohort  ON former_animals(cohort_id);
--- Name uniqueness applies to active cohorts only (DATA.md#validation):
+-- Name uniqueness applies to active cohorts only:
 -- archived ones release
 -- their name. A partial index expresses that directly, so the database enforces
 -- the rule rather than trusting every code path to remember it.
@@ -483,14 +460,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_cohorts_active_name
     ON cohorts(name COLLATE NOCASE) WHERE archived_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_sessions_cohort ON sessions(cohort_id);
 CREATE INDEX IF NOT EXISTS idx_runs_session    ON session_animal_runs(session_id);
--- Per-animal cross-session history was a full scan before this
--- (DATA.md#indexes). An index, never a foreign key: `cohorts.update` deletes and
+-- Per-animal cross-session history was a full scan before this. An index, never a foreign key: `cohorts.update` deletes and
 -- re-inserts the whole animal set on every roster edit, so ON DELETE CASCADE
 -- would destroy every historical run on a single rename.
 CREATE INDEX IF NOT EXISTS idx_runs_animal     ON session_animal_runs(animal_id);
 CREATE INDEX IF NOT EXISTS idx_runs_profile    ON session_animal_runs(profile_hash);
 -- Comparability is (profile_hash, params_hash) now, so the pair is what gets
--- looked up (DATA.md#indexes).
+-- looked up.
 CREATE INDEX IF NOT EXISTS idx_runs_params     ON session_animal_runs(profile_hash, params_hash);
 -- The chronological session axis, index-ordered rather than sorted per read.
 CREATE INDEX IF NOT EXISTS idx_sessions_cohort_dt ON sessions(cohort_id, date);
@@ -505,8 +481,7 @@ CREATE INDEX IF NOT EXISTS idx_notes_open_flags ON session_notes(cohort_id)
 """
 
 #: Every column that stores where a file or folder lies inside a data folder,
-#: so a relocate must rebase it (`relocate.rewrite_paths`,
-#: `DATA.md#data-folder`). `recording_json` carries one per recorded
+#: so a relocate must rebase it (`relocate.rewrite_paths`). `recording_json` carries one per recorded
 #: round, as `runs[].path`. A new column that names a path goes here or in
 #: `OTHER_PATHS`; `test_relocate.py` fails until it does.
 DATA_PATHS: tuple[tuple[str, str], ...] = (
@@ -517,7 +492,7 @@ DATA_PATHS: tuple[tuple[str, str], ...] = (
     ("run_metrics_cache", "file_path"),
     ("strobe_scan_cache", "file_path"),
     # RHX's impedance CSV, saved in the recording's save location: by default
-    # under the session folder (`RECORDING.md#impedance-tracking`).
+    # under the session folder.
     ("electrode_impedances", "csv_file"),
 )
 
@@ -567,7 +542,7 @@ def add_column(conn: sqlite3.Connection, table: str, column: str, decl: str) -> 
 
 
 def _to_v3(conn: sqlite3.Connection) -> None:
-    """v2 → v3: the Task Profile snapshot link (`ANALYTICS.md#which-profile-decodes-a-run`).
+    """v2 → v3: the Task Profile snapshot link.
 
     `task_profiles` and `run_metrics_cache` are new *tables*, so `SCHEMA`'s
     `CREATE TABLE IF NOT EXISTS` already made them — only the column needs
@@ -577,7 +552,7 @@ def _to_v3(conn: sqlite3.Connection) -> None:
 
 
 def _to_v4(conn: sqlite3.Connection) -> None:
-    """v3 → v4: the per-box session time limit (`ARCHITECTURE.md#configuration`).
+    """v3 → v4: the per-box session time limit.
 
     NULL on every pre-existing session is exactly right — they ran without one.
     """
@@ -585,7 +560,7 @@ def _to_v4(conn: sqlite3.Connection) -> None:
 
 
 def _to_v6(conn: sqlite3.Connection) -> None:
-    """v5 → v6: the task parameters a run used (`TASKS.md#three-layer-merge`).
+    """v5 → v6: the task parameters a run used.
 
     NULL on every pre-existing run and correct that way: those runs took their
     parameters from firmware constants, so there is nothing per-run to record.
@@ -595,8 +570,7 @@ def _to_v6(conn: sqlite3.Connection) -> None:
 
 
 def _to_v7(conn: sqlite3.Connection) -> None:
-    """v6 → v7: the stat an adoption was taken from
-    (`DATA.md#carrying-adoptions-forward`).
+    """v6 → v7: the stat an adoption was taken from.
 
     NULL on every pre-existing adoption, and that is the safe direction: a row
     with no recorded stat is never treated as fresh, so the first rescan after
@@ -608,8 +582,7 @@ def _to_v7(conn: sqlite3.Connection) -> None:
 
 
 def _to_v8(conn: sqlite3.Connection) -> None:
-    """v7 → v8: what a run's own file records
-    (`DATA.md#the-embedded-task-profile`, `ANALYTICS.md#which-profile-decodes-a-run`).
+    """v7 → v8: what a run's own file records.
 
     Two columns on the derived cache. `params_hash` is pure gain and NULL costs
     nothing — it fills in on the next pass that recomputes a row.
@@ -631,7 +604,7 @@ def _to_v8(conn: sqlite3.Connection) -> None:
 
 
 def _to_v9(conn: sqlite3.Connection) -> None:
-    """v8 → v9: the cohort's world (`ARCHITECTURE.md#cohort-browser`).
+    """v8 → v9: the cohort's world.
 
     NULL on every existing cohort and correct that way. An absent appearance is
     not a missing value to be backfilled — it means "derive it from the id",
@@ -644,8 +617,7 @@ def _to_v9(conn: sqlite3.Connection) -> None:
 
 
 def _to_v12(conn: sqlite3.Connection) -> None:
-    """v11 → v12: a recovered run's recorded parameter values
-    (`DATA.md#what-changed`).
+    """v11 → v12: a recovered run's recorded parameter values.
 
     The column alone would never fill for rows already in the cache: their
     freshness key still matches, so they are never re-read. So the rows of
@@ -660,7 +632,7 @@ def _to_v12(conn: sqlite3.Connection) -> None:
 
 
 def _to_v5(conn: sqlite3.Connection) -> None:
-    """v4 → v5: the home-cage grouping label (`DATA.md#data-model`).
+    """v4 → v5: the home-cage grouping label.
 
     NULL means "cage unknown", which is true of every animal entered before
     the field existed.
@@ -669,7 +641,7 @@ def _to_v5(conn: sqlite3.Connection) -> None:
 
 
 def _to_v10(conn: sqlite3.Connection) -> None:
-    """v9 → v10: the session's recording record (`RECORDING.md#what-is-written`).
+    """v9 → v10: the session's recording record.
 
     NULL is "behavior only", which is true of every session recorded before
     this column existed, so there is nothing to backfill.
@@ -678,8 +650,7 @@ def _to_v10(conn: sqlite3.Connection) -> None:
 
 
 def _to_v13(conn: sqlite3.Connection) -> None:
-    """v12 → v13: every stored profile hash, recomputed without `strobes`
-    (`TASKS.md#profile-and-params-hashes`).
+    """v12 → v13: every stored profile hash, recomputed without `strobes`.
 
     WHY THE HASH MOVED. A profile's `strobes` map is now filled from the
     machine's whole vocabulary at load time, so hashing it would have split
@@ -738,8 +709,7 @@ def _to_v13(conn: sqlite3.Connection) -> None:
 
 
 def _to_v16(conn: sqlite3.Connection) -> None:
-    """v15 → v16: a run record's interpreter and channel set
-    (`DATA.md#run-records`), and a `diverged` column nothing uses now.
+    """v15 → v16: a run record's interpreter and channel set, and a `diverged` column nothing uses now.
 
     NULL on every existing row, which is honest: `interp` and
     `channel_set_hash` are on disk in each run's file. Nothing is backfilled
@@ -784,8 +754,7 @@ def _group_runs_to_rounds(conn: sqlite3.Connection, names: dict[str, str]) -> No
 
 
 def _to_v17(conn: sqlite3.Connection) -> None:
-    """v16 → v17: groups removed, group runs become rounds
-    (`DATA.md#cohorts-and-animals`, `DATA.md#session-records`).
+    """v16 → v17: groups removed, group runs become rounds.
 
     Nothing recorded is lost: each group run becomes a round that keeps its
     group's name as `label`, and each recording entry trades its `groupId` for
@@ -850,7 +819,7 @@ def _rebuild_animals_without_group(conn: sqlite3.Connection) -> None:
 #: `user_version` still gets stamped to the new number. Adding a *table* needs
 #: no entry: `CREATE TABLE IF NOT EXISTS` covers both cases on its own.
 def _to_v20(conn: sqlite3.Connection) -> None:
-    """v19 → v20: a removed weigh-in's marker (`DATA.md#weigh-ins`). The table
+    """v19 → v20: a removed weigh-in's marker. The table
     is v19's; `SCHEMA` made it on a database older than that."""
     add_column(conn, "animal_health", "removed_at", "TEXT")
 
@@ -954,22 +923,20 @@ def has_mark(path: Path, name: str) -> bool:
 
 class NestedWrite(RuntimeError):
     """A unit of work was opened inside another on the same thread, or a unit
-    was joined, or used, other than on its thread while it is open
-    (`DATA.md#transactions`). Pass the open unit (`tx=`) to share it."""
+    was joined, or used, other than on its thread while it is open. Pass the open unit (`tx=`) to share it."""
 
 
 class WriteInProgress(RuntimeError):
     """A write is open on the connection where none may be: a snapshot taken
     inside a unit of work, or a write begun outside any unit. Refused rather
-    than waited on forever or adopted (`DATA.md#the-database-copy`,
-    `DATA.md#transactions`)."""
+    than waited on forever or adopted."""
 
 
 class TransactionAborted(RuntimeError):
     """SQLite rolled this unit's transaction back itself -- a full disk, an
     I/O error, an interrupt -- so nothing more runs in it: a statement after
     that would commit on its own, half a unit. The unit raises this and
-    commits nothing (`DATA.md#transactions`)."""
+    commits nothing."""
 
 
 class Query:
@@ -1026,8 +993,7 @@ def _undo(conn: sqlite3.Connection) -> None:
 
 
 class Database:
-    """The one connection, its lock, and the units of work on it
-    (`DATA.md#transactions`)."""
+    """The one connection, its lock, and the units of work on it."""
 
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -1039,10 +1005,10 @@ class Database:
 
     def on_commit(self, callback: Callable[[], None] | None) -> None:
         """Register a post-commit hook (the backup manager's dirty mark).
-        When it fires: `DATA.md#transactions`."""
+        When it fires."""
         self._on_commit = callback
 
-    # --- the unit of work (DATA.md#transactions) ---------------------------
+    # --- the unit of work ---------------------------
 
     @contextmanager
     def write(self, tx: Tx | None = None) -> Iterator[Tx]:
@@ -1132,7 +1098,7 @@ class Database:
     @property
     def in_transaction(self) -> bool:
         """Whether a transaction is open on the connection: only ever inside
-        a unit of work (`DATA.md#transactions`)."""
+        a unit of work."""
         return self._connected().in_transaction
 
     def connect(self) -> None:
@@ -1153,7 +1119,7 @@ class Database:
         found = _existing_version(conn)
 
         # One transaction and one commit for the whole of startup, announced
-        # once like a unit of work's (`DATA.md#the-database-copy`): a migration
+        # once like a unit of work's: a migration
         # committing per step would trigger repeated whole-file copies to a
         # possibly-networked target before the app has even finished starting,
         # and a failed one would leave the file half-upgraded. Outside a
@@ -1177,8 +1143,7 @@ class Database:
             raise
         if self._on_commit is not None:
             self._on_commit()
-        # From here the only transactions are the ones `write` begins
-        # (`DATA.md#transactions`): no statement opens one implicitly.
+        # From here the only transactions are the ones `write` begins: no statement opens one implicitly.
         conn.isolation_level = None
         self._conn = conn
         log.info("cohort database ready at %s (schema v%d)", self.path, SCHEMA_VERSION)
@@ -1211,7 +1176,7 @@ class Database:
 
         Waits for any unit of work on another thread to end. Raises
         `WriteInProgress`, copying nothing, inside this thread's own unit, or
-        if a bug left a write open (`DATA.md#the-database-copy`).
+        if a bug left a write open.
         """
         destination.parent.mkdir(parents=True, exist_ok=True)
         with self.read():

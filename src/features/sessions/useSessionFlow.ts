@@ -40,11 +40,10 @@ export interface SessionFlowView {
 }
 
 /**
- * One session as the guided flow sees it (`ARCHITECTURE.md#the-flow`): its
+ * One session as the guided flow sees it: its
  * record, its cohort, the rig if it holds it, and `sessionFlow`'s answers.
  *
- * Asked of the sidecar, never carried in router state or tallied from events
- * (`ARCHITECTURE.md#replay-on-connect`): `sessions.status` on connect, on every
+ * Asked of the sidecar, never carried in router state or tallied from events: `sessions.status` on connect, on every
  * `session.lifecycle`, and on every `session.animalEnded` — the one per-box
  * fact (`SessionBox.ended`) that lifecycle broadcasts leave out. The cohort is
  * fetched once per session.

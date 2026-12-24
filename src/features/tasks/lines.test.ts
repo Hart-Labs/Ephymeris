@@ -1,5 +1,5 @@
 /**
- * Odor lines and their declared onset codes — `TASKS.md#onset-codes`.
+ * Odor lines and their declared onset codes.
  */
 
 import { describe, expect, it } from "vitest";

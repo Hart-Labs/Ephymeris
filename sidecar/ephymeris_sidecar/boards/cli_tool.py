@@ -2,8 +2,7 @@
 
 Uses `board list --format json`. One call covers all six ports, so the 1–2s
 presence poll costs roughly one process spawn per second rather than six —
-which is what keeps this fallback to the gRPC daemon tolerable
-(`ARCHITECTURE.md#flashing`).
+which is what keeps this fallback to the gRPC daemon tolerable.
 """
 
 from __future__ import annotations
@@ -150,7 +149,7 @@ class ArduinoCliTool(BoardTool):
     ) -> None:
         args = ["compile", "--fqbn", fqbn, "--format", "json"]
         if libraries_path:
-            # One shared libraries folder for every sketch (TASKS.md#folder-rules).
+            # One shared libraries folder for every sketch.
             args += ["--libraries", libraries_path]
         args.append(sketch_dir)
 
@@ -180,7 +179,7 @@ class ArduinoCliTool(BoardTool):
         on_line: ProgressLine,
     ) -> None:
         # `--verify` reads the flash back: without it avrdude runs with `-V`, and
-        # an upload whose writes never landed exits 0 (`ARCHITECTURE.md#flashing`).
+        # an upload whose writes never landed exits 0.
         # No stall watch here: `--format json` holds avrdude's lines until it exits.
         args = ["upload", "-p", address, "--fqbn", fqbn, "--verify", "--format", "json", sketch_dir]
         rc, stdout = await self._run_streaming(args, UPLOAD_TIMEOUT_S, "upload", on_line)
@@ -209,8 +208,7 @@ class ArduinoCliTool(BoardTool):
 
         stdout carries the `--format json` result and is parsed at the end;
         stderr is whatever the tool says while working, forwarded as it
-        arrives so the frontend shows progress, not a spinner-until-done
-        (`ARCHITECTURE.md#flashing`).
+        arrives so the frontend shows progress, not a spinner-until-done.
 
         The command is echoed here, from the argv about to be spawned, because
         this is the only place that knows it — see `_command_echo`.

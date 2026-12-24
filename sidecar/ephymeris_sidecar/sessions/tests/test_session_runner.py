@@ -1,6 +1,6 @@
 """Session runner integration — strobes → `.tsv` + metrics + telemetry.
 
-Ties step 7 of `ARCHITECTURE.md#entering-in_session` to `DATA.md#crash-safety`: each parsed
+Each parsed
 strobe must land durably in the write-ahead log *and* update the rolling live
 metric pushed to the frontend.
 
@@ -144,8 +144,8 @@ async def test_a_run_writes_its_tsv_with_the_seed_captured(tmp_path: Path, bench
     await board.said("101\t0", "249\t500")
 
     text = tsv_text(tmp_path)
-    # Core fields (`DATA.md#the-tsv-log`) + flat config + the recognized
-    # trial_seed convention (`TASKS.md#seed`)
+    # Core fields + flat config + the recognized
+    # trial_seed convention
     assert "# rat: remy1" in text
     assert "# serial_port: /dev/box1" in text
     assert "# session_id: 2O-Bdisc_25" in text
@@ -221,7 +221,7 @@ async def test_the_interpreter_the_board_announced_is_recorded_in_the_header(
     assert "# interp: 1\n" in text
     # Before the first strobe, like the rest of the header.
     assert text.index("# interp: 1") < text.index("101\t0")
-    # And on the run, for its record (`DATA.md#run-records`).
+    # And on the run, for its record.
     await board.said("246\t10")
     await wait_until(lambda: ended)
     assert ended[0][0].interp == 1
@@ -240,7 +240,7 @@ async def test_the_channel_set_hash_the_sketch_was_generated_against_is_in_the_h
     text = tsv_text(tmp_path)
     assert "# channel_set_hash: c0ffee0123456789\n" in text
     # Which rule made it, so a hash that ignored order is never read as one
-    # that covers it (`DATA.md#the-json-document`).
+    # that covers it.
     assert "# channel_set_hash_version: 2\n" in text
     assert text.index("# channel_set_hash:") < text.index("101\t0")
     await wait_until(lambda: any((tmp_path / "behavior.json").glob("*.json")))
@@ -250,7 +250,7 @@ async def test_the_channel_set_hash_the_sketch_was_generated_against_is_in_the_h
 
 
 async def test_the_stream_grammar_the_board_announced_is_recorded(tmp_path: Path, bench: Bench) -> None:
-    """A trial runner announces `STREAM=2` before READY (`TASKS.md#stream-grammar`):
+    """A trial runner announces `STREAM=2` before READY:
     the header and the document keep it, so Analytics picks its decoder by the
     board's own word, and it is a fact about the build, never hashed."""
     runner, _events, ended = make_runner(tmp_path, bench)
@@ -281,7 +281,7 @@ async def test_the_free_ram_the_board_measured_is_recorded_in_the_header_and_the
     tmp_path: Path, bench: Bench
 ) -> None:
     """The board measures its free RAM with its table loaded and announces it
-    before READY (`TASKS.md#confirming-the-parameters`). Kept with the run, beside the
+    before READY. Kept with the run, beside the
     interpreter, so a table's RAM cost is on record from every box it ran on."""
     runner, _events, _ended = make_runner(tmp_path, bench)
     runner.start_box(1)
@@ -300,7 +300,7 @@ async def test_the_free_ram_the_board_measured_is_recorded_in_the_header_and_the
 
 async def test_a_tick_pulsed_board_is_recorded_and_its_recording_told(tmp_path: Path, bench: Bench) -> None:
     """A tick-pulsed board announces `SYNC=TICK` before READY: one sync pulse per tick
-    that strobes (`RECORDING.md#firmware-pulse`). The header keeps it for
+    that strobes. The header keeps it for
     offline alignment, and the recording's matcher is built to pair by tick."""
     runner, _events, ended = make_runner(tmp_path, bench)
     started = []
@@ -400,7 +400,7 @@ async def test_the_end_code_finalizes_the_run_cleanly(tmp_path: Path, bench: Ben
     # The run names its own session record, whatever is held by the time it lands.
     assert run.session_id == "s1"
 
-    # `DATA.md#built-once-at-the-end` — .json and .mat built once at the end, from the same in-memory list.
+    # .json and .mat built once at the end, from the same in-memory list.
     doc = json.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
     assert rd.animal_of(doc) == "remy1"
     assert rd.stop_reason_of(doc) == CLEAN_STOP_REASON
@@ -410,7 +410,7 @@ async def test_the_end_code_finalizes_the_run_cleanly(tmp_path: Path, bench: Ben
 
 
 async def test_the_time_limit_sends_stop_and_the_board_ends_the_run(tmp_path: Path, bench: Bench) -> None:
-    """`ARCHITECTURE.md#configuration` — at the deadline the runner sends the same STOP an operator
+    """At the deadline the runner sends the same STOP an operator
     would; the board's own end strobe still does the ending."""
     runner, _events, ended = make_runner(tmp_path, bench, duration_s=0.3)
     runner.start_box(1)
@@ -464,7 +464,7 @@ async def test_snapshot_carries_started_at_only_while_running(tmp_path: Path, be
 
 
 async def test_snapshot_reports_a_finished_box_until_it_starts_again(tmp_path: Path, bench: Bench) -> None:
-    """`session.animalEnded` is never replayed (`ARCHITECTURE.md#replay-on-connect`), so a
+    """`session.animalEnded` is never replayed, so a
     reloaded Mission Control learns a group is done only from `ended`."""
     runner, _events, ended = make_runner(tmp_path, bench)
     assert runner.snapshot()[0]["ended"] is False
@@ -509,7 +509,7 @@ async def test_a_new_mapping_forgets_finished_boxes(tmp_path: Path, bench: Bench
 
 
 async def test_a_board_drop_finalizes_with_whatever_was_captured(tmp_path: Path, bench: Bench) -> None:
-    """`ARCHITECTURE.md#board-drop` — the hard stop costs no data; the WAL already has it.
+    """The hard stop costs no data; the WAL already has it.
     The runner hears of the drop from its claim on the port, with nothing in
     between to reconcile the two."""
     runner, _events, ended = make_runner(tmp_path, bench)
@@ -555,7 +555,7 @@ async def test_stop_sends_stop_without_ending_the_run(tmp_path: Path, bench: Ben
 
     assert runner.stop_box(1) is True
     assert board.sent()[-1] == "STOP"
-    # The board's own end strobe ends it, not the STOP itself (`ARCHITECTURE.md#clean-exit`).
+    # The board's own end strobe ends it, not the STOP itself.
     assert ended == []
     assert bench.state(1) is PortState.IN_SESSION
 
@@ -586,8 +586,7 @@ async def test_starting_an_unconfigured_box_raises(tmp_path: Path, bench: Bench)
 
 
 async def test_the_snapshot_reports_the_mapping_and_what_is_live(tmp_path: Path, bench: Bench) -> None:
-    """`sessions.status` is built from this — Mission Control's per-box tiles
-    (`USER-GUIDE.md#reading-a-box-tile`)."""
+    """`sessions.status` is built from this — Mission Control's per-box tiles."""
     runner, _events, _ended = make_runner(tmp_path, bench)
     assert runner.snapshot() == [
         {
@@ -679,7 +678,7 @@ async def test_end_reaches_every_box_when_one_port_has_already_failed(tmp_path: 
     assert bench.state(1) is PortState.ERROR and bench.state(2) is PortState.IDLE
 
 
-# --- graceful end, and the recording's taps (`RECORDING.md#start-and-end`) ---
+# --- graceful end, and the recording's taps ---
 
 
 async def test_a_graceful_end_waits_for_the_board_to_close_its_own_trial(tmp_path: Path, bench: Bench) -> None:

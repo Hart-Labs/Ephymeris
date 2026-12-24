@@ -54,7 +54,7 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Create / edit / manage — `USER-GUIDE.md#setting-up-a-cohort`.
+ * Create / edit / manage.
  *
  * A full route rather than a modal: the roster and its cages together are
  * more than a dialog can hold comfortably. The cohort's
@@ -84,7 +84,7 @@ export function CohortEditor() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  /** The animal whose move is being previewed (`DATA.md#moving-animals-between-cohorts`). */
+  /** The animal whose move is being previewed. */
   const [moving, setMoving] = useState<{ id: string; name: string } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -180,7 +180,7 @@ export function CohortEditor() {
 
   async function save() {
     if (isNew) {
-      // The folder is resolved once at creation (`DATA.md#data-folder`). With a configured data
+      // The folder is resolved once at creation. With a configured data
       // directory the sidecar derives and collision-suffixes it; without one
       // there's no basis for a default, so an explicit choice is required
       // rather than guessed at.
@@ -456,7 +456,7 @@ export function CohortEditor() {
               </Button>
             </div>
 
-            {/* Archive is the everyday action (`DATA.md#archive-and-delete`); permanent delete lives only in
+            {/* Archive is the everyday action; permanent delete lives only in
             the archived view, never on a live cohort. */}
             {cohort &&
               (cohort.archivedAt ? (
@@ -532,8 +532,8 @@ function Reveal({
 /**
  * Lightweight coaching, not a gate — two quiet checkpoints against what a
  * cohort actually needs before it can start a session
- * (`ARCHITECTURE.md#configuration`: an animal). A cohort can
- * still be saved and left incomplete at any point (`DATA.md#data-model` — real lab
+ * (an animal). A cohort can
+ * still be saved and left incomplete at any point (real lab
  * setup rarely happens in one sitting); this just orients the user on what's
  * left without blocking anything.
  *
@@ -602,7 +602,7 @@ function ReadinessStrip({
 }
 
 /**
- * The creation-time data folder (`DATA.md#data-folder`). Required rather than optional: with no configured
+ * The creation-time data folder. Required rather than optional: with no configured
  * `dataDirectory` there's nothing to derive a default from, so the user picks
  * explicitly and the value is never null.
  */
@@ -673,7 +673,7 @@ function NewCohortFolder({
  * Tones follow the app's convention: **error** is something that failed or
  * will fail on save, **warning** is a precondition the user can still choose
  * to live with, **info** is confirmation. Colour lands on the text; the border
- * stays Halo so a banner never reads as a differently-shaped surface (`ARCHITECTURE.md#theme`).
+ * stays Halo so a banner never reads as a differently-shaped surface.
  */
 const BANNER_TONE: Record<"error" | "warning" | "info", string> = {
   error: "var(--color-status-error)",

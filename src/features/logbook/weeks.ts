@@ -1,5 +1,5 @@
 /**
- * Calendar weeks, Monday first (`DATA.md#the-log-sheet`). Pure.
+ * Calendar weeks, Monday first. Pure.
  *
  * A printed log sheet is one real week, Monday to Friday, and the notebook's
  * contents file each day under its week, so both group days by the Monday that

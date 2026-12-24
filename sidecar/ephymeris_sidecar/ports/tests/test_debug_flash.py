@@ -431,7 +431,7 @@ async def test_send_start_needs_an_open_console(rig_definition, task_profile_on_
 
 async def test_a_debug_flash_is_refused_while_the_wiring_is_unloaded(rig_definition, monkeypatch) -> None:  # noqa: ANN001
     """A Debug flash of BOX_Utility built on the shipped pins drives every
-    listed output (`ARCHITECTURE.md#unloaded-wiring-holds-it`)."""
+    listed output."""
     app = await make_app(rig_definition)
     monkeypatch.setattr(
         app.rig_definition, "wiring_problem", lambda: "wiring.json did not load: it will not parse."

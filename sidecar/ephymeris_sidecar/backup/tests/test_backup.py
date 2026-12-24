@@ -1,4 +1,4 @@
-"""Backup Directory mirroring — `DATA.md#backup-mirroring`.
+"""Backup Directory mirroring.
 
 Two things are worth stating about what these tests are for, because the
 mechanism is easy to test shallowly:
@@ -43,7 +43,7 @@ from tests.scripted_board import Bench
 from ephymeris_sidecar.sessions.tests.test_session_runner import GRGL, wait_until
 
 
-# --- mirror layout (`DATA.md#mirror-layout`) -------------------------------
+# --- mirror layout -------------------------------
 
 
 def resolve_mirror_path(source: Path, roots: list[Path], backup_root: Path) -> Path | None:
@@ -65,7 +65,7 @@ def test_a_relocated_cohort_folder_still_resolves(tmp_path: Path) -> None:
 
     `cohorts.setDataFolder` can put a cohort anywhere, including somewhere with
     no relationship to `Settings.dataDirectory` — so subtracting the data
-    directory from the source path is not an option (`DATA.md#mirror-layout`).
+    directory from the source path is not an option.
     """
     root = tmp_path / "somewhere" / "else" / "Batch A"
     source = root / "prefix" / "file.tsv"
@@ -130,7 +130,7 @@ def test_a_growing_tsv_is_re_copied_whole(tmp_path: Path) -> None:
 
     A partial append to a slow or networked target could leave the mirrored
     write-ahead log torn; copying whole makes that impossible, and the files
-    are tens of kilobytes (`DATA.md#session-files`).
+    are tens of kilobytes.
     """
     source = tmp_path / "a.tsv"
     source.write_text("221\t0\n", encoding="utf-8")
@@ -143,7 +143,7 @@ def test_a_growing_tsv_is_re_copied_whole(tmp_path: Path) -> None:
 
 
 def test_a_vanished_source_is_not_an_error(tmp_path: Path) -> None:
-    """The mirror preserves what it has; it doesn't chase deletions (`DATA.md#mirror-layout`)."""
+    """The mirror preserves what it has; it doesn't chase deletions."""
     assert copy_if_stale(tmp_path / "gone.tsv", tmp_path / "mirror" / "gone.tsv") is False
 
 
@@ -249,7 +249,7 @@ async def test_a_tracked_file_is_mirrored_on_every_pass(
 async def test_an_unwritable_target_reports_failed_and_keeps_the_queue(
     db: Database, tmp_path: Path
 ) -> None:
-    """A dead backup share must be visible, and must not lose the file (`DATA.md#failures`)."""
+    """A dead backup share must be visible, and must not lose the file."""
     root = tmp_path / "Batch A"
     root.mkdir()
     (root / "a.json").write_text("{}", encoding="utf-8")
@@ -291,7 +291,7 @@ async def test_a_recovered_target_clears_the_failure(db: Database, tmp_path: Pat
     assert status["lastError"] is None
 
 
-# --- the database backup (`DATA.md#the-database-copy`) ---------------------
+# --- the database backup ---------------------
 
 
 @pytest.mark.asyncio
@@ -317,7 +317,7 @@ async def test_the_database_is_backed_up_and_is_a_readable_copy(
 
 @pytest.mark.asyncio
 async def test_every_commit_marks_the_database_dirty(db: Database, tmp_path: Path) -> None:
-    """The trigger is "the database changed", not "a cohort changed" (`DATA.md#the-database-copy`).
+    """The trigger is "the database changed", not "a cohort changed".
 
     `session_animal_runs` is written at finalization during an unattended
     overnight run and is not a cohort edit by any reading — hooking commit
@@ -352,8 +352,7 @@ async def test_the_database_backup_is_debounced(db: Database, tmp_path: Path) ->
 
 
 def leave_a_write_open(db: Database) -> None:
-    """A write begun outside any unit of work. No code path does this
-    (`DATA.md#transactions`); the backup's guard against it is for a bug."""
+    """A write begun outside any unit of work. No code path does this; the backup's guard against it is for a bug."""
     db._conn.execute("BEGIN")
     db._conn.execute("INSERT INTO prefixes (id, name) VALUES ('open', 'open')")
 
@@ -375,8 +374,7 @@ async def test_a_due_database_backup_waits_for_a_unit_of_work_and_copies_it_whol
     db: Database, tmp_path: Path
 ) -> None:
     """A backup that falls due while a unit of work is open on another thread
-    waits for the unit to end, then copies what it committed (#55,
-    `DATA.md#the-database-copy`).
+    waits for the unit to end, then copies what it committed (#55).
 
     The snapshot holds the database lock while SQLite's online backup copies
     the file. A write left open on the shared connection outside the lock made
@@ -422,7 +420,7 @@ async def test_a_backup_meeting_a_write_left_open_defers_rather_than_waits(
 ) -> None:
     """The guard behind the invariant: were a write ever left open outside a
     unit, the pass finishes and is not a failure, and the copy lands once the
-    write has ended (`DATA.md#the-database-copy`)."""
+    write has ended."""
     manager = make_manager(db, [], db_debounce=0.0)
     db.on_commit(manager.mark_db_dirty)
     mirror = tmp_path / "mirror"
@@ -452,7 +450,7 @@ async def test_a_deferred_copy_keeps_the_database_marked_until_it_is_made(
     db: Database, tmp_path: Path
 ) -> None:
     """The commit before the open write is still owed a copy when that write
-    ends without one (`DATA.md#the-database-copy`): rolled back, nothing
+    ends without one: rolled back, nothing
     announces again, so only the mark the deferral kept gets it copied."""
     manager = make_manager(db, [], db_debounce=0.0)
     db.on_commit(manager.mark_db_dirty)
@@ -474,7 +472,7 @@ async def test_a_copy_deferred_too_long_is_warned_about_once(
     db: Database, tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """A write left open by something that died would otherwise defer every
-    copy while Settings reads ok (`DATA.md#the-database-copy`)."""
+    copy while Settings reads ok."""
     manager = make_manager(db, [], db_debounce=0.0, db_defer_warn=0.0)
     db.on_commit(manager.mark_db_dirty)
     await manager.configure(str(tmp_path / "mirror"))
@@ -494,9 +492,8 @@ async def test_a_copy_deferred_too_long_is_warned_about_once(
 async def test_a_sync_now_that_meets_an_open_write_reports_the_database_deferred(
     db: Database, tmp_path: Path
 ) -> None:
-    """"Sync now" is how an operator proves the target works
-    (`DATA.md#no-automatic-backfill`); a database copy it deferred is neither
-    done nor a fault of the target (`DATA.md#the-database-copy`)."""
+    """"Sync now" is how an operator proves the target works; a database copy it deferred is neither
+    done nor a fault of the target."""
     manager = make_manager(db, [], db_debounce=3600.0)
     await manager.configure(str(tmp_path / "mirror"))
     leave_a_write_open(db)
@@ -574,7 +571,7 @@ async def test_a_commit_during_a_sync_copy_stays_owed_a_copy(
 
 @pytest.mark.asyncio
 async def test_a_pass_that_fails_and_defers_reads_failed(db: Database, tmp_path: Path) -> None:
-    """A real target fault outranks a deferral in a background pass too (`DATA.md#failures`)."""
+    """A real target fault outranks a deferral in a background pass too."""
     root = tmp_path / "Batch A"
     root.mkdir()
     (root / "a.json").write_text("{}", encoding="utf-8")
@@ -597,7 +594,7 @@ async def test_a_pass_that_fails_and_defers_reads_failed(db: Database, tmp_path:
 async def test_a_sync_now_that_fails_and_defers_reads_failed(
     db: Database, tmp_path: Path
 ) -> None:
-    """A real target fault outranks a deferral (`DATA.md#failures`)."""
+    """A real target fault outranks a deferral."""
     root = tmp_path / "Batch A"
     root.mkdir()
     (root / "a.json").write_text("{}", encoding="utf-8")
@@ -620,7 +617,7 @@ async def test_a_sync_now_that_fails_and_defers_reads_failed(
 async def test_a_dated_snapshot_is_kept_alongside_the_live_mirror(
     db: Database, tmp_path: Path
 ) -> None:
-    """The live mirror alone would reproduce an accidental deletion (`DATA.md#the-database-copy`)."""
+    """The live mirror alone would reproduce an accidental deletion."""
     backup = tmp_path / "mirror"
     manager = make_manager(db, [], db_debounce=0.0)
     await manager.configure(str(backup))
@@ -672,7 +669,7 @@ async def test_old_snapshots_are_pruned_to_the_retention_window(
     assert not (folder / "ephymeris_2026-06-01.db").exists()
 
 
-# --- explicit sync (`DATA.md#no-automatic-backfill`) -----------------------
+# --- explicit sync -----------------------
 
 
 @pytest.mark.asyncio
@@ -760,7 +757,7 @@ async def test_sync_now_skips_what_is_already_current(db: Database, tmp_path: Pa
     assert second["skipped"] == 1
 
 
-# --- isolation: a slow or dead target never reaches a session (`DATA.md#backup-mirroring`) ---
+# --- isolation: a slow or dead target never reaches a session ---
 
 
 async def test_a_hung_backup_target_never_holds_up_a_run(
@@ -818,8 +815,7 @@ async def test_a_hung_database_backup_never_holds_up_a_cohort_write(
     db: Database, tmp_path: Path, hung_volume
 ) -> None:
     """The database copy is stuck on the share, and a cohort can still be saved:
-    the copy goes out from a local snapshot with nothing locked
-    (`DATA.md#the-database-copy`)."""
+    the copy goes out from a local snapshot with nothing locked."""
     mirror = tmp_path / "mirror"
     share = hung_volume(mirror)
     backup = make_manager(db, [], interval=0.01)

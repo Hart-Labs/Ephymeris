@@ -21,7 +21,7 @@ import { binFor, labelColor } from "../view";
 import { springSnappy } from "@/lib/motion";
 
 /**
- * The session at a glance, one row per animal (`DATA.md#pooling-across-tasks`)
+ * The session at a glance, one row per animal
  * — the comparison the cards cannot give without reading six of them.
  *
  * **One narrow column per condition.** Each cell stacks the numbers that
@@ -43,13 +43,12 @@ import { springSnappy } from "@/lib/motion";
  * task instead of breaking.
  *
  * **`rewarded` is `pRewarded` — reward delivered, the animal held.** That is
- * deliberately stricter than the app's response accuracy (`pResponse`,
- * `ANALYTICS.md#rewarded-and-response-accuracy`), which credits a correct well
+ * deliberately stricter than the app's response accuracy (`pResponse`), which credits a correct well
  * whether or not the hold cleared. The key says so, because the two look
  * interchangeable and are not.
  *
  * **Colour carries the rate and nothing else.** The chips use the dashboard's
- * diverging ramp (`DATA.md#colour-palette`), centred on chance, so a rate means
+ * diverging ramp, centred on chance, so a rate means
  * the same colour here as everywhere else and a row reads as a pattern before
  * it reads as numbers. The only other colour on a row is the identity dot.
  */
@@ -292,10 +291,9 @@ function Identity({
 
 /**
  * One condition's numbers: the rewarded share as a chip on the diverging
- * ramp (`DATA.md#colour-palette`), and under it R/A, rewarded over sampled —
+ * ramp, and under it R/A, rewarded over sampled —
  * the counts kept beside the rate they make. Below `minCounted`
- * sampled trials the chip drops to an outline: flagged, never suppressed
- * (`ANALYTICS.md#uncertainty`). A condition this run's task doesn't declare is a
+ * sampled trials the chip drops to an outline: flagged, never suppressed. A condition this run's task doesn't declare is a
  * dash, never a zero.
  */
 function Cell({
@@ -371,7 +369,7 @@ function Cell({
  * a task profile this install has never seen, and it still says what it ran.
  * What that costs is fidelity of *decoding*, not of identity, so the provenance
  * mark carries it: an inferred run was scored from its own strobes rather than
- * from the task's declaration (`ANALYTICS.md#which-profile-decodes-a-run`).
+ * from the task's declaration.
  */
 function Program({ run, reason }: { run: RunSummary; reason: string | null }) {
   const mark = PROVENANCE[run.profileSource];
@@ -400,8 +398,7 @@ function Program({ run, reason }: { run: RunSummary; reason: string | null }) {
 }
 
 /**
- * How the run was decoded, as one character
- * (`ANALYTICS.md#which-profile-decodes-a-run`).
+ * How the run was decoded, as one character.
  *
  * A snapshot is the good case and carries no mark — a glyph on every row would
  * say nothing. The other two are worth a mark precisely because they look

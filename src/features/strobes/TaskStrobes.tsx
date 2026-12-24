@@ -31,7 +31,7 @@ import type { StrobeUsage } from "@/lib/ws/protocol";
 
 /**
  * The strobe vocabulary — every code this machine can record, and the one
- * place any of them is defined (`TASKS.md#strobe-vocabulary`).
+ * place any of them is defined.
  *
  * A TASK PAGE, not a Rig one: a pin is compile-time input that belongs to the
  * box, while a code is what a *condition is named by* — the trial table's
@@ -79,7 +79,7 @@ export function TaskStrobes() {
 
   const editable = vocabulary?.editable ?? false;
 
-  // Reported on the export card (`ARCHITECTURE.md#export-progress`), like the
+  // Reported on the export card, like the
   // app's other exports — including its failures.
   const doExport = () =>
     trackExport("Strobe vocabulary", "json", [FETCHING, ...SAVE_STEPS], async (tracker) => {

@@ -1,4 +1,4 @@
-"""Schema migration — `DATA.md#changing-the-schema`.
+"""Schema migration.
 
 The bug this file exists to prevent: `connect()` used to stamp
 `PRAGMA user_version` without ever reading it, and `SCHEMA` is entirely
@@ -371,7 +371,7 @@ def write_v2_database(path: Path) -> None:
 
 
 def test_v2_gains_the_profile_hash_column(tmp_path: Path) -> None:
-    """The first change that actually needed this branch (`DATA.md#changing-the-schema`).
+    """The first change that actually needed this branch.
 
     Before the migration branch existed, `CREATE TABLE IF NOT EXISTS` would
     have silently skipped this column on every existing database while
@@ -409,7 +409,7 @@ def test_v2_gains_the_analytics_tables(tmp_path: Path) -> None:
 
 
 def test_v18_gains_the_weigh_in_and_site_quality_tables(tmp_path: Path) -> None:
-    """v19 (`DATA.md#weigh-ins`, `RECORDING.md#unit-like-sites`): tables only,
+    """v19: tables only,
     so `SCHEMA` alone brings them to a database a v18 build left."""
     path = tmp_path / "ephymeris.db"
     write_shipped_database(path, 18)
@@ -424,7 +424,7 @@ def test_v18_gains_the_weigh_in_and_site_quality_tables(tmp_path: Path) -> None:
 
 
 def test_v19_gains_the_weigh_in_removal_marker(tmp_path: Path) -> None:
-    """v20 (`DATA.md#weigh-ins`): a column on a table v19 made, so a v19
+    """v20: a column on a table v19 made, so a v19
     database needs the migration, and its weigh-ins come through it live."""
     path = tmp_path / "ephymeris.db"
     write_shipped_database(path, 19)
@@ -501,7 +501,7 @@ def write_v3_database(path: Path) -> None:
 
 
 def test_v3_gains_the_duration_minutes_column(tmp_path: Path) -> None:
-    """The per-box time limit (`ARCHITECTURE.md#configuration`)."""
+    """The per-box time limit."""
     path = tmp_path / "ephymeris.db"
     write_v3_database(path)
 
@@ -554,7 +554,7 @@ def write_v5_database(path: Path) -> None:
 
 
 def test_v5_gains_the_run_parameter_columns(tmp_path: Path) -> None:
-    """The task parameters a run used (`TASKS.md#profile-and-params-hashes`).
+    """The task parameters a run used.
 
     Two columns in one migration, so this checks both -- a half-applied
     migration would leave finalization raising `OperationalError` on the second.
@@ -691,8 +691,7 @@ def write_v6_database(path: Path) -> None:
 
 
 def test_v6_gains_the_adoption_stat_columns(tmp_path: Path) -> None:
-    """The freshness key that lets a rescan skip a file it already read
-    (`DATA.md#carrying-adoptions-forward`). Two columns in one migration, so both are checked."""
+    """The freshness key that lets a rescan skip a file it already read. Two columns in one migration, so both are checked."""
     path = tmp_path / "ephymeris.db"
     write_v6_database(path)
 
@@ -797,8 +796,7 @@ def write_v7_database(path: Path) -> None:
 
 
 def test_v7_gains_the_recorded_run_columns(tmp_path: Path) -> None:
-    """What a run's own file records (`DATA.md#the-embedded-task-profile`,
-    `ANALYTICS.md#which-profile-decodes-a-run`). Two columns in one
+    """What a run's own file records. Two columns in one
     migration, so both are checked — a half-applied one would leave the second
     raising `OperationalError` on the next indexing pass."""
     path = tmp_path / "ephymeris.db"
@@ -941,7 +939,7 @@ def write_v8_database(path: Path) -> None:
 
 
 def test_v8_gains_the_cohort_appearance_column(tmp_path: Path) -> None:
-    """The operator's tuning of a cohort's world (`ARCHITECTURE.md#cohort-browser`).
+    """The operator's tuning of a cohort's world.
 
     A column on `cohorts` rather than a table, so `CREATE TABLE IF NOT EXISTS`
     does nothing for it: without the registered migration it would appear only
@@ -1002,7 +1000,7 @@ def test_a_cohort_from_before_v9_has_no_stored_appearance(tmp_path: Path) -> Non
 def test_startup_commits_at_most_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Each commit marks the database dirty for backup (`DATA.md#the-database-copy`).
+    """Each commit marks the database dirty for backup.
 
     A migration committing per step would trigger repeated whole-file copies to
     a possibly-networked target before the app has finished starting.
@@ -1060,7 +1058,7 @@ def write_v9_database(path: Path) -> None:
 
 
 def test_v9_gains_the_session_recording_column(tmp_path: Path) -> None:
-    """Whether a session is also an Intan recording (`RECORDING.md#what-is-written`).
+    """Whether a session is also an Intan recording.
 
     A column, so `CREATE TABLE IF NOT EXISTS` does nothing for it. Without the
     registered migration the first "Start Recording" on a lab machine would
@@ -1090,7 +1088,7 @@ def test_v9_gains_the_session_recording_column(tmp_path: Path) -> None:
 
 
 def test_a_v10_database_gains_the_session_log_tables(tmp_path: Path) -> None:
-    """v11 added tables only (`DATA.md#the-session-log`): no migration entry,
+    """v11 added tables only: no migration entry,
     and `CREATE TABLE IF NOT EXISTS` still has to reach an existing file."""
     path = tmp_path / "ephymeris.db"
     write_shipped_database(path, 10)
@@ -1107,8 +1105,7 @@ def test_a_v10_database_gains_the_session_log_tables(tmp_path: Path) -> None:
 def test_v12_caches_recorded_parameters_and_rereads_only_recovered_runs(tmp_path: Path) -> None:
     """The column alone would never fill: a cached row's freshness key still
     matches, so it is never re-read. So the migration drops the rows of
-    recovered runs — the only ones the column is read for — and keeps the rest
-    (`DATA.md#what-changed`)."""
+    recovered runs — the only ones the column is read for — and keeps the rest."""
     path = tmp_path / "ephymeris.db"
     write_shipped_database(path, 11)
 
@@ -1150,7 +1147,7 @@ def test_v12_caches_recorded_parameters_and_rereads_only_recovered_runs(tmp_path
 
 
 def test_an_older_database_gains_the_former_member_and_move_tables(tmp_path: Path) -> None:
-    """v14 added tables only (`DATA.md#former-members`), so no migration runs:
+    """v14 added tables only, so no migration runs:
     `CREATE TABLE IF NOT EXISTS` makes them on an existing file, and the
     cohort already in it is untouched."""
     path = tmp_path / "ephymeris.db"
@@ -1180,7 +1177,7 @@ def test_an_older_database_gains_the_former_member_and_move_tables(tmp_path: Pat
 
 
 def test_a_v15_run_record_gains_interp_channel_set_and_diverged_as_null(tmp_path: Path) -> None:
-    """`DATA.md#run-records`: the three columns arrive NULL on an existing run,
+    """The three columns arrive NULL on an existing run,
     and a migration re-run (an interrupted startup) is harmless."""
     path = tmp_path / "ephymeris.db"
     write_shipped_database(path, 15)
@@ -1249,7 +1246,7 @@ def write_v16_lab_database(path: Path) -> None:
 
 
 def test_v17_keeps_every_animal_and_its_usual_box(tmp_path: Path) -> None:
-    """`DATA.md#data-model`: `animals.group_id` cascaded from `groups`, so a
+    """`animals.group_id` cascaded from `groups`, so a
     migration that dropped `groups` first would have emptied every roster."""
     path = tmp_path / "ephymeris.db"
     write_v16_lab_database(path)
@@ -1273,7 +1270,7 @@ def test_v17_keeps_every_animal_and_its_usual_box(tmp_path: Path) -> None:
 
 
 def test_v17_turns_group_runs_into_rounds_labelled_with_the_group(tmp_path: Path) -> None:
-    """`DATA.md#session-records`: order and times as recorded, the group's
+    """Order and times as recorded, the group's
     name as the label, and no label for a group the roster no longer had."""
     path = tmp_path / "ephymeris.db"
     write_v16_lab_database(path)
@@ -1343,7 +1340,7 @@ def _shipped(version: int):  # noqa: ANN202
     ids=lambda writer: writer.__name__.removeprefix("write_").removesuffix("_database"),
 )
 def test_an_upgraded_database_has_the_shape_of_a_fresh_one(tmp_path: Path, write_old) -> None:  # noqa: ANN001
-    """`DATA.md#changing-the-schema`: a column added to `SCHEMA` with no
+    """A column added to `SCHEMA` with no
     `MIGRATIONS` entry reaches a fresh database and never an existing one. The
     per-version tests above each check the columns someone remembered; this one
     checks every table, column and index against what a new install gets, down

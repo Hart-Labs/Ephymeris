@@ -1,4 +1,4 @@
-"""Weigh-ins — `DATA.md#weigh-ins`.
+"""Weigh-ins.
 
 One per animal per day, written from the Logbook: validated against the
 cohort, kept under the animal alone, sent with the cohort's log, announced to
@@ -165,7 +165,7 @@ async def test_the_bounds_themselves_are_weights(rig: Rig, logbook: LogbookServi
 async def test_a_former_member_keeps_its_weigh_ins_and_can_still_be_weighed(
     rig: Rig, logbook: LogbookService
 ) -> None:
-    """`DATA.md#former-members`: off the roster, still an animal of the cohort."""
+    """Off the roster, still an animal of the cohort."""
     await logbook.set_health(rig.cohort.id, "a2", DAY, 290.0)
     cohort = rig.cohorts.get(rig.cohort.id)
     rig.cohorts.update(
@@ -189,7 +189,7 @@ async def test_another_cohort_s_weigh_ins_are_not_sent(rig: Rig, logbook: Logboo
         await logbook.set_health(rig.cohort.id, "b1", DAY, 280.0)
 
 
-# --- the notes.md mirror (DATA.md#the-notesmd-mirror) -------------------------
+# --- the notes.md mirror -------------------------
 
 
 def test_the_mirror_prints_the_day_s_weights_by_name() -> None:

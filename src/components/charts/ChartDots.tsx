@@ -19,8 +19,7 @@ export interface Dot {
   x: number;
   /** 0–1, bottom to top — flipped here, like `unitY`. */
   y: number;
-  /** Drawn as a ring: the value is real but rests on too little data
-   * (`ANALYTICS.md#uncertainty`). */
+  /** Drawn as a ring: the value is real but rests on too little data. */
   hollow?: boolean;
 }
 

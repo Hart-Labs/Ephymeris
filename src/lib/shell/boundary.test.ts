@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 /**
- * The webview reaches the desktop shell only through `lib/shell`
- * (`ARCHITECTURE.md#the-shell-module`), so changing shells is one new
+ * The webview reaches the desktop shell only through `lib/shell`, so changing shells is one new
  * implementation there rather than an edit in every screen that saves a file
- * or opens a window (ADR 0006). This fails on any other file that reads the
+ * or opens a window. This fails on any other file that reads the
  * Electron preload's bridge or imports the `electron` package. Sources come in through Vite's own glob, as text, so the
  * test needs no Node types.
  */

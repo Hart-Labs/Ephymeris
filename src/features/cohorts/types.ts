@@ -1,12 +1,12 @@
 /**
- * Cohort data model — `DATA.md#data-model`.
+ * Cohort data model.
  *
  * The wire shapes live in the generated protocol module (`protocol/schema/`
  * is their authority) and are re-exported here so callers keep one import
  * site; this file adds the client-side constants and helpers.
  *
  * A cohort's world is derived client-side from `id` unless the operator tunes
- * it (`ARCHITECTURE.md#cohort-browser`), so `appearance: null` is the normal
+ * it, so `appearance: null` is the normal
  * state rather than a gap.
  */
 

@@ -1,4 +1,4 @@
-# Every push to main: run the same suites a maintainer runs by hand (DEVELOPING.md "Commands").
+# Every push to main: run the same suites a maintainer runs by hand.
 # Nothing here touches hardware; the tests that need arduino-cli, RHX or the lab's
 # probe maps skip themselves when those are absent.
 
@@ -88,7 +88,7 @@ jobs:
   # The host tests are the strict type check; this is the real AVR build. The
   # sketches only compile from a folder the app generated, so generate them the
   # way a startup does (taskdef/bundled.py) against the default rig, then build
-  # each with --warnings all (firmware/README.md "Building and testing").
+  # each with --warnings all.
   firmware-compile:
     name: Firmware compile
     runs-on: ubuntu-24.04

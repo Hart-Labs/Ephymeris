@@ -13,7 +13,7 @@ import { taskGraph } from "@/features/tasks/topology";
 import { useLiveNode } from "@/features/tasks/useLiveNode";
 
 /**
- * The zoomed-in star view (`ARCHITECTURE.md#live-session-views`).
+ * The zoomed-in star view.
  *
  * Docked and translucent over the still-rendering scene rather than replacing
  * it — arrival means the camera is close to that star with an instrument panel

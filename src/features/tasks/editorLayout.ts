@@ -1,8 +1,7 @@
 import { EDITOR_MIN_W } from "./graphLayout";
 
 /**
- * How the task editor arranges itself for a page this wide
- * (`TASKS.md#editor`).
+ * How the task editor arranges itself for a page this wide.
  *
  * The state machine has a floor (`EDITOR_MIN_W`) and the page bends around it,
  * never the reverse. **Split**: the machine and the trial types in the main

@@ -1,4 +1,4 @@
-"""`analytics/stream/` stays pure — `ANALYTICS.md#the-folder-at-a-glance`.
+"""`analytics/stream/` stays pure.
 
 The folder's promise is that a reader checks the science by reading it and
 nothing else: a document and a profile in, numbers out, with no file, database

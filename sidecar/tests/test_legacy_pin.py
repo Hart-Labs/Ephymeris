@@ -1,5 +1,4 @@
-"""The legacy adapter reproduces the scorer it replaced, exactly
-(`ANALYTICS.md#how-a-legacy-run-becomes-a-trial-table`).
+"""The legacy adapter reproduces the scorer it replaced, exactly.
 
 `fixtures/legacy_pin.json` holds documents, the profiles they are scored with
 and what the scorer before the adapter (2b851fd) reported for each: the

@@ -12,8 +12,8 @@
     "thing: a code declared here with a `since` past the document's `shipped_since`",
     "watermark is added there at its number here (strobes/store.py's catch_up). A",
     "new code here therefore carries the next `since`, so every machine gains it at",
-    "its next start. Edit a running machine's vocabulary in the app",
-    "(TASKS.md#strobe-vocabulary), never here: any other change here reaches only",
+    "its next start. Edit a running machine's vocabulary in the app,",
+    "never here: any other change here reaches only",
     "machines that have not started yet.",
     "",
     "APPEND-ONLY IS A HARD RULE, NOT A CONVENTION. Downstream analysis depends on codes",
@@ -58,8 +58,8 @@
     "there next.",
     "",
     "A TRIAL TYPE'S CODE IS LOOKED UP TOO. TRIAL_TYPE_<n> sits at 400 + n and names",
-    "slot n of the trial table in every trial's header (stream grammar 2,",
-    "docs/TASKS.md#stream-grammar); the generated TaskTrials.h writes BF_TRIAL_TYPE_<n>",
+    "slot n of the trial table in every trial's header (stream grammar 2);",
+    "the generated TaskTrials.h writes BF_TRIAL_TYPE_<n>",
     "into each row by name. Twelve are declared, one per odor line the shipped",
     "channel set binds; a further line gets the next number on the Strobes page.",
     "",
@@ -363,7 +363,7 @@
       "emitted_by": [
         "behaviorbox"
       ],
-      "rationale": "Stream grammar 2 (docs/TASKS.md#stream-grammar): every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. This opens the header, so a reader splits the stream into trials on it and never matches a pattern. The phase spine strobes the same event under the same name, so a spine run opens its trials with this code too. Emitted by emitTrialHeader() in BehaviorBox.h."
+      "rationale": "Stream grammar 2: every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. This opens the header, so a reader splits the stream into trials on it and never matches a pattern. The phase spine strobes the same event under the same name, so a spine run opens its trials with this code too. Emitted by emitTrialHeader() in BehaviorBox.h."
     },
     "ODOR_UNPOKE_EARLY_SAMPLING": {
       "code": 227,
@@ -385,7 +385,7 @@
       "emitted_by": [
         "behaviorbox"
       ],
-      "rationale": "Stream grammar 2 (docs/TASKS.md#stream-grammar): every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. The header's second code says what the trial's correct answer is before the animal has done anything, so the per-trial table reads the side from the stream rather than from a profile."
+      "rationale": "Stream grammar 2: every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. The header's second code says what the trial's correct answer is before the animal has done anything, so the per-trial table reads the side from the stream rather than from a profile."
     },
     "TRIAL_GO_RIGHT": {
       "code": 231,
@@ -395,7 +395,7 @@
       "emitted_by": [
         "behaviorbox"
       ],
-      "rationale": "Stream grammar 2 (docs/TASKS.md#stream-grammar): every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. See TRIAL_GO_LEFT."
+      "rationale": "Stream grammar 2: every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. See TRIAL_GO_LEFT."
     },
     "TRIAL_NO_GO": {
       "code": 232,
@@ -405,7 +405,7 @@
       "emitted_by": [
         "behaviorbox"
       ],
-      "rationale": "Stream grammar 2 (docs/TASKS.md#stream-grammar): every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. A no-go row has no side: it never feeds the anti-bias estimate and never repeats as a correction trial, and this is how a reader knows that WATER_POKE_ERROR_L/R inside it is a false alarm rather than a wrong well."
+      "rationale": "Stream grammar 2: every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. A no-go row has no side: it never feeds the anti-bias estimate and never repeats as a correction trial, and this is how a reader knows that WATER_POKE_ERROR_L/R inside it is a false alarm rather than a wrong well."
     },
     "CORRECT": {
       "code": 244,
@@ -415,7 +415,7 @@
       "emitted_by": [
         "behaviorbox"
       ],
-      "rationale": "Stream grammar 2 (docs/TASKS.md#stream-grammar): every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. The one outcome code a go trial earns. Emitted by checkResponse() before deliverReward(), so the verdict precedes the fluid it pays; analysis scores P(correct) from it and never from a WATER_POKE_L/R following an odor code. A withheld no-go's outcome stays WATER_POKE_NONE."
+      "rationale": "Stream grammar 2: every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. The one outcome code a go trial earns. Emitted by checkResponse() before deliverReward(), so the verdict precedes the fluid it pays; analysis scores P(correct) from it and never from a WATER_POKE_L/R following an odor code. A withheld no-go's outcome stays WATER_POKE_NONE."
     },
     "END_TRIAL": {
       "code": 245,
@@ -425,7 +425,7 @@
       "emitted_by": [
         "behaviorbox"
       ],
-      "rationale": "Stream grammar 2 (docs/TASKS.md#stream-grammar): every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. Replaces END_CORRECT_ITI and END_INCORRECT_ITI (retired below), which closed only completed trials and carried the verdict a dedicated outcome code now carries. An aborted trial is closed by it too, after INVALID_TRIAL. Emitted by emitTrialFooter() in BehaviorBox.h."
+      "rationale": "Stream grammar 2: every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. Replaces END_CORRECT_ITI and END_INCORRECT_ITI (retired below), which closed only completed trials and carried the verdict a dedicated outcome code now carries. An aborted trial is closed by it too, after INVALID_TRIAL. Emitted by emitTrialFooter() in BehaviorBox.h."
     },
     "TRIAL_TYPE_1": {
       "code": 401,

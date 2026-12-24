@@ -1,8 +1,7 @@
-"""Reading a session folder's `log.json` into this machine's log —
-`DATA.md#the-log-file`.
+"""Reading a session folder's `log.json` into this machine's log.
 
 The database is where the log is kept and worked on; the folder's file is how
-it travels (`DECISIONS.md#0011-the-log-travels-in-the-session-folder`). So a
+it travels. So a
 folder that arrives from another machine carries notes this database has never
 seen, and this is where they are taken in: by a Rescan, which may also record
 the session itself, and before every rewrite of the file, so that nothing a
@@ -111,8 +110,7 @@ class LogIntake:
 
     def read_cohort(self, cohort_id: str, folders: Iterable[Path]) -> Intake:
         """Read every one of these session folders' log files, recording the
-        sessions this database lacks. For a Rescan, under the archive's lock
-        (`DATA.md#the-cohort-archive`). A folder that fails costs only itself."""
+        sessions this database lacks. For a Rescan, under the archive's lock. A folder that fails costs only itself."""
         total = Intake()
         for folder in sorted({Path(f) for f in folders}):
             try:
@@ -368,8 +366,7 @@ class LogIntake:
 
 
 class _Animals:
-    """A cohort's animals by id and by name, former members included
-    (`DATA.md#former-members`): the roster's name wins one both have."""
+    """A cohort's animals by id and by name, former members included: the roster's name wins one both have."""
 
     def __init__(self, cohort: Any) -> None:
         self._ids: set[str] = set()

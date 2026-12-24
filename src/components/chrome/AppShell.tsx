@@ -42,7 +42,7 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
 export function AppShell() {
   const reduceMotion = useReduceMotion();
   // Here because the shell outlives every route: the check runs at launch
-  // whichever screen opens first (`ARCHITECTURE.md#updates`).
+  // whichever screen opens first.
   useUpdateChecks();
 
   return (
@@ -103,8 +103,7 @@ export function AppShell() {
 }
 
 /**
- * The guided flow's steps are a sequence, so moving between them travels
- * (`ARCHITECTURE.md#the-flow`): a step slides in from the side it came from
+ * The guided flow's steps are a sequence, so moving between them travels: a step slides in from the side it came from
  * and leaves toward the side you're going, which makes Back read as going
  * back rather than as another arrival. Everything outside the flow crossfades
  * instead — a lateral slide between unrelated destinations would imply an
@@ -301,7 +300,7 @@ function flowStep(pathname: string): number | null {
   if (pathname === "/") return 0;
   if (pathname === "/session/new") return 1;
   if (/^\/session\/[^/]+\/mapping$/.test(pathname)) return 2;
-  // A recording session's extra step (`RECORDING.md#record-step`). Fractional
+  // A recording session's extra step. Fractional
   // so the steps either side keep their numbers — what matters is only the
   // ORDER, which decides which way a transition travels.
   if (/^\/session\/[^/]+\/recording$/.test(pathname)) return 2.5;

@@ -1,15 +1,15 @@
-"""Crash-recovery backfill — `DATA.md#crash-recovery`.
+"""Crash-recovery backfill.
 
 If the machine loses power mid-session, every strobe up to that moment is
 durably on disk in the write-ahead `.tsv` — but `.json`/`.mat` are built only
-at clean finalization (`DATA.md#built-once-at-the-end`), so they were never produced. This module reads
+at clean finalization, so they were never produced. This module reads
 an orphaned `.tsv` back and rebuilds both structured formats from it.
 
-This is **not** session resumption (out of scope by decision, `DATA.md#what-is-guaranteed`): nothing
+This is **not** session resumption (out of scope by decision): nothing
 here talks to a board or reopens a run. It is a pure file transformation, the
 inverse of `writer.AnimalWriter` — parse the `# key: value` header, the
 `<code>\t<timestamp>` lines, and the optional footer; emit the same
-document `finalize` would have (`DATA.md#the-json-document`).
+document `finalize` would have.
 
 Two honesty rules:
 
@@ -22,14 +22,14 @@ Two honesty rules:
   lines actually read, never copied from a footer, so the document can't
   claim more events than it holds.
 
-Two dialects, told apart by the first line (`DATA.md#crash-recovery`): this
+Two dialects, told apart by the first line: this
 app's own log, and the lab's pre-Ephymeris `recovery_tsv/` log, which opens
 with an `event_code\tevent_ms\tevent_name` header, writes `# key\tvalue`
 comments and a third (name) column on every strobe, and never wrote a footer.
 
 Discovery reuses the same archive walker as orphan adoption
-(`DATA.md#orphan-adoption`, `reader.walk_orphaned_tsvs`) — both must see every legacy layout a
-real archive has, so they are one traversal by decision (`DATA.md#crash-recovery`).
+(`reader.walk_orphaned_tsvs`) — both must see every legacy layout a
+real archive has, so they are one traversal by decision.
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ from .writer import write_atomic
 
 log = logging.getLogger(__name__)
 
-#: The stop reason a footer-less (crashed) recovery records (`DATA.md#crash-recovery`).
+#: The stop reason a footer-less (crashed) recovery records.
 RECOVERED_STOP_REASON = "recovered after crash"
 
 #: The stop reason a recovered LEGACY log records. Not "after crash": the old
@@ -58,7 +58,7 @@ RECOVERED_STOP_REASON = "recovered after crash"
 RECOVERED_LEGACY_STOP_REASON = "recovered from a legacy log"
 
 #: The board's exact line format — the same strict rule the live session
-#: parser applies (`ARCHITECTURE.md#entering-in_session`), so recovery can't admit a
+#: parser applies, so recovery can't admit a
 #: line the session wouldn't have.
 STROBE = re.compile(r"^(\d{1,3})\t(\d+)$")
 
@@ -67,11 +67,11 @@ LEGACY_HEADER = re.compile(r"^event_code\tevent_ms\tevent_name$")
 
 #: A strobe line in the pre-Ephymeris log: the same two columns, then the
 #: firmware's name for the code. The name is dropped — the strobe vocabulary
-#: decodes the number (`TASKS.md#strobe-vocabulary`). Admitted ONLY in a file
+#: decodes the number. Admitted ONLY in a file
 #: that opened with `LEGACY_HEADER`, so this app's own logs keep the strict rule.
 LEGACY_STROBE = re.compile(r"^(\d{1,3})\t(\d+)\t[A-Z][A-Z0-9_]*$")
 
-#: Core fields (`DATA.md#the-json-document`) that are always strings, exempt from value coercion — an
+#: Core fields that are always strings, exempt from value coercion — an
 #: animal named "123" must not come back as an integer.
 _STRING_FIELDS = frozenset(
     {
@@ -83,16 +83,15 @@ _STRING_FIELDS = frozenset(
     }
 )
 
-#: The same, among the run facts a version-2 header adds (`DATA.md#the-tsv-log`):
+#: The same, among the run facts a version-2 header adds:
 #: a cohort named "7" is a name. Only under a version-2 header, where a flat
 #: line of one of these names cannot be a parameter.
 _STRING_FACTS = frozenset({"cohort", "date", "started_at"})
 
-#: Footer keys `finalize` appends after the data (`DATA.md#the-tsv-log`) — never header fields.
+#: Footer keys `finalize` appends after the data — never header fields.
 _FOOTER_KEYS = frozenset({"stop_reason", "n_events"})
 
-#: Header fields whose value is a JSON document rather than a rendered scalar
-#: (`DATA.md#the-embedded-task-profile`). Read back as the object they are, so a recovered `.json` is as
+#: Header fields whose value is a JSON document rather than a rendered scalar. Read back as the object they are, so a recovered `.json` is as
 #: self-describing as a finalized one — which is the whole point of the
 #: snapshot: the recovered file is exactly the one likely to be carried to
 #: another machine to find out what happened.
@@ -116,7 +115,7 @@ def parse_tsv(path: Path) -> ParsedTsv:
     """Read a `.tsv` back into header, events, and optional footer.
 
     Tolerant exactly where a crash makes tolerance necessary: a torn final
-    line (power died mid-write, `DATA.md#what-is-guaranteed`) contributes
+    line (power died mid-write) contributes
     nothing, costing at most the one strobe the guarantee already declares at risk.
     It is told by its missing newline, never by its shape: `AnimalWriter` ends
     every line it writes with one before its fsync, so a complete line always
@@ -153,7 +152,7 @@ def parse_tsv(path: Path) -> ParsedTsv:
                     # A header line torn by the crash that stopped the session
                     # is the realistic way to get here, and half a snapshot
                     # that every reader has to defend against is worse than
-                    # none: the ladder below it (`ANALYTICS.md#which-profile-decodes-a-run`) still scores the run.
+                    # none: the ladder below it still scores the run.
                     decoded = _decode_json(value)
                     if decoded is not None:
                         metadata[key] = decoded
@@ -179,7 +178,7 @@ def parse_tsv(path: Path) -> ParsedTsv:
 def recovered_document(parsed: ParsedTsv) -> dict[str, Any]:
     """The `.json` document a parsed log recovers to: its header fields, its
     strobes, a stop reason from its footer or from how it was cut off, and a
-    grammar-2 run's trial table through its last strobe (`DATA.md#the-trial-table`)."""
+    grammar-2 run's trial table through its last strobe."""
     stop_reason = parsed.stop_reason or (
         RECOVERED_LEGACY_STOP_REASON if parsed.dialect == "legacy" else RECOVERED_STOP_REASON
     )
@@ -203,8 +202,7 @@ def _parse_legacy(fh: Any) -> ParsedTsv:
 
     Its comments are the run's parameters (`# trial_seed\t93518744`), read into
     the document flat as the app's own header fields are. It names no animal:
-    the filename does, and orphan adoption already reads it from there
-    (`DATA.md#orphan-adoption`) — recovery records what the log holds and
+    the filename does, and orphan adoption already reads it from there — recovery records what the log holds and
     invents nothing.
     """
     metadata: dict[str, Any] = {}
@@ -223,11 +221,11 @@ def _parse_legacy(fh: Any) -> ParsedTsv:
 
 
 def recover_file(tsv_path: Path) -> dict[str, Any]:
-    """Backfill one orphaned `.tsv`'s `.json` and `.mat` (`DATA.md#crash-recovery`).
+    """Backfill one orphaned `.tsv`'s `.json` and `.mat`.
 
     Returns one wire-shaped `RecoveredTsv` entry. The `.json` is the recovery
     — a failure writing it fails the entry. The `.mat` stays best-effort,
-    mirroring `finalize` (`DATA.md#built-once-at-the-end`): by then the recovered document is durably on
+    mirroring `finalize`: by then the recovered document is durably on
     disk twice over.
     """
     entry: dict[str, Any] = {

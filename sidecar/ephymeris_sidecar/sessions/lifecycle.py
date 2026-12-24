@@ -1,5 +1,4 @@
-"""The held session and everything that happens to it, in order
-(`ARCHITECTURE.md#session-lifecycle`).
+"""The held session and everything that happens to it, in order.
 
 One owner for the ordering rules: confirm a mapping, then hold the rig;
 start the recording before any box; stop the boxes, then RHX; end, then clear,
@@ -65,8 +64,7 @@ class SessionNotReady(Exception):
 
 
 class SketchNotCarried(SessionRefused):
-    """A box's board does not carry the sketch its mapping chose
-    (`ARCHITECTURE.md#what-a-board-carries`). Nothing was started."""
+    """A box's board does not carry the sketch its mapping chose. Nothing was started."""
 
     def __init__(self, message: str, boxes: list[int]) -> None:
         super().__init__(message)
@@ -194,7 +192,7 @@ class SessionLifecycle:
         wiring_problem: Callable[[], str | None] = lambda: None,
     ) -> None:
         #: Where a finishing run's profile snapshot and record land together,
-        #: in one unit of work (`DATA.md#transactions`).
+        #: in one unit of work.
         self._db = db
         self._sessions = sessions
         self._cohorts = cohorts
@@ -213,13 +211,11 @@ class SessionLifecycle:
         #: Mappings confirmed since this process started (`ActiveSessions.confirmations`).
         self._confirmations = 0
         self._lock = asyncio.Lock()
-        #: What exports a recording's runs for sorting once RHX has stopped
-        #: (`RECORDING.md#the-sort-export`): `(run files, recording name)`,
+        #: What exports a recording's runs for sorting once RHX has stopped: `(run files, recording name)`,
         #: blocking. None turns the export off. What it returns is read for
         #: each run's site measurements (`_keep_site_quality`).
         self.export_spikes: Callable[[list[str], str], Any] | None = sort_export.export_runs
-        #: What aligns a recording's runs once RHX has stopped
-        #: (`RECORDING.md#alignment-at-session-end`): `(run files, recording
+        #: What aligns a recording's runs once RHX has stopped: `(run files, recording
         #: name)`, awaited. The app hands it the archive's `align_recorded`;
         #: None leaves alignment to the first view of each run.
         self.align_runs: Callable[[list[str], str], Awaitable[Any]] | None = None
@@ -251,7 +247,7 @@ class SessionLifecycle:
     @property
     def confirmations(self) -> int:
         """Mappings confirmed since this process started. A recording set up
-        for one confirmation starts for that one only (`RECORDING.md#record-step`)."""
+        for one confirmation starts for that one only."""
         return self._confirmations
 
     # --- reads --------------------------------------------------------------
@@ -274,7 +270,7 @@ class SessionLifecycle:
 
     def mapped_boxes(self, session_id: str, boxes: Iterable[int]) -> dict[int, BoxConfig]:
         """The held mapping's row for each of these boxes, as a recording's
-        setup names them (`RECORDING.md#record-step`).
+        setup names them.
 
         Raises `BoxesNotMapped` naming every box the mapping lacks: all of them
         unless the held session is this one, because the runner carries one
@@ -318,7 +314,7 @@ class SessionLifecycle:
             # Held from the first profile read until the rig is held: a rig
             # definition write waiting meanwhile then sees the session and
             # refuses, instead of rebuilding the folders these profiles were
-            # just read from (`TASKS.md#the-rig-definition`).
+            # just read from.
             async with self._rig_reading():
                 names = {a.id: a.name for a in cohort.animals}
                 implanted = {a.id: a.implant for a in cohort.animals}
@@ -389,13 +385,12 @@ class SessionLifecycle:
                 self._held = session_id
                 # Said on the wire, because nothing else in the payload has to
                 # change when the same mapping is confirmed again, and a client
-                # clears its live run on each one (`ARCHITECTURE.md#live-session-views`).
+                # clears its live run on each one.
                 self._confirmations += 1
                 # From here until the session ends the boxes belong to the
                 # runner: they will carry task sketches and fall idle between
                 # flashes, and a baseline restore landing in that window would
-                # erase the very sketch this mapping just chose
-                # (`ARCHITECTURE.md#three-rules-it-never-breaks`). Also
+                # erase the very sketch this mapping just chose. Also
                 # extinguishes the placement walk's lights, in case the client
                 # didn't.
                 if self._utility is not None:
@@ -403,8 +398,7 @@ class SessionLifecycle:
             await self.announce()
 
     async def flash(self, session_id: str, boxes: list[int]) -> None:
-        """Queue the held mapping's sketches onto these boxes
-        (`ARCHITECTURE.md#flash-sequence`). Returns once they are queued.
+        """Queue the held mapping's sketches onto these boxes. Returns once they are queued.
 
         Each job reads its box's sketch from the mapping when it runs, not now:
         a mapping confirmed again before it runs gets that mapping's sketch, and
@@ -447,8 +441,7 @@ class SessionLifecycle:
             await self._begin_recording_if_any(session_id)
             try:
                 for box in self._runner.configured_boxes():
-                    # `start_box` is a no-op for a box already running
-                    # (`ARCHITECTURE.md#running-boxes`).
+                    # `start_box` is a no-op for a box already running.
                     self._start_box(box)
             except BoxRefused:
                 # A box that has started is a run, as for `start_box`: if any
@@ -499,8 +492,7 @@ class SessionLifecycle:
             raise StopRefused(box)
 
     async def end_round(self, session_id: str) -> Session:
-        """End the round on the rig and wait BETWEEN ROUNDS
-        (`ARCHITECTURE.md#between-rounds`).
+        """End the round on the rig and wait BETWEEN ROUNDS.
 
         The session stays `running` and held, with an empty runner: which
         animals run next, and in which boxes, is the operator's choice, made on
@@ -544,8 +536,7 @@ class SessionLifecycle:
     async def resume(self, session_id: str) -> Session:
         """Continue one of today's sessions with another round.
 
-        Deliberately NOT session resumption
-        (`DATA.md#continuing-between-rounds`): nothing is picked up mid-round.
+        Deliberately NOT session resumption: nothing is picked up mid-round.
         A round that was running when the app died is closed as it stands --
         its animals' `.tsv` files are the record, and `sessions.recover`
         backfills them -- and the session re-enters the between-rounds state
@@ -624,8 +615,7 @@ class SessionLifecycle:
         finalization may land after the session that started it let go.
         """
         if run.session_id:
-            # The parameters this run actually ran on
-            # (`TASKS.md#three-layer-merge`). They already reach the session
+            # The parameters this run actually ran on. They already reach the session
             # file; recording them here is what makes them queryable, and what
             # lets Analytics tell two differently-tuned runs of the same sketch
             # apart — `profile_hash` cannot, it covers only the declaration.
@@ -645,7 +635,7 @@ class SessionLifecycle:
                     profile_hash=None,
                     config=run_config,
                     params_hash=task_profile.params_hash(run_config),
-                    # What the run's header records too (`DATA.md#run-records`).
+                    # What the run's header records too.
                     interp=run.interp,
                     channel_set_hash=run.config.channel_set_hash,
                 ),
@@ -654,8 +644,7 @@ class SessionLifecycle:
         if self._intan is not None:
             spikes = self._intan.box_ended(run.box, run.config.animal_name, reason)
             if spikes is not None and run.session_id:
-                # After its run record: the counts are read through it
-                # (`RECORDING.md#active-site-yield`). Never fails the finalization.
+                # After its run record: the counts are read through it. Never fails the finalization.
                 try:
                     await asyncio.to_thread(SpikeYieldStore(self._db).add, run.run_id, spikes)
                 except Exception:  # noqa: BLE001
@@ -671,7 +660,7 @@ class SessionLifecycle:
                 },
             )
         )
-        # The run's what-changed entry exists now (`DATA.md#what-changed`).
+        # The run's what-changed entry exists now.
         # After the event above, and never able to fail a finalization.
         if self._logbook is not None and run.session_id:
             try:
@@ -685,11 +674,9 @@ class SessionLifecycle:
     def _record_run(
         self, record: SessionAnimalRun, profile: task_profile.TaskProfile | None
     ) -> None:
-        """Snapshot the run's profile and record the run, in one unit of work
-        (`DATA.md#transactions`). Runs in a worker thread.
+        """Snapshot the run's profile and record the run, in one unit of work. Runs in a worker thread.
 
-        The snapshot is the profile that actually decoded this run
-        (`ANALYTICS.md#which-profile-decodes-a-run`): a `task.json` lives beside
+        The snapshot is the profile that actually decoded this run: a `task.json` lives beside
         its sketch and can be edited or deleted long after a session, so
         without it the run would silently be re-interpreted years later with
         whatever codes are current. One unit, because apart, another writer's
@@ -724,8 +711,7 @@ class SessionLifecycle:
             self._sessions.record_animal_run(replace(record, profile_hash=None))
 
     async def _refuse_unless_carried(self, boxes: list[int]) -> None:
-        """Refuse unless each box's board carries the build of its mapped sketch
-        (`ARCHITECTURE.md#what-a-board-carries`).
+        """Refuse unless each box's board carries the build of its mapped sketch.
 
         READY is all the handshake checks, and every sketch prints it -- the
         utility, and last session's task. A box started on the wrong one
@@ -782,8 +768,7 @@ class SessionLifecycle:
         return session.recording is not None
 
     async def _begin_recording_if_any(self, session_id: str) -> None:
-        """Start RHX recording BEFORE any box starts, or refuse
-        (`RECORDING.md#start`).
+        """Start RHX recording BEFORE any box starts, or refuse.
 
         The one place the recording may fail the session path, and on purpose:
         a behavior session quietly missing its electrophysiology cannot be
@@ -792,19 +777,17 @@ class SessionLifecycle:
         if self._intan is None or not await self._is_recording_session(session_id):
             return
         # Raises the refusal that names what is wrong: nothing set up, or RHX
-        # out of reach (`RECORDING.md#when-rhx-goes-away`).
+        # out of reach.
         self._intan.refuse_unless_ready(session_id, self._confirmations)
         await self._intan.start_recording()
 
     async def _end_all_boxes(self, session_id: str) -> None:
-        """End every box, and the recording around them if there is one
-        (`RECORDING.md#graceful-end`).
+        """End every box, and the recording around them if there is one.
 
         Order is the whole point: STOP the boxes, WAIT for each to close its
         trial, and only then stop RHX -- so the last event of every animal is
         inside the recording, with a post-roll after it. A recording counts
-        from its start to its stop, not by the link
-        (`RECORDING.md#start-and-end`): with RHX unreachable the boxes still
+        from its start to its stop, not by the link: with RHX unreachable the boxes still
         get the grace period and the run is still recorded.
         """
         intan = self._intan
@@ -839,7 +822,7 @@ class SessionLifecycle:
     def _after_recording_later(self, session_id: str, run: dict[str, Any]) -> None:
         """Start the after-stop pass over this recording's runs and return at
         once: it is off the session's path, and nothing it does can fail a run
-        or hold up an end (`RECORDING.md#alignment-at-session-end`)."""
+        or hold up an end."""
         assert self._intan is not None
         base = run.get("baseFilename")
         if (self.export_spikes is None and self.align_runs is None) or not isinstance(base, str) or not base:
@@ -882,8 +865,7 @@ class SessionLifecycle:
                 await self._keep_site_quality(session_id, results)
 
     async def _keep_site_quality(self, session_id: str, results: Any) -> None:
-        """Keep what the export measured of each run's sites, under the run
-        (`RECORDING.md#unit-like-sites`), and tell the Logbook they are there.
+        """Keep what the export measured of each run's sites, under the run, and tell the Logbook they are there.
         Off the session's path like the pass it ends; a failure costs only the
         measurements."""
         try:

@@ -26,7 +26,7 @@ export type RecordingConfigDefaults = Omit<RecordingConfig, "saveDirectory" | "b
 /**
  * One box's memory from the last Record step: whether it recorded, and its
  * wiring (which port, which range). Never a probe map, which is the animal's
- * implant's (`DATA.md#implants`).
+ * implant's.
  */
 export type RecordingBoxMemory = {
   record: boolean;
@@ -43,9 +43,9 @@ export type RecordingDefaults = {
   config: RecordingConfigDefaults;
   /** Keyed by box number, "1"…"6". */
   boxes: Record<string, RecordingBoxMemory>;
-  /** What counts as an open, shorted or changed site (`RECORDING.md#impedance-tracking`). */
+  /** What counts as an open, shorted or changed site. */
   impedanceFlags: ImpedanceFlags;
-  /** A site is active at or above this mean crossing rate (`RECORDING.md#active-site-yield`). */
+  /** A site is active at or above this mean crossing rate. */
   activeSiteHz: number;
 };
 
@@ -164,7 +164,7 @@ export function normalizeRecordingDefaults(raw: unknown): RecordingDefaults {
     }
   }
   // A stored `probeMaps` (each animal's last probe map, from before implants)
-  // is dropped: an animal's probe map is its implant's (`DATA.md#implants`).
+  // is dropped: an animal's probe map is its implant's.
   return {
     saveRoot: optString(raw["saveRoot"]),
     config: normalizeConfig(raw["config"]),

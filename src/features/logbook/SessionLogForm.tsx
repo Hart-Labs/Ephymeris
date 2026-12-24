@@ -4,7 +4,7 @@ import { errorMessage } from "@/features/analytics/commands";
 import type { SessionLog } from "./types";
 
 /**
- * Who ran the session and what they made of it (`DATA.md#notes`). Saved when a
+ * Who ran the session and what they made of it. Saved when a
  * field loses focus, and only if it changed — there is no Save button to
  * forget at the end of a long day.
  */

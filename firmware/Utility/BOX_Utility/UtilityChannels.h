@@ -4,7 +4,7 @@
   Ephymeris writes this file whenever it rebuilds BOX_Utility against a rig:
   one row per output, with its role group and its drive, and one per input,
   with its active level, each with its pin and the name and label the Rig
-  page gives it (docs/TASKS.md#the-box-utility). BoxUtility.h reads nothing
+  page gives it. BoxUtility.h reads nothing
   else about the box.
 
   THIS COPY DECLARES NOTHING, deliberately, so a bare build stops at

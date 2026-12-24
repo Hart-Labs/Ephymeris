@@ -12,7 +12,7 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
 /**
  * The end of a round — every box has finished, the operator's next act is to
  * carry the animals home, and then there is one question: run more animals
- * under this session, or end it (`USER-GUIDE.md#when-a-round-finishes`).
+ * under this session, or end it.
  *
  * A pop-up rather than a centre-stage card, because the round is genuinely
  * *over*: nothing on the rails is the next step any more, and a prompt that
@@ -29,7 +29,7 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
  * to restart a box or read a tile first; the rail's Run more animals and End
  * Session are the same two actions and stay where they were.
  *
- * Matte throughout (`ARCHITECTURE.md#theme`): the flourish is three flat rings
+ * Matte throughout: the flourish is three flat rings
  * expanding from the Ion check — the constellation's arrival rings, on a
  * surface instead of a star — and it stands still under reduced motion.
  */
@@ -63,7 +63,7 @@ export function SessionWrapUp({
   onMore: () => void;
   onEnd: () => void;
   onDismiss: () => void;
-  /** The session log's corner (`USER-GUIDE.md#ending-the-session`) —
+  /** The session log's corner —
    *  optional, and never a step between the operator and End session. */
   log?: ReactNode;
 }) {

@@ -1,4 +1,4 @@
-"""Evaluating a strobe stream — `ANALYTICS.md#how-a-strobe-stream-is-scored`.
+"""Evaluating a strobe stream.
 
 **Pure.** No I/O, no database, no clock: `(document, profile)` in, numbers
 out. That is what makes the offline figures assertable against the live path
@@ -26,7 +26,7 @@ grammar-1 run's by the legacy decoder.
 
 Cached summaries are versioned by `scoring.current_version`, which moves by
 itself when anything here changes what a summary holds — the maths or the
-payload's shape (`DATA.md#caching`). There is nothing to bump in this folder.
+payload's shape. There is nothing to bump in this folder.
 """
 
 from __future__ import annotations

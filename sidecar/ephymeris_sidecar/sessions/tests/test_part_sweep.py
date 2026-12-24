@@ -1,5 +1,5 @@
 """The first `settings.push` sweeps the `.part`s earlier runs' interrupted writes
-left (`DATA.md#built-once-at-the-end`): under the data directory and every
+left: under the data directory and every
 cohort's data folder, never under the backup directory, once per process. The
 rule itself is `sessions/writer.py`'s `sweep_parts`, tested in `test_writer.py`.
 """

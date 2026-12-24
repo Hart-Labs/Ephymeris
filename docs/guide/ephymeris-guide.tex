@@ -56,8 +56,7 @@ are proprietary and extraordinarily overpriced.
   \scalebox{0.9}{\input{figures/architecture}}
   \caption{Three processes on one PC. The Electron shell starts the Python sidecar and serves the
     React webview; the webview and the sidecar speak over one local WebSocket. Only the sidecar
-    touches a serial port, the database, a session file or Intan RHX. After the diagram in
-    \src{docs/ARCHITECTURE.md}, section Overview.}
+    touches a serial port, the database, a session file or Intan RHX.}
   \label{fig:architecture}
 \end{figure}
 
@@ -125,7 +124,8 @@ room for guesswork in the analysis.
 
 \begin{codeblock}{On the board: each accepted
   \texttt{KEY=value} token is counted and folded into a CRC-32, one bit at a time.
-  \protect\src{firmware/libraries/BehaviorBox/BehaviorBox.h}, lines 951--970.}{lst:crc-board}
+  \protect\src{firmware/libraries/BehaviorBox/BehaviorBox.h}, \texttt{crc32Feed} and
+  \texttt{auditAccept}.}{lst:crc-board}
 \begin{lstlisting}[style=ino]
 inline void crc32Feed(ParamAudit &a, const char *s, size_t n)
 {
@@ -152,7 +152,8 @@ inline void auditAccept(ParamAudit &a, const char *key, const char *value)
 
 \begin{codeblock}{On the host: the same CRC-32 over the tokens
   sent, and a start refused unless the board's count and checksum both match.
-  \protect\src{sidecar/ephymeris_sidecar/tasks/start_command.py}, lines 109--113 and 123--156.}{lst:crc-host}
+  \protect\src{sidecar/ephymeris_sidecar/tasks/start_command.py}, \texttt{crc32} and
+  \texttt{verify}.}{lst:crc-host}
 \begin{lstlisting}[style=py]
     @property
     def crc32(self) -> int:
@@ -174,10 +175,11 @@ inline void auditAccept(ParamAudit &a, const char *key, const char *value)
 
 \begin{codeblock}{One strobe is appended to the animal's
   \texttt{.tsv}, flushed and \texttt{fsync}'d before \texttt{record} returns.
-  \protect\src{sidecar/ephymeris_sidecar/sessions/writer.py}, lines 265--275 and 338--341.}{lst:fsync}
+  \protect\src{sidecar/ephymeris_sidecar/sessions/writer.py}, \texttt{record} and
+  \texttt{\_flush}.}{lst:fsync}
 \begin{lstlisting}[style=py]
     def record(self, code: int, timestamp: int) -> None:
-        """Append one strobe to memory and to the `.tsv`, fsync'd (`DATA.md#written-live`)."""
+        """Append one strobe to memory and to the `.tsv`, fsync'd."""
         if self._finalized:
             return
         self._events.append([code, timestamp])
@@ -199,8 +201,8 @@ inline void auditAccept(ParamAudit &a, const char *key, const char *value)
 
 \begin{codeblock}{Written: every trial opens with a header
   naming the answer it rewards and its row of the trial table, and closes with
-  \texttt{END\_TRIAL}. \protect\src{firmware/libraries/BehaviorBox/BehaviorBox.h}, lines 1871--1879 and
-  1886--1891.}{lst:grammar-write}
+  \texttt{END\_TRIAL}. \protect\src{firmware/libraries/BehaviorBox/BehaviorBox.h},
+  \texttt{emitTrialHeader} and \texttt{emitTrialFooter}.}{lst:grammar-write}
 \begin{lstlisting}[style=ino]
 inline void emitTrialHeader(TrialClock &clock, const TrialType &trial)
 {
@@ -223,7 +225,8 @@ inline void emitTrialFooter(TrialClock &clock, bool repeats)
 
 \begin{codeblock}{Read back: the stream is cut at each
   header, and a trial's outcome is the one outcome code inside its span.
-  \protect\src{sidecar/ephymeris_sidecar/analytics/stream/grammar2.py}, lines 290--293 and 312--321.}{lst:grammar-read}
+  \protect\src{sidecar/ephymeris_sidecar/analytics/stream/grammar2.py},
+  \texttt{\_spans} and \texttt{\_outcome\_of}.}{lst:grammar-read}
 \begin{lstlisting}[style=py]
 def _spans(pairs: list[tuple[int, int | None]], names: dict[str, int], base: int | None) -> list[_Span]:
 (*@\cut@*)
@@ -270,8 +273,7 @@ def _outcome_of(span: _Span, side: str | None) -> tuple[str, int, int | None, st
   \end{tabularx}
   \caption{Measured on 2026-11-23 on version 2.0.0-beta.19 with the project's automated tests. The
     archive row covers the 12 task groups unchanged since its fingerprint was taken; two groups
-    added to since are not compared. Condensed from \src{README.md}, section \emph{Verification},
-    which also lists what has not been verified.}
+    added to since are not compared.}
   \label{tab:validation}
 \end{table}
 

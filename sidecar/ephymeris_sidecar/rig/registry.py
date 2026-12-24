@@ -343,7 +343,7 @@ class Vocabulary:
 
 
 #: A channel's type -> the edges it has, in the fixed order they are
-#: allocated codes (TASKS.md#edge-codes). The type, not the name or the role,
+#: allocated codes. The type, not the name or the role,
 #: decides: an input is entered and left, an output switched on and off.
 EDGES: dict[str, tuple[str, ...]] = {
     "digital_in": ("enter", "exit"),
@@ -353,7 +353,7 @@ EDGES: dict[str, tuple[str, ...]] = {
 }
 
 #: A `digital_out` in `train` mode has these edges instead of `on`/`off`: a
-#: pulse train strobes only its start and its end (TASKS.md#driven-outputs).
+#: pulse train strobes only its start and its end.
 TRAIN_EDGES: tuple[str, ...] = ("train_on", "train_off")
 
 #: The direction each type implies. A kind still declares its own, and RIG107
@@ -398,7 +398,7 @@ LEVEL_LINES: tuple[tuple[str, str, str, bool], ...] = (
 
 def edges_of(channel_type: str | None, mode: str | None = None) -> tuple[str, ...]:
     """The edges a channel of this type and mode has, in the order a save
-    issues their codes (TASKS.md#edge-codes)."""
+    issues their codes."""
     if channel_type == "digital_out" and mode == "train":
         return TRAIN_EDGES
     return EDGES.get(channel_type or "", ())
@@ -406,7 +406,7 @@ def edges_of(channel_type: str | None, mode: str | None = None) -> tuple[str, ..
 
 def drive_of(channel_type: str | None, mode: str | None = None) -> str | None:
     """How the board drives an output beyond HIGH and LOW: `pwm`, `tone`,
-    `train`, or None for a level line or an input (TASKS.md#driven-outputs)."""
+    `train`, or None for a level line or an input."""
     if channel_type == "pwm_out":
         return "pwm"
     if channel_type == "tone_out":
@@ -415,7 +415,7 @@ def drive_of(channel_type: str | None, mode: str | None = None) -> str | None:
         return "train"
     return None
 
-#: What a channel can be for in a task (ADR 0003).
+#: What a channel can be for in a task.
 ROLES: tuple[str, ...] = ("port", "stimulus", "reward", "cue", "routing", "sync")
 
 #: Kind -> (type, role), for a channel that declares neither: every rig saved
@@ -471,9 +471,9 @@ class Channel:
     label: str = ""
     pin_note: str = ""             # why THIS pin, when there is anything to say
     pin_source: str = ""           # the BehaviorBox.h line the number came from
-    # -- the channel set (TASKS.md#the-channel-set-and-the-pin-map). Beside the
+    # -- the channel set. Beside the
     # fields above, never instead of them. The trial-runner generator reads none
-    # of these; BOX_Utility does (TASKS.md#driven-outputs).
+    # of these; BOX_Utility does.
     type: str = ""                 # digital_in | digital_out | pwm_out | tone_out
     #: A `digital_out`'s mode: "train", or None for a level line. A stored
     #: "level" reads as None, so the two spellings are one channel.
@@ -686,7 +686,7 @@ class ChannelMap:
     def onset_problems(self, vocab: "Vocabulary") -> list[tuple[str, str]]:
         """An emitter whose onset code does not resolve, or is not its own.
 
-        THE PAIRING IS DECLARED, NEVER DERIVED (`TASKS.md#onset-codes`). An odor
+        THE PAIRING IS DECLARED, NEVER DERIVED. An odor
         line announces its onset with one vocabulary code, named here the way a
         response port names its slot. Deriving it from the channel's name or its
         position is the bug `generate._onset_macro` records: the onsets run
@@ -1024,7 +1024,7 @@ def channel_set_json(c: Channel) -> dict:
 class ChannelSet:
     """The lab-wide half of the rig wiring: what each channel IS, never where.
 
-    ADR 0003 makes it one document both lab machines hold, so the same task
+    It is one document both lab machines hold, so the same task
     strobes the same codes on either. This class only answers questions about
     it; the pins stay in the `ChannelMap` it came from.
     """
@@ -1048,7 +1048,7 @@ class ChannelSet:
 
         TWO RULES, AND THE VERSION SAYS WHICH (`CHANNEL_SET_HASH_VERSIONS`).
         Version 2, the current one, hashes the channels in DECLARATION order:
-        it is the odor index (TASKS.md#order-is-meaning), so two channel sets
+        it is the odor index, so two channel sets
         listing the same lines in another order are not identical. Version 1
         sorted them by name, ignoring order. Run files and exports carry the
         version beside the hash, and one that names none was made by version
@@ -1138,7 +1138,7 @@ class _Hypothetical:
 
 
 #: A rig definition someone is ASKING ABOUT rather than using: "what would this
-#: wiring / vocabulary break?" (TASKS.md#the-rig-definition). Context-local, so
+#: wiring / vocabulary break?". Context-local, so
 #: it is seen only by the code that installed it -- and, through
 #: `asyncio.to_thread`'s copied context, by the worker it runs in -- and never
 #: by a rebuild, a session's profile load or anything else reading at the same

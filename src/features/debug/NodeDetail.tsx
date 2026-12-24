@@ -30,7 +30,7 @@ import type { UtilityBaselineState } from "@/lib/ws/protocol";
 import { sketchName, startConfig, type ReadProfile, type TaskProfile } from "@/features/sessions/types";
 
 /**
- * One box, up close (`USER-GUIDE.md#checking-a-box`).
+ * One box, up close.
  *
  * Docked and translucent over the still-rendering constellation rather than
  * replacing it, exactly as Mission Control's `StarPanel` is: arrival means the
@@ -118,7 +118,7 @@ export function NodeDetail({
   const running = useDebugRunning(box);
 
   // What the board is actually carrying, as the sidecar recorded its last
-  // flash (`ARCHITECTURE.md#what-a-board-carries`): a restore, a session flash
+  // flash: a restore, a session flash
   // and a Debug flash all land there. The baseline keeps every idle bound box
   // on the utility sketch, so a box it reports `ready` has that sketch on it
   // *now* — no manual flash needed for its controls and telemetry to be live —
@@ -130,8 +130,7 @@ export function NodeDetail({
     ? { path: utility.sketchPath!, name: utility.sketchName ?? "utility sketch" }
     : flashed;
   // A sketch the operator flashed here by hand, which the baseline is leaving
-  // alone until they say otherwise
-  // (`ARCHITECTURE.md#three-rules-it-never-breaks`). Sidecar-reported, like
+  // alone until they say otherwise. Sidecar-reported, like
   // `flashed`, so both survive a reload.
   const pinned = utilityBox?.state === "pinned";
 
@@ -221,7 +220,7 @@ export function NodeDetail({
    * new garbage. That inverts the one diagnosis this console exists to make: a
    * mismatched baud reads as *working* for as long as the stale lines are the
    * ones on screen, and mute-reads-as-dead is already the failure mode
-   * `ARCHITECTURE.md#baud` warns about.
+   * of a wrong baud rate.
    *
    * Only the explicit user-initiated open clears. A passthrough that resumes on
    * its own — after a flash, or after a bench upload — must keep what is
@@ -329,8 +328,7 @@ export function NodeDetail({
 
   /*
    * **Return to baseline** — the one thing that releases a pinned box. The
-   * sidecar never takes a port from a console
-   * (`ARCHITECTURE.md#three-rules-it-never-breaks`), so an open one is closed
+   * sidecar never takes a port from a console, so an open one is closed
    * first; asking comes first all the same, because the ask is what unpins, and
    * the close's own `IDLE` transition then performs the restore.
    */
@@ -392,8 +390,7 @@ export function NodeDetail({
 
   const canOpen = connected && port.state === "IDLE" && board !== null;
   const canSend = connected && port.state === "PASSTHROUGH";
-  // Flash/reset are legal from IDLE and PASSTHROUGH — the force-release
-  // (`ARCHITECTURE.md#exclusivity`) covers the passthrough case, so the UI
+  // Flash/reset are legal from IDLE and PASSTHROUGH — the force-release covers the passthrough case, so the UI
   // shouldn't force a manual close.
   const canOperate =
     connected && board !== null && (port.state === "IDLE" || port.state === "PASSTHROUGH");

@@ -828,7 +828,7 @@ static_assert((0 BOX_STAGE_KEY_LIST) <= NUM_STAGES, "BOX_STAGE_KEY_LIST has more
   P_ULONG("S" #n "W", stage[n].fluidWellPoll) \
   P_ULONG("S" #n "O", stage[n].odorPortTimeout)
 
-/*  The SET line buffer, terminator included (docs/TASKS.md#the-length-cap),
+/*  The SET line buffer, terminator included,
     mirrored by the host's build_start_command
     (sidecar/ephymeris_sidecar/tasks/start_command.py). Nothing shares it between
     sketch and sidecar, so the two constants must be changed together; a sidecar
@@ -843,16 +843,14 @@ static_assert((0 BOX_STAGE_KEY_LIST) <= NUM_STAGES, "BOX_STAGE_KEY_LIST has more
 #define SET_LINE_MAX 128
 
 /*  Which firmware interpreter this build is, announced as `INTERP=<n>` before
-    READY and recorded in the run's file, so a recorded session says what ran it
-    (docs/TASKS.md#the-start-line). The trial runner in this header is
+    READY and recorded in the run's file, so a recorded session says what ran it. The trial runner in this header is
     interpreter 1, and stays 1 for as long as it runs: any other runner takes
     another number in the same space, so the two can never be confused in a
     recorded run. */
 #define BOX_INTERP 1
 
 /*  Which strobe-stream grammar this trial runner emits, announced as
-    `STREAM=<n>` beside INTERP so the app can pick its decoder
-    (docs/TASKS.md#stream-grammar). Grammar 2: every trial is a header
+    `STREAM=<n>` beside INTERP so the app can pick its decoder. Grammar 2: every trial is a header
     (TRIAL_START, its side, its type code), the timeline runTrial() strobes,
     exactly one outcome code, INVALID_TRIAL when the same trial comes back, and
     END_TRIAL. Grammar 1 was the stream before this header existed, closed by
@@ -1189,7 +1187,7 @@ inline int boxFreeRam() { return BOX_HOST_FREE_RAM; }
     may send anything. BOX_INTERP names the trial runner here, and BOX_STREAM
     the strobe-stream grammar it emits; a board that says no `STREAM` emits
     grammar 1, as every board flashed before the header existed does. The sync
-    line pulses once per strobe (RECORDING.md#firmware-pulse). */
+    line pulses once per strobe. */
 inline void announceReady()
 {
   char buf[24];
@@ -1769,7 +1767,7 @@ inline TrialOutcome checkResponse(const TrialType &trial, const TaskParams &p,
 
     THE STREAM IT EMITS is the trial's timeline in time order, each moment
     present only if reached, and exactly one outcome code, stamped when the
-    trial was scored (stream grammar 2, docs/TASKS.md#stream-grammar). The
+    trial was scored (stream grammar 2). The
     header before it and the footer after it are the caller's
     (emitTrialHeader / emitTrialFooter below), because only the loop knows
     which row it scheduled and whether it will come back. The three aborts --

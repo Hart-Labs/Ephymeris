@@ -1,4 +1,4 @@
-"""The per-run trial seed — `TASKS.md#seed`.
+"""The per-run trial seed.
 
 A behaviour session's trial sequence must not be reproducible between runs. Two
 animals drawing the same odor order, or one animal drawing the same order on

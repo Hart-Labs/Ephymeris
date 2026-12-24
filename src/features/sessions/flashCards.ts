@@ -1,6 +1,6 @@
 /**
  * What the Boxes step shows for each mapped box's flash, read from the
- * sidecar's flash queue (`ARCHITECTURE.md#flash-sequence`). The queue lives in
+ * sidecar's flash queue. The queue lives in
  * the sidecar, so these cards survive leaving the page; this only translates
  * its snapshot into the step's words.
  */

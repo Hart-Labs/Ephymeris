@@ -6,8 +6,7 @@ import { shell } from "@/lib/shell";
 import { REPORT_FONT_CSS } from "./fonts";
 
 /**
- * Rasterize a report sheet and write it where the user asks
- * (`DATA.md#exporting-a-sheet`).
+ * Rasterize a report sheet and write it where the user asks.
  *
  * Shell-side rather than a sidecar command, for the same reasons the debug-log
  * save is (`debug/NodeDetail.tsx`): the shell writes only the path the operator
@@ -23,8 +22,7 @@ import { REPORT_FONT_CSS } from "./fonts";
  * Every chart in this app strokes with `vector-effect="non-scaling-stroke"`,
  * which resolves line weight in screen space rather than user space. Scaling
  * the raster is exactly the operation that makes screen space and user space
- * disagree, and `DATA.md#drawing-lines` already records what that does to these
- * charts. A 1280-wide sheet is several thousand pixels tall, which is plenty
+ * disagree. A 1280-wide sheet is several thousand pixels tall, which is plenty
  * for a slide or a notebook, so there is nothing to buy by risking it.
  */
 const SCALE = 1;

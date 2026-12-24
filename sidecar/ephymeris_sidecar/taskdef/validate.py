@@ -109,7 +109,7 @@ def validate(definition: TaskDefinition) -> list[Diagnostic]:
 
 def _type_code_problems(definition, channels, vocab) -> list[Diagnostic]:
     """Every presentable row needs `TRIAL_TYPE_<slot>` in the vocabulary: it
-    is the row's code in every trial header (`TASKS.md#stream-grammar`), and
+    is the row's code in every trial header, and
     the generated table names it by name, so a missing one is a `BF_*` the
     build cannot define. Slots count the rows the generator emits, as the
     table does."""
@@ -203,7 +203,7 @@ def _trial_problems(definition, channels, vocab) -> list[Diagnostic]:
         else:
             first = seen_onsets.setdefault(trial.onset_strobe, i)
             if first != i:
-                # An odor line declares ONE onset code (`TASKS.md#onset-codes`),
+                # An odor line declares ONE onset code,
                 # so sharing a code is sharing a line — say so in the terms the
                 # editor shows.
                 out.append(Diagnostic(
@@ -233,7 +233,7 @@ def _trial_problems(definition, channels, vocab) -> list[Diagnostic]:
             # A withhold type answers at no port and pays nothing; both being
             # absent is the definition of it, not an omission. Only the pool
             # PRESENTS one: both anti-bias selectors draw a side first, and a
-            # no-go type has no side (`BehaviorBox.h`, `TASKS.md#selection-modes`).
+            # no-go type has no side (`BehaviorBox.h`).
             if definition.selection_mode == "pool" and rows.resolve_row(trial, channels, vocab):
                 presentable += 1
             continue

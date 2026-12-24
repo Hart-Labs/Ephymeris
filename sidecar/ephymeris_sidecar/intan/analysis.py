@@ -243,7 +243,7 @@ class SampleClock:
     tightest. A spike's lag is then measured from RHX's clock reaching its
     sample, and leaves out the USB transfer before that, which no client can
     see or shorten. On RHX 3.5.0 it reads about 10 ms LOW: `currenttimestamp`
-    trails what RHX has already written to TCP (`RECORDING.md#live-firing-map`).
+    trails what RHX has already written to TCP.
     Times are passed in, so this stays clock-free.
     """
 
@@ -326,8 +326,7 @@ class _Watch:
 
 
 class TetherBoard:
-    """Every recording box's tether, judged on RHX's sample clock
-    (`RECORDING.md#tether-alarm`).
+    """Every recording box's tether, judged on RHX's sample clock.
 
     A fault hits a whole box at once: every site silent (tether cut,
     headstage unplugged) or every site noisy (ground lost, connector half

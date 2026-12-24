@@ -26,7 +26,7 @@ import { springPanel } from "@/lib/motion";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Cohort browser — `ARCHITECTURE.md#cohort-browser`.
+ * Cohort browser.
  *
  * **A sky of worlds, not a card grid.** The grid was a fine list and an inert
  * one; this view is for *visually scanning and selecting*, and the app already
@@ -49,7 +49,7 @@ import { useSidecar } from "@/lib/ws/context";
  *
  * Archived cohorts stay behind a toggle and stay a list: that is a recovery
  * surface rather than a browsing one, and permanent delete is only reachable
- * there (the two-step guard, `DATA.md#archive-and-delete`).
+ * there (the two-step guard).
  */
 
 type SortKey = "recent" | "name";
@@ -481,7 +481,7 @@ function DeleteConfirm({
             <span className="text-starlight">{cohort.name}</span> will be removed
             from Ephymeris for good, along with its animals.
           </p>
-          {/* `DATA.md#archive-and-delete` — the app removes its own bookkeeping, never the user's data. */}
+          {/* The app removes its own bookkeeping, never the user's data. */}
           <p className="rounded-sm border border-halo bg-void/40 px-3 py-2 text-[12px] leading-relaxed text-static">
             Its data folder on disk is <span className="text-starlight">not</span>{" "}
             touched — recorded session files stay exactly where they are.

@@ -1,6 +1,5 @@
 /**
- * Reading a simulated session at a moment of its own clock
- * (`TASKS.md#playing-a-simulation-back`).
+ * Reading a simulated session at a moment of its own clock.
  *
  * A simulation arrives whole. Everything the Simulate view shows is the session
  * cut at the playhead: the strobes sent by then, and what a running box's panel

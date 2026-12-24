@@ -1,4 +1,4 @@
-"""What changed since an animal's previous run — `DATA.md#what-changed`."""
+"""What changed since an animal's previous run."""
 
 from __future__ import annotations
 
@@ -182,7 +182,7 @@ def test_two_hashes_under_one_name_are_a_revised_definition() -> None:
 async def test_the_log_compares_recovered_files_from_what_they_record(tmp_path: Path) -> None:
     """End to end: files copied from another rig, adopted by a rescan, read by
     the summary — and the log, reading the database only, compares their
-    parameters (`DATA.md#what-changed`)."""
+    parameters."""
     from ephymeris_sidecar.logbook.service import LogbookService
     from ephymeris_sidecar.analytics.tests.test_analytics_adoption import GRGL, HIT_1, LegacyRig
 

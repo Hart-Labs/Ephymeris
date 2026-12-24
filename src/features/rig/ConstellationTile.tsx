@@ -10,8 +10,7 @@ import { zodiacById } from "@/features/sky/zodiac";
 import type { BoxBinding, EphymerisSettings } from "@/features/settings/schema";
 
 /**
- * Which zodiac the status display draws, and which star each box sits on
- * (`ARCHITECTURE.md#status-constellation`).
+ * Which zodiac the status display draws, and which star each box sits on.
  *
  * On the Rig tab, beside the boxes it draws: the board below is those boxes,
  * lit with the same health the Boxes tile reports, so choosing a sky and

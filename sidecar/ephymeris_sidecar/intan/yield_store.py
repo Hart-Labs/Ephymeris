@@ -1,5 +1,5 @@
 """Each recorded run's spike counts per site, the basis of an animal's
-active-site yield (`RECORDING.md#active-site-yield`).
+active-site yield.
 
 The `run_spike_counts` table, keyed by run: the run record says which animal,
 and it already follows the animal through a cohort move or a tidy. Counted

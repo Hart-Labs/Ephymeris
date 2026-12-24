@@ -8,13 +8,11 @@ import { captureSheet, saveSheet, slug } from "./capture";
 import { ReportSheet, type ReportInput } from "./ReportSheet";
 
 /**
- * Mount a report sheet, rasterize it, save it, take it back down
- * (`DATA.md#exporting-a-sheet`).
+ * Mount a report sheet, rasterize it, save it, take it back down.
  *
  * Returns the portal to render and a `run` to call. The caller renders
  * `portal` unconditionally; it is `null` except during an export. Progress,
- * the saved path and any failure are reported on the export card
- * (`ARCHITECTURE.md#export-progress`), not here.
+ * the saved path and any failure are reported on the export card, not here.
  */
 const PREPARING = "Preparing the sheet";
 const RENDERING = "Rendering";

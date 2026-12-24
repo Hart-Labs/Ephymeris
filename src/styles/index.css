@@ -2,7 +2,7 @@
 @import "./paper.css";
 
 /* ---------------------------------------------------------------------------
-   Theme tokens — see `ARCHITECTURE.md#theme`.
+   Theme tokens.
    Values here are deliberate design calls, not defaults. In particular the
    palette is MATTE: no gradients on Pulsar, no glow, saturation held around
    30–35% so the purple reads as a material rather than a light source.
@@ -28,7 +28,7 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
 
-  /* Data-visualization ramps — see `DATA.md#colour-palette`. Added for Analytics;
+  /* Data-visualization ramps. Added for Analytics;
      nothing above changes. Pulsar is still the primary accent and the
      no-gradient/no-glow rule still holds.
 
@@ -73,7 +73,7 @@
      reach back underneath it. One token, so they cannot drift apart. */
   --spacing-sidebar: 200px;
 
-  /* Paper — the Logbook's own palette (`ARCHITECTURE.md#the-paper-exception`).
+  /* Paper — the Logbook's own palette.
      The one screen that is not the instrument: a lab notebook lying on the
      desk, typeset like a LaTeX document. Used inside `.paper` and nowhere
      else; nothing above changes, and nothing here may leak onto a dark
@@ -226,7 +226,7 @@
      muddier than either surface alone. What a nested card actually wants is what
      `.surface` used to be — a flat lift off its parent. */
   /* Telemetry — Analytics' panels, drawn as segments of one large translucent
-     display (`ARCHITECTURE.md#telemetry-panels`). The `.hud` glass, thinner,
+     display. The `.hud` glass, thinner,
      with a sharper radius; corner brackets where a card would have a rounded
      edge; and a faint dot reticle, so the sky reads as being *behind* a
      display surface rather than around floating cards.
@@ -407,8 +407,7 @@
 
   /* A HUD panel set IN FRONT of another — the task editor's popovers over
      its state machine, a hint over its row. Depth comes from a denser glass
-     and a flat dark drop shadow, never a coloured one: the theme forbids glow
-     (`ARCHITECTURE.md#theme`). */
+     and a flat dark drop shadow, never a coloured one: the theme forbids glow. */
   .hud-front {
     background-color: color-mix(in srgb, var(--color-nebula) 72%, transparent);
     backdrop-filter: blur(24px);

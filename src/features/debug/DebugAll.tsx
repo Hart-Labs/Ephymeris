@@ -15,8 +15,7 @@ import { useSidecar } from "@/lib/ws/context";
 const SIDEBAR_PX = 200;
 
 /**
- * Debug Mode for every box at once (`/debug/all`,
- * `USER-GUIDE.md#commanding-every-box`).
+ * Debug Mode for every box at once (`/debug/all`).
  *
  * The same sky as the Dashboard and per-box Debug, pulled back rather than
  * flown in: the camera settles on its all-boxes pose and the whole asterism

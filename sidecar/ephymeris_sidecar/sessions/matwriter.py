@@ -1,4 +1,4 @@
-"""The `.mat` mirror of a session document (`DATA.md#the-mat-mirror`), via `scipy.io.savemat`.
+"""The `.mat` mirror of a session document, via `scipy.io.savemat`.
 
 What this module owns is the mapping from the document's Python values to the
 MATLAB classes the lab's code expects, which `savemat` alone gets wrong in
@@ -71,7 +71,7 @@ def _values(data: dict[str, Any]) -> list[tuple[str, Any]]:
 
 
 #: The fields of a version-2 block that are text, so one with no value is `''`
-#: where a number's is `NaN` (`DATA.md#the-mat-mirror`): never `[]`, and never
+#: where a number's is `NaN`: never `[]`, and never
 #: a class that changes from one run's file to the next.
 _TEXT_FIELDS = frozenset({
     "animal", "cohort", "session_id", "date", "started_at", "serial_port", "stop_reason",
@@ -101,7 +101,7 @@ def _to_matlab(data: dict[str, Any], *, nulls: bool) -> dict[str, Any]:
             out[name] = _to_matlab(value, nulls=True)
             continue
         if name == run_document.ODORS_KEY and blocks and isinstance(value, list):
-            # The odors table (`DATA.md#the-odors-table`): an N×1 struct array,
+            # The odors table: an N×1 struct array,
             # one field per column, so `struct2table(S.odors)` is the table.
             out[name] = derived.odors_to_matlab(value)
             continue
@@ -127,13 +127,13 @@ def _to_matlab(data: dict[str, Any], *, nulls: bool) -> dict[str, Any]:
             # The only array in the schema is ts_data: [[code, ts], …] → N×2.
             out[name] = np.asarray(value, dtype=np.float64).reshape(-1, 2)
         elif isinstance(value, dict) and name == table_key:
-            # The run's trial table (`DATA.md#the-trial-table`): a
+            # The run's trial table: a
             # struct whose `trials` is an N×1 struct array, since this one is
             # read as a table.
             out[name] = derived.to_matlab(value)
             continue
         elif isinstance(value, dict):
-            # Any other dict is the task profile snapshot (`DATA.md#the-embedded-task-profile`): a
+            # Any other dict is the task profile snapshot: a
             # deep, ragged tree nobody reads as a struct, so JSON text that
             # `jsondecode(...)` gives straight back. ASCII (json's default
             # `ensure_ascii`), so no label in it can trip the BMP check below.

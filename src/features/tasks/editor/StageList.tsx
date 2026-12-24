@@ -9,7 +9,7 @@ import type { StageRow, TaskDiagnostic } from "../types";
 
 /**
  * The shaping ramp — how strictness arrives, and over how many trials. The
- * parameters panel's "Holds & shaping" section (`TASKS.md#parameters`), drawn
+ * parameters panel's "Holds & shaping" section, drawn
  * as a compact row per stage to fit the panel's column.
  *
  * FOUR VALUES, DECLARED PER ROW, NEVER ONCE. The firmware rewrites all four
@@ -213,7 +213,7 @@ function ColumnHead({ top, bottom }: { top: string; bottom: string }) {
  * The session as a strip: one segment per stage, width proportional to how
  * long it holds, tint deepening as the ramp tightens. The last stage has no
  * end, so it takes a fixed tail. Tints are stepped per segment — data
- * encoding, not a gradient (`ARCHITECTURE.md#theme` keeps Pulsar matte).
+ * encoding, not a gradient (Pulsar stays matte).
  */
 function Timeline({
   stages,

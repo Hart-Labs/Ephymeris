@@ -14,7 +14,7 @@ import {
 /**
  * Owns settings state and the one-directional shell → sidecar sync.
  *
- * Per `ARCHITECTURE.md#persistence-and-push` the shell is the source of truth and pushes the
+ * The shell is the source of truth and pushes the
  * full payload **on every connect/reconnect and on every change**. The failure
  * mode is deliberately mild: worst case the sidecar runs briefly on stale
  * values until the next push, rather than being unreachable.

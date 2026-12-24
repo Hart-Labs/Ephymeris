@@ -11,7 +11,7 @@ import { SessionLogForm } from "./SessionLogForm";
 import type { RosterAnimal } from "./tags";
 
 /**
- * The log's corner of the wrap-up (`USER-GUIDE.md#ending-the-session`): who ran
+ * The log's corner of the wrap-up: who ran
  * it, how it went, and one more note if there is one — while it is fresh.
  * Entirely optional; nothing here stands between the operator and End session.
  */

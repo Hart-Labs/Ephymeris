@@ -1,7 +1,7 @@
 import type { RigChannel } from "./types";
 
 /**
- * The channel set's edits, for the Rig page (`TASKS.md#the-channel-set-and-the-pin-map`).
+ * The channel set's edits, for the Rig page.
  *
  * Mirrors of `rig/registry.py`'s `EDGES` and `KIND_DEFAULTS`, used only to keep
  * the draft self-consistent while the operator edits it. The sidecar remains
@@ -10,7 +10,7 @@ import type { RigChannel } from "./types";
  */
 
 export const CHANNEL_TYPES = ["digital_in", "digital_out", "pwm_out", "tone_out"] as const;
-/** A `digital_out`'s modes (`TASKS.md#driven-outputs`); level is stored as no mode. */
+/** A `digital_out`'s modes; level is stored as no mode. */
 export const MODES = ["level", "train"] as const;
 export const ROLES = ["port", "stimulus", "reward", "cue", "routing", "sync"] as const;
 

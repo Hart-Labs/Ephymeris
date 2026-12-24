@@ -63,7 +63,7 @@ async def hardware_export_channel_set(app: Application, _args: Args) -> dict[str
 
 
 async def hardware_import_channel_set(app: Application, args: Args) -> dict[str, Any]:
-    # A rig definition write when applied (`TASKS.md#moving-the-channel-set-between-machines`).
+    # A rig definition write when applied.
     return await app.rig_definition.import_channel_set(
         args["document"],
         apply=args["apply"],

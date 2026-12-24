@@ -1,5 +1,4 @@
-"""One metric's whole-session result, the shape every panel reads
-(`ANALYTICS.md#two-probabilities-per-metric`). Its own module so the legacy
+"""One metric's whole-session result, the shape every panel reads. Its own module so the legacy
 scorer (`summary.py`) and the trial-table metrics (`table_metrics.py`) both
 build it without importing each other."""
 
@@ -17,8 +16,7 @@ OVERALL_ID = "__overall__"
 
 @dataclass(frozen=True)
 class MetricSummary:
-    """One metric's whole-session result (`ANALYTICS.md#two-probabilities-per-metric`,
-    `ANALYTICS.md#trial-counts`, `ANALYTICS.md#uncertainty`)."""
+    """One metric's whole-session result."""
 
     id: str
     label: str
@@ -41,7 +39,7 @@ class MetricSummary:
     wilson_low: float | None
     wilson_high: float | None
     low_confidence: bool
-    #: Which answer this condition rewards (`DATA.md#strategy-plane`), or None
+    #: Which answer this condition rewards, or None
     #: when the profile
     #: cannot prove one. What lets the strategy plane fold N conditions onto two
     #: axes without knowing anything about odors.

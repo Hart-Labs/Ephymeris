@@ -11,8 +11,7 @@ import type { NoteScope, NoteTag, SessionNote } from "./types";
 import { TAGS, type RosterAnimal } from "./tags";
 
 /**
- * Writing a note: what kind, about what, when, and the words
- * (`DATA.md#notes`). One form for a new note and an edit.
+ * Writing a note: what kind, about what, when, and the words. One form for a new note and an edit.
  *
  * **When** defaults to now and stays out of the way; a time is typed only to
  * back-date an entry ("the spout was dripping from about 09:40"). It is read

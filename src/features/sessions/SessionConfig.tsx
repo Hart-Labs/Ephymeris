@@ -45,7 +45,7 @@ import {
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Step 1 — Configuration (`ARCHITECTURE.md#configuration`).
+ * Step 1 — Configuration.
  *
  * The cohort is picked from the same list Analytics and Log open on
  * (`CohortManifest`), held to a panel's height here because it is one section
@@ -54,8 +54,7 @@ import { useSidecar } from "@/lib/ws/context";
  *
  * A cohort with one of TODAY's sessions that already ran a round (the app was
  * closed between rounds, or the session was ended too early) offers to continue
- * that session with another round instead (`sessions.resume`,
- * `ARCHITECTURE.md#between-rounds`).
+ * that session with another round instead (`sessions.resume`).
  *
  * The form survives a trip to another tab: it is kept as a draft
  * (`setupResume.ts`) and seeds the fields on the way back in, one draft per
@@ -104,7 +103,7 @@ export function SessionConfig() {
     });
   }, [draftKey, cohortId, prefixId, sessionNumber, durationText]);
 
-  // Full cohort detail is needed for the readiness check (`ARCHITECTURE.md#configuration`).
+  // Full cohort detail is needed for the readiness check.
   useEffect(() => {
     if (!cohortId || !connected) return;
     let active = true;
@@ -116,8 +115,7 @@ export function SessionConfig() {
     };
   }, [client, cohortId, connected]);
 
-  // What the last session asked the next one to check
-  // (`DATA.md#carry-forward-flags`) — read before anyone touches the rig.
+  // What the last session asked the next one to check — read before anyone touches the rig.
   const logStore = useLogbookStore();
   const logEntry = useLogbook(cohortId);
   useEffect(() => {
@@ -524,7 +522,7 @@ export function SessionConfig() {
               </div>
             )}
 
-            {/* Soft warning only (`ARCHITECTURE.md#configuration`). Reusing a number is legal: it appends into the same folder.
+            {/* Soft warning only. Reusing a number is legal: it appends into the same folder.
             It's just usually accidental. */}
             {sameDayReuse && (
               <div className="px-4 pb-3.5">

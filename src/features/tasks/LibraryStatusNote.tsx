@@ -6,7 +6,7 @@ import { springPanel } from "@/lib/motion";
 import type { SketchDiscovery } from "@/features/settings/schema";
 
 /**
- * The bundled sketch library's state (`TASKS.md#library-states`) — three
+ * The bundled sketch library's state — three
  * states, each with its own treatment rather than one generic "error".
  *
  * Every non-ok state means a broken or partial install, never a wrong setting:

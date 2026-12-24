@@ -1,5 +1,5 @@
 /**
- * The notebook's pages, in order (`USER-GUIDE.md#keeping-the-log`). Pure.
+ * The notebook's pages, in order. Pure.
  *
  * A cohort's Logbook is a bound notebook: one spread (a left and a right
  * page) per session, **oldest first**, so turning forward moves forward in
@@ -8,7 +8,7 @@
  * file every session by month, week (Monday to Friday) and day.
  *
  * Order is the sidecar's chronological `ordinal`, never the session number
- * and never the date as a string (`DATA.md#session-order`).
+ * and never the date as a string.
  */
 
 import type { SessionListItem } from "@/features/analytics/types";
@@ -57,7 +57,7 @@ export interface ContentsRow {
   /** The folio of the session's left page. */
   page: string;
   status: SessionListItem["status"];
-  /** Read from files this database never recorded (`DATA.md#orphan-adoption`). */
+  /** Read from files this database never recorded. */
   recovered: boolean;
 }
 

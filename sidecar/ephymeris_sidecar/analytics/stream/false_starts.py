@@ -1,9 +1,9 @@
-"""False starts: runs an animal restarted before they got going — `ANALYTICS.md#false-starts`.
+"""False starts: runs an animal restarted before they got going.
 
 A box is started, something is wrong (the wrong animal, a dry line, a door
 left open), it is stopped within a minute or two and started again. Both runs
-are real files and both are real runs, and ANALYTICS.md#edge-cases forbids any view
-silently keeping one of them. But counting the first one makes every
+are real files and both are real runs, and no view may
+silently keep only one of them. But counting the first one makes every
 per-session figure lie a little: a second point on the strategy plane, a
 second curve, an unweighted session mean dragged by a run of three trials, and
 a "what changed" that diffs the real run against the aborted one and calls it
@@ -101,7 +101,7 @@ def order_key(file_path: str | None, started_at: str | None) -> str:
     Not `started_at` alone: a recorded run stamps UTC with an offset and an
     adopted one a naive local time from its folder, and one session can hold
     both (a recovered file beside its recorded siblings). Every file stem
-    carries the local `HHMMSS` it was opened at (`DATA.md#names`), which
+    carries the local `HHMMSS` it was opened at, which
     compares like with like.
     """
     stamp = parse_name_time(file_path) if file_path else None

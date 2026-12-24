@@ -6,8 +6,7 @@ import { Modal } from "@/components/common/Modal";
 import type { LoadedSetupFile } from "./setupFileLoad";
 
 /**
- * What a setup file would put on the rig, shown before anything is applied
- * (`TASKS.md#loading-a-setup-file`): each box's animal, task and how many
+ * What a setup file would put on the rig, shown before anything is applied: each box's animal, task and how many
  * values differ from its usual start, the file's own change lines, and
  * everything that was left out. Apply replaces the round's draft and nothing
  * more: the boxes are still confirmed and flashed from the step itself.

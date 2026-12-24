@@ -25,7 +25,7 @@ import { springSnappy } from "@/lib/motion";
  * lives and it earns its place by being about the destination — the rig's is a
  * pin header with a trace being run, the task's is a trial advancing through a
  * four-node flow. Nothing glows and nothing gradients: the palette is matte and
- * Pulsar in particular is protected from both (`ARCHITECTURE.md#theme`), so
+ * Pulsar in particular is protected from both, so
  * movement and a single accent stroke are the whole vocabulary.
  *
  * `footer` is a sibling of the main button rather than a child, and that is
@@ -182,8 +182,7 @@ export function RigMotif() {
 /**
  * The task's motif: one trial advancing through a four-node flow.
  *
- * Four nodes and three edges are the four epochs a trial passes through
- * (`TASKS.md#derived-state-machine`) — so the glyph is a diagram of the
+ * Four nodes and three edges are the four epochs a trial passes through — so the glyph is a diagram of the
  * thing behind the tile rather than an arbitrary decoration. On hover the edges
  * draw left to right and the last node lights: a trial completing.
  */

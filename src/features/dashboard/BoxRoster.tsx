@@ -28,7 +28,7 @@ const HEALTH_WORD: Record<BoxHealth, string> = {
 };
 
 /**
- * The rig's boxes as a live roster (`USER-GUIDE.md#a-tour-of-the-app`).
+ * The rig's boxes as a live roster.
  *
  * ONE THING, TWO DRAWINGS. Each row is a star in the sky behind it: hovering
  * a row lights its star, hovering a star lights its row, and clicking either

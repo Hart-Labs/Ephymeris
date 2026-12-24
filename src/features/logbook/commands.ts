@@ -1,5 +1,5 @@
 /**
- * Typed wrappers over the session-log commands (`PROTOCOL.md#session-log`).
+ * Typed wrappers over the session-log commands.
  * Same pattern as `analytics/commands.ts`.
  */
 
@@ -78,7 +78,7 @@ export async function openFlags(client: SidecarPort, cohortId: string): Promise<
 }
 
 /**
- * Write, change or remove one animal's weigh-in for a day (`DATA.md#weigh-ins`).
+ * Write, change or remove one animal's weigh-in for a day.
  * `weightG: null` removes it; an absent `baseline` keeps the mark as it is.
  */
 export async function setHealth(

@@ -1,11 +1,11 @@
-"""The session folder's `notes.md` — `DATA.md#the-notesmd-mirror`.
+"""The session folder's `notes.md`.
 
 A plain-text copy of the session log written next to the data it describes, so
 the notes travel with the folder: to the backup mirror, to a colleague's
 machine, to whoever opens the archive in ten years without Ephymeris. The
 database stays the source of truth; this file is derived from it, rewritten
 whole on every change, and never read back. The copy a machine does read back
-is `log.json`, written beside it (`logfile.py`, `DATA.md#the-log-file`).
+is `log.json`, written beside it (`logfile.py`).
 
 `render_markdown` is pure. `write_mirror` is the only part that touches disk,
 and it never raises: a failure is logged and costs only a stale copy.
@@ -71,7 +71,7 @@ def change_lines(changes: Iterable[dict[str, Any]], names: dict[str, str]) -> li
         box = "recovered" if change["box"] is None else f"box {change['box']}"
         who = f"{names.get(change['animalId'], change['animalId'])} ({box})"
         if change.get("falseStart"):
-            # Listed, not compared (`ANALYTICS.md#false-starts`).
+            # Listed, not compared.
             how = "marked by hand" if change.get("falseStartSource") == "marked" else "restarted"
             lines.append(f"- **{who}**: false start, set aside ({how})")
             continue
@@ -110,7 +110,7 @@ def grams(weight_g: float) -> str:
 
 
 def weight_lines(weights: Iterable[HealthEntry], names: dict[str, str]) -> list[str]:
-    """The day's weigh-ins (`DATA.md#weigh-ins`), by animal name. A folder
+    """The day's weigh-ins, by animal name. A folder
     whose records span days says which day each is."""
     entries = sorted(weights, key=lambda e: (e.date, names.get(e.animal_id, e.animal_id).casefold()))
     dated = len({entry.date for entry in entries}) > 1

@@ -3,8 +3,7 @@ import { useReducedMotion } from "framer-motion";
 import { useSettings } from "@/features/settings/context";
 
 /**
- * Combines the OS `prefers-reduced-motion` signal with the app's own toggle
- * (`ARCHITECTURE.md#theme`).
+ * Combines the OS `prefers-reduced-motion` signal with the app's own toggle.
  *
  * The system preference is always honoured; the setting can only add to it,
  * never override it back on. Someone who has asked their OS for reduced motion

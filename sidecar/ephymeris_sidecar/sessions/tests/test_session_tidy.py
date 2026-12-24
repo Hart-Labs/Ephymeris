@@ -1,4 +1,4 @@
-"""Tidying a cohort's session records — `DATA.md#tidy-records`.
+"""Tidying a cohort's session records.
 
 A day that goes wrong leaves two shapes behind: the same session split across
 two records that write into one folder, and records with nothing behind them.
@@ -105,7 +105,7 @@ async def test_two_records_of_one_session_merge_into_the_earliest(rig: Rig) -> N
 
 
 async def test_a_tidy_refused_part_way_changes_nothing(rig: Rig, db: Database) -> None:
-    """Tidy is one unit of work (`DATA.md#tidy-records`, `DATA.md#transactions`):
+    """Tidy is one unit of work:
     a merge the database refuses undoes the merges before it, rather than
     leaving the cohort half-tidied. The refusal is SQLite's own -- a trigger
     on deleting the last merge's absorbed record."""
@@ -214,7 +214,7 @@ async def test_an_unreachable_folder_is_never_read_as_empty(
     rig: Rig, unreachable_volume
 ) -> None:
     """A share that stopped answering says nothing about what the folder holds
-    (`DATA.md#pruning`'s reachable-and-absent rule, the prune's own)."""
+    (the prune's own reachable-and-absent rule)."""
     rig.add_session("12", DAY)
     unreachable_volume(rig.root)
     assert (await preview(rig))["empty"] == []
@@ -304,7 +304,7 @@ def test_the_session_key_is_the_folder_name() -> None:
     assert tidy.session_key("2O-Bdisc", "12", DAY) != tidy.session_key("2O-Bdisc", "12", "2026-07-23")
 
 
-# --- the session log (DATA.md#the-session-log) --------------------------------
+# --- the session log --------------------------------
 
 
 def _note(rig: Rig, session_id: str, body: str, **kw) -> str:

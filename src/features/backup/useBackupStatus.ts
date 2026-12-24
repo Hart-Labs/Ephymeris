@@ -5,7 +5,7 @@ import { useSidecar } from "@/lib/ws/context";
 import { syncErrorFrom, type SyncError } from "./report";
 
 /**
- * Live Backup Directory mirroring state (`DATA.md#backup-mirroring`).
+ * Live Backup Directory mirroring state.
  *
  * A hook rather than a provider: unlike hardware state, nothing needs this on
  * every screen or needs it to accumulate while unmounted. The sidecar replays

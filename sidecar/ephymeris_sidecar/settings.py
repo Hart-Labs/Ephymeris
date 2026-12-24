@@ -1,6 +1,6 @@
 """Settings received from the shell.
 
-The shell owns settings (`ARCHITECTURE.md#who-owns-settings`) and pushes the full payload
+The shell owns settings and pushes the full payload
 here on every connect and every change. This module is the receiving end: it
 holds the last payload and reads the handful of keys the sidecar actually
 needs.
@@ -31,7 +31,7 @@ class BoxBinding:
 
     Bound by `hardware_id` (the board's USB serial number) rather than port
     address, because Windows renumbers COM ports across reboots and
-    re-enumeration — see `ARCHITECTURE.md#box-bindings`.
+    re-enumeration.
     """
 
     box: int
@@ -62,11 +62,10 @@ class IntanEndpoints:
 class SidecarSettings:
     arduino_cli_path: str | None = None
     #: Where session output lives. Used as the base for new cohorts' data
-    #: folders (`DATA.md#data-folder`) — distinct from the app data directory that
-    #: holds the cohort database (`DATA.md#sqlite-database`).
+    #: folders — distinct from the app data directory that
+    #: holds the cohort database.
     data_directory: str | None = None
-    #: Where session data and `ephymeris.db` are mirrored
-    #: (`DATA.md#backup-mirroring`). Protects against losing `data_directory` entirely — a different
+    #: Where session data and `ephymeris.db` are mirrored. Protects against losing `data_directory` entirely — a different
     #: failure from the one the `.tsv` write-ahead log covers. `None` turns
     #: mirroring off; the app is fully usable without it.
     backup_directory: str | None = None

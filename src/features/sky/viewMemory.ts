@@ -1,8 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 /**
- * What the rig has selected, shared across the views that browse it
- * (`ARCHITECTURE.md#one-sky`).
+ * What the rig has selected, shared across the views that browse it.
  *
  * > [!NOTE]
  * > **This used to hold the camera pose as well**, keyed by what the scene was

@@ -20,7 +20,7 @@ from wire_dsl import (
 )
 
 SHAPES = (
-    # Backup Directory mirroring (DATA.md#backup-mirroring)
+    # Backup Directory mirroring
     Shape(
         "BackupState",
         lit("disabled", "pending", "ok", "deferred", "failed"),
@@ -28,7 +28,7 @@ SHAPES = (
         "from `ok` (a pass succeeded) and `failed` (the last pass didn't) — a "
         "freshly set, unreachable network path must not read as healthy "
         "before its first pass. `deferred` = no failure, but a database copy "
-        "deferred behind an open write is still owed (`DATA.md#failures`).",
+        "deferred behind an open write is still owed.",
     ),
     Shape(
         "BackupStatus",
@@ -69,7 +69,7 @@ COMMANDS = (
     Command(
         "backup.syncNow",
         result=Ref("SyncResult"),
-        doc="The explicit backfill (`DATA.md#backup-mirroring`): walks every "
+        doc="The explicit backfill: walks every "
         "cohort data folder, mirrors anything missing or stale, then backs up "
         "`ephymeris.db`. Mirroring itself takes no command — it runs off "
         "`backupDirectory` — and setting a directory deliberately does **not** "
@@ -86,7 +86,7 @@ EVENTS = (
     Event(
         "backup.status",
         Ref("BackupStatus"),
-        doc="Backup mirroring's state (`DATA.md#backup-mirroring`): on connect, "
+        doc="Backup mirroring's state: on connect, "
         "on a settings push that changes the directory, and when the state "
         "changes or something is actually copied — deliberately not every "
         "quiet tick. An ordinary mirroring failure surfaces only here, as "

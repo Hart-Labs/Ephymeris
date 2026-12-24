@@ -1,7 +1,7 @@
 """Per-port handler: state machine, reader thread, ring buffer, write path.
 
 One instance per box. Deliberately a *single* object owning both the read loop
-and `write()` — `ARCHITECTURE.md#passthrough-send` requires that reads and writes
+and `write()` — reads and writes
 are never split across separate objects for the same port, so state transitions
 can't race a queued write.
 """
@@ -40,22 +40,21 @@ from .states import (
 
 log = logging.getLogger(__name__)
 
-#: `IN_SESSION` line recognition (`ARCHITECTURE.md#entering-in_session` step 6). Stricter
+#: `IN_SESSION` line recognition. Stricter
 #: than PASSTHROUGH's opaque text: a data line is exactly `<code>\t<timestamp>`,
 #: code 1–3 digits. Anything else is logged but not treated as data.
 STROBE_RE = re.compile(r"^(\d{1,3})\t(\d+)$")
 SEED_RE = re.compile(r"^SEED\t(\d+)$")
 #: Announced before `READY`: which firmware interpreter the sketch is, and
-#: how many bytes of RAM it has free with its tables loaded
-#: (`TASKS.md#confirming-the-parameters`).
+#: how many bytes of RAM it has free with its tables loaded.
 INTERP_RE = re.compile(r"^INTERP=(\d+)$")
 FREE_RAM_RE = re.compile(r"^FREE_RAM=(\d+)$")
 #: Announced before `READY` by the trial runner: which strobe-stream grammar it
-#: emits (`TASKS.md#stream-grammar`), so the app picks its decoder. A board that
+#: emits, so the app picks its decoder. A board that
 #: says nothing emits grammar 1.
 STREAM_RE = re.compile(r"^STREAM=(\d+)$")
 #: Announced before `READY` by a sketch whose sync line pulses once per tick
-#: that strobes, not once per strobe (`RECORDING.md#firmware-pulse`). No
+#: that strobes, not once per strobe. No
 #: bundled sketch does.
 SYNC_RE = re.compile(r"^SYNC=([A-Z]+)$")
 READY_TOKEN = "READY"
@@ -83,13 +82,12 @@ class Announced:
 SESSION_READY_TIMEOUT_S = 10.0
 #: How long the board has to answer one `SET` line with `PARAMS`. Parsing a
 #: line takes the Mega well under a millisecond, so silence this long is a
-#: sketch that does not speak `SET` (`TASKS.md#the-start-line`).
+#: sketch that does not speak `SET`.
 SESSION_PARAMS_TIMEOUT_S = 3.0
-#: Brief window after `START` to catch an optional `SEED` line
-#: (`ARCHITECTURE.md#entering-in_session` step 5).
+#: Brief window after `START` to catch an optional `SEED` line.
 SESSION_SEED_WINDOW_S = 1.5
 
-#: Passthrough scrollback is debug output, not data to retain (`ARCHITECTURE.md#passthrough-read`).
+#: Passthrough scrollback is debug output, not data to retain.
 RING_CAPACITY = 2000
 
 #: Flush a partial line anyway past this many bytes, so a sketch that never
@@ -126,7 +124,7 @@ class PortBusy(Exception):
 
 
 class SessionClaim:
-    """One run's hold on a port in `IN_SESSION` (`ARCHITECTURE.md#entering-in_session`).
+    """One run's hold on a port in `IN_SESSION`.
 
     Exists only once the port has moved `IDLE → IN_SESSION`: `claim_session`
     raises before anything starts, so a holder records a run only once it has
@@ -138,7 +136,7 @@ class SessionClaim:
       a no-op once the claim is not current: it never clears an `ERROR`, and
       never ends a later claim's run.
     * `on_lost(reason)`, given at claim time, runs on the loop when the port
-      leaves `IN_SESSION` for `ERROR` (`ARCHITECTURE.md#board-drop`), at most
+      leaves `IN_SESSION` for `ERROR`, at most
       once, never after `release`.
     """
 
@@ -149,7 +147,7 @@ class SessionClaim:
         self._on_lost = on_lost
 
     def request_stop(self) -> bool:
-        """Ask the board to stop at its next trial boundary (`ARCHITECTURE.md#clean-exit`).
+        """Ask the board to stop at its next trial boundary.
         False when the port has left `IN_SESSION`, has no open port yet (the
         handshake is still opening it), or the write failed."""
         return self._handler._request_stop(self)
@@ -222,7 +220,7 @@ class PortHandler:
         return self._baud
 
     def _set_state(self, to: PortState, reason: str) -> None:
-        """Move state, enforcing the transition table (`ARCHITECTURE.md#transitions`). Caller must hold the lock."""
+        """Move state, enforcing the transition table. Caller must hold the lock."""
         previous = self._state
         if previous == to:
             return
@@ -288,7 +286,7 @@ class PortHandler:
 
     def acknowledge_error(self) -> PortState:
         """`ERROR → IDLE` on the operator's acknowledgement: the only way out of
-        `ERROR` (`ARCHITECTURE.md#port-verbs`). A port already `IDLE` has
+        `ERROR`. A port already `IDLE` has
         nothing to acknowledge, as when a second window got there first."""
         with self._lock:
             if self._state is PortState.IDLE:
@@ -306,8 +304,7 @@ class PortHandler:
             return self._open_passthrough(address, baud)
 
     def resume_passthrough(self, address: str, baud: int) -> PortState:
-        """Give a flash or reset's port back to the console it took
-        (`ARCHITECTURE.md#exclusivity`): `FLASHING`/`RESETTING → PASSTHROUGH`."""
+        """Give a flash or reset's port back to the console it took: `FLASHING`/`RESETTING → PASSTHROUGH`."""
         with self._lock:
             assert_leaves(self._state, RESUME_FROM, PortState.PASSTHROUGH)
             return self._open_passthrough(address, baud)
@@ -366,13 +363,13 @@ class PortHandler:
     ) -> bool:
         """Hand the port to a flash or reset, returning whether to auto-resume.
 
-        `from_` is what the caller may take (`ARCHITECTURE.md#port-verbs`):
+        `from_` is what the caller may take:
         `IDLE_ONLY` for the utility baseline, which must never take a console,
         and `IDLE_OR_CONSOLE` for a flash or reset a person asked for. Any
         other port raises `TakeRefused`, with nothing changed. Entering
         `FLASHING`/`RESETTING` from `PASSTHROUGH` releases the console cleanly
         first, and the caller should resume it afterward so the user sees the
-        new sketch's output without an extra click (`ARCHITECTURE.md#exclusivity`).
+        new sketch's output without an extra click.
         """
         if next_state not in FLASH_OR_RESET:
             raise ValueError(f"release_for hands a port to a flash or reset, not {next_state.value}")
@@ -387,7 +384,7 @@ class PortHandler:
             self._set_state(next_state, reason)
             return was_passthrough
 
-    # --- session (ARCHITECTURE.md#entering-in_session) -------------------------------
+    # --- session -------------------------------
 
     def claim_session(
         self,
@@ -410,7 +407,7 @@ class PortHandler:
 
         `on_ready(seed, announced)` fires once the handshake resolves, *before* the
         first strobe, so the caller can open the session file and write its
-        header (`DATA.md#written-live`); `announced` is what the board said
+        header; `announced` is what the board said
         before `READY`, or None. `on_strobe(code, ts)` fires for each parsed
         strobe. Both run on the session thread, so the caller's file I/O stays
         off the event loop.
@@ -437,7 +434,7 @@ class PortHandler:
 
     def _request_stop(self, claim: SessionClaim) -> bool:
         """`SessionClaim.request_stop`. Doesn't force a transition: the board's
-        own end-of-session strobe does (`ARCHITECTURE.md#clean-exit`)."""
+        own end-of-session strobe does."""
         with self._lock:
             if self._claim is not claim or self._serial is None:
                 return False
@@ -472,7 +469,7 @@ class PortHandler:
     ) -> None:
         try:
             # Opening the port toggles DTR, which the Mega's auto-reset circuit
-            # interprets as a reset — the same mechanism as a DTR reset (`ARCHITECTURE.md#reset`), reused.
+            # interprets as a reset — the same mechanism as a DTR reset, reused.
             port = self._open(
                 port=address,
                 baudrate=baud,
@@ -504,7 +501,7 @@ class PortHandler:
                 waiting = port.in_waiting
                 chunk = port.read(waiting if waiting else 1)
             except Exception as exc:  # noqa: BLE001 - board yanked mid-session
-                # Hard stop (`ARCHITECTURE.md#board-drop`): a drop is exactly what ERROR exists for.
+                # Hard stop: a drop is exactly what ERROR exists for.
                 self._fail_from_worker(stop, f"board disconnected or unreadable: {exc}")
                 return
 
@@ -565,7 +562,7 @@ class PortHandler:
         refuses the start."""
         text = line.strip()
         # Everything is mirrored into scrollback so a raw session log exists for
-        # a profile-less sketch and for debugging (`TASKS.md#overview`).
+        # a profile-less sketch and for debugging.
         self._emit(OutputLine("rx", text, time.time()))
 
         if shake.phase == "ready":
@@ -671,7 +668,7 @@ class PortHandler:
                 self._listeners.remove(answers.put)
 
     def write(self, text: str, line_ending: str = DEFAULT_LINE_ENDING) -> int:
-        """Send to the board. Permitted only in `PASSTHROUGH` (`ARCHITECTURE.md#passthrough-send`).
+        """Send to the board. Permitted only in `PASSTHROUGH`.
 
         Enforced here rather than only in the UI, which guards against a queued
         send firing during a mid-flight state transition.
@@ -685,7 +682,7 @@ class PortHandler:
             payload = (text + suffix).encode("utf-8", errors="replace")
             written = self._serial.write(payload) or 0
 
-        # Echo into scrollback so sent and received history interleave (`ARCHITECTURE.md#passthrough-send`).
+        # Echo into scrollback so sent and received history interleave.
         self._emit(OutputLine("tx", text, time.time()))
         return written
 
@@ -705,7 +702,7 @@ class PortHandler:
                 self._ingest(chunk)
 
     def _ingest(self, chunk: bytes) -> None:
-        """Split into lines and emit. Opaque text, error-replaced (`ARCHITECTURE.md#passthrough-read`)."""
+        """Split into lines and emit. Opaque text, error-replaced."""
         self._buf.extend(chunk)
         self._ingest_seq += 1
 
@@ -753,7 +750,7 @@ class PortHandler:
         self._emit(OutputLine("rx", line, time.time()))
 
     def drain(self) -> list[OutputLine]:
-        """Take everything accumulated since the last tick (`ARCHITECTURE.md#passthrough-read`)."""
+        """Take everything accumulated since the last tick."""
         with self._pending_lock:
             if not self._pending:
                 return []

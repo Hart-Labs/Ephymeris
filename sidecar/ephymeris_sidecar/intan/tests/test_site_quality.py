@@ -1,4 +1,4 @@
-"""Each site's signal over a recorded run — `RECORDING.md#unit-like-sites`.
+"""Each site's signal over a recorded run.
 
 Measured from the snapshots RHX saved, in the same pass as the spike export:
 the noise from each snapshot's lead-in, every spike's amplitude over it, and
@@ -358,7 +358,7 @@ def test_signals_come_oldest_first_and_a_second_measurement_replaces_the_first(d
         assert q.execute("SELECT COUNT(*) FROM run_site_quality").fetchone()[0] == 1
 
 
-# --- the after-stop pass keeps them (RECORDING.md#alignment-at-session-end) -------
+# --- the after-stop pass keeps them -------
 
 
 class Announced:

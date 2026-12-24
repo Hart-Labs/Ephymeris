@@ -20,9 +20,9 @@ export type ElectrodeRow = {
 /**
  * The Record step's electrode check, per recorded box's animal:
  *
- *   - impedances (`RECORDING.md#impedance-tracking`): one button has RHX
+ *   - impedances: one button has RHX
  *     measure every site; open, shorted and changed sites are listed;
- *   - active-site yield (`RECORDING.md#active-site-yield`): how many sites
+ *   - active-site yield: how many sites
  *     were active in each of its recent runs, so a failing implant shows
  *     before the next recording rather than after it.
  *

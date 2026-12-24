@@ -1,4 +1,4 @@
-"""Former members — `DATA.md#former-members`.
+"""Former members.
 
 The bug this file exists to prevent: `cohorts.update` replaced the roster
 wholesale, so an animal taken off it lost its row while its runs, adoptions and
@@ -113,7 +113,7 @@ def test_a_note_alone_is_history(db, repo) -> None:
 
 
 def test_a_weigh_in_alone_is_history(db, repo) -> None:
-    """`DATA.md#weigh-ins`: the operator's own measurement, so an animal with
+    """The operator's own measurement, so an animal with
     one is kept as a former member rather than deleted with its weights left
     under an id nothing names."""
     cohort = cohort_with(repo, "remy1", "remy2", "typo")
@@ -154,7 +154,7 @@ def test_a_former_member_survives_the_next_roster_edit(db, repo) -> None:
 
 
 def test_a_name_held_by_a_former_member_can_be_reused(db, repo) -> None:
-    """Names are unique among the roster only (`DATA.md#validation`)."""
+    """Names are unique among the roster only."""
     cohort = cohort_with(repo, "remy1", "remy2")
     add_run(db, cohort.id, "remy2", run_file("remy2"))
     removed = repo.update(cohort.id, {"animals": [a for a in roster(cohort) if a["id"] != "remy2"]})

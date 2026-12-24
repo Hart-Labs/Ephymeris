@@ -210,7 +210,7 @@ if (existsSync(join(dataDir, "packages", "arduino"))) {
 }
 
 // --- 4. bundle the sketch library ------------------------------------------
-// Sketches ship with the app (`TASKS.md#sketch-library`), copied fresh from
+// Sketches ship with the app, copied fresh from
 // `firmware/` on every run — never a stale copy, unlike the arduino data seed:
 // sketches are small and edited often, and a stale copy in an installer is
 // exactly the drift bundling exists to end. A dev run needs no copy at all;
@@ -244,7 +244,7 @@ console.log(`bundled sketch library: ${inos} sketches (${sizeOf(sketchesOut)})`)
 
 // --- 5. build the task simulator --------------------------------------------
 // The firmware's own trial runner, compiled for this machine and run through one
-// trial before it is staged (`TASKS.md#simulating-a-task`). Needs a C++ compiler
+// trial before it is staged. Needs a C++ compiler
 // on PATH: MinGW's g++ on Windows, linked statically, clang or gcc elsewhere.
 // A failure stops the packaging: an installer without it would offer a Simulate
 // view that can only refuse.

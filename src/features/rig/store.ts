@@ -5,11 +5,11 @@
  * queue, fed by the hardware events (`port.state`, `port.output`,
  * `boards.presence`, `flash.queue`, `utility.updated`) plus the on-connect
  * replay. Subscriptions are keyed per box on purpose: output
- * arrives at up to 20Hz per box (`ARCHITECTURE.md#passthrough-read`), and a chatty
+ * arrives at up to 20Hz per box, and a chatty
  * box should re-render its own panel, not all six.
  *
  * The sidecar remains authoritative throughout — nothing in here ever *sets* a
- * port state; it only records what the sidecar reported (`ARCHITECTURE.md#invariants`).
+ * port state; it only records what the sidecar reported.
  */
 
 import type { SidecarPort } from "@/lib/ws/port";
@@ -47,8 +47,7 @@ export interface ConsoleLine extends OutputLine {
   id: number;
 }
 
-/** The sketch the sidecar last flashed to a box's board
- *  (`ARCHITECTURE.md#what-a-board-carries`). */
+/** The sketch the sidecar last flashed to a box's board. */
 export interface FlashedSketch {
   path: string;
   name: string;
@@ -93,13 +92,13 @@ export class HardwareStore {
   private statusesAll: Readonly<Record<number, PortStatus>> = INITIAL_STATUSES;
   private lines = new Map<number, ConsoleLine[]>(BOX_IDS.map((b) => [b, NO_LINES]));
   private boards: DetectedBoard[] = NO_BOARDS;
-  /** The flash queue, as last reported (`ARCHITECTURE.md#the-flash-queue`). */
+  /** The flash queue, as last reported. */
   private flashes: FlashQueueStatus = NO_FLASHES;
   /** What each board carries, from the queue's snapshot — how a console panel
    *  knows which profile to load. Kept per box so an unchanged sketch keeps
    *  its identity across snapshots. */
   private flashed = new Map<number, FlashedSketch | null>(BOX_IDS.map((b) => [b, null]));
-  /** The hardware utility baseline, as last reported (`ARCHITECTURE.md#hardware-utility-baseline`). */
+  /** The hardware utility baseline, as last reported. */
   private utility: UtilityStatus = NO_UTILITY;
   private subs = new Map<string, Set<() => void>>();
   private seq = 0;

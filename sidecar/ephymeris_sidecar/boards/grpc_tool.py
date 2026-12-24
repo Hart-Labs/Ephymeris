@@ -1,4 +1,4 @@
-"""`arduino-cli` gRPC daemon backend — `ARCHITECTURE.md#flashing`.
+"""`arduino-cli` gRPC daemon backend.
 
 One long-lived `arduino-cli daemon` child replaces the per-call subprocess:
 board presence stops paying a process spawn per poll, and compile/upload
@@ -7,8 +7,7 @@ than buffered into the final `--format json` object and replayed after the
 fact — the two things the migration was committed to buy.
 
 The subprocess backend is not deleted; it is this backend's **fallback**.
-That is what squares the migration with the dependency policy
-(`README.md`): `grpcio`/`protobuf` are now runtime dependencies, but a lab
+That is what squares the migration with the dependency policy: `grpcio`/`protobuf` are now runtime dependencies, but a lab
 machine where they failed to install — or where the daemon won't start —
 degrades to the proven `--format json` path instead of losing flashing.
 Every fallback is logged loudly; it is a degradation, not a mode.
@@ -147,7 +146,7 @@ class GrpcBoardTool(BoardTool):
             instance=daemon.instance,
             fqbn=fqbn,
             sketch_path=sketch_dir,
-            # One shared libraries folder for every sketch (TASKS.md#folder-rules).
+            # One shared libraries folder for every sketch.
             libraries=[libraries_path] if libraries_path else [],
         )
         # Echoed from the request itself, and deliberately NOT dressed up as a
@@ -212,7 +211,7 @@ class GrpcBoardTool(BoardTool):
             sketch_path=sketch_dir,
             port=port_pb2.Port(address=address, protocol="serial"),
             # Read the flash back: without it an upload whose writes never
-            # landed succeeds (`ARCHITECTURE.md#flashing`).
+            # landed succeeds.
             verify=True,
         )
         on_line(
@@ -408,7 +407,7 @@ def _boards_from_response(response: Any) -> list[DetectedBoard]:
     Serial protocol only, a non-blank hardware id (falling back to the
     `serialNumber` property), a truthy vendor id, a non-empty address — and
     deliberately no allow-list of Arduino vendor ids, so CH340/FTDI clones
-    still appear (`ARCHITECTURE.md#board-discovery`).
+    still appear.
     """
     boards: list[DetectedBoard] = []
     for detected in response.ports:

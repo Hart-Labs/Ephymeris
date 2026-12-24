@@ -4,8 +4,7 @@ import type { SiteVerdict } from "../signal";
 import type { NoteTag } from "../types";
 
 /**
- * The small things every page of the notebook is set from
- * (`ARCHITECTURE.md#the-paper-exception`).
+ * The small things every page of the notebook is set from.
  */
 
 /**

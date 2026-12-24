@@ -1,4 +1,4 @@
-"""New runs are written as version 2 — `DATA.md#the-json-document`.
+"""New runs are written as version 2.
 
 The writer, Recover and every in-memory builder make the nested document
 through `sessions/run_document.py`; the `.tsv` header carries the same facts,

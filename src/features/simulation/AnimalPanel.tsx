@@ -16,7 +16,7 @@ const GROUPS = ["Strategy", "Engagement", "Impulsivity and speed"] as const;
 
 /**
  * Who is in the box: a preset to start from, then every setting of the animal,
- * and the session it is run for (`TASKS.md#the-simulated-animal`). Changing
+ * and the session it is run for. Changing
  * anything reruns the session on the same seed, so two animals meet the same
  * draws; the dice deal a new one.
  */

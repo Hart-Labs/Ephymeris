@@ -12,7 +12,7 @@ import { useBoundBoxes, useSettings } from "@/features/settings/context";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Debug (`USER-GUIDE.md#checking-a-box`).
+ * Debug.
  *
  * One continuous scene, not two views — and **not a destination of its own**:
  * there is no nav entry, and the only way in is to select a box on the
@@ -31,7 +31,7 @@ import { useSidecar } from "@/lib/ws/context";
  * the chrome floating over it. That is what makes the handoff between the two
  * seamless — see the scaffold note on the returned markup.
  *
- * Mounting triggers a sketch rescan per `TASKS.md#discovery`, so newly
+ * Mounting triggers a sketch rescan, so newly
  * added sketches show up without an explicit refresh.
  */
 
@@ -74,7 +74,7 @@ export function DebugMode() {
 
   /*
    * **With no box selected, this route is the Dashboard.** Debug has no nav
-   * entry (`ARCHITECTURE.md#routes`) — it is the Dashboard's own sky with the camera flown in, and
+   * entry — it is the Dashboard's own sky with the camera flown in, and
    * the only way in is to select a box. So an unselected Debug is a page nobody
    * can mean to be on: it has a title and a hint and none of the things the
    * Dashboard puts around the same sky. Backing out used to land there, which

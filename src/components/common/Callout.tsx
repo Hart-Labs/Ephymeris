@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
  * things an action would break, a refusal and its reason.
  *
  * `tone="warning"` borders it in the state colour, which is the only thing the
- * colour may mean (`ARCHITECTURE.md#theme`): something here needs a decision.
+ * colour may mean: something here needs a decision.
  * `tone="error"` is a refusal the operator cannot pass. Neither is decoration.
  */
 export function Callout({

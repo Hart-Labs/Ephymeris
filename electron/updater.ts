@@ -1,11 +1,11 @@
 /**
- * Checking for and installing app updates (`ARCHITECTURE.md#updates`), on
+ * Checking for and installing app updates, on
  * `electron-updater`.
  *
  * The feed is the `generic` provider `electron-builder.yml` names, baked into
  * the installed copy as `resources/app-update.yml`: a `latest.yml` naming the
  * installer and its sha512. The download is refused unless its hash matches
- * (ADR 0006: hash only, over HTTPS from the repository). The installer is not
+ * (hash only, over HTTPS from the repository). The installer is not
  * code-signed, so `app-update.yml` turns the Authenticode check off
  * (`win.verifyUpdateCodeSignature: false` in `electron-builder.yml`).
  *

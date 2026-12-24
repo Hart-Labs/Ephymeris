@@ -6,7 +6,7 @@ sidecar-side writes, no shell file access involved):
     <data_dir>/hardware/wiring.json
     <data_dir>/wiring-confirmed.json      the digests of wiring saved here
 
-TWO DOCUMENTS, ONE FILE (TASKS.md#the-channel-set-and-the-pin-map). The channel
+TWO DOCUMENTS, ONE FILE. The channel
 set (what each channel IS, lab-wide) and the pin map (where each one is on THIS
 box) are separate documents in code -- `split` and `join` -- and the file holds
 both, as the wire's `{rig_version, channels, pins, …}`:
@@ -28,7 +28,7 @@ STORED WIRING NOBODY SAVED OR CONFIRMED HERE IS HELD. `wiring-confirmed.json`
 stored wiring that passes every check but is not that wiring is `held`, at
 every start, until it is saved. How the record is kept -- outside `hardware/`,
 written around each save, seeded only at the machine's first start
-(`settle_record`) -- is TASKS.md#the-channel-set-and-the-pin-map.
+(`settle_record`).
 
 STORED WIRING THAT IS NOT IN FORCE IS NEVER REPLACED BY THE SHIPPED ONE SILENTLY.
 The registry composes the shipped pinout meanwhile, because the process owns six
@@ -63,7 +63,7 @@ resolves them package-relative) and are read-only in a PyInstaller build, which
 is exactly why the user document lives here instead.
 
 NOTE `jsonschema` is imported inside the function that needs it, never at module
-scope: it is the one sidecar dependency the `ARCHITECTURE.md#dependency-policy` fence allows to be
+scope: it is the one sidecar dependency allowed to be
 missing, and a failed wheel must disable the rig editor rather than take down the
 process that owns six serial ports.
 """
@@ -737,8 +737,7 @@ def content_digest(doc: dict) -> str:
     release that fills one more default must not hold every untouched file.
 
     DECLARATION ORDER IS CONTENT. `channels` is a JSON object, and a sorted
-    dump would make two orders one digest -- but the order is the odor index
-    (TASKS.md#order-is-meaning), so channels swapped by hand would load as
+    dump would make two orders one digest -- but the order is the odor index, so channels swapped by hand would load as
     confirmed and drive the wrong valve under the right code. The order is
     hashed beside the sorted content."""
     content = {k: v for k, v in doc.items() if k != "edited_at"}
@@ -969,7 +968,7 @@ def upgrade(doc: dict) -> dict:
     The channel-set fields (`type`, `role`, an input's `active_level` and
     `debounce_ms`, a reward line's `serves`) come from the channel's own kind
     (`registry.channel_set_defaults`) -- never `edges`, which only a save
-    allocates. And an odor line's `onset_strobe` (`TASKS.md#onset-codes`)
+    allocates. And an odor line's `onset_strobe`
     comes from the shipped wiring. A rig saved before emitters declared their onset
     would otherwise report RIG106 on every line the moment it loaded. The fill
     is by CHANNEL NAME AND KIND against the shipped registry -- the same source

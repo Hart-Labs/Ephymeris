@@ -1,4 +1,4 @@
-"""Prefix / session persistence — `DATA.md#sessions-and-runs`."""
+"""Prefix / session persistence."""
 
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def repo(db: Database) -> SessionRepository:
     return SessionRepository(db)
 
 
-# --- prefixes (`DATA.md#prefixes`) ----------------------------------------
+# --- prefixes ----------------------------------------
 
 
 def test_prefixes_are_created_and_listed(repo) -> None:
@@ -66,7 +66,7 @@ def test_deleting_a_prefix_frees_the_name(repo) -> None:
     assert repo.create_prefix("2O-Bdisc").name == "2O-Bdisc"
 
 
-# --- session number suggestion (`ARCHITECTURE.md#configuration`) ---------
+# --- session number suggestion ---------
 
 
 def test_no_history_yields_no_suggestion(repo) -> None:
@@ -110,7 +110,7 @@ def test_same_day_numbers_are_scoped_to_prefix_and_date(db, repo) -> None:
     assert repo.session_numbers_on(p.id, "2026-07-22") == ["25"]
 
 
-# --- sessions (`DATA.md#session-records`) ---------------------------------
+# --- sessions ---------------------------------
 
 
 def test_a_new_session_starts_configuring(db, repo) -> None:
@@ -122,7 +122,7 @@ def test_a_new_session_starts_configuring(db, repo) -> None:
 
 
 def test_a_session_duration_round_trips(db, repo) -> None:
-    """The per-box time limit (`ARCHITECTURE.md#configuration`) survives the write and read back."""
+    """The per-box time limit survives the write and read back."""
     cohort = CohortRepository(db).create("C", "/tmp/c")
     p = repo.create_prefix("2O-Bdisc")
     session = repo.create_session(
@@ -157,7 +157,7 @@ def test_rounds_round_trip_as_json(db, repo) -> None:
 
 
 def test_a_prefix_can_be_deleted_without_touching_its_sessions(db, repo) -> None:
-    """`DATA.md#prefixes` — removing a prefix doesn't destroy history, just the dropdown entry."""
+    """Removing a prefix doesn't destroy history, just the dropdown entry."""
     cohort = CohortRepository(db).create("C", "/tmp/c")
     p = repo.create_prefix("2O-Bdisc")
     session = repo.create_session(cohort.id, p, "25", "2026-07-22", "/tmp/f")
@@ -227,7 +227,7 @@ def test_deleting_a_cohort_cascades_to_its_sessions(db, repo) -> None:
         repo.get_session(session.id)
 
 
-# --- naming (`DATA.md#names`) ---------------------------------------------
+# --- naming ---------------------------------------------
 
 
 def test_session_folder_name_matches_the_convention() -> None:
@@ -255,7 +255,7 @@ def test_animal_files_share_a_timestamped_basename() -> None:
     assert files.basename == "remy1_2O-Bdisc_25_2026-07-22_113123"
 
 
-# --- the ISO date change and its legacy compatibility (`DATA.md#why-the-date-is-hyphenated`) ---
+# --- the ISO date change and its legacy compatibility ---
 
 
 def test_session_folders_sort_chronologically_across_a_year_boundary() -> None:

@@ -11,12 +11,12 @@ import type { LogbookEntry } from "./store";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Save the log as a PDF (`USER-GUIDE.md#saving-the-log-as-a-pdf`): the week
+ * Save the log as a PDF: the week
  * the session on screen ran in, Monday to Friday, or the cohort's whole
  * logbook, each opening with the filled-in log sheet, a sheet per week. The performance table
  * needs the Analytics summary, so it is fetched first — usually already
  * cached, because the Log has been showing it. Progress, the saved file and
- * any failure are on the export card (`ARCHITECTURE.md#export-progress`).
+ * any failure are on the export card.
  */
 const READING = "Reading sessions";
 const LOADING = "Loading the PDF engine";

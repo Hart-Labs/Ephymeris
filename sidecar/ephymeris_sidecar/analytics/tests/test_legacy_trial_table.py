@@ -1,5 +1,4 @@
-"""A legacy run read into its trial table
-(`ANALYTICS.md#how-a-legacy-run-becomes-a-trial-table`), and every figure read
+"""A legacy run read into its trial table, and every figure read
 off the table. `test_legacy_pin.py` pins that the numbers
 did not move; this pins what the rows say.
 """
@@ -19,7 +18,7 @@ from ephymeris_sidecar.tasks.profile import parse_profile
 SEED = Vocabulary(registry.default_vocabulary_document())
 code = SEED.code_of
 
-#: The worked example's six presentations (`ANALYTICS.md#a-worked-example`).
+#: The worked example's six presentations.
 WORKED = [
     "LIGHTS_ON ODOR_POKE ODOR_1_ON ODOR_UNPOKE WATER_POKE_R FLUID_R STOP_FLUID_G_R",
     "LIGHTS_ON ODOR_POKE ODOR_3_ON ODOR_UNPOKE WATER_POKE_L WATER_UNPOKE_EARLY_L",
@@ -144,7 +143,7 @@ def test_an_abort_is_excluded_from_p_correct_and_a_withhold_is_a_hit() -> None:
 def test_a_run_another_firmware_interpreter_recorded_is_never_decoded() -> None:
     """Its code names only resemble the trial runner's, so it is reported
     unreadable, by its header or by its snapshot, and nothing reads a trial
-    off it (`ANALYTICS.md#why-a-run-has-no-numbers`)."""
+    off it."""
     assert stream.summarize(document(WORKED), TWO_ODOR).status == "ok"
     assert stream.summarize({**document(WORKED), "interp": 1}, TWO_ODOR).status == "ok"
     by_header = {**document(WORKED), "interp": 8}

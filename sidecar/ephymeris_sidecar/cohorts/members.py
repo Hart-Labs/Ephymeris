@@ -1,5 +1,4 @@
-"""Former members — animals with history in a cohort but no place on its roster
-(`DATA.md#former-members`).
+"""Former members — animals with history in a cohort but no place on its roster.
 
 The roster is replaced wholesale on every edit, and the run, adoption and note
 tables deliberately keep an `animal_id` with no foreign key, so history outlives
@@ -44,7 +43,7 @@ def referenced_animal_ids(conn: sqlite3.Connection, cohort_id: str) -> Counter[s
     ):
         counts.setdefault(animal_id, 0)
     # A weigh-in is the operator's own measurement, kept under the animal
-    # alone (`DATA.md#weigh-ins`): only this cohort's own animals are asked
+    # alone: only this cohort's own animals are asked
     # about, so it can keep one as a former member but never name a stranger.
     for (animal_id,) in conn.execute(
         "SELECT DISTINCT animal_id FROM animal_health WHERE removed_at IS NULL"
@@ -76,8 +75,7 @@ def _paths_by_animal(conn: sqlite3.Connection, cohort_id: str) -> dict[str, list
 def name_from_paths(paths: list[str]) -> str | None:
     """The animal a run's files name, by majority across its stored paths.
 
-    No file is opened — the stem is the name, as written at recording
-    (`DATA.md#names`) — so this works with the archive unplugged. A majority
+    No file is opened — the stem is the name, as written at recording — so this works with the archive unplugged. A majority
     rather than the first hit, because one hand-renamed file should not
     rename the animal. Ties go to the earliest-sorted spelling, so the answer
     is the same on every read.

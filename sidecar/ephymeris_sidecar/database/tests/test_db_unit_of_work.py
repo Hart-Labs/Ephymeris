@@ -1,5 +1,4 @@
-"""The database unit of work — `database/db.py`'s `write` / `read`,
-`DATA.md#transactions`.
+"""The database unit of work — `database/db.py`'s `write` / `read`.
 
 Over a real SQLite file. Committed state is read through a second, plain
 connection: it sees only what a commit made durable, which is the question
@@ -253,7 +252,7 @@ def test_a_read_holds_the_lock(db: Database) -> None:
     assert not db._lock.locked()
 
 
-# --- what commits announce (DATA.md#the-database-copy) ------------------------
+# --- what commits announce ------------------------
 
 
 def test_the_database_hook_fires_once_per_unit_after_it_commits(db: Database) -> None:
@@ -308,7 +307,7 @@ def test_a_units_own_follow_up_runs_once_after_the_lock_is_free(db: Database) ->
     assert ran == [["a"]], "dropped with the unit"
 
 
-# --- the snapshot (DATA.md#the-database-copy) ---------------------------------
+# --- the snapshot ---------------------------------
 
 
 def test_a_snapshot_refuses_a_write_left_open_rather_than_waiting_on_it(

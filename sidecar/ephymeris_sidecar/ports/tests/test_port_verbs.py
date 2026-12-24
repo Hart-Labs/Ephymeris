@@ -1,4 +1,4 @@
-"""A port verb leaves only the states it names (`ARCHITECTURE.md#port-verbs`).
+"""A port verb leaves only the states it names.
 
 `TRANSITIONS` is the superset of every legal move, and cannot say who is
 asking. These drive the app's real handlers, its real idle hook and the real

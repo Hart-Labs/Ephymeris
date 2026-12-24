@@ -1,6 +1,4 @@
-"""The held session and its lifecycle — `sessions/lifecycle.py`,
-`ARCHITECTURE.md#session-lifecycle`, `DATA.md#continuing-between-rounds`,
-`RECORDING.md#start-and-end`.
+"""The held session and its lifecycle — `sessions/lifecycle.py`.
 
 Drives `SessionLifecycle` through its interface over a real SQLite database,
 with stand-ins for the runner, the recording and the utility baseline that
@@ -378,7 +376,7 @@ async def test_confirming_a_mapping_holds_the_session_and_the_rig(rig) -> None:
 
 
 async def test_the_runner_is_told_the_cohort_the_date_and_how_to_count_earlier_runs(rig) -> None:
-    """What a run's document says of itself beyond its box (`DATA.md#the-json-document`)."""
+    """What a run's document says of itself beyond its box."""
     session = rig.session()
     await rig.confirm(session)
 
@@ -396,7 +394,7 @@ async def test_each_box_records_the_channel_set_its_sketch_was_generated_against
 ) -> None:
     """Read inside the hold on the rig definition: no write lands between it
     and the end of the session, so it is the channel set the folders were
-    generated from (`DATA.md#the-tsv-log`)."""
+    generated from."""
     from ephymeris_sidecar.rig import registry
 
     monkeypatch.setattr(
@@ -493,7 +491,7 @@ async def test_starting_a_box_with_no_mapping_names_the_box(rig) -> None:
     assert isinstance(refused.value.__cause__, KeyError)
 
 
-# --- what the boards carry (ARCHITECTURE.md#what-a-board-carries) ------------
+# --- what the boards carry ------------
 
 
 async def test_start_all_refuses_a_box_never_flashed_and_starts_nothing(rig) -> None:
@@ -514,8 +512,7 @@ async def test_start_all_refuses_a_box_never_flashed_and_starts_nothing(rig) -> 
 
 async def test_no_box_starts_or_flashes_while_the_stored_wiring_did_not_load(rig) -> None:
     """The registry runs the shipped pins meanwhile, so a box started now would
-    drive and record against wiring the operator never declared
-    (`TASKS.md#the-channel-set-and-the-pin-map`)."""
+    drive and record against wiring the operator never declared."""
     session = rig.session()
     await rig.confirm(session)
     rig.wiring_problem = "wiring.json did not load: it will not parse."
@@ -594,7 +591,7 @@ async def test_a_running_box_is_not_checked_again(rig) -> None:
     assert "start 2" in rig.log
 
 
-# --- the session's flashes (ARCHITECTURE.md#flash-sequence) -------------------
+# --- the session's flashes -------------------
 
 
 async def test_flashing_queues_the_mapped_boxes_in_the_order_asked(rig) -> None:
@@ -697,7 +694,7 @@ async def test_a_session_that_ran_cannot_be_abandoned(rig) -> None:
         await rig.lifecycle.abandon(session.id)
 
 
-# --- recording order (RECORDING.md#start-and-end) -----------------------------
+# --- recording order -----------------------------
 
 
 async def test_the_recording_starts_before_any_box(recording_rig) -> None:
@@ -735,7 +732,7 @@ async def test_ending_stops_the_boxes_then_rhx_then_lets_go(recording_rig) -> No
 
 
 async def test_a_stopped_recording_starts_its_spike_export_off_the_sessions_path(recording_rig) -> None:
-    """`RECORDING.md#the-sort-export`: the recording's runs, by its folder's
+    """The recording's runs, by its folder's
     name, once RHX has stopped; the end does not wait for it."""
     rig = recording_rig
     rig.intan.run_record = {"baseFilename": "rec", "fileTimestamp": "260417_095743"}
@@ -798,7 +795,7 @@ async def test_an_export_that_fails_costs_the_session_nothing(recording_rig) -> 
 
 
 async def test_a_stopped_recording_is_aligned_then_exported_in_that_order(recording_rig) -> None:
-    """`RECORDING.md#alignment-at-session-end`: one pass, two steps, never at
+    """One pass, two steps, never at
     once: alignment rewrites each run's files, then the export reads them."""
     rig = recording_rig
     rig.intan.run_record = {"baseFilename": "rec", "fileTimestamp": "260417_095743"}
@@ -917,7 +914,7 @@ async def test_a_run_that_lands_after_the_session_let_go_is_still_recorded(rig) 
 
 
 async def test_a_run_record_keeps_the_interpreter_and_channel_set_it_ran_on(rig) -> None:
-    """`DATA.md#run-records`: what the board announced (`INTERP=<n>`) and the
+    """What the board announced (`INTERP=<n>`) and the
     channel set its sketch was generated against go on the record at
     finalization."""
     session = rig.session()
@@ -938,8 +935,7 @@ async def test_a_run_never_names_a_profile_another_writers_rollback_threw_away(
     db: Database, tmp_path: Path
 ) -> None:
     """B14: a finishing run's profile snapshot and its run record land
-    together, whatever another writer does meanwhile
-    (`ANALYTICS.md#which-profile-decodes-a-run`).
+    together, whatever another writer does meanwhile.
 
     The other writer here is the operator adding a prefix whose name is
     taken, which rolls back. It runs at the moment the profile is being
@@ -1011,7 +1007,7 @@ async def test_a_run_whose_profile_snapshot_aborts_the_unit_is_still_recorded_an
     """A profile snapshot SQLite answers by rolling the whole unit back (a
     full disk, an I/O error) must not cost the run: it is recorded without a
     snapshot, as any snapshot failure is, and the finalization goes on to
-    announce it (`DATA.md#transactions`). A TEMP trigger stands in for the
+    announce it. A TEMP trigger stands in for the
     full disk."""
     rig = Rig(db, tmp_path, profiles=AnalyticsRepository(db))
     session = rig.session()
@@ -1040,7 +1036,7 @@ async def test_a_run_whose_profile_snapshot_aborts_the_unit_is_still_recorded_an
     assert commits == [1], "the record was announced to the backup"
 
 
-# --- rounds (ARCHITECTURE.md#between-rounds) ------------------------------------
+# --- rounds ------------------------------------
 
 
 async def test_end_round_leaves_the_session_running_between_rounds(rig) -> None:
@@ -1269,7 +1265,7 @@ async def test_a_box_writes_until_its_run_is_recorded(  # noqa: ANN001
     assert (await archive.recover(session.cohort_id))["scanned"] == 0
 
 
-# --- RHX unreachable while a round records (RECORDING.md#when-rhx-goes-away) ---
+# --- RHX unreachable while a round records ---
 
 
 @pytest.fixture
@@ -1478,7 +1474,7 @@ async def test_stopping_a_box_that_is_not_running_is_a_no_op(rig) -> None:
     rig.lifecycle.stop_box(1)
 
 
-# --- resume (DATA.md#continuing-between-rounds) -------------------------------
+# --- resume -------------------------------
 
 
 async def test_a_session_ended_too_early_can_be_continued_today(rig) -> None:
@@ -1778,7 +1774,7 @@ async def test_a_recording_is_set_up_for_one_session(intan) -> None:  # noqa: AN
 
 async def test_a_recording_is_set_up_for_one_mapping_confirmation(intan) -> None:  # noqa: ANN001
     """A mapping confirmed again after the Record step may have moved animals
-    between boxes; RHX still holds the old ones (`RECORDING.md#record-step`)."""
+    between boxes; RHX still holds the old ones."""
     service, set_up = intan
     await set_up("s1", 4)
     assert _ready(service, "s1", 4)

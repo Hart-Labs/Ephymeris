@@ -6,7 +6,7 @@ import { Modal } from "@/components/common/Modal";
 import { shell } from "@/lib/shell";
 
 /**
- * Data folder display and relocation — `DATA.md#data-folder`.
+ * Data folder display and relocation.
  *
  * The real path is shown plainly at all times so there's never ambiguity about
  * where data actually lives — which matters precisely because renaming the

@@ -1,5 +1,4 @@
-"""The parameter handshake of a session start — `ARCHITECTURE.md#entering-in_session`,
-`TASKS.md#the-start-line`.
+"""The parameter handshake of a session start.
 
 READY → capped `SET` lines, each answered `PARAMS <n> <crc32>` → `START SEED=<n>`
 only if the answer matches what was sent. Driven through a scripted board

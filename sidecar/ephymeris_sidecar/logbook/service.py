@@ -1,12 +1,10 @@
-"""The session log — `DATA.md#the-session-log`.
+"""The session log.
 
 Owns the `logbook.*` commands' logic: validating a note against its session
-and cohort, deriving each note's T+ offset (`DATA.md#the-session-clock`) on
-every read, assembling a cohort's log with its "what changed" entries
-(`DATA.md#what-changed`), its animals' weigh-ins (`DATA.md#weigh-ins`) and its
-recorded runs' site signal (`RECORDING.md#unit-like-sites`), announcing
-changes, and keeping each session folder's `notes.md` mirror current
-(`DATA.md#the-notesmd-mirror`).
+and cohort, deriving each note's T+ offset on
+every read, assembling a cohort's log with its "what changed" entries, its animals' weigh-ins and its
+recorded runs' site signal, announcing
+changes, and keeping each session folder's `notes.md` mirror current.
 
 The mirror is fire-and-forget after the database commit: a command reply never
 waits on disk, and nothing here is ever called from the runner, so a slow or
@@ -139,7 +137,7 @@ class LogbookService:
 
     def _changes(self, cohort_id: str) -> dict[str, dict[str, Any]]:
         """What changed for every run, recorded and recovered, in one
-        chronological history per animal (`DATA.md#what-changed`). Database
+        chronological history per animal. Database
         only: a recovered run's task and parameters come from the analytics
         cache, filled the first time the index read its file."""
         view = self._archive.view(cohort_id, include_aborted=True)
@@ -158,7 +156,7 @@ class LogbookService:
             for digest, meta in self._profiles.profile_meta(hashes).items()
         }
 
-        # Set aside before comparing, not after (`ANALYTICS.md#false-starts`): the
+        # Set aside before comparing, not after: the
         # run after a false start must be compared with the animal's previous
         # SESSION, and dropping the false start's row afterwards would lose
         # that change rather than recover it.
@@ -297,8 +295,7 @@ class LogbookService:
         weight_g: Any,
         baseline: Any = None,
     ) -> dict[str, Any]:
-        """Write, change or remove one animal's weigh-in for one day
-        (`DATA.md#weigh-ins`). A null weight removes it; an absent `baseline`
+        """Write, change or remove one animal's weigh-in for one day. A null weight removes it; an absent `baseline`
         keeps the mark the day already has."""
 
         def write() -> tuple[HealthEntry | None, list[str]]:
@@ -344,7 +341,7 @@ class LogbookService:
         for session_id in session_ids:
             self.schedule_mirror(session_id)
 
-    # --- the notes.md mirror (DATA.md#the-notesmd-mirror) --------------------
+    # --- the notes.md mirror --------------------
 
     def schedule_mirror(self, session_id: str) -> None:
         """Rewrite the session folder's `notes.md` about a second from now.
@@ -385,7 +382,7 @@ class LogbookService:
     async def mirror_cohort(self, cohort_id: str) -> None:
         """Rewrite every session folder's files soon, once per folder: after a
         Rescan, so a session whose log nobody has touched since log files
-        existed gets one too (`DATA.md#the-log-file`)."""
+        existed gets one too."""
         sessions = await asyncio.to_thread(
             lambda: self._sessions.list_sessions(cohort_id, include_aborted=True)
         )
@@ -403,7 +400,7 @@ class LogbookService:
         The `notes.md` it wrote, or None.
 
         Covers every record sharing the folder — split records write into one
-        folder (`DATA.md#tidy-records`), and a file per record would have
+        folder, and a file per record would have
         folder-mates overwrite each other.
         """
         done = self._mirror_session(session_id)
@@ -428,7 +425,7 @@ class LogbookService:
         folder = Path(session.folder_path).expanduser()
         done = _Mirrored(cohort_id=session.cohort_id)
 
-        # Read before it is written over (`DATA.md#the-log-file`): a folder
+        # Read before it is written over: a folder
         # copied in from another machine may hold notes this database has
         # never seen, and the rewrite below would be the end of them.
         document, on_disk = logfile.read(folder)
@@ -455,7 +452,7 @@ class LogbookService:
         logs = self.repo.logs_for_sessions(ids)
         try:
             cohort = self._cohorts.get(session.cohort_id)
-            # Former members too (`DATA.md#former-members`): the file outlives
+            # Former members too: the file outlives
             # the roster, and an id in it is a line nobody can read.
             names = {f.id: f.name for f in cohort.former_animals if f.name}
             names.update({animal.id: animal.name for animal in cohort.animals})
@@ -465,7 +462,7 @@ class LogbookService:
             names, cohort_name, members = {}, "", []
             # A log file without its animals' names cannot be read anywhere else.
             writable = False
-        # The day's weigh-ins travel with the folder too (`DATA.md#weigh-ins`),
+        # The day's weigh-ins travel with the folder too,
         # the removed ones as markers in the log file only.
         every_weight = self.repo.health_for_animals(
             members, sorted({s.date for s in mates if s.date}), removed=True
@@ -537,7 +534,7 @@ class LogbookService:
 
     def _session_for_notes(self, session_id: str) -> Session:
         if session_id.startswith("adopted:"):
-            # A payload-only grouping of recovered files (`DATA.md#orphan-adoption`):
+            # A payload-only grouping of recovered files:
             # there is no record to hang a note on, and inventing one would
             # corrupt session-number suggestion.
             raise NoteInvalid(
@@ -572,7 +569,7 @@ def _apply_scope(note: SessionNote, scope: Any) -> None:
 
 def _members(cohort: Any) -> list[str]:
     """The ids a cohort's weigh-ins are kept under: its animals and its
-    former members (`DATA.md#former-members`), who can still be written about."""
+    former members, who can still be written about."""
     ids = [animal.id for animal in cohort.animals]
     ids += [former.id for former in cohort.former_animals if former.id not in ids]
     return ids

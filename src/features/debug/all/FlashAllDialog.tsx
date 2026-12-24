@@ -17,13 +17,12 @@ const IN_HAND: ReadonlySet<FlashJobStatus["state"]> = new Set(["queued", "waitin
 /**
  * Flash one sketch to every targeted box — **one box at a time**.
  *
- * The sidecar runs it (`ARCHITECTURE.md#the-flash-queue`): each box waits
+ * The sidecar runs it: each box waits
  * until its port is free, flashes, and reopens its console, as a single-box
  * flash from Debug does, and one failure does not stop the rest. This dialog
  * only asks and shows, so closing it — or leaving Debug Mode — stops nothing;
  * reopening it shows the queue again. "Stop after this box" drops what is
- * still queued. Every flash from Debug pins its box
- * (`ARCHITECTURE.md#three-rules-it-never-breaks`); "Return to baseline" undoes
+ * still queued. Every flash from Debug pins its box; "Return to baseline" undoes
  * that for the lot.
  */
 export function FlashAllDialog({

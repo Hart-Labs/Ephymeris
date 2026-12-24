@@ -20,7 +20,7 @@ import { useSidecar } from "@/lib/ws/context";
 const FETCHING = "Fetching the channel set";
 
 /**
- * Rig wiring — the channel→pin map, on its own page (`TASKS.md#the-wiring-page`).
+ * Rig wiring — the channel→pin map, on its own page.
  *
  * A subpage of Rig rather than a group on it: the editor is a workbench —
  * board map, inspector rail, problems, break preview — and as one section of a
@@ -42,8 +42,7 @@ export function RigWiring() {
   const [selected, setSelected] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
 
-  // The channel set and vocabulary for the other lab machine
-  // (`TASKS.md#moving-the-channel-set-between-machines`), on the export card
+  // The channel set and vocabulary for the other lab machine, on the export card
   // like the app's other exports. The sidecar refuses one it cannot honour.
   const doExport = () =>
     trackExport("Channel set", "json", [FETCHING, ...SAVE_STEPS], async (tracker) => {

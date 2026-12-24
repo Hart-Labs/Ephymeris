@@ -1,5 +1,4 @@
-"""Wiring nobody saved or confirmed on this machine is held (#131,
-TASKS.md#the-channel-set-and-the-pin-map).
+"""Wiring nobody saved or confirmed on this machine is held (#131).
 
 ONE RULE. The store keeps the digest of the last wiring saved here, or
 confirmed with "I've checked every pin". Stored wiring whose content differs
@@ -825,7 +824,7 @@ def _reorder_on_disk(s: store.HardwareStore) -> None:
 
 
 def test_a_hand_reordered_channel_set_is_held(tmp_path):
-    """Declaration order is the odor index (TASKS.md#order-is-meaning): odor
+    """Declaration order is the odor index: odor
     lines swapped by hand would fire line 2 under line 1's onset code."""
     Rig(tmp_path).save(store.default_document())
     _reorder_on_disk(store.HardwareStore(tmp_path))

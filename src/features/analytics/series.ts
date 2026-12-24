@@ -1,6 +1,5 @@
 /**
- * The within-session trajectories for a set of runs (`DATA.md#learning-curves`,
- * `DATA.md#strategy-plane`).
+ * The within-session trajectories for a set of runs.
  *
  * One hook rather than one per panel: selecting a session puts the learning
  * curves, the strategy walk and the summary tile on screen together, and every

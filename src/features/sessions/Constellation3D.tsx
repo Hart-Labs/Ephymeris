@@ -11,7 +11,7 @@ import { useRigSky } from "@/features/sky/useRigSky";
 import { assignShips } from "@/features/sky/ships";
 
 /**
- * The 3D constellation (`ARCHITECTURE.md#one-sky`).
+ * The 3D constellation.
  *
  * **The scene is the rig's own asterism** — the very same one the Dashboard and
  * Debug Mode draw, resolved through the very same `useRigSky`. Whatever zodiac

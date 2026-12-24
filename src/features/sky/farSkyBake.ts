@@ -3,8 +3,7 @@ import * as THREE from "three";
 import { mulberry32 } from "@/lib/prng";
 
 /**
- * The far sky's painted dome, baked once into a cube map
- * (`ARCHITECTURE.md#one-sky`).
+ * The far sky's painted dome, baked once into a cube map.
  *
  * Domain-warped fbm is far too much work to run per pixel per frame on the
  * lab's integrated GPUs, and the far sky never changes, so it is rendered once
@@ -21,8 +20,7 @@ import { mulberry32 } from "@/lib/prng";
  *   the deep desaturated cousins of the palette the painted nebula sprites
  *   used to wear, so the sky's colours carried over.
  *
- * Kept dim on purpose: it colours the darkness and never glows
- * (`ARCHITECTURE.md#theme`).
+ * Kept dim on purpose: it colours the darkness and never glows.
  *
  * **The noise lattice is seeded on the CPU**, not hashed in GLSL: a `sin` hash
  * is not the same function on ANGLE/D3D as on Metal, and the backdrop's

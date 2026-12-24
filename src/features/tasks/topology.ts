@@ -279,7 +279,7 @@ export const GROUP_ORDER: readonly string[] = [
 ];
 
 /**
- * How the task editor files a profile's groups (`TASKS.md#parameters`).
+ * How the task editor files a profile's groups.
  *
  * A tab is a *reading* of a profile, never a key in one. `group` rides in
  * `ConfigField.to_json`, so it is inside `profile_hash` — re-filing a field
@@ -405,7 +405,7 @@ function declaredNames(profile: TaskProfile | null): Set<string> {
  * The odor conditions the task presents, in authored order.
  *
  * `liveMetrics` is the only ordered structure in a profile and its order is
- * already load-bearing elsewhere (`DATA.md#strategy-plane`), so it names the
+ * already load-bearing elsewhere, so it names the
  * conditions when present. A profile with strobes but no metrics still draws
  * its odor rows, just labelled by strobe name.
  */
@@ -763,7 +763,7 @@ export function taskGraph(profile: TaskProfile | null): TaskGraphModel {
       lane: "floor",
       detail: "Odor was delivered, but the animal left before sampling completed.",
       governedBy: STAGES,
-      // Grammar 2 gives this release its own code (`TASKS.md#stream-grammar`);
+      // Grammar 2 gives this release its own code;
       // `liveNodeId` splits grammar 1's shared ODOR_UNPOKE_EARLY by the trial.
       entryNames: ["ODOR_UNPOKE_EARLY_SAMPLING"],
     });
@@ -1222,7 +1222,7 @@ function abortOfTrial(names: readonly (string | undefined)[], before: number): s
  * codes as they arrived, oldest first.
  *
  * Most codes name one node (`entryNames`). Four are read by the trial they
- * sit in (`TASKS.md#live-token`):
+ * sit in:
  *
  *   - `LIGHTS_OFF` opens the response window only on the administered path.
  *     Every abort strobes its code, then `LIGHTS_OFF`, then serves its penalty

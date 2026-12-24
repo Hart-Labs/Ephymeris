@@ -60,7 +60,7 @@ async def sessions_create(app: Application, args: Args) -> dict[str, Any]:
 
     cohort = await asyncio.to_thread(app.cohorts.get, cohort_id)
 
-    # Readiness (`ARCHITECTURE.md#configuration`): an animal to run.
+    # Readiness: an animal to run.
     if not cohort.animals:
         raise SessionNotReady(
             "This cohort has no animals yet.",
@@ -71,7 +71,7 @@ async def sessions_create(app: Application, args: Args) -> dict[str, Any]:
         raise SessionRefused("Unknown session prefix.")
 
     # The folder would be made at the old place while the records move to
-    # the new one (`DATA.md#data-folder`).
+    # the new one.
     if await asyncio.to_thread(relocate.moving, app.db, cohort_id):
         raise SessionRefused(
             "This cohort's data folder is being moved. Set up the session once it finishes.",
@@ -152,15 +152,14 @@ async def sessions_start_all(app: Application, args: Args) -> dict[str, Any]:
 
 
 async def sessions_end_round(app: Application, args: Args) -> dict[str, Any]:
-    """End the round and wait between rounds (`ARCHITECTURE.md#between-rounds`)."""
+    """End the round and wait between rounds."""
     session_id = str_arg(args, "sessionId")
     session = await app.require_lifecycle().end_round(session_id)
     return {"session": session.to_json()}
 
 
 async def sessions_resume(app: Application, args: Args) -> dict[str, Any]:
-    """Continue one of today's sessions with another round
-    (`DATA.md#continuing-between-rounds`)."""
+    """Continue one of today's sessions with another round."""
     session_id = str_arg(args, "sessionId")
     session = await app.require_lifecycle().resume(session_id)
     return {"session": session.to_json()}

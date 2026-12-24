@@ -41,8 +41,7 @@ import { useElementWidth } from "@/lib/useElementWidth";
  *
  * The same drawing serves Mission Control's live panel as `LiveStateMachine`
  * below — one style for the machine everywhere it appears. The nodes and edges
- * come verbatim from `taskGraph()`, the derived-never-declared machine
- * (`TASKS.md#derived-state-machine`); the drawing is built around the mapping
+ * come verbatim from `taskGraph()`, the derived-never-declared machine; the drawing is built around the mapping
  * between the trial and the parameters that govern it.
  *
  * **Every tunable group is pinned to the state it governs.** Each node carries
@@ -377,8 +376,7 @@ function ConditionRail({
 }
 
 /**
- * The same machine, live — Mission Control's panel
- * (`ARCHITECTURE.md#live-session-views`).
+ * The same machine, live — Mission Control's panel.
  *
  * One drawing, two homes: this is `SketchStateMachine`'s geometry, glyphs and
  * palette with the parameter apparatus stripped away and a token added — the
@@ -932,7 +930,7 @@ function NodeGlyph({
 
       {/* The live token: `SessionJourney`'s StepStar grammar at this drawing's
           scale — a pulsing flat ring around the occupied state, no blur, no
-          glow (`ARCHITECTURE.md#theme`). The steady inner ring keeps the state
+          glow. The steady inner ring keeps the state
           marked between pulses and under reduced motion. */}
       {live && !reduceMotion && (
         <motion.circle
@@ -1060,8 +1058,7 @@ function NodeGlyph({
  *
  * NOT THE LIVE TOKEN. That one is a ringed, pulsing mark on Mission Control's
  * drawing and means "the box is here now"; this is a 2.5px dot with no ring,
- * at 0.6 opacity, so the two can never be confused. Flat — no blur, no glow
- * (`ARCHITECTURE.md#theme`). The page hides it under reduced motion and while
+ * at 0.6 opacity, so the two can never be confused. Flat — no blur, no glow. The page hides it under reduced motion and while
  * anything is lit, so it never moves under a reading.
  *
  * Driven through a hidden path's `getPointAtLength` rather than CSS

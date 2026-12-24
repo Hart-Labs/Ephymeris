@@ -1,4 +1,4 @@
-"""`IN_SESSION` entry/exit and strobe parsing — `ARCHITECTURE.md#entering-in_session`, `ARCHITECTURE.md#clean-exit`.
+"""`IN_SESSION` entry/exit and strobe parsing.
 
 Driven through a scripted board (`tests/scripted_board.py`), so the handshake sequence and the
 `^\\d{1,3}\\t\\d+$` line-recognition rule are exercised without hardware.
@@ -120,11 +120,11 @@ def drain_loop() -> None:
     _loop.run_until_complete(asyncio.sleep(0))
 
 
-# --- entry sequence (`ARCHITECTURE.md#entering-in_session`) ---------------
+# --- entry sequence ---------------
 
 
 def test_entry_requires_idle() -> None:
-    """`ARCHITECTURE.md#entering-in_session` step 1 — refused if not IDLE, same rule as every other transition."""
+    """Refused if not IDLE, same rule as every other transition."""
     handler, _ = make_handler()
     handler.open_passthrough("/dev/fake", 115200)
     with pytest.raises(IllegalTransition):
@@ -132,7 +132,7 @@ def test_entry_requires_idle() -> None:
 
 
 def test_start_is_sent_only_after_ready() -> None:
-    """`ARCHITECTURE.md#entering-in_session` steps 3–4 — the sidecar waits for READY before sending START."""
+    """The sidecar waits for READY before sending START."""
     handler, _ = make_handler()
     ready_seeds: list = []
     handler.claim_session(
@@ -151,7 +151,7 @@ def test_start_is_sent_only_after_ready() -> None:
 
 
 def test_seed_line_is_captured_when_present() -> None:
-    """`ARCHITECTURE.md#entering-in_session` step 5 / `TASKS.md#seed` — `SEED\\t<int>` right after START becomes trial_seed."""
+    """`SEED\\t<int>` right after START becomes trial_seed."""
     handler, _ = make_handler()
     seeds: list = []
     handler.claim_session("/dev/fake", 115200, CMD, SEED, lambda s, i: seeds.append(s), lambda c, t: None)
@@ -199,7 +199,7 @@ def test_never_seeing_ready_lands_in_error() -> None:
     assert wait_for(lambda: handler.state is PortState.ERROR)
 
 
-# --- step 6: strobe parsing (`ARCHITECTURE.md#entering-in_session`) ------
+# --- step 6: strobe parsing ------
 
 
 def test_strobe_lines_parse_into_code_and_timestamp() -> None:
@@ -220,7 +220,7 @@ def test_strobe_lines_parse_into_code_and_timestamp() -> None:
 
 
 def test_non_strobe_lines_are_logged_but_not_data() -> None:
-    """`ARCHITECTURE.md#entering-in_session` step 6 — stricter than PASSTHROUGH's opaque text handling."""
+    """Stricter than PASSTHROUGH's opaque text handling."""
     handler, _ = make_handler()
     strobes: list = []
     handler.claim_session(
@@ -242,7 +242,7 @@ def test_non_strobe_lines_are_logged_but_not_data() -> None:
     assert "1234\t5" in text
 
 
-# --- stop / exit (`ARCHITECTURE.md#clean-exit`) ---------------------------
+# --- stop / exit ---------------------------
 
 
 def test_stop_writes_the_literal_stop_line() -> None:
@@ -254,7 +254,7 @@ def test_stop_writes_the_literal_stop_line() -> None:
 
     assert claim.request_stop() is True
     assert b"STOP\n" in bytes(port.written)
-    # Sending STOP does not itself end the session (`ARCHITECTURE.md#clean-exit`).
+    # Sending STOP does not itself end the session.
     assert handler.state is PortState.IN_SESSION
 
 
@@ -328,11 +328,11 @@ def test_a_failure_after_the_session_ended_changes_nothing() -> None:
     assert handler.state is PortState.IDLE
 
 
-# --- board drop = hard stop (`ARCHITECTURE.md#board-drop`) ---------------
+# --- board drop = hard stop ---------------
 
 
 def test_a_board_drop_mid_session_goes_to_error() -> None:
-    """`ARCHITECTURE.md#board-drop` — always a hard stop, reusing the existing ERROR state."""
+    """Always a hard stop, reusing the existing ERROR state."""
     handler, changes = make_handler()
     handler.claim_session("/dev/fake", 115200, CMD, SEED, lambda s, i: None, lambda c, t: None)
     port = port_opened()
@@ -363,7 +363,7 @@ def test_a_stalled_session_thread_is_waited_for_not_raced(monkeypatch) -> None:
 
 
 def test_error_clears_through_the_existing_ack() -> None:
-    """`ARCHITECTURE.md#board-drop` — no new recovery logic; the ordinary port.error.ack path clears it."""
+    """No new recovery logic; the ordinary port.error.ack path clears it."""
     handler, _ = make_handler()
     handler.claim_session("/dev/fake", 115200, CMD, SEED, lambda s, i: None, lambda c, t: None)
     port = port_opened()

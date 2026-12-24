@@ -67,7 +67,7 @@ export type SelectionMode = "antibias" | "pool" | "weighted";
 export interface TaskDefinition extends TaskBase {
   selectionMode: SelectionMode;
   /** The parameters this task shows and offers at session start, by
-   *  `metadataKey` (`TASKS.md#parameters`). The rest stay at their defaults,
+   *  `metadataKey`. The rest stay at their defaults,
    *  unseen, and still ride the `SET` lines. Absent on a task saved before
    *  the list existed, which reads as none. */
   exposed?: string[];

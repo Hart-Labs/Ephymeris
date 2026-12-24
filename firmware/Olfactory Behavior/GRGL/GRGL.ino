@@ -21,7 +21,7 @@ Purpose:
       what lets one flashed binary serve six boxes running the same task with
       different reward volumes.
 
-  What it prints is stream grammar 2 (BehaviorBox.h, docs/TASKS.md#stream-grammar):
+  What it prints is stream grammar 2 (BehaviorBox.h):
   every trial opens with a header naming its row and the answer it rewards,
   carries exactly one outcome code, and closes with END_TRIAL -- so a reader
   decodes each trial without matching patterns, whatever happened in it.

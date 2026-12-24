@@ -1,4 +1,4 @@
-"""The recorded corpus, pinned per sketch (`ANALYTICS.md#how-a-legacy-run-becomes-a-trial-table`).
+"""The recorded corpus, pinned per sketch.
 
 `fixtures/legacy_corpus.json` was captured on 2b851fd, the scorer before the
 legacy adapter, from the archive on the development Mac

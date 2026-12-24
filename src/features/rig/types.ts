@@ -15,12 +15,12 @@ export interface RigChannel {
   well?: string;
   port_slot?: number;
   /** Emitters only: the vocabulary code this odor line announces its onset
-   *  with, by name (`TASKS.md#onset-codes`). RIG106 checks it. */
+   *  with, by name. RIG106 checks it. */
   onset_strobe?: string;
-  /** The channel set (`TASKS.md#the-channel-set-and-the-pin-map`): what the
+  /** The channel set: what the
    *  line is, beside the kind it still generates from. */
   type?: string;
-  /** A `digital_out`'s mode: `train`, or absent for a level line (`TASKS.md#driven-outputs`). */
+  /** A `digital_out`'s mode: `train`, or absent for a level line. */
   mode?: string;
   role?: string;
   /** Inputs only. */
@@ -28,7 +28,7 @@ export interface RigChannel {
   debounce_ms?: number;
   /** Reward lines only: the port it pays at, equal to `well`. */
   serves?: string;
-  /** Edge → code name. Issued by a save (`TASKS.md#edge-codes`), never typed. */
+  /** Edge → code name. Issued by a save, never typed. */
   edges?: Record<string, string>;
   rationale?: string;
 }
@@ -70,7 +70,7 @@ export const KINDS = [
  * One colour per kind, so a glance at the board says what a pin does.
  *
  * Drawn from the chart series rather than invented, which keeps the palette to
- * the six tokens `ARCHITECTURE.md#theme` fixes. `engagement` takes pulsar and
+ * the six theme tokens. `engagement` takes pulsar and
  * `response` takes ion because those two are what an animal touches — the
  * accent and the success colour, used for the thing the task is actually about.
  * `sync` takes series-2, the one series colour the six behavioural kinds left

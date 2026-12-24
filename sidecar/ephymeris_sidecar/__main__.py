@@ -33,7 +33,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--data-dir",
         default=None,
         help=(
-            "app data directory holding ephymeris.db (DATA.md#sqlite-database). The "
+            "app data directory holding ephymeris.db. The "
             "shell passes its own; a platform default is used when "
             "running standalone."
         ),
@@ -76,7 +76,7 @@ async def _run(args: argparse.Namespace) -> None:
         except NotImplementedError:  # pragma: no cover - Windows
             signal.signal(sig, lambda *_: server.request_shutdown())
 
-    # scipy (`DATA.md#the-mat-mirror`) is imported here, before any thread
+    # scipy is imported here, before any thread
     # exists -- in particular before the parent watch below parks a thread in
     # a blocking read of stdin. In the frozen build, loading numpy's OpenBLAS
     # while another thread sits in that read deadlocks inside the DLL load,

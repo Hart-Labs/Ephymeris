@@ -1,7 +1,5 @@
 """What the board can drive: the Mega's timers and serial pins, RIG109 and RIG102.
 
-Driven outputs are TASKS.md#driven-outputs; the serial pins, TASKS.md#wiring-rules.
-
 A `pwm_out` channel is `analogWrite`, which needs a pin a hardware timer
 drives; a `tone_out` channel is `tone()`, which the Mega's AVR core plays on
 ONE pin at a time, on Timer2, taking that timer's two PWM pins with it. These

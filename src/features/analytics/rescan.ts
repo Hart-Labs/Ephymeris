@@ -1,5 +1,5 @@
 /**
- * The note a Rescan leaves (`DATA.md#reading-the-archive`), in one place for
+ * The note a Rescan leaves, in one place for
  * every screen that offers one: Analytics and the Log.
  */
 
@@ -23,7 +23,7 @@ export function describeRescan(result: RescanResult): string {
     `Scanned ${result.scanned} file${result.scanned === 1 ? "" : "s"}`,
   ];
   // Records a past data-folder move left at the old folder, found and
-  // re-pointed rather than pruned (`DATA.md#data-folder`).
+  // re-pointed rather than pruned.
   if (result.rehomed > 0) {
     parts.push(
       `re-pointed ${result.rehomed} record${result.rehomed === 1 ? "" : "s"} still naming the folder this cohort was moved out of`,
@@ -65,7 +65,7 @@ export function describeRescan(result: RescanResult): string {
 }
 
 /**
- * The prune clause of the rescan note (`DATA.md#pruning`), or null when nothing
+ * The prune clause of the rescan note, or null when nothing
  * was removed — which is the overwhelmingly common case and doesn't deserve a
  * sentence.
  *
@@ -86,8 +86,7 @@ function prunedRecords(pruned: RescanPruned): string | null {
 }
 
 /**
- * What a rescan took in from the session folders' log files
- * (`DATA.md#the-log-file`): the sessions another machine ran, and what was
+ * What a rescan took in from the session folders' log files: the sessions another machine ran, and what was
  * written about them there. Nothing is said when nothing came in, which is
  * every rescan of an archive that has not travelled.
  *

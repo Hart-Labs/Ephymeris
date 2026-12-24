@@ -1,5 +1,4 @@
-"""Carrying out a move of animals between cohorts —
-`DATA.md#moving-animals-between-cohorts`.
+"""Carrying out a move of animals between cohorts.
 
 The order is what makes it safe, and every step is idempotent:
 
@@ -253,17 +252,17 @@ def _apply_records(conn: Tx, plan: MovePlan, sessions: SessionRepository) -> Non
             )
 
     # An implant's impedance history follows the animal, whatever session it
-    # was measured in (`RECORDING.md#impedance-tracking`).
+    # was measured in.
     for old, new in mapped.items():
         if old != new:
             conn.execute(
                 "UPDATE OR IGNORE electrode_impedances SET animal_id = ? WHERE animal_id = ?",
                 (new, old),
             )
-            # The implant itself too (`DATA.md#implants`); a carried animal
+            # The implant itself too; a carried animal
             # keeps its id, so its implant needs nothing.
             implants.follow(conn, old, new)
-            # And its weigh-ins (`DATA.md#weigh-ins`): the animal's own
+            # And its weigh-ins: the animal's own
             # history, whichever cohort it is in. On a day both were weighed,
             # the animal it joins keeps its own.
             conn.execute(
@@ -341,8 +340,7 @@ def _held_adoption_of(conn: Tx, dest_id: str, adopted_id: str, new_path: str) ->
 
 
 def _join_held_adoption(conn: Tx, adopted_id: str, held_id: str) -> None:
-    """Fold a moved adoption into the destination's row for the same run
-    (`DATA.md#moving-animals-between-cohorts`): the held row stands, since
+    """Fold a moved adoption into the destination's row for the same run: the held row stands, since
     its scores are keyed by its id, and the moved row's ruling comes with it
     unless the held row has one of its own. The moved file is still copied;
     the next rescan sees two copies of one run, as it would in any cohort."""

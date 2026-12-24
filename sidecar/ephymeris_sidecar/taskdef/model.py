@@ -217,10 +217,10 @@ class TaskDefinition:
     #: `metadataKey -> value`, and ONLY where it diverges from `fields.py`'s
     #: default. Storing the full merged set would mean a catalogue change could
     #: not reach a saved profile, which is the same reasoning `taskDefaults`
-    #: rests on (`TASKS.md#three-layer-merge`).
+    #: rests on.
     params: dict[str, Any] = field(default_factory=dict)
     #: The parameters the editor shows and the Start dialog offers, by
-    #: `metadataKey` (`TASKS.md#parameters`). Everything else stays at its
+    #: `metadataKey`. Everything else stays at its
     #: default, unseen, and still rides the `SET` lines. Empty on a new task.
     exposed: list[str] = field(default_factory=list)
     #: Names the lab's archives record for runs this profile now covers. Without

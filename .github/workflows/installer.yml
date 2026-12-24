@@ -3,10 +3,10 @@
 # ship-main.yml a build of main.
 #
 # Ephymeris-<v>-setup.exe, its .blockmap, and latest.yml, the feed entry naming the
-# installer and its sha512 (ADR 0006, docs/ARCHITECTURE.md#updates).
+# installer and its sha512.
 #
 # Ephymeris-<v>-arm64.dmg is for reading data away from the rigs: ad-hoc signed, outside the
-# update feed (docs/DEVELOPING.md#building-the-installer).
+# update feed.
 #
 # One copy of these steps, so a tagged release and a main build can't drift apart in what
 # they bundle.
@@ -73,8 +73,7 @@ jobs:
 
       # Stages the sidecar, arduino-cli and sketches, builds dist/ and dist-electron/, then
       # the installer; its feed entry (latest.yml) is written beside it. The frozen sidecar
-      # is started and made to write a .mat on the way, here and in the mac job
-      # (docs/DEVELOPING.md#building-the-installer); a sidecar that can't fails the build.
+      # is started and made to write a .mat on the way, here and in the mac job; a sidecar that can't fails the build.
       - shell: bash
         run: npm run package:electron -- $VERSION_CONFIG
 

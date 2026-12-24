@@ -10,8 +10,7 @@ import { PrimeControls } from "../PrimeControls";
 import { ChannelSwitch, SelectControl, SettingSelect, familyOf, isAllOff } from "../UtilityControls";
 
 /**
- * The utility sketch's controls, sent to every controllable box at once
- * (`USER-GUIDE.md#commanding-every-box`).
+ * The utility sketch's controls, sent to every controllable box at once.
  *
  * Built from the same profile `UtilityControls` reads — every box carries the
  * one utility sketch the rig generated, so its controls mean the same thing

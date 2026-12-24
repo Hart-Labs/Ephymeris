@@ -1,5 +1,4 @@
-"""Scoring and the version of everything the cache depends on —
-`DATA.md#caching`, `DATA.md#never-at-the-expense-of-a-session`.
+"""Scoring and the version of everything the cache depends on.
 
 `test_analytics_service.py` covers the ladder and the cache from the
 summary's side. This file holds the cache's version: a warm row answers to
@@ -66,7 +65,7 @@ def _profile_rows(db: Database) -> int:
 
 
 async def test_a_read_only_series_writes_no_task_profile(rig: Rig) -> None:
-    """`series` is read-only (`DATA.md#caching`): it must not leave a
+    """`series` is read-only: it must not leave a
     `task_profiles` insert behind, committed or not.
 
     A run with no snapshot decodes from today's `task.json` (`sketch-current`),
@@ -86,9 +85,9 @@ async def test_a_read_only_series_writes_no_task_profile(rig: Rig) -> None:
 
 
 async def test_a_pass_commits_its_profiles_and_rows_once(rig: Rig) -> None:
-    """One unit of work per pass (`DATA.md#transactions`): the profiles a pass
+    """One unit of work per pass: the profiles a pass
     scored with and the rows it recomputed commit together, and the backup
-    hears one commit per pass, not one per run (`DATA.md#the-database-copy`).
+    hears one commit per pass, not one per run.
     A warm pass that changed nothing announces nothing."""
     session = rig.add_session("1", "2026-07-22")
     for animal in ("a1", "a2"):
@@ -115,8 +114,7 @@ async def test_series_scores_off_the_event_loop(
     """STRUCTURAL: asserts where the work runs, not how long it takes.
 
     `analytics.series` decodes and scores up to `MAX_SERIES_RUNS` runs, and
-    none of it may run on the event loop that flushes six boxes' `port.output`
-    (`DATA.md#never-at-the-expense-of-a-session`). Every step after the file
+    none of it may run on the event loop that flushes six boxes' `port.output`. Every step after the file
     read — the scoring rungs of the profile ladder, the series, the strategy
     trail and the per-trial tape — must run in a worker thread
     (`asyncio.to_thread`).
@@ -175,7 +173,7 @@ async def test_a_cached_summary_answers_to_the_requested_threshold(rig: Rig) -> 
 
 # --- every input a cached row depends on ------------------------------------
 #
-# A cached row is served verbatim (`DATA.md#caching`), so a row must stop
+# A cached row is served verbatim, so a row must stop
 # answering when anything that produced it changes — not only `stream`'s
 # maths. Each test below warms the cache, changes one input the way a release
 # would, and asks again through a NEW service on the same database: what an
@@ -209,7 +207,7 @@ def _relaunched(rig: Rig) -> AnalyticsService:
 
 def _carry_profile(path: Path, profile: dict, **params: object) -> None:
     """Give a run's file its own embedded snapshot and parameter values, as
-    `sessions/writer.py` finalizes one (`DATA.md#the-embedded-task-profile`)."""
+    `sessions/writer.py` finalizes one."""
     document = json.loads(path.read_text(encoding="utf-8"))
     document[task_profile.SNAPSHOT_KEY] = profile
     document.update(params)
@@ -219,7 +217,7 @@ def _carry_profile(path: Path, profile: dict, **params: object) -> None:
 async def test_a_relaunch_with_nothing_changed_keeps_every_warm_row(rig: Rig) -> None:
     """The other half of the tests below, and passes on base: a version that
     moved on every launch would re-read the whole archive at every app start,
-    which is the cost the persisted cache exists to avoid (`DATA.md#caching`).
+    which is the cost the persisted cache exists to avoid.
     Every rung is covered: a database snapshot, the file's own, today's
     `task.json`, and inference."""
     session = rig.add_session("1", "2026-07-22")
@@ -293,7 +291,7 @@ async def test_a_change_to_the_recorded_config_reaches_a_warm_row(
 ) -> None:
     """A run's file-recorded parameters (`recorded_config`, hashed to
     `paramsHash`) are cached beside its summary and feed the comparability
-    pair and the session log's what-changed (`DATA.md#what-changed`)."""
+    pair and the session log's what-changed."""
     (rig.sketch / "task.json").unlink()
     session = rig.add_session("1", "2026-07-22")
     rig.add_run(session, "a1", (HIT_1 + HIT_3) * 12, snapshot=False)
@@ -311,7 +309,7 @@ async def test_a_change_to_the_recorded_config_reaches_a_warm_row(
     assert run["paramsHash"] is None, "a warm row answered for the old recorded config"
 
 
-# --- the one pin (`DATA.md#caching`) ---------------------------------------
+# --- the one pin ---------------------------------------
 
 #: What today's scoring answers for the canary runs (`scoring.canary_fingerprint`).
 CANARY = "e1d15e59fab1a121f16c12d086384ef827dcfe65b6f372c7c0fbb5901e4de443"
@@ -388,7 +386,7 @@ def test_the_score_version_pins_every_input() -> None:
     """
     assert scoring.SCORE_VERSION == 13
     assert scoring.canary_fingerprint() == CANARY, (
-        "scoring's answers changed: every cache re-reads once (DATA.md#caching)"
+        "scoring's answers changed: every cache re-reads once"
     )
     version = scoring.current_version()
     assert version >> 32 == scoring.SCORE_VERSION
@@ -430,7 +428,7 @@ def test_the_canary_sees_every_input(monkeypatch: pytest.MonkeyPatch, change) ->
 
 def _retired(document: dict, name: str) -> dict:
     """`document` with the live code `name` moved to `retired`, as the
-    Strobes page retires one (`TASKS.md#strobe-vocabulary`)."""
+    Strobes page retires one."""
     out = copy.deepcopy(document)
     entry = out["codes"].pop(name)
     out["retired"][name] = {"code": entry["code"], "rationale": "retired for the test"}
@@ -474,8 +472,7 @@ def test_the_canary_is_the_same_in_every_process() -> None:
 async def test_a_reader_that_opens_no_file_ignores_another_versions_row(
     db: Database, tmp_path: Path
 ) -> None:
-    """The archive view closes a recovered session's clock from the cache
-    (`DATA.md#the-cohort-archive`), and the session log and false starts read
+    """The archive view closes a recovered session's clock from the cache, and the session log and false starts read
     it the same way, without opening a file. A row from another version is
     what a summary would recompute, so those readers must not serve it either:
     until a summary rescores the run, its session stays open rather than
@@ -506,7 +503,7 @@ async def test_a_reader_that_opens_no_file_ignores_another_versions_row(
 @pytest.fixture
 def machine_vocabulary():
     """The seed installed as this machine's own vocabulary document, editable
-    by the test, and put back afterwards (`TASKS.md#strobe-vocabulary`)."""
+    by the test, and put back afterwards."""
     document = registry.default_vocabulary_document()
     registry.set_vocabulary_source(lambda: copy.deepcopy(document))
     try:

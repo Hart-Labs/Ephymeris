@@ -1,5 +1,5 @@
 /**
- * The live firing map's arithmetic (`RECORDING.md#live-firing-map`). Pure:
+ * The live firing map's arithmetic. Pure:
  * times are passed in, so it is tested without a clock.
  *
  * Each site carries two levels, read together:

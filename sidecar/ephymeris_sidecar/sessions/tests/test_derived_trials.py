@@ -1,5 +1,4 @@
-"""A run's derived trial table, written into its `.json` and `.mat`
-(`DATA.md#the-trial-table`).
+"""A run's derived trial table, written into its `.json` and `.mat`.
 
 Finalization and recovery write a stream-grammar-2 run's per-trial table into
 both structured files, stamped with the `INTERP` the board announced and
@@ -421,7 +420,7 @@ def test_a_name_outside_the_bmp_is_escaped_never_costing_the_mat(tmp_path: Path)
 
 
 async def test_an_animal_name_outside_the_bmp_never_holds_the_json_back(rig) -> None:  # noqa: ANN001, F811
-    """A top-level string the `.mat` still refuses (`DATA.md#the-mat-mirror`):
+    """A top-level string the `.mat` still refuses:
     Re-derive refreshes the `.json` and reports the `.mat` apart."""
     _, json_path, mat = run_through_writer(rig.root, {**recorded_document(), "rat": f"remy{EMOJI}"})
     assert DERIVED in read_json(json_path) and not mat.exists()
@@ -535,7 +534,7 @@ def test_a_column_added_to_the_trial_row_is_written_with_no_change_here(tmp_path
 
 #: A fingerprint of the derived blocks of fixed runs. **When this fails, a run's
 #: trial table has changed: bump `trial_table.REPLAY_VERSION`, then update this pin**,
-#: so a file's stamp says which build wrote its table (`DATA.md#the-trial-table`).
+#: so a file's stamp says which build wrote its table.
 REPLAY_PIN = "dfc131d4db0204a5"
 
 

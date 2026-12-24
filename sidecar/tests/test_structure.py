@@ -27,13 +27,13 @@ def test_the_comment_count_only_goes_down() -> None:
         with tokenize.open(path) as fh:
             count += sum(1 for token in tokenize.generate_tokens(fh.readline) if token.type == tokenize.COMMENT)
     assert count <= COMMENT_CEILING, (
-        f"{count - COMMENT_CEILING} new comment(s): say it in a name, a test or a doc section, not a comment"
+        f"{count - COMMENT_CEILING} new comment(s): say it in a name or a test, not a comment"
     )
 
 
 def test_only_the_database_module_opens_a_connection() -> None:
     openers = {p.relative_to(PACKAGE).as_posix() for p in sources() if "sqlite3.connect(" in p.read_text("utf-8")}
-    assert openers == {"database/db.py"}, "reach SQLite through db.read() / db.write() (DATA.md#transactions)"
+    assert openers == {"database/db.py"}, "reach SQLite through db.read() / db.write()"
 
 
 def test_a_port_state_changes_only_behind_assert_transition() -> None:
@@ -50,16 +50,16 @@ def test_a_port_state_changes_only_behind_assert_transition() -> None:
                 checked = any(isinstance(n, ast.Name) and n.id == "assert_transition" for n in ast.walk(node))
                 writers[f"{path.name}:{node.name}"] = checked
     unchecked = sorted(name for name, checked in writers.items() if not checked)
-    assert unchecked == ["handler.py:__init__"], "move a port only through _set_state (ARCHITECTURE.md#port-state-machine)"
+    assert unchecked == ["handler.py:__init__"], "move a port only through _set_state"
 
 
 REPO = PACKAGE.parents[1]
 
-#: What stays in `sidecar/tests/`: the tests of the suite, the docs, the wire and
+#: What stays in `sidecar/tests/`: the tests of the suite, the wire and
 #: the process's own modules, which no one feature owns.
 SUITE_TESTS = {
     "test_bundled_library_covers_archives.py", "test_check_frozen.py",
-    "test_dispatch.py", "test_doc_links.py", "test_golden.py", "test_legacy_corpus.py",
+    "test_dispatch.py", "test_golden.py", "test_legacy_corpus.py",
     "test_legacy_pin.py", "test_parent_watch.py", "test_protocol_contract.py", "test_settings.py",
     "test_structure.py", "test_wire_shapes.py",
 }
@@ -85,7 +85,7 @@ def folders(path: Path) -> set[str]:
 
 
 def test_a_sidecar_feature_s_tests_live_in_its_folder() -> None:
-    """One folder per feature (`ARCHITECTURE.md#one-folder-per-feature`)."""
+    """One folder per feature."""
     suite = {p.name for p in (PACKAGE.parent / "tests").glob("test_*.py")}
     assert suite == SUITE_TESTS | GATE_PINNED, "a feature's test goes in ephymeris_sidecar/<feature>/tests/"
     for path in PACKAGE.rglob("test_*.py"):

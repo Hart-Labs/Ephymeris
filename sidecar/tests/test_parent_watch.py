@@ -1,4 +1,4 @@
-"""The parent watch (`ARCHITECTURE.md#process-lifecycle`): stdin closing ends
+"""The parent watch: stdin closing ends
 the sidecar, and an exit for any other reason, with stdin still held open, is
 clean.
 

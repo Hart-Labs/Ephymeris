@@ -1,6 +1,5 @@
 /**
- * Where a log note falls on one run's trial tape (`ANALYTICS.md#per-trial-tape`,
- * `DATA.md#the-session-clock`). Pure.
+ * Where a log note falls on one run's trial tape. Pure.
  *
  * The tape's axis is trial order, not time, so a note is placed **before the
  * first trial that opened at or after it**. Two clocks meet here and neither is

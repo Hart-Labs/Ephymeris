@@ -19,7 +19,7 @@ interface Members {
 
 /**
  * A cohort's animals, for naming a note's scope and offering it in a picker —
- * plus its former members (`DATA.md#former-members`), which name history but
+ * plus its former members, which name history but
  * are never offered as a scope by this hook.
  *
  * Refetched when the cohort's `updatedAt` moves, so a roster edit in another

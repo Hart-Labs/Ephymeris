@@ -36,8 +36,7 @@ import { useSidecar } from "@/lib/ws/context";
  * Crash-orphaned sessions (`stale`) keep their data on disk via the write-ahead
  * `.tsv`. Resuming a round mid-run after a restart is out of scope by decision,
  * but a same-day one can be continued WITH ANOTHER ROUND — the usual story is
- * the app closed between rounds — which re-holds it and opens the Boxes step
- * (`ARCHITECTURE.md#between-rounds`). Close Out marks one completed as it stands.
+ * the app closed between rounds — which re-holds it and opens the Boxes step. Close Out marks one completed as it stands.
  */
 export function SessionDock() {
   const navigate = useNavigate();

@@ -30,7 +30,7 @@ SHAPES = (
         "ConfigField",
         obj(
             f("metadataKey", STR, doc="The `.json`/`.mat` field name the form collects under."),
-            f("wireKey", STR, doc="The `SET` command token (`TASKS.md#the-start-line`)."),
+            f("wireKey", STR, doc="The `SET` command token."),
             f("label", STR),
             f("type", Ref("ConfigFieldType")),
             f("default", ANY),
@@ -40,8 +40,7 @@ SHAPES = (
                 optional=True,
                 doc="Section heading the form files this field under; absent = "
                 "ungrouped. Part of `profile_hash`, so "
-                "re-filing a field splits a task's recorded runs from its future ones "
-                "(`TASKS.md#profile-and-params-hashes`).",
+                "re-filing a field splits a task's recorded runs from its future ones.",
             ),
             f("unit", STR, optional=True, doc='Suffix shown after the input, e.g. "ms".'),
             f("min", NUMBER, optional=True, doc="Inclusive bound the form clamps to."),
@@ -77,8 +76,7 @@ SHAPES = (
                 ListOf(INT),
                 optional=True,
                 doc="Every code that scores a miss, present only when there are "
-                "several: a no-go type is wrong at any response port "
-                "(`ANALYTICS.md#trials-hits-misses-and-exclusions`). "
+                "several: a no-go type is wrong at any response port. "
                 "`alternateCode` repeats the first.",
             ),
             f("windowSize", INT),
@@ -87,7 +85,7 @@ SHAPES = (
     Shape(
         "ProfileKind",
         lit("behavior", "utility"),
-        doc="A scored IN_SESSION task, or a PASSTHROUGH tool (`TASKS.md#task-profile`). "
+        doc="A scored IN_SESSION task, or a PASSTHROUGH tool. "
         "A behavior profile uses `config`/`strobes`/`liveMetrics`; a utility "
         "profile uses `controls`/`telemetry`/`identify`.",
     ),
@@ -122,7 +120,7 @@ SHAPES = (
             ),
         ),
         doc="A driven output's one setting in Debug Mode: a PWM line's duty, a tone's "
-        "pitch, a train's rate (`TASKS.md#the-box-utility`).",
+        "pitch, a train's rate.",
     ),
     Shape(
         "ControlChannel",
@@ -171,7 +169,7 @@ SHAPES = (
                 "control surface.",
             ),
         ),
-        doc="A utility control rendered in Debug Mode (`TASKS.md#task-profile`). "
+        doc="A utility control rendered in Debug Mode. "
         "Sends over `port.send` — no command of its own.",
     ),
     Shape("TelemetryField", obj(f("key", STR), f("label", STR))),
@@ -179,14 +177,14 @@ SHAPES = (
         "TelemetrySpec",
         obj(f("match", STR), f("fields", ListOf(Ref("TelemetryField")))),
         doc="How to parse a utility sketch's non-persisted STATUS lines out of "
-        "`port.output` (`TASKS.md#task-profile`). Parsed client-side — nothing "
+        "`port.output`. Parsed client-side — nothing "
         "here is stored.",
     ),
     Shape(
         "IdentifySpec",
         obj(f("on", STR), f("off", STR)),
         doc="The two commands that make a box announce itself — a trial light, "
-        "a buzzer, whatever the rig has (`ARCHITECTURE.md#hardware-utility-baseline`). "
+        "a buzzer, whatever the rig has. "
         "Declared by the sketch so the app never has to know that a Hart-lab "
         "box says `ON trial_light`.",
     ),
@@ -208,7 +206,7 @@ SHAPES = (
                 "legacyNames",
                 ListOf(STR),
                 doc="Names older software wrote for this same task, so the archive "
-                "walk can decode historical runs (`TASKS.md#task-profile`). Declared, "
+                "walk can decode historical runs. Declared, "
                 "never inferred.",
             ),
             f("telemetry", Ref("TelemetrySpec"), optional=True, doc="Utility profiles only."),
@@ -225,7 +223,7 @@ SHAPES = (
                 ListOf(STR),
                 optional=True,
                 doc="The parameters a generated task shows in its editor and offers in the "
-                "Start dialog, by `metadataKey` (`TASKS.md#parameters`); the rest stay at "
+                "Start dialog, by `metadataKey`; the rest stay at "
                 "their defaults, unseen, and still ride the `SET` lines. Absent on a "
                 "hand-written profile, which offers every field. Never hashed.",
             ),
@@ -234,14 +232,13 @@ SHAPES = (
                 ListOf(MapOf(ANY)),
                 optional=True,
                 doc="A generated task's trial types, one per row of the table the board "
-                "runs (`TASKS.md#trial-types-in-the-profile`): `slot`, `name`, `onset` (a "
+                "runs: `slot`, `name`, `onset` (a "
                 "strobe name), `side` (`left`, `right` or `no_go`), `weightKey` and, on a "
                 "go row, `rewardKey`. What a run's odors table is built from. Absent on a "
                 "hand-written profile. Never hashed.",
             ),
         ),
-        doc="Parsed from the sketch's `task.json` sibling "
-        "(`TASKS.md#task-profile`); passed through verbatim — the sidecar "
+        doc="Parsed from the sketch's `task.json` sibling; passed through verbatim — the sidecar "
         "validates shape but doesn't reinterpret.",
     ),
     #
@@ -292,7 +289,7 @@ SHAPES = (
                 "the port it serves, well, port slot, onset code or edge codes "
                 "differ here), `order` (two "
                 "channels the task names declared in the other order: declaration "
-                "order is the odor index, `TASKS.md#order-is-meaning`), `code` (a code "
+                "order is the odor index), `code` (a code "
                 "the task strobes that the file numbers otherwise than this "
                 "vocabulary, that is not live here, or that the file does not number), "
                 "`bundled_name` (a sketch that ships with Ephymeris has the task's "
@@ -301,8 +298,7 @@ SHAPES = (
             f("channel", nullable(STR), doc="The channel it is about, when it is about one."),
             f("message", STR, doc="The difference, in words, naming both sides."),
         ),
-        doc="One way another machine's task disagrees with this machine "
-        "(`TASKS.md#moving-a-task-between-machines`). Any one refuses the whole "
+        doc="One way another machine's task disagrees with this machine. Any one refuses the whole "
         "import.",
     ),
     Shape(
@@ -349,7 +345,7 @@ SHAPES = (
             ),
             f("hereHash", STR, doc="This rig's `channelSetHash`, by the rule `fileHashVersion` names."),
             f("fileHash", STR, doc="The channel-set hash the file states."),
-            f("fileHashVersion", INT, doc="The rule that made `fileHash` (`TASKS.md#registry-rules`)."),
+            f("fileHashVersion", INT, doc="The rule that made `fileHash`."),
             f(
                 "diagnostics",
                 ListOf(Ref("TaskDiagnostic")),
@@ -357,8 +353,7 @@ SHAPES = (
                 "task with diagnostics still imports, as it still saves.",
             ),
         ),
-        doc="What importing another machine's task would do here "
-        "(`TASKS.md#moving-a-task-between-machines`).",
+        doc="What importing another machine's task would do here.",
     ),
     Shape(
         "TaskEntry",
@@ -369,8 +364,7 @@ SHAPES = (
                 "unreadable",
                 nullable(STR),
                 doc="Why the stored file will not read as a definition (not JSON, "
-                "or a category or name that is not a safe folder name, "
-                "`TASKS.md#what-a-definition-holds`), or null. Such an entry has "
+                "or a category or name that is not a safe folder name), or null. Such an entry has "
                 "no folder: `path` is empty and the counts are 0.",
             ),
             f("category", STR),
@@ -450,18 +444,17 @@ COMMANDS = (
         "tasks.getProfile",
         args=obj(f("sketchPath", STR)),
         result=union(Ref("TaskProfile"), obj(f("profile", NULL))),
-        doc="Read the `task.json` beside a sketch's `.ino` "
-        "(`TASKS.md#task-profile`). A sketch with none returns "
+        doc="Read the `task.json` beside a sketch's `.ino`. A sketch with none returns "
         "`{profile: null}` — fully supported (one bare `SET`, raw strobe log). "
         "`TASK_PROFILE_INVALID` when the file exists but is malformed. Works "
         "the same on a bundled sketch and on one generated from a saved task. "
-        "Waits for a rig definition write in progress (`TASKS.md#the-rig-definition`).",
+        "Waits for a rig definition write in progress.",
         section="Task profiles",
     ),
     Command(
         "tasks.list",
         result=obj(f("tasks", ListOf(Ref("TaskEntry")))),
-        doc="This rig's saved task profiles (`TASKS.md#task-definitions`). "
+        doc="This rig's saved task profiles. "
         "Reads and validates each definition, never generates, so the list "
         "stays cheap however many exist.",
     ),
@@ -500,8 +493,7 @@ COMMANDS = (
         "a sketch. "
         "Refused with `RIG_IN_USE` while a session is set up or a box is running. "
         "A rig definition write: it waits for flashes already in progress, and "
-        "everything that reads a generated folder waits for it "
-        "(`TASKS.md#the-rig-definition`).",
+        "everything that reads a generated folder waits for it.",
     ),
     Command(
         "tasks.delete",
@@ -513,8 +505,7 @@ COMMANDS = (
         "error. "
         "Refused with `RIG_IN_USE` while a session is set up or a box is running. "
         "A rig definition write: it waits for flashes already in progress, and "
-        "everything that reads a generated folder waits for it "
-        "(`TASKS.md#the-rig-definition`).",
+        "everything that reads a generated folder waits for it.",
     ),
     Command(
         "tasks.export",
@@ -530,8 +521,7 @@ COMMANDS = (
             ),
             f("filename", STR, doc="`task-<taskId>-<YYYY-MM-DD>.json`, the save dialog's default."),
         ),
-        doc="One task as it travels to the other lab machine "
-        "(`TASKS.md#moving-a-task-between-machines`). `TASK_NOT_FOUND` for an "
+        doc="One task as it travels to the other lab machine. `TASK_NOT_FOUND` for an "
         "unknown or unreadable task; `TASK_TRANSFER_INVALID` while it names a "
         "channel this rig lacks or strobes a code this vocabulary does not hold "
         "live; `RIG_WIRING_UNLOADED` while the stored wiring did not load or is "
@@ -565,7 +555,7 @@ COMMANDS = (
         "task without `confirm`; `RIG_WIRING_UNLOADED` while the stored wiring "
         "did not load or is held; `RIG_IN_USE` while a session is set up or a "
         "box is running. Nothing is written on any of them. A rig definition "
-        "write, as `tasks.save` is (`TASKS.md#the-rig-definition`), "
+        "write, as `tasks.save` is, "
         "broadcasting `tasks.updated`.",
     ),
 )

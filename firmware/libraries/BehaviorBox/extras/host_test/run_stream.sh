@@ -3,7 +3,7 @@
 # test_trial_stream.cpp: every outcome a trial can have, driven through
 # emitTrialHeader() / runTrial() / emitTrialFooter() by scripting the IR beams
 # against millis(), asserting the exact strobe sequence each one emits (stream
-# grammar 2, docs/TASKS.md#stream-grammar).
+# grammar 2).
 #
 # The sibling run.sh tests the policy classes against the inert shim; this one
 # needs a clock that moves and beams that answer, which is what box_shim gives.

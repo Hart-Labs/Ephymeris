@@ -1,5 +1,5 @@
 /**
- * Active-site yield (`RECORDING.md#active-site-yield`). Pure.
+ * Active-site yield. Pure.
  *
  * RHX's spikes are threshold crossings, not sorted units, so what can be
  * counted honestly is *active sites*: a recorded site whose mean crossing

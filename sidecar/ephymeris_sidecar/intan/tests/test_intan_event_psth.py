@@ -1,4 +1,4 @@
-"""The offline named-event PSTH (`RECORDING.md#event-psth`) against a synthetic
+"""The offline named-event PSTH against a synthetic
 RHX recording written byte for byte in RHX's own per-signal-type layout
 (`FilePerSignalTypeSaveManager`), with events at known times: a mistake the
 readers share with these writers would still have to survive the golden

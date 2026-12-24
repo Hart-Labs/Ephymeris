@@ -19,7 +19,7 @@ from wire_dsl import (
 )
 
 SHAPES = (
-    # Hardware utility baseline (ARCHITECTURE.md#hardware-utility-baseline)
+    # Hardware utility baseline
     Shape(
         "UtilityBaselineState",
         lit("unknown", "restoring", "ready", "busy", "held", "pinned", "unavailable", "failed"),
@@ -50,7 +50,7 @@ SHAPES = (
                 "configured",
                 BOOL,
                 doc="The install's library has a box utility. Not a setting: the "
-                "app finds it (`TASKS.md#the-box-utility`).",
+                "app finds it.",
             ),
             f(
                 "sketchPath",
@@ -101,7 +101,7 @@ COMMANDS = (
         ),
         result=Ref("UtilityStatus"),
         doc="Restore the baseline now rather than at the next board or session "
-        "event (`ARCHITECTURE.md#hardware-utility-baseline`). **Returns as "
+        "event. **Returns as "
         "soon as the work is scheduled** — flashing six boxes outlasts any "
         "reply timeout, so progress arrives on `utility.updated`. Never touches "
         "a box that isn't `IDLE`, nor any box while a confirmed session mapping "

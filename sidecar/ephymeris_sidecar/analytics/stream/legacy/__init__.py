@@ -1,4 +1,4 @@
-"""The legacy decoder: the strobe scorer, frozen (`ANALYTICS.md#how-a-legacy-run-becomes-a-trial-table`).
+"""The legacy decoder: the strobe scorer, frozen.
 
 A grammar-1 run records what the trial runner's strobe names say. This package
 is the only code that reads meaning out of those names, and it reads them into

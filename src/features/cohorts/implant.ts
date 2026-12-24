@@ -1,12 +1,11 @@
 /**
- * An animal's implant: the form's logic — `DATA.md#implants`.
+ * An animal's implant: the form's logic.
  *
  * The sidecar validates and stores an implant (`cohorts/implants.py`); this is
  * the same reading of it for the editor, so a problem shows beside the field
  * before Save is pressed. Pure on purpose: `ImplantEditor.tsx` only renders.
  *
- * A **target** is a group of the device's channels at one place in the brain
- * (`GLOSSARY.md#target`), and its channels are numbered on the device, never
+ * A **target** is a group of the device's channels at one place in the brain, and its channels are numbered on the device, never
  * by RHX's native name.
  */
 

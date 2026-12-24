@@ -266,8 +266,7 @@ export function ThresholdRows({
 }
 
 /**
- * What the Record step flags as an open, shorted or changed electrode site
- * (`RECORDING.md#impedance-tracking`). Entered in the units people think in
+ * What the Record step flags as an open, shorted or changed electrode site. Entered in the units people think in
  * (MΩ, kΩ, ×) and stored in ohms; `normalizeImpedanceFlags` keeps the short
  * bound below the open one.
  */
@@ -329,7 +328,7 @@ export function ImpedanceFlagRows({
   );
 }
 
-/** The rate a site must average over a run to count as active (`RECORDING.md#active-site-yield`). */
+/** The rate a site must average over a run to count as active. */
 export function ActiveSiteRow({ value, onChange }: { value: number; onChange: (hz: number) => void }) {
   return (
     <SettingRow

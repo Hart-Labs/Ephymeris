@@ -1,5 +1,5 @@
 """Each recorded run's site measurements, and a cohort's recorded runs as the
-Logbook reads them (`RECORDING.md#unit-like-sites`).
+Logbook reads them.
 
 The `run_site_quality` table, keyed by run as `run_spike_counts` is
 (`yield_store`): the run record says which animal and session, and already

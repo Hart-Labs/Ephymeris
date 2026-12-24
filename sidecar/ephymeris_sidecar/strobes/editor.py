@@ -1,9 +1,9 @@
 """The strobe vocabulary editor: what the Strobes page asks of this machine's
-vocabulary (`TASKS.md#strobe-vocabulary`).
+vocabulary.
 
 `store.py` holds the rules and `usage.py` the evidence they are judged
 against; this is where the two meet the rig. Every edit is a rig definition
-write (`TASKS.md#the-rig-definition`): it rebuilds the same generated folders a
+write: it rebuilds the same generated folders a
 wiring change does, so it goes through `RigDefinition.edit_vocabulary`.
 
 Every refusal is a `StrobeRefused` whose `reason` names the rule, or the rig

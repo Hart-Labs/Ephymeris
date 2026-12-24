@@ -116,7 +116,7 @@ class SidecarServer:
     def register(self, name: str, handler: CommandHandler) -> None:
         """Route `name` to `handler`, once. Only a command the schema declares:
         its arguments are checked against that declaration before `handler`
-        runs (`ARCHITECTURE.md#dispatch`)."""
+        runs."""
         if name not in COMMAND_ARGS or name == Cmd.AUTH:
             raise ValueError(f"{name!r} is not a command protocol/schema/ declares")
         if name in self._handlers:

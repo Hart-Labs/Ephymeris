@@ -1,10 +1,9 @@
 /**
- * Exporting the log as a PDF (`DATA.md#exporting-a-log`).
+ * Exporting the log as a PDF.
  *
  * Everything heavy is behind `import()`: react-pdf, its layout engine and the
  * embedded fonts load on the first export and never on the way to a session.
- * A failure to load them costs the export and nothing else
- * (`ARCHITECTURE.md#dependency-policy`).
+ * A failure to load them costs the export and nothing else.
  */
 
 import { createElement } from "react";

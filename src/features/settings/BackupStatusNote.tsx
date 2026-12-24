@@ -12,7 +12,7 @@ import {
 import type { BackupStatus, SyncResult } from "@/features/backup/useBackupStatus";
 
 /**
- * What the Backup Directory is actually doing (`DATA.md#backup-mirroring`).
+ * What the Backup Directory is actually doing.
  *
  * The reason this exists at all: a setting that silently does nothing is a
  * promise the app doesn't keep — and so is a backup that silently stopped

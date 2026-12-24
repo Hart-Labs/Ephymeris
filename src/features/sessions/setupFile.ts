@@ -1,5 +1,5 @@
 /**
- * A setup file (`TASKS.md#loading-a-setup-file`): one round's boxes, animals,
+ * A setup file: one round's boxes, animals,
  * tasks and intended parameter values, written outside the app and loaded on
  * the Boxes step in place of typing them. Pure: `parseSetupFile` reads the
  * text, `planFromSetupFile` turns it into the round's `BoxMapping[]` and says
@@ -192,7 +192,7 @@ export interface SetupOverrides {
 /**
  * The overrides a run's `params` amount to: only the declared keys whose file
  * value differs from what the box starts on without them (`baseline`, the
- * profile and rig layers of `TASKS.md#three-layer-merge`). Compared once, here,
+ * profile and rig layers of the merge). Compared once, here,
  * at load; the row keeps the differences and never the merged config.
  */
 export function setupOverrides(

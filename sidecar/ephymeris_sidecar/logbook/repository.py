@@ -1,7 +1,7 @@
-"""Session-log persistence — `DATA.md#the-session-log`.
+"""Session-log persistence.
 
 Synchronous; callers wrap in `asyncio.to_thread`. Shares the cohort database
-and its units of work, like `SessionRepository` (`DATA.md#transactions`). Validation that needs the cohort (is
+and its units of work, like `SessionRepository`. Validation that needs the cohort (is
 this animal in it?) is the service's; this module checks only what the row
 itself can say.
 """
@@ -176,7 +176,7 @@ class LogbookRepository:
 
     def every_note_for_sessions(self, session_ids: list[str]) -> list[SessionNote]:
         """These sessions' notes **with the deleted ones**, for the folder's
-        log file, which carries a deletion as a tombstone (`DATA.md#the-log-file`)."""
+        log file, which carries a deletion as a tombstone."""
         if not session_ids:
             return []
         marks = ",".join("?" * len(session_ids))
@@ -299,7 +299,7 @@ class LogbookRepository:
             )
         return self.get_log(session_id) or SessionLog(session_id=session_id)
 
-    # --- weigh-ins (DATA.md#weigh-ins) --------------------------------------
+    # --- weigh-ins --------------------------------------
 
     def get_health(self, animal_id: str, date: str) -> HealthEntry | None:
         """The day's weigh-in, or None when there is none or it was removed."""
@@ -424,7 +424,7 @@ class LogbookRepository:
                 ),
             )
 
-    # --- what tidy and prune must keep (DATA.md#tidy-records) ---------------
+    # --- what tidy and prune must keep ---------------
 
     def annotated_session_ids(self, cohort_id: str) -> set[str]:
         """Sessions carrying anything the operator wrote — a live note or a

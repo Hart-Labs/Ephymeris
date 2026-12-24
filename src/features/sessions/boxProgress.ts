@@ -1,7 +1,6 @@
 /**
  * One box's run in counts: how many trials were offered, how many the animal
- * completed, and how many it got right, over the run so far
- * (`ARCHITECTURE.md#live-session-views`).
+ * completed, and how many it got right, over the run so far.
  *
  * The sidecar counts; this only adds up what it sent and keeps the totals it
  * has seen, in order, so Mission Control can draw the run's shape. A run's

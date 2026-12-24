@@ -1,5 +1,5 @@
 /**
- * Session and prefix types — `DATA.md#sessions-and-runs`.
+ * Session and prefix types.
  *
  * The wire shapes live in the generated protocol module (`protocol/schema/`
  * is their authority) and are re-exported here so callers keep one import
@@ -43,7 +43,7 @@ export type ActiveSessions = CommandResultMap["sessions.active"];
 
 // --- Configuration flow ---------------------------------------------------
 
-/** One box's session-local mapping + task config (`ARCHITECTURE.md#mapping-and-the-placement-walk`). */
+/** One box's session-local mapping + task config. */
 export interface BoxMapping {
   box: number;
   animalId: string;
@@ -52,12 +52,12 @@ export interface BoxMapping {
    * Only the values the operator edited on the mapping step, keyed by
    * `metadataKey` — never a snapshot of the merged config. The full config is
    * rebuilt by `defaultConfig` from the CURRENT profile whenever it is shown
-   * or confirmed (`TASKS.md#three-layer-merge`).
+   * or confirmed.
    */
   overrides: Record<string, unknown>;
 }
 
-/** A cohort is ready to run (`ARCHITECTURE.md#configuration`) once it has an animal. */
+/** A cohort is ready to run once it has an animal. */
 export function isReadyToRun(cohort: Pick<Cohort, "animals">): boolean {
   return cohort.animals.length > 0;
 }
@@ -85,8 +85,8 @@ export function localToday(now: Date = new Date()): string {
 }
 
 /**
- * The values a box starts on, merged across the three layers of
- * `TASKS.md#three-layer-merge`: the profile's own defaults, then this rig's saved
+ * The values a box starts on, merged across three layers:
+ * the profile's own defaults, then this rig's saved
  * defaults for the sketch, then anything already set on the box.
  *
  * The rig layer is filtered through the profile rather than spread over it, so
@@ -142,8 +142,7 @@ export function startConfig(
  * Measured against the form's previous value, never against the baseline.
  * "Differs from the baseline" is what goes stale: once a seeded value was kept,
  * a later change to the profile's default turned the untouched field into an
- * apparent override and the old default reached the wire
- * (`TASKS.md#three-layer-merge`).
+ * apparent override and the old default reached the wire.
  */
 export function editedOverrides(
   overrides: Record<string, unknown>,

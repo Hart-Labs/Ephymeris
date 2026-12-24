@@ -38,8 +38,7 @@ function rankRecordings(entry: LogbookEntry): Ranked[] {
 
 /**
  * The notebook's title page: whose it is, what it spans, who is in it, and,
- * for a cohort that records, which days are most worth sorting first
- * (`RECORDING.md#unit-like-sites`). The one place that question is answered
+ * for a cohort that records, which days are most worth sorting first. The one place that question is answered
  * across the whole notebook, which is why it is the first page.
  */
 export const TitlePage = memo(function TitlePage({

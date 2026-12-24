@@ -1,4 +1,4 @@
-"""RHX's impedance CSV -> per-site readings (`RECORDING.md#impedance-tracking`). Pure.
+"""RHX's impedance CSV -> per-site readings. Pure.
 
 RHX has no TCP command that returns impedances: `execute MeasureImpedance`
 measures every amplifier channel on every connected headstage, and `execute

@@ -1,14 +1,14 @@
 /**
- * Live per-trial derivation from the strobe stream (`ARCHITECTURE.md#live-session-views`).
+ * Live per-trial derivation from the strobe stream.
  *
  * Pure functions over decoded strobes. Mission Control's live panels are three
  * views of the one trial record this builds, so they can never disagree with
  * each other about what happened.
  *
  * **Keyed off strobe *names*, never raw codes.** Every profile's `strobes` map
- * is the machine's one vocabulary (`TASKS.md#strobe-vocabulary`), so resolving
+ * is the machine's one vocabulary, so resolving
  * `WATER_POKE_L` → whatever code it carries keeps the app free of per-sketch
- * knowledge (`TASKS.md#profile-and-params-hashes`). A sketch that declares
+ * knowledge. A sketch that declares
  * none of these names simply yields no trials, and the panels say so rather
  * than inventing structure.
  *
@@ -95,7 +95,7 @@ export interface StrobeVocab {
   endCorrect: string | undefined;
   endIncorrect: string | undefined;
   invalid: string | undefined;
-  /** Stream grammar 2 (`TASKS.md#stream-grammar`): the header that opens a
+  /** Stream grammar 2: the header that opens a
    *  trial, the footer that closes every trial, the verdict of a rewarded go
    *  trial, and the sampling release's own code. */
   trialStart: string | undefined;
@@ -346,7 +346,7 @@ export function cumulativeOutcomes(
  * per-condition figure cannot tell learning from a side bias: an animal that
  * always pokes right scores ~1.0 on the go-right odor and ~0.0 on the other,
  * and either alone looks like a story. Pooled, that animal sits at chance,
- * which is the truth (`ANALYTICS.md#pooled-accuracy`).
+ * which is the truth.
  *
  * Abstentions count against it: a trial the animal declined to work is a
  * trial it did not earn, which is exactly what an at-a-glance health readout

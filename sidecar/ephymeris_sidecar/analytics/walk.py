@@ -1,5 +1,4 @@
-"""The archive walk's parts — `DATA.md#orphan-adoption`, `DATA.md#pruning`,
-`DATA.md#tidy-records`.
+"""The archive walk's parts.
 
 What a rescan and a tidy (`CohortArchive.rescan`, `CohortArchive.tidy`) ask
 the disk, and how a rescan matches a stray file to an animal and names the
@@ -27,7 +26,7 @@ def _is_gone(path: str | None, *, kind: str = "run-file") -> bool:
     with one word: *the operator deleted this* and *this volume isn't mounted
     right now*. Acting on the second would let one rescan with a drive
     unplugged erase a cohort's history, which is the exact failure the
-    keep-the-last-good-summary rule (`DATA.md#caching`) exists to prevent — so
+    keep-the-last-good-summary rule exists to prevent — so
     it must not be
     reintroduced by the mechanism that finally clears genuinely dead records.
 
@@ -43,8 +42,7 @@ def _is_gone(path: str | None, *, kind: str = "run-file") -> bool:
     * **A path that can't be `stat`ed for any reason other than not being
       there** — a permission error is not a deletion.
     * **A `.json` whose write-ahead `.tsv` is still on disk** — that run's data
-      is intact and `sessions.recover` will rebuild the document from it
-      (`DATA.md#crash-recovery`). Pruning it would throw away the `animal_id`,
+      is intact and `sessions.recover` will rebuild the document from it. Pruning it would throw away the `animal_id`,
       `profile_hash` and `config_json` that make the recovered file worth more
       than the orphan adoption could ever reconstruct from a filename.
     """
@@ -91,8 +89,7 @@ def _same_path(recorded: str, found: Path) -> bool:
 
 def _folder_state(path: str) -> bool | None:
     """True if the folder holds any file, False if it demonstrably holds none
-    (or is gone), None if it cannot be seen — never read as empty
-    (`DATA.md#tidy-records`)."""
+    (or is gone), None if it cannot be seen — never read as empty."""
     if not path:
         return None
     target = Path(path).expanduser()
@@ -110,7 +107,7 @@ def _remove_empty_tree(path: str) -> None:
     Bottom-up `rmdir`, which the OS refuses for anything non-empty, so a file
     that appeared since the plan (or a check that was wrong) stops it cold
     rather than being deleted. Never `rmtree`: the app deletes its own
-    records, never the user's data (`DATA.md#archive-and-delete`).
+    records, never the user's data.
     """
     import os
 
@@ -137,7 +134,7 @@ def _iso_or_none(value: Any) -> str | None:
     return value.isoformat() if value is not None else None
 
 
-# --- adopted orphans (DATA.md#orphan-adoption) -----------------------------
+# --- adopted orphans -----------------------------
 
 
 def _prefer(candidate: AdoptedRun, incumbent: AdoptedRun) -> bool:
@@ -162,7 +159,7 @@ def _prefer(candidate: AdoptedRun, incumbent: AdoptedRun) -> bool:
 
 def _adoptable_animals(cohort: Any) -> list[Any]:
     """Who a stray file may be matched to: the roster, then the cohort's
-    stored former members (`DATA.md#former-members`).
+    stored former members.
 
     A file written while an animal was on the roster is still that animal's
     after it comes off. But never a former member whose name an active animal
@@ -190,11 +187,10 @@ def _animal_from_filename(
     animal didn't run that day rather than like a mistyped field. A hole that
     looks like data is the worst of the available failures.
 
-    This is not the guessing `DATA.md#orphan-adoption` rules out. The
-    filename and the `rat` field
+    This is not guessing. The filename and the `rat` field
     are two independent recordings of the same fact by the same program at the
-    same moment, and the stem has to be *exactly* what `DATA.md#names`
-    prescribes — `<animal>_<the session folder this file is actually sitting
+    same moment, and the stem has to be *exactly* what the
+    writer names it — `<animal>_<the session folder this file is actually sitting
     in>_<HHMMSS>` — checked against the folder on disk rather than assumed. A
     file that doesn't follow the convention contributes nothing. The token that
     survives all that must still match a roster name exactly, case-folded, the
@@ -208,7 +204,7 @@ def _animal_from_filename(
 
 
 def _orphan_run_id(cohort_id: str, path: Path) -> str:
-    """The id a new adoption is stored under (`DATA.md#orphan-adoption`).
+    """The id a new adoption is stored under.
 
     Keyed on the **cohort and the run identity** (the file stem), never the
     path. A duplicated run has two paths, and which copy `_prefer` picks can
@@ -232,8 +228,7 @@ def _stem_only_run_id(path: Path) -> str:
 
     A row held under its stem-only id keeps it (`_orphan_run_id`), so it is
     the key of any ruling a person made on that run. When such a row is pruned
-    and its run adopted afresh, the ruling moves to the new id (`_earlier_ids`,
-    `ANALYTICS.md#false-starts`).
+    and its run adopted afresh, the ruling moves to the new id (`_earlier_ids`).
     """
     digest = hashlib.sha1(reader.run_identity(path).encode("utf-8")).hexdigest()
     return f"adopted:{digest[:16]}"
@@ -245,8 +240,7 @@ def _earlier_ids(
     dropped: dict[str, str],
     move_sources: dict[str, str | None],
 ) -> dict[str, list[str]]:
-    """The ids a ruling on each freshly adopted run may still sit on
-    (`ANALYTICS.md#false-starts`), for `store_adopted` to move it from.
+    """The ids a ruling on each freshly adopted run may still sit on, for `store_adopted` to move it from.
 
     Only for a run the cohort did not hold: a row read again keeps its own id
     and its own ruling, and never takes one another cohort's pruned row left.

@@ -1,6 +1,5 @@
 /**
- * The printed log's palette — the theme's tokens carried onto paper
- * (`ARCHITECTURE.md#printed-documents`).
+ * The printed log's palette — the theme's tokens carried onto paper.
  *
  * The app is dark-only; a page is not a screen. Printed white-on-Void wastes a
  * cartridge and photocopies to mud, so a PDF inverts the roles: paper is the

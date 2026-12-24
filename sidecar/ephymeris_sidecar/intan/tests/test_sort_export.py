@@ -1,4 +1,4 @@
-"""The spike export for Offline Sorter — `RECORDING.md#the-sort-export`.
+"""The spike export for Offline Sorter.
 
 Each recorded animal gets `sort/<run>.spikes.mat`: the three variables the
 lab's own MATLAB functions write (`save_extracted_spikes.m`), restricted to

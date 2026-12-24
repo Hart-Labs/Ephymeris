@@ -254,8 +254,7 @@ class _Rows(list):
 
 
 class Statements:
-    """Ad-hoc SQL against a `Database` through its public units of work
-    (`DATA.md#transactions`): a read in `db.read()`, anything else in a unit
+    """Ad-hoc SQL against a `Database` through its public units of work: a read in `db.read()`, anything else in a unit
     of its own. For a test that sets up a state no repository writes, or
     looks at one no repository reads."""
 

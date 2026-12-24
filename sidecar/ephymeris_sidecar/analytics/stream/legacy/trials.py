@@ -1,4 +1,4 @@
-"""The definition of a trial: hit, miss or excluded — `ANALYTICS.md#trials-hits-misses-and-exclusions`.
+"""The definition of a trial: hit, miss or excluded.
 
 This is the actual scientific output, not a UI detail, so the definition is
 followed to the letter. The live runner scores with it during a session and
@@ -20,8 +20,8 @@ fires `WATER_POKE_L/R` the instant a poke is detected). The rolling window is th
 last `windowSize` **counted** (hit-or-miss) trials, not the last `windowSize`
 strobe events.
 
-The accumulator is incremental so the live runner feeds it one strobe at a time
-(`ARCHITECTURE.md#entering-in_session` step 7); `compute_series` replays a whole stream for
+The accumulator is incremental so the live runner feeds it one strobe at a time;
+`compute_series` replays a whole stream for
 testing and for building the final file's metric view.
 """
 
@@ -65,8 +65,7 @@ class MetricAccumulator:
 
     `boundary_codes` are the trial-start markers whose arrival mid-scan means the
     current trial ended without a scored response — the next
-    occurrence of `triggerCode` or any other recognized trial-boundary code
-    (`ANALYTICS.md#boundary-codes`); in practice every metric's `triggerCode` (each odor onset) is a boundary, so
+    occurrence of `triggerCode` or any other recognized trial-boundary code; in practice every metric's `triggerCode` (each odor onset) is a boundary, so
     the runner passes the union of all trigger codes in the profile.
     """
 

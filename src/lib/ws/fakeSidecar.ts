@@ -2,7 +2,7 @@
  * The in-memory `SidecarPort` that store tests drive: the test plays the
  * sidecar. A call waits until the test answers it, so a test decides exactly
  * when each reply lands relative to each event. That ordering is what a store
- * gets wrong (`ARCHITECTURE.md#replay-on-connect`), and a real socket cannot
+ * gets wrong, and a real socket cannot
  * pin it.
  *
  * Otherwise it behaves as `SidecarClient` does, and `port.contract.test.ts`

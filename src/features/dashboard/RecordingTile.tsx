@@ -6,8 +6,7 @@ import { springSnappy } from "@/lib/motion";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
 /**
- * The Dashboard's second way in: a session that is also an Intan recording
- * (`RECORDING.md#recording-walkthrough`).
+ * The Dashboard's second way in: a session that is also an Intan recording.
  *
  * A telemetry panel, NOT a second solid button. The solid Pulsar tile above it is
  * the primary action and the one opaque thing in the column on purpose

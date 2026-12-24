@@ -32,8 +32,7 @@ SHAPES = (
                 doc="History, not authority: `firmware` (numbered by the lab's "
                 "recorded sessions before the app), `ephymeris` (declared by the "
                 "app), `operator` (added on the Strobes page), `channel_set` "
-                "(issued to a channel's edge by a wiring save, "
-                "`TASKS.md#edge-codes`).",
+                "(issued to a channel's edge by a wiring save).",
             ),
             f("emittedOn", STR, optional=True),
             f("rationale", STR, optional=True),
@@ -82,7 +81,7 @@ SHAPES = (
             ),
             f("problem", nullable(STR), doc="Why `editable` is false."),
         ),
-        doc="This machine's strobe vocabulary (`TASKS.md#strobe-vocabulary`) — "
+        doc="This machine's strobe vocabulary — "
         "the one source of every code. Codes are never renumbered or "
         "repurposed: recorded sessions carry them, and reissuing one silently "
         "merges two unrelated event types in any analysis spanning the change.",
@@ -172,8 +171,7 @@ SHAPES = (
 COMMANDS = (
     #
     # Every mutating command below refuses with `STROBE_SESSION_RUNNING` while
-    # a session is set up or a box is running, runs as a rig definition write
-    # (`TASKS.md#the-rig-definition`), writes
+    # a session is set up or a box is running, runs as a rig definition write, writes
     # the machine's vocabulary document, regenerates every stored task profile
     # and bundled sketch (their `TaskPins.h` carries the codes), and broadcasts
     # `strobes.updated` with `sketches.updated` / `tasks.updated` from the
@@ -182,7 +180,7 @@ COMMANDS = (
     Command(
         "strobes.get",
         result=Ref("StrobeVocabulary"),
-        doc="This machine's vocabulary (`TASKS.md#strobe-vocabulary`), for the "
+        doc="This machine's vocabulary, for the "
         "Strobes page and the trial table's onset-code picker.",
         section="Strobe vocabulary",
     ),

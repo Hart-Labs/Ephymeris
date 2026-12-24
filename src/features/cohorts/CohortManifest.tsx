@@ -14,7 +14,7 @@ const FILTER_FROM = 8;
 
 /**
  * The cohort list Analytics and Log open on, and the one session set-up
- * picks from (`ARCHITECTURE.md#cohort-browser`).
+ * picks from.
  *
  * Choosing which cohort to read is a list choice, so it is drawn as one: a
  * telemetry panel of rows, most recently run first, each carrying the world's
@@ -41,7 +41,7 @@ export function CohortManifest({
   const list = useRef<HTMLUListElement>(null);
 
   // Most recently RUN first; a cohort with no sessions yet falls back to when
-  // it was last edited. Instants, never names (`DATA.md#directory-layout-and-naming`).
+  // it was last edited. Instants, never names.
   const ordered = useMemo(() => {
     const recency = (c: CohortSummary) =>
       stats.get(c.id)?.lastStartedAt ?? (Date.parse(c.updatedAt) || 0);

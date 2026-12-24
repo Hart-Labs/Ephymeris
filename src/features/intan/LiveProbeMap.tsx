@@ -13,8 +13,7 @@ import { ProbeMapView } from "./ProbeMapView";
 const SAMPLES_KEPT = 150;
 
 /**
- * One recorded box's probe, each site flashing as it spikes
- * (`RECORDING.md#live-firing-map`).
+ * One recorded box's probe, each site flashing as it spikes.
  *
  * React draws the probe ONCE (`ProbeMapView`); after that, one animation
  * frame loop sets each site's fill straight on the DOM from `FiringModel`.
@@ -22,7 +21,7 @@ const SAMPLES_KEPT = 150;
  * re-rendering on each would be exactly the clunkiness this replaces.
  *
  * The footer counts the sites active since the map opened, judged as a
- * stored run is (`RECORDING.md#active-site-yield`), then says how live it is:
+ * stored run is, then says how live it is:
  * the sidecar's measured lag from RHX, the lag from the sidecar to the frame
  * that drew it, and the frame rate.
  */

@@ -1,8 +1,7 @@
 import type { SelectionMode, TrialTypeDef } from "./types";
 
 /**
- * How the next trial is chosen, in words, and what each mode leaves unread
- * (`TASKS.md#selection-modes`).
+ * How the next trial is chosen, in words, and what each mode leaves unread.
  *
  * A HAND MIRROR OF THE FIRMWARE. `BehaviorBox.h`'s `AntiBiasSelector` and
  * `WeightedAntiBiasSelector`, and `GRGL.ino`'s pool branch — which hands

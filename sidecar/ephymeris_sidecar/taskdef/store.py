@@ -20,8 +20,7 @@ work".
 WHY THE SKETCH FOLDER IS SHAPED LIKE THE BUNDLE'S. Because `sketches/discovery.py` scans
 this root as a second library, a saved profile *is* a discovered sketch — so
 flashing, the session flow, `tasks.getProfile`, `settings.taskDefaults` and
-Analytics all work on it with no special case anywhere. `TASKS.md#library-roots`
-sanctions this as the walk-back from a single bundled library: a hidden
+Analytics all work on it with no special case anywhere. It is a hidden
 additional library that APPENDS to the bundle, never a return of the configured
 root.
 """
@@ -143,8 +142,7 @@ class TaskStore:
     def document(self, task_id: str) -> Any | None:
         """The stored `<id>.json` as JSON, verbatim, or None when there is no
         such file or it will not read. Never passed through `TaskDefinition`,
-        which drops what this build does not know: a task export carries this
-        (TASKS.md#moving-a-task-between-machines). An id that is not an id
+        which drops what this build does not know: a task export carries this. An id that is not an id
         names no file: `..` would read outside the library."""
         return self._load(task_id)[0]
 
@@ -281,8 +279,7 @@ class TaskStore:
     def save_document(self, document: dict[str, Any]) -> list[dict[str, Any]]:
         """`save`, writing `document` itself rather than the model's
         re-serialisation of it: an imported task keeps every field, those this
-        build's model does not know included
-        (TASKS.md#moving-a-task-between-machines). The folder is generated
+        build's model does not know included. The folder is generated
         from the parsed model, as for any save. Raises `TaskDefinitionError`
         for a document that is not a definition, before writing anything."""
         definition = TaskDefinition.from_json(document)

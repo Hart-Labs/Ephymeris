@@ -1,6 +1,6 @@
 """The bundled sketch library, and discovery within it.
 
-Implements `TASKS.md#sketch-library`. Owned by the sidecar because filesystem work and
+Owned by the sidecar because filesystem work and
 `arduino-cli` interaction already live here.
 
 SKETCHES SHIP WITH THE APP. There is no configured sketch directory: the
@@ -19,7 +19,7 @@ TWO MORE ROOTS, AND THEY DO DIFFERENT THINGS.
 `<data_dir>/tasks/` holds the sketch folders the app GENERATES from this rig's
 task profiles. They are scanned exactly like bundled ones and marked
 `source: "rig"`, and they APPEND — a name that collides with a bundled sketch is
-reported and dropped. This is the walk-back `TASKS.md#library-roots` allows: a
+reported and dropped. This is a
 hidden additional library that appends to the bundle, never a return of the
 configured root. It is what makes a saved profile an ordinary discovered sketch, so
 flashing, the session flow and Analytics need no special case for one.
@@ -37,13 +37,13 @@ them, the app scans them.
 The two rules most worth preserving:
 
 * A folder is a valid sketch only if it contains a `.ino` whose base name
-  matches the folder's own name (`TASKS.md#folder-rules`). This is arduino-cli's own requirement and
+  matches the folder's own name. This is arduino-cli's own requirement and
   the single most common reason a sketch silently fails to appear.
-* Folders that fail that rule are **skipped but reported** (`TASKS.md#discovery`), never
+* Folders that fail that rule are **skipped but reported**, never
   silently dropped — otherwise a misnamed sketch is invisible rather than
   merely broken.
 
-Category folders may nest (`TASKS.md#folder-rules`): real lab directories group sketches by
+Category folders may nest: real lab directories group sketches by
 paradigm *and* stage, so the scan descends until it finds sketches rather than
 assuming a fixed two-level shape. A sketch's category is the folder that
 directly contains it.
@@ -58,7 +58,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 #: Reserved folder name, matched case-insensitively because both target
-#: filesystems are case-insensitive by default (`TASKS.md#folder-rules`). Reserved at *every* depth
+#: filesystems are case-insensitive by default. Reserved at *every* depth
 #: so a nested `libraries/` is never mistaken for a category — only the root
 #: one is passed to `arduino-cli --libraries`.
 LIBRARIES_DIRNAME = "libraries"
@@ -72,7 +72,7 @@ LibraryState = Literal["ok", "empty", "damaged"]
 LibrarySource = Literal["bundled", "override"]
 
 #: Points the sidecar at a sketch library other than the bundled one. A developer
-#: facility, documented in `TASKS.md#library-roots` — deliberately an environment variable and
+#: facility — deliberately an environment variable and
 #: NOT a setting, so it cannot come back as a configurable directory by the back
 #: door, and so `not_configured` cannot come back as a state.
 LIBRARY_ENV = "EPHYMERIS_SKETCH_LIBRARY"
@@ -94,8 +94,7 @@ class Sketch:
     #: on this machine, so it is regenerated on every save and every wiring
     #: change — and editing the folder by hand is pointless.
     source: SketchSource = "bundled"
-    #: Kept for decoding the runs it recorded, never flashed or started
-    #: (`TASKS.md#decode-only-sketches`): its `task.json` says `decodeOnly`.
+    #: Kept for decoding the runs it recorded, never flashed or started: its `task.json` says `decodeOnly`.
     decode_only: bool = False
 
     def to_json(self) -> dict[str, Any]:
@@ -308,7 +307,7 @@ def _decode_only(folder: Path) -> bool:
 
 
 def _is_valid_sketch(folder: Path) -> bool:
-    """The folder-name-matches-`.ino` rule (`TASKS.md#folder-rules`)."""
+    """The folder-name-matches-`.ino` rule."""
     return (folder / f"{folder.name}.ino").is_file()
 
 
@@ -447,7 +446,7 @@ def discover(
             continue
 
         # A sketch sitting at the root has no category to belong to; sketches
-        # belong inside a category folder (`TASKS.md#folder-rules`). Report rather than ignore.
+        # belong inside a category folder. Report rather than ignore.
         if _is_valid_sketch(entry):
             skipped.append(
                 SkippedEntry(str(entry), "sketch folders belong inside a category folder")

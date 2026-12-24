@@ -22,10 +22,10 @@
     "or position, because the onsets are not contiguous (101-109, then 114-116).",
     "The task editor sets each trial type's code from it; RIG106 checks it.",
     "",
-    "`type`, `role`, `active_level`, `debounce_ms` and `serves` are the CHANNEL SET",
-    "(TASKS.md#the-channel-set-and-the-pin-map): what a channel is, beside the kind",
+    "`type`, `role`, `active_level`, `debounce_ms` and `serves` are the CHANNEL SET:",
+    "what a channel is, beside the kind",
     "it still generates from. No channel here names its `edges` codes -- a save",
-    "allocates them (TASKS.md#edge-codes), so the shipped vocabulary is untouched."
+    "allocates them, so the shipped vocabulary is untouched."
   ],
   "kinds": {
     "engagement": {
@@ -46,7 +46,7 @@
     },
     "cue": {
       "direction": "out",
-      "doc": "A trial-availability signal driven by entry actions, not a stimulus. Also the kind of every driven output -- a pwm_out, a tone_out or a digital_out train (TASKS.md#driven-outputs), whatever its role -- because the trial runner drives a cue only by the name trial_light, and would switch any other kind's line on and off."
+      "doc": "A trial-availability signal driven by entry actions, not a stimulus. Also the kind of every driven output -- a pwm_out, a tone_out or a digital_out train, whatever its role -- because the trial runner drives a cue only by the name trial_light, and would switch any other kind's line on and off."
     },
     "vacuum": {
       "direction": "out",

@@ -1,6 +1,6 @@
-"""Readers take both shapes of a run's document — `DATA.md#the-json-document`.
+"""Readers take both shapes of a run's document.
 
-A version-2 document is nested (ADR 0009); a version-1 one is flat. A file of
+A version-2 document is nested; a version-1 one is flat. A file of
 either shape scores, re-derives, adopts and moves the same, and one from a
 newer build is refused whole.
 """

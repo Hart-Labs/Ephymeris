@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { StrategyAxes } from "./view";
 
 /**
- * The plane both strategy panels draw in (`DATA.md#strategy-plane`).
+ * The plane both strategy panels draw in.
  *
  * Two panels occupy it — one point per *session* across a cohort, one point
  * per *trial* within a single session — and they must agree on
@@ -12,8 +12,7 @@ import type { StrategyAxes } from "./view";
  * captions and the prose note all live here and neither panel owns them.
  *
  * Both axes are "fraction correct at this well": x and y are the two sides
- * `strategyAxes` found, each pooling every condition answered there
- * (`DATA.md#strategy-plane`). Nothing here knows what an odor or a well is —
+ * `strategyAxes` found, each pooling every condition answered there. Nothing here knows what an odor or a well is —
  * the captions are built from the axes' own labels.
  */
 
@@ -188,8 +187,7 @@ export function StrategyPanel({ children }: { children: ReactNode }) {
 /**
  * The shared "this profile has no plane" state.
  *
- * Names the profile and its metric count rather than rendering an empty frame
- * (`DATA.md#strategy-plane`): "this task declares three conditions" is
+ * Names the profile and its metric count rather than rendering an empty frame: "this task declares three conditions" is
  * actionable, an empty box is not.
  */
 export function NoPlane({

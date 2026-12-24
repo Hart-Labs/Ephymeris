@@ -172,7 +172,7 @@ class ArchiveScanner:
 
     One scan at a time: a second caller waits for the first rather than
     reading the same archive twice in parallel, which on a network share is
-    the difference between slow and unusable (`DATA.md#reading-the-archive`).
+    the difference between slow and unusable.
     """
 
     def __init__(self, db: Database) -> None:
@@ -311,7 +311,7 @@ def _tsv_codes(path: Path) -> list[int]:
     none, the one answer this scan must never give wrongly. So a line that is
     neither a strobe, a `#` comment, the legacy header nor blank makes the
     whole file UNREADABLE (counted, never guessed at), except a torn final
-    line, which is the one a power cut leaves behind (`DATA.md#crash-safety`).
+    line, which is the one a power cut leaves behind.
     """
     codes: set[int] = set()
     unknown: list[int] = []

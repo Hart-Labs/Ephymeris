@@ -13,7 +13,7 @@ import { GENERATION_TAB } from "../topology";
 import { Panel } from "./Panel";
 
 /**
- * How the next trial is chosen (`TASKS.md#trial-generation`) — a core choice,
+ * How the next trial is chosen — a core choice,
  * so it has a panel of its own rather than a switch in a table header.
  *
  * The mode, a sentence on how it draws, what it does and does not do, and the
@@ -21,7 +21,7 @@ import { Panel } from "./Panel";
  * colour. The settings that belong to selection (the anti-bias side draw, the
  * pool's block size, the correction budgets) are parameters like any other:
  * exposed through the Parameters panel's picker, where a field the mode never
- * reads is dimmed with a note (`TASKS.md#parameters`).
+ * reads is dimmed with a note.
  */
 export function GenerationPanel({
   trials,

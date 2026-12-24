@@ -6,8 +6,7 @@ import type { Animal } from "./types";
 import { springSnappy } from "@/lib/motion";
 
 /**
- * Cage assignment as a boarding scene — the `cage` field of
- * `DATA.md#data-model`.
+ * Cage assignment as a boarding scene.
  *
  * Every animal is a crew chip; every cage is a spaceship. Drag a chip aboard
  * the ship its animal is housed in (or click the chip, then the ship — a

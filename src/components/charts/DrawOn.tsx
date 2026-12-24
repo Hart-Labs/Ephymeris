@@ -41,8 +41,7 @@ export function DrawOn({
 }: {
   /** The host SVG's viewBox, as `[minX, minY, width, height]`. */
   viewBox: [number, number, number, number];
-  /** When false the wipe holds closed, waiting to be seen
-   * (`DATA.md#drawing-lines`). */
+  /** When false the wipe holds closed, waiting to be seen. */
   seen?: boolean;
   duration?: number;
   delay?: number;

@@ -1,9 +1,8 @@
-"""Profile snapshots and the derived-metrics cache —
-`ANALYTICS.md#which-profile-decodes-a-run`, `DATA.md#caching`.
+"""Profile snapshots and the derived-metrics cache.
 
 Synchronous, like every other repository here; callers wrap in
 `asyncio.to_thread`. Shares the cohort database; each write is its own unit
-of work, or joins the caller's (`tx`, `DATA.md#transactions`).
+of work, or joins the caller's (`tx`).
 
 Two tables, both new at schema v3:
 
@@ -33,7 +32,7 @@ log = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class CacheKey:
-    """What makes a cached summary still valid (`DATA.md#caching`)."""
+    """What makes a cached summary still valid."""
 
     file_path: str
     mtime_ns: int | None
@@ -49,19 +48,17 @@ class CachedRun:
     detail: str | None
     #: The profile this run was SCORED with — not necessarily the one
     #: resolution reached (`key.profile_hash`), which is NULL whenever the
-    #: scoring profile came out of the file itself or its strobes
-    #: (`ANALYTICS.md#which-profile-decodes-a-run`).
+    #: scoring profile came out of the file itself or its strobes.
     profile_hash: str | None
     profile_source: str
-    #: The parameters the run's own FILE records
-    #: (`DATA.md#the-embedded-task-profile`), hashed.
+    #: The parameters the run's own FILE records, hashed.
     #: Read only for a run with no `session_animal_runs` row of its own, whose
     #: parameters this database therefore never recorded — which is what a
     #: session copied from another rig arrives as. `None` when the file carries
     #: no snapshot to say which of its fields are parameters.
     params_hash: str | None
     #: The values `params_hash` hashes — what the session log compares for a
-    #: recovered run (`DATA.md#what-changed`). `None` exactly when it is.
+    #: recovered run. `None` exactly when it is.
     config: dict[str, Any] | None
     summary: dict[str, Any]
     key: CacheKey
@@ -80,7 +77,7 @@ class AnalyticsRepository:
         """Store a profile if unseen, and return its hash.
 
         Content-addressed, so the hundredth run of the same task adds nothing.
-        Joins `tx` when given (`DATA.md#transactions`): a finalization records
+        Joins `tx` when given: a finalization records
         its run, and a scoring pass its cache rows, in the unit that snapshots
         the profile they name.
         """
@@ -101,7 +98,7 @@ class AnalyticsRepository:
             unit.execute(sql, row)
         return digest
 
-    # --- false-start overrides (ANALYTICS.md#false-starts) -----------------------
+    # --- false-start overrides -----------------------
 
     def false_start_overrides(self) -> dict[str, bool]:
         """Every run a person has ruled on: run id -> set aside or not."""
@@ -157,8 +154,7 @@ class AnalyticsRepository:
     ) -> dict[str, CachedRun]:
         """Cached rows by run id. `version` keeps only rows keyed under it
         (`scoring.current_version`): what a reader that opens no file wants,
-        since a row of any other version is one the next summary recomputes
-        (`DATA.md#caching`). The scorer itself reads every version — it needs a
+        since a row of any other version is one the next summary recomputes. The scorer itself reads every version — it needs a
         vanished file's last good row whatever version wrote it."""
         if not run_ids:
             return {}
@@ -202,7 +198,7 @@ class AnalyticsRepository:
                 )
         return out
 
-    # --- adopted orphans (DATA.md#orphan-adoption) ----------------------
+    # --- adopted orphans ----------------------
 
     def store_adopted(
         self,
@@ -216,9 +212,8 @@ class AnalyticsRepository:
 
         `INSERT OR REPLACE` on the id makes a re-run refresh a row rather than
         duplicate it. It never takes a row another cohort holds: moving a run
-        between cohorts is a move's job (`DATA.md#moving-animals-between-cohorts`),
-        and a replace would silently drop the run from that cohort's history
-        (`DATA.md#orphan-adoption`). Such an entry is left out and logged; the
+        between cohorts is a move's job,
+        and a replace would silently drop the run from that cohort's history. Such an entry is left out and logged; the
         rest of the batch is written.
 
         `earlier_ids` maps an entry's id to ids the same run may have been
@@ -283,7 +278,7 @@ class AnalyticsRepository:
         unit: Tx, entries: list["AdoptedRun"], earlier_ids: dict[str, list[str]]
     ) -> None:
         """Move a ruling left on an id no row holds any more onto the entry
-        that now holds its run (`ANALYTICS.md#false-starts`). Inside
+        that now holds its run. Inside
         `store_adopted`'s transaction, so the row and its ruling land together.
 
         Each entry's candidates are tried in order and the first ruling found
@@ -308,8 +303,7 @@ class AnalyticsRepository:
 
     def move_sources(self, cohort_id: str) -> list[str]:
         """Every cohort a move brought animals from into this one, directly or
-        through cohorts in between, as recorded in `animal_moves`
-        (`DATA.md#moving-animals-between-cohorts`). A moved row keeps the id
+        through cohorts in between, as recorded in `animal_moves`. A moved row keeps the id
         its first cohort minted, so these are the cohorts whose ids its runs
         may still carry. A deleted cohort stays listed: the journal outlives it.
         """
@@ -340,7 +334,7 @@ class AnalyticsRepository:
         return [_hydrate_adopted(row) for row in rows]
 
     def delete_adopted(self, ids: list[str], *, tx: Tx | None = None) -> int:
-        """Drop adoptions whose files the disk no longer has (`DATA.md#pruning`).
+        """Drop adoptions whose files the disk no longer has.
 
         Safe in a way pruning a *recorded* run is not: an adopted row holds
         nothing that isn't re-derivable from the file it names, so a row deleted
@@ -363,8 +357,7 @@ class AnalyticsRepository:
         """Drop cached summaries for runs that no longer exist.
 
         The cache is what actually *serves* a deleted session's numbers: a
-        missing file keeps its last good summary on purpose
-        (`DATA.md#caching`), so a run
+        missing file keeps its last good summary on purpose, so a run
         whose record is being pruned would otherwise leave its scores behind in
         a row nothing points at.
         """
@@ -387,11 +380,10 @@ class AnalyticsRepository:
 
     def store(self, entries: list[CachedRun], *, tx: Tx | None = None) -> None:
         """Write cache rows in **one transaction**, or in `tx`'s unit of work
-        when given one (`DATA.md#transactions`): the indexing pass writes its
+        when given one: the indexing pass writes its
         rows with the profiles it scored them under.
 
-        Every commit marks the whole database dirty for backup
-        (`DATA.md#the-database-copy`), so committing per row would trigger repeated
+        Every commit marks the whole database dirty for backup, so committing per row would trigger repeated
         whole-file copies to a possibly-networked target during a single
         indexing pass.
         """
@@ -428,7 +420,7 @@ class AnalyticsRepository:
 
 @dataclass(frozen=True)
 class AdoptedRun:
-    """A file the archive walk matched to an animal (`DATA.md#orphan-adoption`).
+    """A file the archive walk matched to an animal.
 
     Deliberately not a `sessions` or `session_animal_runs` row — a fabricated
     session row would corrupt session-number suggestion and the same-day
@@ -446,8 +438,7 @@ class AdoptedRun:
     started_at: str
     sketch_name: str | None
     sketch_path: str | None
-    #: The stat the adoption was taken from
-    #: (`DATA.md#carrying-adoptions-forward`). Its only job is to
+    #: The stat the adoption was taken from. Its only job is to
     #: let the next rescan recognise a file it has already read — the same
     #: mtime+size key `CacheKey` uses, and answerable without opening anything.
     #: `None` on a row written before v7, which is read as "unknown, so re-read".

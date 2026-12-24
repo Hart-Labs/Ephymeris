@@ -35,10 +35,10 @@ const MARK_MS = 2400;
  * The task editor — one task, open.
  *
  * The route loads, saves and names the document, and hands it to
- * `TrialTableEditor` (`TASKS.md#editor`). `/task/new` with nothing handed over
+ * `TrialTableEditor`. `/task/new` with nothing handed over
  * is a fresh task (`freshTask`).
  *
- * The body is a telemetry display (`ARCHITECTURE.md#telemetry-panels`) in one frame: the
+ * The body is a telemetry display in one frame: the
  * derived state machine front and centre with every trial type beneath it,
  * and beside them the parameters panel and the trial-generation panel. The
  * machine has a floor and the page bends around it (`editorLayout`): when the
@@ -176,7 +176,7 @@ export function TaskEditor() {
 /**
  * A trial-table task, open: the derived state machine front and centre with
  * every trial type beneath it, and beside them the parameters panel and the
- * trial-generation panel (`TASKS.md#editor`).
+ * trial-generation panel.
  */
 function TrialTableEditor({
   shared,
@@ -539,7 +539,7 @@ function TrialTableEditor({
  * every value here is either empty or the shape the firmware needs at minimum.
  * `params` and `exposed` are empty on purpose — a definition stores only what
  * DIVERGES from the field catalogue, so a new task pins nothing, inherits every
- * default, and shows no parameter until one is added (`TASKS.md#parameters`).
+ * default, and shows no parameter until one is added.
  */
 function freshTask(): TaskDefinition {
   return {

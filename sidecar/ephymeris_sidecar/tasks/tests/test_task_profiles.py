@@ -1,4 +1,4 @@
-"""Task Profiles — `TASKS.md#task-profile`."""
+"""Task Profiles."""
 
 from __future__ import annotations
 
@@ -36,11 +36,11 @@ GRGL = {
 }
 
 
-# --- discovery (`TASKS.md#task-profile`) ----------------------------------
+# --- discovery ----------------------------------
 
 
 def test_a_sketch_without_a_task_json_is_profile_less(tmp_path: Path) -> None:
-    """`TASKS.md#task-profile` — fully supported, not an error."""
+    """Fully supported, not an error."""
     (tmp_path / "clean_flush.ino").write_text("void setup(){}", encoding="utf-8")
     assert load_profile(tmp_path) is None
 
@@ -61,7 +61,7 @@ def test_a_malformed_task_json_raises_rather_than_silently_dropping(tmp_path: Pa
         load_profile(tmp_path)
 
 
-# --- parsing (`TASKS.md#task-profile`) ------------------------------------
+# --- parsing ------------------------------------
 
 
 def test_the_supplied_grgl_profile_round_trips_to_json() -> None:
@@ -74,7 +74,7 @@ def test_the_supplied_grgl_profile_round_trips_to_json() -> None:
 
 
 def test_every_shipped_profile_keeps_its_hash_through_a_round_trip() -> None:
-    """THE IDENTITY A COPIED SESSION FILE DEPENDS ON (`DATA.md#the-embedded-task-profile`).
+    """THE IDENTITY A COPIED SESSION FILE DEPENDS ON.
 
     A run's file carries its profile as JSON; the machine that reads it parses
     that back and re-serializes to hash it. If the pair is not exactly
@@ -97,7 +97,7 @@ def test_every_shipped_profile_keeps_its_hash_through_a_round_trip() -> None:
 
 
 def test_a_runs_params_hash_is_the_documented_digest_of_its_values() -> None:
-    """`TASKS.md#profile-and-params-hashes` — a stored hash cannot be recomputed.
+    """A stored hash cannot be recomputed.
 
     The literal was taken with `shasum -a 256` over the canonical JSON the doc
     defines (sorted keys, compact separators, first 16 hex characters), not
@@ -109,7 +109,7 @@ def test_a_runs_params_hash_is_the_documented_digest_of_its_values() -> None:
 
 
 def test_a_profiles_hash_is_the_documented_digest_of_its_declaration() -> None:
-    """`TASKS.md#profile-and-params-hashes` — the serialized profile, less `strobes`.
+    """The serialized profile, less `strobes`.
 
     The literal was taken with `shasum -a 256` over this profile's canonical
     JSON written out by hand, so it checks what the doc says goes in: every
@@ -132,13 +132,13 @@ def test_a_profiles_hash_is_the_documented_digest_of_its_declaration() -> None:
 
 
 def test_grgls_declaration_keeps_the_hash_its_runs_are_stored_under() -> None:
-    """`TASKS.md#profile-and-params-hashes` — old hashes cannot be recomputed.
+    """Old hashes cannot be recomputed.
 
     `fixtures/grgl_task.json` is a frozen copy of GRGL's `task.json`; never
     regenerate it. Only parsing, serializing or hashing can move this literal,
     and any of them moving it files every GRGL run under a new profile in
     Analytics. A change that means to do so updates the literal, with a
-    migration that re-keys stored hashes (`DATA.md#changing-the-schema`).
+    migration that re-keys stored hashes.
     """
     raw = json.loads((Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "grgl_task.json").read_text("utf-8"))
     profile = parse_profile(raw, vocabulary=Vocabulary(default_vocabulary_document()))
@@ -196,7 +196,7 @@ def test_empty_sections_default_cleanly() -> None:
     assert profile.strobes == {}
 
 
-# --- utility profiles: kind + controls + telemetry (`TASKS.md#utility-controls-and-telemetry`) ---
+# --- utility profiles: kind + controls + telemetry ---
 
 # The exact task.json the user supplied for PRIME_Lines.
 PRIME_LINES = {
@@ -269,7 +269,7 @@ def test_select_control_requires_non_empty_options() -> None:
                        "controls": [{"id": "g", "type": "select", "options": []}]})
 
 
-# --- grid controls (`TASKS.md#utility-controls-and-telemetry`) -------------
+# --- grid controls -------------
 
 GRID_PROFILE = {
     "taskName": "Box Utility",
@@ -313,7 +313,7 @@ SETTING = {"label": "Duty", "state": "house.duty",
 
 
 def test_a_grid_row_carries_its_setting() -> None:
-    """A driven output's one setting (`TASKS.md#utility-controls-and-telemetry`),
+    """A driven output's one setting,
     kept exactly through a parse and back."""
     raw = copy.deepcopy(GRID_PROFILE)
     raw["controls"][0]["channels"][0]["setting"] = SETTING
@@ -378,7 +378,7 @@ def test_a_utility_profile_gets_a_bare_set_command() -> None:
     assert build_start_command(parse_profile(PRIME_LINES), {}).set_lines == ("SET",)
 
 
-# --- START command builder (`TASKS.md#building-the-line`) ----------------
+# --- START command builder ----------------
 
 
 def test_start_command_uses_wire_keys_and_defaults() -> None:
@@ -401,7 +401,7 @@ def test_bools_render_as_one_and_zero_not_true_false() -> None:
 
 
 def test_unknown_config_keys_are_ignored() -> None:
-    """`TASKS.md#building-the-line` — stale UI state can't leak unknown tokens onto the wire."""
+    """Stale UI state can't leak unknown tokens onto the wire."""
     profile = parse_profile(GRGL)
     cmd = build_start_command(profile, {"correction_left": 3, "not_a_field": 99})
     assert cmd.tokens == ("CL=3", "CR=0", "LAZY=1")
@@ -412,7 +412,7 @@ def test_a_profile_less_sketch_gets_a_bare_set() -> None:
     assert build_start_command(parse_profile({"taskName": "Utility"}), {}).set_lines == ("SET",)
 
 
-# --- live metric computation, the scientific output (`ANALYTICS.md#trials-hits-misses-and-exclusions`) ---
+# --- live metric computation, the scientific output ---
 
 # GRGL codes: 101 = Odor 1 on, 103 = Odor 3 on, 249 = water poke R, 248 = water poke L.
 # Metric p_r_odor1: trigger 101, success 249 (went right), alternate 248 (went left).
@@ -552,7 +552,7 @@ def test_two_metrics_score_independently_from_one_stream() -> None:
 
 
 def test_an_odor3_onset_ends_an_unresolved_odor1_trial() -> None:
-    """The union of trigger codes forms the trial boundary set (`ANALYTICS.md#boundary-codes`)."""
+    """The union of trigger codes forms the trial boundary set."""
     m = metric()  # p_r_odor1, boundaries = {101, 103}
     boundaries = frozenset({101, 103})
     # 101 (odor1) then 103 (odor3) with no water poke → odor1 trial excluded
@@ -560,8 +560,7 @@ def test_an_odor3_onset_ends_an_unresolved_odor1_trial() -> None:
 
 
 def test_a_metric_reports_its_whole_run_totals() -> None:
-    """Offered, answered and correct, for a live view's progress
-    (`ARCHITECTURE.md#live-session-views`): the window forgets, these do not."""
+    """Offered, answered and correct, for a live view's progress: the window forgets, these do not."""
     metric_set = MetricSet(parse_profile(GRGL))
     # Odor 1: a hit, a miss, one the next odor ends unanswered, and one still open.
     for code in [101, 249, 101, 248, 101, 103, 248, 101]:
@@ -581,7 +580,7 @@ def test_a_profile_less_metric_set_is_empty() -> None:
     assert metric_set.offer(101) == []
 
 
-# --- the legacyNames index (`TASKS.md#legacy-names`) ----------------------
+# --- the legacyNames index ----------------------
 
 
 class _Sketch:
@@ -633,7 +632,7 @@ def test_one_broken_task_json_does_not_hide_the_others() -> None:
     assert index == {"Shape - R": "good"}
 
 
-# --- presentation metadata (`TASKS.md#config-fields`) --------------------
+# --- presentation metadata --------------------
 
 
 def _field(**overrides: object) -> dict:
@@ -643,7 +642,7 @@ def _field(**overrides: object) -> dict:
 
 
 def test_presentation_metadata_round_trips() -> None:
-    """`TASKS.md#config-fields` — group/unit/min/max/step/help/advanced ride through to the wire."""
+    """Group/unit/min/max/step/help/advanced ride through to the wire."""
     profile = parse_profile({"taskName": "T", "config": [_field(
         group="Stage 0", unit="ms", min=0, max=5000, step=10,
         help="Hold required before odor delivery.", advanced=True)]})
@@ -675,11 +674,11 @@ def test_min_above_max_is_rejected() -> None:
         parse_profile({"taskName": "T", "config": [_field(min=500, max=10)]})
 
 
-# --- the four silent-failure guards (`TASKS.md#what-raises`) --------------
+# --- the four silent-failure guards --------------
 
 
 def test_a_profile_cannot_claim_the_reserved_seed_key() -> None:
-    """`TASKS.md#seed` — the app appends SEED itself, so a profile claiming it would put
+    """The app appends SEED itself, so a profile claiming it would put
     two SEED tokens on one line and the firmware would keep whichever parsed
     last. Nothing downstream would report the lost value."""
     with pytest.raises(TaskProfileError, match="reserved wire key"):

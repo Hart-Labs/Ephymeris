@@ -1,8 +1,7 @@
-"""The session log's data model — `DATA.md#the-session-log`.
+"""The session log's data model.
 
-`to_json` produces exactly the payload shapes documented in
-`PROTOCOL.md#shape-sessionnote`, `PROTOCOL.md#shape-sessionlog` and
-`PROTOCOL.md#shape-healthentry`.
+`to_json` produces exactly the payload shapes declared in
+`protocol/schema/logbook.py`.
 """
 
 from __future__ import annotations
@@ -28,7 +27,7 @@ SCOPE_KINDS: tuple[str, ...] = ("session", "animal", "box")
 MAX_BODY = 20_000
 MAX_FIELD = 4_000
 
-#: What a weigh-in may read, in grams (`DATA.md#weigh-ins`): wide enough for a
+#: What a weigh-in may read, in grams: wide enough for a
 #: mouse pup and the heaviest rat, narrow enough to refuse kilograms typed as
 #: grams and a slipped decimal point.
 MIN_WEIGHT_G = 1.0
@@ -97,7 +96,7 @@ class SessionLog:
 
 @dataclass
 class HealthEntry:
-    """One animal's weigh-in on one day (`DATA.md#weigh-ins`)."""
+    """One animal's weigh-in on one day."""
 
     animal_id: str
     date: str
@@ -105,7 +104,7 @@ class HealthEntry:
     baseline: bool = False
     recorded_at: str = ""
     #: When the operator removed it. A removed weigh-in is in no reading and
-    #: never on the wire; it is kept so the removal travels (`DATA.md#the-log-file`).
+    #: never on the wire; it is kept so the removal travels.
     removed_at: str | None = None
 
     def to_json(self) -> dict[str, Any]:
@@ -138,7 +137,7 @@ def parse_iso(value: str | None) -> datetime | None:
 
 
 def offset_ms(at: str, clock_start: str, clock_end: str | None, now: datetime) -> int | None:
-    """A note's offset into its session's clock (`DATA.md#the-session-clock`).
+    """A note's offset into its session's clock.
 
     Only for a note whose moment falls inside the session's running window —
     a note written the morning after, about the session, has no T+ and must
@@ -154,7 +153,7 @@ def offset_ms(at: str, clock_start: str, clock_end: str | None, now: datetime) -
 
 
 def merge_logs(keep_id: str, logs: list[SessionLog]) -> SessionLog | None:
-    """The kept session's log after a tidy merge (`DATA.md#tidy-records`).
+    """The kept session's log after a tidy merge.
 
     `logs` is every merged record's log, the kept record's first and the rest
     in record order. The operator is the first one given; summaries are joined

@@ -5,7 +5,7 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useWindowFocus } from "@/lib/useWindowFocus";
 
 /**
- * Ambient drifting starfield (`ARCHITECTURE.md#theme`).
+ * Ambient drifting starfield.
  *
  * Deliberately constrained: a very slow loop at very low opacity, sitting
  * behind content. Two rules from the spec are load-bearing rather than polish —

@@ -47,8 +47,7 @@ async def intan_configure(app: Application, args: Args) -> dict[str, Any]:
         raise SessionRefused("That session is not a recording.")
 
     rows = config.get("boxes") or []
-    # A box the held mapping lacks would reach RHX with no animal
-    # (`RECORDING.md#record-step`).
+    # A box the held mapping lacks would reach RHX with no animal.
     lifecycle = app.require_lifecycle()
     mapped = lifecycle.mapped_boxes(session_id, (b["box"] for b in rows))
     # `<prefix>_<number>_<date>_<animal>-<animal>…`, the recorded animals
@@ -94,7 +93,7 @@ async def intan_force_stop(app: Application, _args: Args) -> dict[str, Any]:
 
 
 async def intan_measure_impedance(app: Application, args: Args) -> dict[str, Any]:
-    """`RECORDING.md#impedance-tracking`: measure, keep each box's sites
+    """Measure, keep each box's sites
     under the animal the confirmed mapping puts there, compare with its last."""
     intan = app.require_intan()
     session_id = str_arg(args, "sessionId")

@@ -1,6 +1,5 @@
 """`intan.configure` sets up a recording only for the boxes the held mapping
-has, and a recording set up for one mapping never starts for another
-(`RECORDING.md#record-step`).
+has, and a recording set up for one mapping never starts for another.
 
 The Record step builds its rows from the mapping, but nothing on the client
 stops a stale form naming a box the mapping no longer has: RHX would be
@@ -116,7 +115,7 @@ async def test_a_mapped_box_reaches_rhx_with_its_animal(app, rhx: FakeRhx, tmp_p
 
     assert status["state"] == "configured"
     assert "box 1=rat1 port A" in rhx.params["note3"]
-    # Named for the animals recorded, in box order (`RECORDING.md#what-is-written`).
+    # Named for the animals recorded, in box order.
     assert rhx.params["filename.basefilename"].startswith("2O-Bdisc_1_")
     assert rhx.params["filename.basefilename"].endswith("_rat1")
 

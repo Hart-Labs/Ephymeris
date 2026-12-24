@@ -6,7 +6,7 @@ import type { RigDocument, RigReservedPin } from "./types";
  * NOT A BOARD FACT OF ITS OWN. The pins no channel may take (the Mega's USB
  * serial pins, `rig/board.py`) come from the sidecar as `reservedPins`, the
  * same table RIG102 refuses them by, so the editor cannot offer a pin a
- * preview would then flag (`TASKS.md#wiring-rules`).
+ * preview would then flag.
  */
 
 /** True when `pin` is one the board reserves. */

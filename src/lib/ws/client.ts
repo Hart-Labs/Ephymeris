@@ -5,7 +5,7 @@
  * Owns endpoint discovery (via the shell, `lib/shell`), authentication,
  * request/reply correlation, event fan-out, and reconnection with backoff.
  * Consumers observe `onStatus` and react to `connected` — that is the hook the
- * settings push required by `ARCHITECTURE.md#persistence-and-push` hangs off.
+ * settings push hangs off.
  */
 
 import { shell, type SidecarEndpoint } from "@/lib/shell";
@@ -58,8 +58,8 @@ const DEFAULT_CALL_TIMEOUT_MS = 15_000;
 const CALL_TIMEOUT_OVERRIDES: Readonly<Record<string, number>> = {
   // A rig definition write waits for any flash already compiling (up to ~420 s,
   // `cli_tool.py`'s compile + upload timeouts), and everything that reads a
-  // generated folder waits for the write (`TASKS.md#the-rig-definition`).
-  // Flashes themselves return once queued (`ARCHITECTURE.md#the-flash-queue`).
+  // generated folder waits for the write.
+  // Flashes themselves return once queued.
   [CMD.HARDWARE_SAVE]: 600_000,
   [CMD.HARDWARE_RESET]: 600_000,
   [CMD.HARDWARE_IMPORT_CHANNEL_SET]: 600_000,
@@ -87,25 +87,24 @@ const CALL_TIMEOUT_OVERRIDES: Readonly<Record<string, number>> = {
   // A first sync can be an entire archive copied to a network share.
   [CMD.BACKUP_SYNC_NOW]: 600_000,
   // A cold first index reads every historical session file, and every one of
-  // them takes the slow fallback-decode path (`PROTOCOL.md#cmd-analytics.summary`).
+  // them takes the slow fallback-decode path.
   [CMD.ANALYTICS_SUMMARY]: 120_000,
   [CMD.ANALYTICS_RESCAN]: 300_000,
   // Same walk as the rescan, plus a .json/.mat write per orphan found.
   [CMD.SESSIONS_RECOVER]: 300_000,
   // RHX measures every site of every headstage before it answers: up to about
-  // a minute on a full rig, and the sidecar allows three
-  // (`RECORDING.md#impedance-tracking`).
+  // a minute on a full rig, and the sidecar allows three.
   [CMD.INTAN_MEASURE_IMPEDANCE]: 240_000,
   // Same walk, plus a rewrite of every stored trial table found.
   [CMD.SESSIONS_REDERIVE]: 300_000,
   // Copies, hashes and verifies an animal's every file — over a network share
-  // when that is where the archive lives (`DATA.md#moving-animals-between-cohorts`).
+  // when that is where the archive lives.
   // The preview hashes them too.
   [CMD.COHORTS_MOVE_ANIMALS]: 600_000,
   // Moving a whole archive to another drive copies, checks and deletes every
-  // file in it (`DATA.md#data-folder`).
+  // file in it.
   [CMD.COHORTS_SET_DATA_FOLDER]: 600_000,
-  // A RECORDING session ends gracefully (`RECORDING.md#graceful-end`): every box is
+  // A RECORDING session ends gracefully: every box is
   // allowed to finish the trial it is in — up to 45 s — before RHX is stopped.
   // A behavior-only session still answers in well under a second.
   [CMD.SESSIONS_END]: 90_000,
@@ -119,7 +118,7 @@ const CALL_TIMEOUT_OVERRIDES: Readonly<Record<string, number>> = {
   [CMD.PORT_START_SESSION]: 45_000,
   // Several hundred `set`s on a 128-channel headstage, each batch confirmed.
   [CMD.INTAN_CONFIGURE]: 60_000,
-  // The first look at a run reads its whole recording (`RECORDING.md#event-psth`).
+  // The first look at a run reads its whole recording.
   [CMD.INTAN_EVENT_PSTH]: 300_000,
 };
 

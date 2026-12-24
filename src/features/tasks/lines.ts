@@ -4,7 +4,7 @@ import type { StrobeVocabulary } from "@/lib/ws/protocol";
 import { channelLabel, type TrialTypeDef } from "./types";
 
 /**
- * Odor lines and the onset codes they announce (`TASKS.md#onset-codes`).
+ * Odor lines and the onset codes they announce.
  *
  * THE PAIRING IS THE RIG'S, DECLARED, NEVER DERIVED. Each emitter names its
  * onset code in the wiring (`onset_strobe`), the way a response port names its

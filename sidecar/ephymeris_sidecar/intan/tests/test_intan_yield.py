@@ -1,4 +1,4 @@
-"""Active-site yield (`RECORDING.md#active-site-yield`): each recorded run's
+"""Active-site yield: each recorded run's
 spike counts per site, counted live, kept with the run record, read back per
 animal, and pruned with the run."""
 

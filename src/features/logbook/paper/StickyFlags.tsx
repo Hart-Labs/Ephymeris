@@ -13,7 +13,7 @@ const SHOWN = 3;
 const TILT = ["-0.7deg", "0.5deg", "-0.3deg"] as const;
 
 /**
- * The cohort's open carry-forward flags (`DATA.md#carry-forward-flags`), as
+ * The cohort's open carry-forward flags, as
  * sticky notes on whichever page is open: what somebody wanted the next
  * person at the rig to know, stuck there until it is dealt with.
  *

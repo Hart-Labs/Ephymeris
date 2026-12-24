@@ -154,7 +154,7 @@ async def test_channels_nobody_claimed_are_switched_off(rig, tmp_path):
 
 
 async def test_spikes_without_snapshots_are_refused_before_rhx_is_touched(rig, tmp_path):
-    """`RECORDING.md#record-step`: `spike.dat` would hold timestamps only, so
+    """`spike.dat` would hold timestamps only, so
     there would be nothing to sort. Said before a single command is sent."""
     h = await rig(poll_s=60.0)
     await h.service.connect()

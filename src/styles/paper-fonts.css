@@ -1,5 +1,5 @@
 /* Latin Modern Roman: Computer Modern, redrawn for today's formats. The Log's
-   pages are set in it (`ARCHITECTURE.md#the-paper-exception`).
+   pages are set in it.
 
    The files come from the `latex.css` package, which ships them as woff2;
    nothing else of that package is used, and its stylesheet is never imported.

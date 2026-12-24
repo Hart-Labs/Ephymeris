@@ -1,7 +1,7 @@
-"""The cohort archive — `DATA.md#the-cohort-archive`.
+"""The cohort archive.
 
 A cohort's sessions and runs as one read: the ones this database recorded and
-the ones a rescan recovered from files (`DATA.md#orphan-adoption`), each
+the ones a rescan recovered from files, each
 recovered run filed under the session the rest of the app lists it under.
 Analytics, the session log, `sessions.list` and tidy all take `view` rather
 than assembling that merge themselves, so they cannot disagree about which
@@ -192,7 +192,7 @@ class ArchiveView:
 
     def run_counts(self) -> dict[str, int]:
         """Runs per session id. A recorded session counts the recovered files
-        it owns too (`DATA.md#tidy-records`)."""
+        it owns too."""
         return dict(Counter(run.session_id for run in self.runs))
 
     def close_clocks(self, summaries: Mapping[str, dict[str, Any] | None]) -> None:
@@ -222,13 +222,12 @@ class CohortArchive:
         self._sessions = sessions
         self._repo = AnalyticsRepository(db)
         #: Read only for which sessions carry notes — those are never empty
-        #: and never pruned (`DATA.md#the-session-log`).
+        #: and never pruned.
         self._logbook = LogbookRepository(db)
-        #: Reads each session folder's `log.json` into the log on a rescan
-        #: (`DATA.md#the-log-file`).
+        #: Reads each session folder's `log.json` into the log on a rescan.
         self._intake = LogIntake(db=db, cohorts=cohorts, sessions=sessions)
         #: Resolve a document's `sketch` *name* to a sketch in this install's
-        #: library when a rescan adopts an orphan (`DATA.md#orphan-adoption`).
+        #: library when a rescan adopts an orphan.
         self._sketch_lookup = sketch_lookup
         #: Where a rescan's progress goes; none, and it reports nothing.
         self._broadcast = broadcast
@@ -247,10 +246,10 @@ class CohortArchive:
         never owns recovered files whichever way it is set (it wrote none).
         Recovered sessions' clocks close from the metrics cache: a file the
         index has not read yet, or has not read since the cache's version
-        moved (`DATA.md#caching`), leaves its session open.
+        moved, leaves its session open.
 
         A recovered run whose file a run record also names is left out: the
-        record wins (`DATA.md#database-first`). A rescan walking while a box
+        record wins. A rescan walking while a box
         finalized adopts the file its record then claims, and the next
         rescan's prune is what deletes the adoption.
         """
@@ -288,7 +287,7 @@ class CohortArchive:
         runs: list[SessionAnimalRun],
         summaries: Mapping[str, dict[str, Any] | None] | None = None,
     ) -> dict[str, false_starts.Verdict]:
-        """Which of `runs` are false starts (`ANALYTICS.md#false-starts`), with
+        """Which of `runs` are false starts, with
         whatever a person has ruled.
 
         Judged from `summaries` when the caller has just scored the runs, and
@@ -367,7 +366,7 @@ class CohortArchive:
         refuse_while: Literal["in_use", "writing"] | None = None,
         because: str = "",
     ) -> AsyncIterator[ArchiveWrite]:
-        """Hold the archive for one write (`DATA.md#the-cohort-archive`).
+        """Hold the archive for one write.
 
         `ArchiveBusy` while anything holds it. Once held, `RigInUse(because)`
         while the rig is `refuse_while`: `in_use` (a session held or a box
@@ -395,7 +394,7 @@ class CohortArchive:
 
     async def relocate(self, cohort_id: str, destination: str, move_existing: bool) -> Path:
         """Change a cohort's data folder, its records' paths following its
-        files (`DATA.md#data-folder`). Under the lock, or a rescan reading the
+        files. Under the lock, or a rescan reading the
         records mid-move would prune every run whose file had just left.
         Moving the contents is refused while the rig is in use: a session
         writing into the folder would be writing into one that moves."""
@@ -409,7 +408,7 @@ class CohortArchive:
         return final
 
     async def move_animals(self, request: Any, *, apply: bool) -> dict[str, Any]:
-        """Preview or carry out a move (`DATA.md#moving-animals-between-cohorts`),
+        """Preview or carry out a move,
         as the plan's wire shape. Under the lock, since a move rewrites the
         records and the folders a walk reads.
 
@@ -434,8 +433,7 @@ class CohortArchive:
         return result
 
     async def recover(self, cohort_id: str) -> dict[str, Any]:
-        """Rebuild `.json`/`.mat` from a cohort's orphaned `.tsv` files
-        (`DATA.md#crash-recovery`), as the `RecoverResult` wire shape.
+        """Rebuild `.json`/`.mat` from a cohort's orphaned `.tsv` files, as the `RecoverResult` wire shape.
 
         Under the lock, since it writes into folders a relocate or a move
         could be carrying off. Refused while a box runs: a live run's `.tsv`
@@ -453,7 +451,7 @@ class CohortArchive:
 
     async def rederive(self, cohort_id: str) -> dict[str, Any]:
         """Rewrite the derived trial table of a cohort's grammar-2 runs where this
-        build derives a different one (`DATA.md#re-derive`), as the
+        build derives a different one, as the
         `RederiveResult` wire shape.
 
         Refused while a box runs, as `recover` is: a finishing run writes
@@ -472,8 +470,7 @@ class CohortArchive:
         self, run_files: list[str], recording: str | None = None
     ) -> list[dict[str, Any]]:
         """Align these recorded runs and write each one's sync counts and
-        recording-clock times into its own files
-        (`RECORDING.md#alignment-at-session-end`).
+        recording-clock times into its own files.
 
         An archive write like Re-derive: it holds the archive, is refused
         while a box runs (and stops if one starts), and queues every file it
@@ -492,8 +489,7 @@ class CohortArchive:
     # --- rescan ------------------------------------------------------------
 
     async def rescan(self, cohort_id: str, *, adopt_orphans: bool = True) -> dict[str, Any]:
-        """Reconcile a cohort's records against its archive, both ways
-        (`DATA.md#orphan-adoption`, `DATA.md#pruning`).
+        """Reconcile a cohort's records against its archive, both ways.
 
         The database-first path covers everything this app recorded. The walk
         covers what it didn't: runs finalized with no active session, a crash
@@ -503,15 +499,14 @@ class CohortArchive:
         And the **prune** covers the other direction, which nothing else in the
         app does: records whose files the disk no longer has. A deleted session
         leaves its rows behind forever otherwise, and the deliberate "a
-        missing file keeps its last good summary" rule (`DATA.md#caching`)
+        missing file keeps its last good summary" rule
         then keeps charting it —
         correct for an unplugged drive, wrong for a session the operator threw
         away. Rescan is where that gets resolved because it is the one moment
         the operator has explicitly said *the disk is the truth now*.
 
         Refused (`RigInUse`) while a box runs: a run finalizing mid-walk has
-        its file adopted as well as its record committed
-        (`DATA.md#the-cohort-archive`).
+        its file adopted as well as its record committed.
         """
         async with self.write(
             refuse_while="writing", because=RESCAN_WHILE_WRITING
@@ -522,7 +517,7 @@ class CohortArchive:
             )
             # Records an earlier relocate left at the old folder are re-pointed
             # *before* the prune, which would otherwise read their files as
-            # deleted and drop them (`DATA.md#data-folder`).
+            # deleted and drop them.
             rehomed = (
                 await asyncio.to_thread(relocate.rehome, self._db, cohort_id)
                 if adopt_orphans and folder_exists
@@ -544,7 +539,7 @@ class CohortArchive:
             found = await asyncio.to_thread(reader.walk_session_files, cohort.data_folder)
 
             # Which of those files this cohort has already adopted, unchanged
-            # since (`DATA.md#carrying-adoptions-forward`). One thread hop and
+            # since. One thread hop and
             # one stat per file, against a walk that would otherwise open and
             # parse every one of them again.
             carried, held = (
@@ -594,8 +589,7 @@ class CohortArchive:
 
             # Only what this scan actually decided. A row carried over unchanged
             # is left alone rather than rewritten with identical values: every
-            # commit marks the whole database dirty for backup
-            # (`DATA.md#the-database-copy`),
+            # commit marks the whole database dirty for backup,
             # so rewriting an archive's worth of rows per click is a whole-file
             # copy to a possibly-networked target per click. `is not` rather
             # than equality — a carried row that a duplicate copy beat is a
@@ -628,7 +622,7 @@ class CohortArchive:
                 )
 
             # Last, once every file found has its run: the log each session
-            # folder carries (`DATA.md#the-log-file`). A session this database
+            # folder carries. A session this database
             # has no record of is recorded from it, and the runs just adopted
             # from that folder are then that session's (`_adoption_owners`).
             logs = Intake()
@@ -662,14 +656,13 @@ class CohortArchive:
                 folders.add(Path(session.folder_path).expanduser())
         return self._intake.read_cohort(cohort_id, folders)
 
-    # --- pruning (DATA.md#pruning) -----------------------------------------
+    # --- pruning -----------------------------------------
 
     def _prune(
         self, cohort_id: str, data_folder: str | None = None
     ) -> tuple[dict[str, int], dict[str, str]]:
         """Drop records for files the disk demonstrably no longer has, and
-        adoptions from a folder under `data_folder` the walk sets aside
-        (`DATA.md#set-aside-folders`), which no later walk would revisit.
+        adoptions from a folder under `data_folder` the walk sets aside, which no later walk would revisit.
 
         Returns the counts, and the id of each adoption it dropped by run
         identity: a run whose file only moved is adopted again by the same
@@ -697,8 +690,7 @@ class CohortArchive:
         # walk skips a path a run record claims, so an adoption made *before*
         # that record existed is never revisited and quietly doubles the run in
         # every panel — the one failure the whole deduplication exists to
-        # prevent, arriving from the side it doesn't watch. Database-first
-        # (`DATA.md#database-first`) decides it: the record wins and the adoption goes.
+        # prevent, arriving from the side it doesn't watch. Database-first decides it: the record wins and the adoption goes.
         claimed = {
             _normalize(run.file_path)
             for run in self._sessions.runs_for_cohort(cohort_id)
@@ -728,7 +720,7 @@ class CohortArchive:
         #
         # A session the operator wrote notes on is never pruned: the notes are
         # their data, not bookkeeping, and they outlive the folder they were
-        # mirrored into (`DATA.md#the-session-log`).
+        # mirrored into.
         surviving = self._sessions.run_counts_by_session(cohort_id)
         annotated = self._logbook.annotated_session_ids(cohort_id)
         doomed = [
@@ -756,7 +748,7 @@ class CohortArchive:
             "adopted": adopted_count,
         }, dropped
 
-    # --- tidying records (DATA.md#tidy-records) ----------------------------
+    # --- tidying records ----------------------------
 
     async def tidy(self, cohort_id: str, *, apply: bool, today: str) -> dict[str, Any]:
         """Merge a day's split records and drop empty ones — or say what would.
@@ -800,7 +792,7 @@ class CohortArchive:
 
         # A merged record's count is its whole day, for the reply.
         merged_counts = dict(counts)
-        # One unit of work (`DATA.md#transactions`): a merge the database
+        # One unit of work: a merge the database
         # refuses undoes the ones before it, so a cohort is never half-tidied.
         with self._db.write() as tx:
             for merge in planned.merges:
@@ -841,7 +833,7 @@ class CohortArchive:
         folders = {c.id: c.data_folder for c in self._cohorts.list_cohorts()}
         return {c: folders.get(c) for c in self._repo.move_sources(cohort_id)}
 
-    # --- carrying adoptions forward (DATA.md#carrying-adoptions-forward) --
+    # --- carrying adoptions forward --
 
     def _carry_over(
         self, found: list[Path], known: set[str], cohort_id: str
@@ -866,7 +858,7 @@ class CohortArchive:
            copy of a duplicated run won is a content decision (`_prefer`), so a
            second copy has to be read and judged, never assumed.
         3. The file's **mtime and size** match what the row was adopted from —
-           the same freshness key `run_metrics_cache` uses (`DATA.md#caching`), and the
+           the same freshness key `run_metrics_cache` uses, and the
            reason this is a cache rather than a "do it once" flag. Edit the
            document, or let recovery rewrite it, and the next rescan reads it
            again and refreshes the row.
@@ -900,8 +892,7 @@ class CohortArchive:
     def _describe_orphan(
         self, path: Path, cohort: Any, cohort_id: str, held_id: str | None = None
     ) -> tuple[dict[str, Any], AdoptedRun | None]:
-        """Match a stray file to an animal by name, and never guess
-        (`DATA.md#orphan-adoption`).
+        """Match a stray file to an animal by name, and never guess.
 
         The document's `rat` field is a *name*, so this is permanently broken
         by a rename — which is exactly why the database-first path is primary
@@ -963,7 +954,7 @@ class CohortArchive:
 
         return entry, AdoptedRun(
             # The id this cohort already holds the run under, if any, so a
-            # re-read never re-keys a row (`DATA.md#orphan-adoption`).
+            # re-read never re-keys a row.
             id=held_id or _orphan_run_id(cohort_id, path),
             cohort_id=cohort_id,
             animal_id=match,
@@ -976,8 +967,7 @@ class CohortArchive:
             sketch_path=sketch_path,
             # Free: `read_run` stats before it parses and hands both back, so
             # recording what this adoption was taken from costs nothing here and
-            # is what lets the next rescan skip the file entirely
-            # (`DATA.md#carrying-adoptions-forward`).
+            # is what lets the next rescan skip the file entirely.
             file_mtime_ns=result.mtime_ns,
             file_size=result.size,
         )
@@ -1011,7 +1001,7 @@ def _recovered_files(entries: list[dict[str, Any]]) -> list[Path]:
     return files
 
 
-# --- recovered sessions (DATA.md#orphan-adoption) ------------------------------
+# --- recovered sessions ------------------------------
 
 
 def _path_key(path: str) -> str:
@@ -1027,8 +1017,7 @@ def _synthetic_session_id(entry: AdoptedRun) -> str:
 
 
 def _adoption_owners(adopted: list[AdoptedRun], recorded: list[Session]) -> dict[str, str]:
-    """Which recorded session each synthetic session actually is
-    (`DATA.md#tidy-records`).
+    """Which recorded session each synthetic session actually is.
 
     An orphan is adopted under a synthetic session named from its folder —
     `adopted:<prefix>_<number>_<date>`. When this database also RECORDED a
@@ -1094,10 +1083,9 @@ def _synthetic_sessions(
     """Payload-only session entries grouped from adopted runs' folder names.
 
     Never database rows — a fabricated `sessions` row would corrupt
-    session-number suggestion and the same-day reuse warning (`DATA.md#database-first`).
+    session-number suggestion and the same-day reuse warning.
 
-    A group `owners` maps to a recorded session gets no entry of its own
-    (`DATA.md#tidy-records`). `ends` (`_stream_ends`) closes each session's
+    A group `owners` maps to a recorded session gets no entry of its own. `ends` (`_stream_ends`) closes each session's
     clock; a session with no entry stays open, which the Log prints as
     "not recorded".
     """
@@ -1150,7 +1138,7 @@ def _stream_ends(
     owners: dict[str, str],
     summaries: Mapping[str, dict[str, Any] | None],
 ) -> dict[str, str]:
-    """Each synthetic session's clock end (`DATA.md#the-session-clock`): the
+    """Each synthetic session's clock end: the
     latest of its runs' stream ends, in the same spelling as their starts.
     A session whose files have all gone unread has no entry. A group a
     recorded session owns is skipped — that session has its own clock."""

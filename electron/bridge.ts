@@ -1,7 +1,7 @@
 /**
  * The contract between the Electron main process and the webview: what the
  * preload exposes as `window.ephymeris`, and every IPC channel behind it with
- * what crosses it (`ARCHITECTURE.md#the-electron-shell`).
+ * what crosses it.
  *
  * Types only, on purpose. The preload is sandboxed and cannot load a local
  * module, and the webview must not load main-process code, so this file is

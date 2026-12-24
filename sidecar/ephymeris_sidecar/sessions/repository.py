@@ -1,8 +1,8 @@
-"""Prefix and session persistence — `DATA.md#sessions-and-runs`.
+"""Prefix and session persistence.
 
 Synchronous; callers wrap in `asyncio.to_thread`. Shares the cohort database.
 Each write method is its own unit of work, or joins the caller's when given
-`tx` (`DATA.md#transactions`).
+`tx`.
 """
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ def _hydrate_run(row: sqlite3.Row) -> SessionAnimalRun:
 
 
 def _load_config(raw: str | None) -> dict[str, Any] | None:
-    """Decode a run's stored task parameters (`DATA.md#run-records`).
+    """Decode a run's stored task parameters.
 
     A row written before v6, or by a build that stored something unreadable,
     reads back as `None` rather than raising: this is a record of what a run
@@ -68,7 +68,7 @@ def _load_config(raw: str | None) -> dict[str, Any] | None:
 
 def _forget_resolutions_in(conn: sqlite3.Connection, session_ids: list[str]) -> None:
     """A flag resolved during a session that is now gone stays resolved; it
-    just no longer names where (`DATA.md#the-session-log`). Only rows whose
+    just no longer names where. Only rows whose
     session survived matter — the deleted session's own notes cascaded."""
     marks = ",".join("?" * len(session_ids))
     conn.execute(
@@ -124,7 +124,7 @@ class SessionRepository:
         return prefix
 
     def delete_prefix(self, prefix_id: str, *, tx: Tx | None = None) -> None:
-        """Non-destructive on disk — only removes the dropdown entry (`DATA.md#prefixes`)."""
+        """Non-destructive on disk — only removes the dropdown entry."""
         with self._db.write(tx) as unit:
             unit.execute("DELETE FROM prefixes WHERE id = ?", (prefix_id,))
 
@@ -136,12 +136,11 @@ class SessionRepository:
         return None if row is None else Prefix(id=row["id"], name=row["name"])
 
     def suggest_session_number(self, prefix_id: str) -> str | None:
-        """Highest existing numeric session number for this prefix, +1
-        (`PROTOCOL.md#cmd-sessions.suggestnumber`).
+        """Highest existing numeric session number for this prefix, +1.
 
         Degrades to `None` for a prefix with no numeric history yet — the UI
         shows no suggestion rather than a wrong one. Session numbers are free
-        text (`DATA.md#session-records`), so non-numeric values are simply ignored here. Aborted
+        text, so non-numeric values are simply ignored here. Aborted
         sessions never wrote data, so they don't claim their number.
         """
         with self._db.read() as q:
@@ -159,10 +158,9 @@ class SessionRepository:
         return None if highest is None else str(highest + 1)
 
     def session_numbers_on(self, prefix_id: str, date: str) -> list[str]:
-        """Session numbers already used for this prefix on `date` (`ARCHITECTURE.md#configuration`).
+        """Session numbers already used for this prefix on `date`.
 
-        Feeds the *soft* same-day warning only. Reusing a number is legal
-        (`DATA.md#layout`) — appending to an existing folder is a supported
+        Feeds the *soft* same-day warning only. Reusing a number is legal — appending to an existing folder is a supported
         way to resume an interrupted run — so this never blocks. Aborted
         sessions are excluded: they wrote nothing, so there is no folder the
         warning could truthfully be about.
@@ -242,8 +240,7 @@ class SessionRepository:
         duration_minutes: int | None,
         tx: Tx | None = None,
     ) -> Session:
-        """Record a session another machine ran, from its folder's log file
-        (`DATA.md#the-log-file`): its own id, times and rounds, the folder as
+        """Record a session another machine ran, from its folder's log file: its own id, times and rounds, the folder as
         it lies here, and no recording, whose paths were that machine's.
 
         Its prefix is this machine's of that name, made if there is none, so
@@ -327,7 +324,7 @@ class SessionRepository:
 
     def record_animal_run(self, run: SessionAnimalRun, *, tx: Tx | None = None) -> None:
         """Record a finished run: in `tx` when given, else as its own unit of
-        work (`DATA.md#transactions`)."""
+        work."""
         with self._db.write(tx) as unit:
             unit.execute(
                 "INSERT OR REPLACE INTO session_animal_runs"
@@ -353,7 +350,7 @@ class SessionRepository:
                 ),
             )
 
-    # --- pruning (DATA.md#pruning) -------------------------------------------
+    # --- pruning -------------------------------------------
     #
     # The only deletions in this repository, and they exist for one caller:
     # `analytics.rescan`'s reconciliation. A run record outlives its file
@@ -361,8 +358,7 @@ class SessionRepository:
     # Analytics keeps serving that run's last good numbers, so a session the
     # operator deleted from disk goes on charting.
     #
-    # This removes **bookkeeping only**, the same line the cohort delete draws
-    # (`DATA.md#archive-and-delete`): the app deletes its own records, never the user's data.
+    # This removes **bookkeeping only**, the same line the cohort delete draws: the app deletes its own records, never the user's data.
     # Here that is inverted and holds all the same — the data is already gone,
     # and the record is what's left over.
 
@@ -378,8 +374,8 @@ class SessionRepository:
                     tuple(chunk),
                 )
                 removed += cursor.rowcount
-                # Its spike counts mean nothing without it (`RECORDING.md#active-site-yield`),
-                # nor do its sites' measurements (`RECORDING.md#unit-like-sites`).
+                # Its spike counts mean nothing without it,
+                # nor do its sites' measurements.
                 unit.execute(f"DELETE FROM run_spike_counts WHERE run_id IN ({marks})", tuple(chunk))
                 unit.execute(f"DELETE FROM run_site_quality WHERE run_id IN ({marks})", tuple(chunk))
         return removed
@@ -423,8 +419,7 @@ class SessionRepository:
 
     def earlier_runs_of_day(self, cohort_id: str, animal_id: str, date: str) -> int:
         """How many runs this animal has recorded in sessions of `date` in this
-        cohort: one less than the `run_of_day` of its next
-        (`DATA.md#the-json-document`)."""
+        cohort: one less than the `run_of_day` of its next."""
         with self._db.read() as q:
             row = q.execute(
                 "SELECT COUNT(*) FROM session_animal_runs r"
@@ -435,7 +430,7 @@ class SessionRepository:
         return int(row[0])
 
     def runs_for_cohort(self, cohort_id: str) -> list[SessionAnimalRun]:
-        """Every run across every session of one cohort (`PROTOCOL.md#analytics`).
+        """Every run across every session of one cohort.
 
         One join rather than a query per session: the whole cohort table is a
         single `analytics.summary` payload, and per-session calls would mean a
@@ -451,7 +446,7 @@ class SessionRepository:
             ).fetchall()
         return [_hydrate_run(r) for r in rows]
 
-    # --- listing (PROTOCOL.md#cmd-sessions.list) ----------------------------------------
+    # --- listing ----------------------------------------
 
     def list_sessions(
         self, cohort_id: str, *, include_aborted: bool = False
@@ -459,7 +454,7 @@ class SessionRepository:
         """A cohort's sessions, oldest first. **Never touches the filesystem.**
 
         Ordering is `(date, started_at)` — never `session_number`, which is
-        free text (`DATA.md#session-records`) and would sort "10" before "9".
+        free text and would sort "10" before "9".
 
         Aborted sessions are excluded by default: one never wrote data, so
         including it produces an empty session that reads as one where every
@@ -497,7 +492,7 @@ class SessionRepository:
             ).fetchall()
         return {row["sid"]: row["n"] for row in rows}
 
-    # --- tidying (DATA.md#tidy-records) --------------------------------------------
+    # --- tidying --------------------------------------------
     #
     # Both methods trust their caller about WHICH records: `sessions/tidy.py`
     # plans, and the cohort archive excludes the session the runner holds.
@@ -524,7 +519,7 @@ class SessionRepository:
         untouched. Only the database changes — the files never knew which
         session row owned them.
 
-        The session log moves with them (`DATA.md#the-session-log`): notes are
+        The session log moves with them: notes are
         re-parented, a flag resolved during an absorbed record now names the
         kept one, and the records' operator and summary fields are merged —
         before the absorbed rows go, since their log rows cascade with them.

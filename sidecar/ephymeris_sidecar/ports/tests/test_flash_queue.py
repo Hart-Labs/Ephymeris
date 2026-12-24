@@ -1,4 +1,4 @@
-"""The flash queue — `ARCHITECTURE.md#the-flash-queue`, `ports/flashing.py`.
+"""The flash queue, `ports/flashing.py`.
 
 Driven over the real `PortManager` and a fake board tool that notices what runs
 beside what, because the rules here are about ports: which state a job waits
@@ -230,7 +230,7 @@ async def test_a_session_or_debug_flash_runs_alone(rig: Rig) -> None:
 
 async def test_restores_compile_once_and_upload_one_at_a_time(rig: Rig) -> None:
     """Six uploads at once loaded a marginal USB path until a box's verify
-    failed (`docs/adr/DECISIONS.md#0004-restores-share-one-compile-and-upload-in-turn`)."""
+    failed."""
     gates = [rig.tool.hold(box) for box in BOXES]
     rig.queue.submit(rig.job(box, "baseline", UTILITY_PATH) for box in BOXES)
     await rig.until(lambda: rig.tool.started, "the first upload")
@@ -512,8 +512,7 @@ async def test_asking_again_keeps_the_place_in_the_queue(rig: Rig) -> None:
 
 
 async def test_a_queued_restore_never_takes_a_console_opened_while_it_waited(rig: Rig) -> None:
-    """`ARCHITECTURE.md#three-rules-it-never-breaks`, across a queue: the restore
-    was wanted when it was queued, and the operator opened a console before its
+    """The restore was wanted when it was queued, and the operator opened a console before its
     turn came. It must look again at the last moment, not trust the queueing."""
     baseline = rig.baseline()
     gate = rig.tool.hold(2)

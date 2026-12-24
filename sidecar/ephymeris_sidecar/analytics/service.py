@@ -1,12 +1,11 @@
-"""Analytics orchestration — `DATA.md#reading-the-archive`,
-`DATA.md#analytics-views`.
+"""Analytics orchestration.
 
 What the read commands call: the summary, series and recent sessions. Asks
 `scoring.RunScorer` for every score, decoded run and cache row. The archive
-walk, rescan and tidy, is `CohortArchive`'s (`DATA.md#the-cohort-archive`).
+walk, rescan and tidy, is `CohortArchive`'s.
 
 > **No analytics operation may slow, stall, or fail a session**
-> (`DATA.md#never-at-the-expense-of-a-session`). Six
+>. Six
 > boxes may be `fsync`ing per strobe while this runs. So: one indexing job at
 > a time behind a lock, reads sequential in a single worker thread rather than
 > a pool, and one transaction per pass.
@@ -54,12 +53,12 @@ class AnalyticsService:
         self._broadcast = broadcast
         self._repo = AnalyticsRepository(db)
         self._min_counted = min_counted
-        #: Every score, decoded run and cache row (`DATA.md#caching`). The
+        #: Every score, decoded run and cache row. The
         #: scorer resolves a document's `sketch` *name* through `sketch_lookup`
-        #: each time it reads a recovered run (`DATA.md#orphan-adoption`).
+        #: each time it reads a recovered run.
         self._scorer = RunScorer(db, sketch_lookup)
         #: What every pass reads, and whose lock it runs under: one job at a
-        #: time (`DATA.md#the-cohort-archive`).
+        #: time.
         self._archive = archive
 
     # --- summary -----------------------------------------------------------
@@ -72,8 +71,7 @@ class AnalyticsService:
         animal_ids: list[str] | None = None,
         min_counted: int | None = None,
     ) -> dict[str, Any]:
-        """The whole cohort table — every panel's data in one call
-        (`DATA.md#analytics-views`)."""
+        """The whole cohort table — every panel's data in one call."""
         threshold = min_counted if min_counted is not None else self._min_counted
         # The records are read under the lock, not just indexed under it. A
         # relocate, a move or a tidy holds it while it rewrites them, so a read
@@ -103,11 +101,11 @@ class AnalyticsService:
 
         scored = {run.id: entry.summary for run, entry in zip(runs, summaries)}
         # A recovered session's clock closes from its files — each run's start
-        # plus its stream's span (`DATA.md#the-session-clock`) — known only once
+        # plus its stream's span — known only once
         # the index has read them, which it just did.
         view.close_clocks(scored)
 
-        # False starts (`ANALYTICS.md#false-starts`): judged over the same runs the
+        # False starts: judged over the same runs the
         # index just scored, with whatever a person has ruled. Set aside, not
         # dropped — they ride in their own list, so no metric below can count
         # one by forgetting to filter it.
@@ -196,8 +194,7 @@ class AnalyticsService:
             "sketchName": _program_name(run),
             "profileHash": entry.profile_hash,
             # The row's own record wins; the file's copy answers for a
-            # run this machine never recorded
-            # (`DATA.md#the-embedded-task-profile`). Comparability is
+            # run this machine never recorded. Comparability is
             # the pair, and an adopted run used to be able to offer only
             # half of it.
             "paramsHash": run.params_hash or entry.params_hash,
@@ -207,7 +204,7 @@ class AnalyticsService:
             **entry.summary,
         }
 
-    # --- false starts (ANALYTICS.md#false-starts) -------------------------------
+    # --- false starts -------------------------------
 
     def set_false_start(self, cohort_id: str, run_id: str, value: bool | None) -> None:
         """Rule on one run of this cohort; None hands it back to the rule.
@@ -228,12 +225,11 @@ class AnalyticsService:
         mode: str = "rolling",
         metric_ids: list[str] | None = None,
     ) -> dict[str, Any]:
-        """Within-session trajectories for the named runs
-        (`DATA.md#learning-curves`).
+        """Within-session trajectories for the named runs.
 
         Not cached: a full archive of series is megabytes of floats inside a
         database that gets copied wholesale to the backup target, for data
-        nobody views more than a handful of runs at a time (`DATA.md#caching`).
+        nobody views more than a handful of runs at a time.
         """
         if len(run_ids) > MAX_SERIES_RUNS:
             raise ValueError(
@@ -244,8 +240,7 @@ class AnalyticsService:
         for run_id in run_ids:
             # One hop per run, and all of the run's work inside it: decoding
             # and scoring up to `MAX_SERIES_RUNS` files is not work for the
-            # loop that flushes six boxes' output
-            # (`DATA.md#never-at-the-expense-of-a-session`). Sequential, like
+            # loop that flushes six boxes' output. Sequential, like
             # the summary's reads.
             charted, warning = await asyncio.to_thread(
                 self._chart, run_id, mode, metric_ids
@@ -290,16 +285,15 @@ class AnalyticsService:
             "metrics": [m.to_json() for m in metrics],
             "trail": [p.to_json() for p in trail],
             "trials": [t.to_json() for t in trials],
-            # The run's trial table (`ANALYTICS.md#the-trial-table`). Here, not
-            # in the summary: per-trial data is never cached (`DATA.md#caching`).
+            # The run's trial table. Here, not
+            # in the summary: per-trial data is never cached.
             "trialTable": stream.trial_table_of(document, profile),
         }, None
 
     # --- recent sessions ----------------------------------------------------
 
     async def recent_sessions(self, limit: int | None = None) -> dict[str, Any]:
-        """The N most recent session folders across every active cohort
-        (`PROTOCOL.md#cmd-analytics.recentsessions`).
+        """The N most recent session folders across every active cohort.
 
         Folder names only — `reader.walk_session_dirs` never opens a file — so
         this is cheap enough for the Dashboard, where the rescan deliberately
@@ -321,7 +315,7 @@ class AnalyticsService:
         found: list[dict[str, Any]] = []
         for cohort in cohorts:
             # Adopted folders count as recorded too. Adoption deliberately
-            # writes no `sessions` row (`DATA.md#database-first`), so without
+            # writes no `sessions` row, so without
             # them a folder adopted via rescan reported `recorded: false`
             # forever — and the Dashboard badge told the user to run the rescan
             # they had already run. The archive names a recovered file's folder
@@ -363,8 +357,7 @@ class AnalyticsService:
 def _profile_groups(
     runs: list[dict[str, Any]], meta: dict[str, dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """Comparability sets. Two runs share axes only if they share a hash
-    (`ANALYTICS.md#which-profile-decodes-a-run`)."""
+    """Comparability sets. Two runs share axes only if they share a hash."""
     counts: dict[str, int] = {}
     metrics: dict[str, list[dict[str, Any]]] = {}
     for run in runs:
@@ -416,12 +409,10 @@ def _profile_groups(
 def _parameter_mismatches(
     runs: list[dict[str, Any]], meta: dict[str, dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """Warn where one comparability set holds differently-tuned runs
-    (`ANALYTICS.md#which-profile-decodes-a-run`).
+    """Warn where one comparability set holds differently-tuned runs.
 
     A profile hash covers the profile *declaration*, which is identical across
-    every run of a sketch. Once the timings became operator-set
-    (`TASKS.md#three-layer-merge`), that
+    every run of a sketch. Once the timings became operator-set, that
     stopped being enough to call two runs comparable: a rat run at a 10 ms poke
     hold and one run at 500 ms share a hash and would be plotted on one axis as
     though the task had not changed underneath them.
@@ -462,7 +453,6 @@ def _program_name(run: SessionAnimalRun) -> str:
     resolved* — and it is legitimately empty for a file recorded on another
     rig: the archive walk adopts the file, the name lookup finds no sketch by
     that name in this install's library, and the run scores by inference
-    (`ANALYTICS.md#which-profile-decodes-a-run`)
     with nothing left to name it. Read off the path alone, every such run
     displays as "unknown", which reads as *the record is silent* when in fact
     the file says exactly what it ran.
@@ -479,8 +469,7 @@ def _program_name(run: SessionAnimalRun) -> str:
 
 
 def _summary_animals(cohort: Any, payload_runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The roster, then every former member whose runs are in this summary
-    (`DATA.md#former-members`).
+    """The roster, then every former member whose runs are in this summary.
 
     Appended rather than interleaved: colours are assigned by position, and an
     animal taken off the roster must not shift the colour of every animal after

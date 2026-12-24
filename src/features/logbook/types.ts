@@ -1,5 +1,5 @@
 /**
- * Session-log wire shapes (`PROTOCOL.md#session-log`), generated from
+ * Session-log wire shapes, generated from
  * `protocol/schema/` and re-exported so callers keep one import site.
  */
 

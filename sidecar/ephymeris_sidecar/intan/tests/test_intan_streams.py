@@ -1,7 +1,6 @@
 """RHX's data sockets. Most tests go through `pack_*`, the parser's inverse,
 so what is exercised is the framing itself and not a second description of it.
-The golden tests below are the exception: their bytes come from Intan's format
-(`RECORDING.md#data-sockets`), so a mistake `pack_*` shares with the parser,
+The golden tests below are the exception: their bytes come from Intan's format, so a mistake `pack_*` shares with the parser,
 which every fake-RHX test would carry too, still fails."""
 
 from __future__ import annotations

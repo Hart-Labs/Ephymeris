@@ -1,4 +1,4 @@
-"""The rig definition (`rig/definition.py`, TASKS.md#the-rig-definition).
+"""The rig definition (`rig/definition.py`).
 
 The rig wiring plus the strobe vocabulary in force. Everything that carries a
 pin number or a strobe code into a generated `TaskPins.h` reads it, so the rules
@@ -559,7 +559,7 @@ async def test_the_announcement_is_part_of_the_write(rigdef):
     await write
     await settle()
     # A first save issues the channel set's edge codes, so the vocabulary is
-    # announced too -- inside the same write (TASKS.md#edge-codes).
+    # announced too -- inside the same write.
     assert rigdef.events == ["strobes.updated", "hardware.updated"]
     assert entered == ["read"]
     reader.cancel()

@@ -33,7 +33,7 @@ async def cohorts_create(app: Application, args: Args) -> dict[str, Any]:
     name = str(args.get("name") or "").strip()
     override = args.get("dataFolder")
 
-    # `DATA.md#data-folder`: an explicit folder wins; otherwise derive
+    # An explicit folder wins; otherwise derive
     # one from the
     # configured data directory, suffixing until the path is unused.
     # Resolving is side-effect free — nothing is created yet.
@@ -90,7 +90,7 @@ async def cohorts_restore(app: Application, args: Args) -> dict[str, Any]:
 
 
 async def cohorts_delete(app: Application, args: Args) -> dict[str, Any]:
-    """Permanent delete (`DATA.md#archive-and-delete`). Removes bookkeeping
+    """Permanent delete. Removes bookkeeping
     only, never data files."""
     cohort_id = str_arg(args, "id")
     if args.get("confirm") is not True:
@@ -104,7 +104,7 @@ async def cohorts_delete(app: Application, args: Args) -> dict[str, Any]:
 
 
 async def cohorts_set_data_folder(app: Application, args: Args) -> dict[str, Any]:
-    """The explicit relocate (`DATA.md#data-folder`). Moving the contents
+    """The explicit relocate. Moving the contents
     moves the records' paths with them, so it waits for an idle rig: a
     session writing into the folder would be writing into one that moves."""
     cohort_id = str_arg(args, "id")
@@ -116,8 +116,7 @@ async def cohorts_set_data_folder(app: Application, args: Args) -> dict[str, Any
 
 
 async def cohorts_move_animals(app: Application, args: Args) -> dict[str, Any]:
-    """Move animals, their files and their history to another cohort
-    (`DATA.md#moving-animals-between-cohorts`). `apply` false is a preview.
+    """Move animals, their files and their history to another cohort. `apply` false is a preview.
 
     Refused while the rig is in use anywhere, not just in these cohorts:
     copying an archive competes with the write-ahead log's per-strobe

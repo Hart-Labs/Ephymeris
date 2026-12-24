@@ -1,5 +1,5 @@
 /**
- * Self-hosted faces, per `ARCHITECTURE.md#theme`.
+ * Self-hosted faces.
  *
  * Bundled rather than fetched from a CDN: lab PCs are expected to run without
  * internet, and a font that silently falls back would take the theme's
@@ -21,5 +21,5 @@ import "@fontsource/inter/600.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 
-// Paper — the Log's pages only (`ARCHITECTURE.md#the-paper-exception`).
+// Paper — the Log's pages only.
 import "./paper-fonts.css";

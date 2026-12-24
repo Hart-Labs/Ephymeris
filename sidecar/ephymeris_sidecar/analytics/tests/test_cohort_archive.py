@@ -1,4 +1,4 @@
-"""The cohort archive — `DATA.md#the-cohort-archive`.
+"""The cohort archive.
 
 One read of a cohort's recorded and recovered sessions, and the lock that
 everything rewriting them holds. These drive it through `view` and

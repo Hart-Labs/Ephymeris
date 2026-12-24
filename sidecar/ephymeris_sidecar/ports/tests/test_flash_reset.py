@@ -1,4 +1,4 @@
-"""Flash and reset orchestration — `ARCHITECTURE.md#flashing`, `ARCHITECTURE.md#reset`, `ARCHITECTURE.md#exclusivity`."""
+"""Flash and reset orchestration."""
 
 from __future__ import annotations
 
@@ -129,7 +129,7 @@ async def test_flash_from_idle_returns_to_idle() -> None:
 
 
 async def test_flash_from_passthrough_auto_resumes_at_prior_baud() -> None:
-    """`ARCHITECTURE.md#exclusivity` — the user sees the new sketch's output without an extra click."""
+    """The user sees the new sketch's output without an extra click."""
     manager, _tool, _, progress = await make_manager()
     manager.open_passthrough(1, baud=9600)
 
@@ -146,7 +146,7 @@ async def test_flash_from_passthrough_auto_resumes_at_prior_baud() -> None:
 
 
 async def test_suppress_passthrough_resume_forces_idle() -> None:
-    """`ARCHITECTURE.md#flash-sequence` — the session flash sequence needs IDLE.
+    """The session flash sequence needs IDLE.
 
     Without this the port would auto-resume PASSTHROUGH and the runner could
     never claim it, since IN_SESSION entry requires IDLE.
@@ -166,7 +166,7 @@ async def test_suppress_passthrough_resume_forces_idle() -> None:
 
 
 async def test_compile_failure_lands_in_error_and_never_uploads() -> None:
-    """`ARCHITECTURE.md#flashing` — ERROR with the parsed message, no silent fall back to IDLE."""
+    """ERROR with the parsed message, no silent fall back to IDLE."""
     manager, tool, _, _ = await make_manager()
     tool.fail_compile = FlashFailed("compile", "clean.ino:3: error: expected ';'")
 
@@ -219,7 +219,7 @@ async def test_flash_on_unbound_box_is_rejected_before_touching_state() -> None:
     assert manager.handler(4).state is PortState.IDLE
 
 
-# --- what a board carries (ARCHITECTURE.md#what-a-board-carries) -----------
+# --- what a board carries -----------
 
 
 def _sketch(root, name: str = "GRGL"):  # noqa: ANN001, ANN202
@@ -319,7 +319,7 @@ def test_the_fingerprint_follows_content_not_noise(tmp_path) -> None:  # noqa: A
 
 
 async def test_a_console_is_closed_by_the_time_the_flash_is_heard() -> None:
-    """`ARCHITECTURE.md#exclusivity`: whoever hears `FLASHING` may hand the port
+    """Whoever hears `FLASHING` may hand the port
     to the uploader, so the console must already be shut when it is."""
     console_closed: dict[PortState, bool] = {}
 
@@ -347,7 +347,7 @@ async def test_reset_from_idle_pulses_dtr_and_returns_to_idle() -> None:
     assert resumed is False
     pulse_port = boards.opened[-1]
     assert pulse_port.port == ADDRESS
-    # `ARCHITECTURE.md#reset`: dtr False → delay → dtr True (initial True assert precedes open()).
+    # Dtr False → delay → dtr True (initial True assert precedes open()).
     assert pulse_port.dtr_history == [True, False, True]
     assert pulse_port.closed is True
 

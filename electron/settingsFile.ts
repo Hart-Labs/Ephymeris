@@ -1,5 +1,5 @@
 /**
- * `settings.json` in the app data directory (`ARCHITECTURE.md#persistence-and-push`),
+ * `settings.json` in the app data directory,
  * in the shape Tauri's store plugin left it, `{ "settings": { … } }`, so the
  * file an operator already has is read as-is after the switch of shells.
  *

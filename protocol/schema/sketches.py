@@ -22,7 +22,7 @@ SHAPES = (
     Shape(
         "LibraryState",
         lit("ok", "empty", "damaged"),
-        doc="The three bundled-sketch-library states (`TASKS.md#sketch-library`). There is "
+        doc="The three bundled-sketch-library states. There is "
         "no `not_configured`: sketches ship with the app, so there is nothing to "
         "configure and no first-run state to be in.",
     ),
@@ -55,14 +55,13 @@ SHAPES = (
                 doc="`rig` when the app generated the folder from one of this rig's "
                 "saved task definitions, so it is rebuilt on every save and wiring "
                 "change; `bundled` otherwise, including a bundled sketch rebuilt "
-                "against this rig's wiring (`TASKS.md#library-roots`).",
+                "against this rig's wiring.",
             ),
             f(
                 "decodeOnly",
                 BOOL,
                 doc="Kept so the runs it recorded still decode, but never offered at "
-                "mapping or in Debug Mode, and refused with `SKETCH_DECODE_ONLY` if named "
-                "(`TASKS.md#decode-only-sketches`). Its `task.json` says `decodeOnly`.",
+                "mapping or in Debug Mode, and refused with `SKETCH_DECODE_ONLY` if named. Its `task.json` says `decodeOnly`.",
             ),
         ),
     ),
@@ -77,11 +76,11 @@ SHAPES = (
             f("library", Ref("SketchLibraryStatus")),
             f("sketches", ListOf(Ref("SketchEntry"))),
             f("skipped", ListOf(Ref("SkippedEntry"))),
-            f("skippedCount", INT, doc='Drives the "Partial" note (`TASKS.md#sketch-library`).'),
+            f("skippedCount", INT, doc='Drives the "Partial" note.'),
             f("libraries", ListOf(STR)),
             f("librariesPath", nullable(STR)),
         ),
-        doc="The full result of a library scan (`TASKS.md#sketch-library`): the "
+        doc="The full result of a library scan: the "
         "bundled sketches plus this rig's saved task profiles.",
     ),
 )
@@ -90,10 +89,9 @@ COMMANDS = (
     Command(
         "sketches.refresh",
         result=Ref("SketchDiscovery"),
-        doc="Re-run discovery now (Debug Mode's Refresh, and on its mount) "
-        "(`TASKS.md#sketch-library`). Also broadcasts `sketches.updated`. "
+        doc="Re-run discovery now (Debug Mode's Refresh, and on its mount). Also broadcasts `sketches.updated`. "
         "Long-running; the client raises its reply timeout. "
-        "Waits for a rig definition write in progress (`TASKS.md#the-rig-definition`).",
+        "Waits for a rig definition write in progress.",
     ),
 )
 
@@ -120,7 +118,7 @@ ERRORS = (
     ErrorCode(
         "SKETCH_DECODE_ONLY",
         "`flash.enqueue`, `port.sendStart` or `sessions.confirmMapping` named a decode-only "
-        "sketch (`TASKS.md#decode-only-sketches`): it is bundled so its runs decode, and is "
+        "sketch: it is bundled so its runs decode, and is "
         "never flashed or started. A mapping's refusal names the box.",
     ),
 )

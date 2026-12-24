@@ -1,5 +1,5 @@
 /**
- * How much there is to sort in a recorded run (`RECORDING.md#unit-like-sites`). Pure.
+ * How much there is to sort in a recorded run. Pure.
  *
  * Ephymeris never sorts spikes. What it can say, from what RHX saved, is how
  * many of an animal's electrode sites carried **unit-like** signal: spikes that
@@ -14,7 +14,7 @@
  * A run whose waveforms were never measured (no snapshots, or the after-stop
  * pass has not run) falls back to the live crossing counts: its sites are
  * *active* or *quiet* only, and it is given no grade. Crossings alone cannot
- * tell a neuron from a chewing artifact (`RECORDING.md#active-site-yield`).
+ * tell a neuron from a chewing artifact.
  */
 
 import type { RunSignal, SiteSignal } from "./types";

@@ -1,6 +1,6 @@
 /**
  * The zodiac catalogue — hand-authored, simplified asterisms for the
- * box-status constellation (`ARCHITECTURE.md#status-constellation`).
+ * box-status constellation.
  *
  * Data, not code, on purpose: unlike the per-cohort icons (seeded PRNG in
  * `features/cohorts/PlanetDisc.tsx`), these must be *recognizable* — Scorpius

@@ -1,4 +1,4 @@
-"""The one place that knows where a field sits in a run's document — `DATA.md#the-json-document`.
+"""The one place that knows where a field sits in a run's document.
 
 Every reader asks here instead of indexing the document, so a change to the
 document's shape is a change to this file alone;
@@ -30,12 +30,10 @@ from typing import Any, Mapping
 
 Document = dict[str, Any]
 
-#: The key a document carries its profile snapshot under
-#: (`DATA.md#the-embedded-task-profile`): written by `sessions/writer.py`.
+#: The key a document carries its profile snapshot under: written by `sessions/writer.py`.
 SNAPSHOT_KEY = "task_profile"
 
-#: The key a version-1 document carries its derived trial table under
-#: (`DATA.md#the-trial-table`): written by `sessions/derived.py`.
+#: The key a version-1 document carries its derived trial table under: written by `sessions/derived.py`.
 DERIVED_KEY = "derived"
 
 #: The same block's key in version 2, and the key its rows sit under there
@@ -106,11 +104,11 @@ PARAMS_KEY = "params"
 #: The version-2 blocks that hold plain values, in the order they are written.
 VALUE_BLOCKS = ("run", "task", PARAMS_KEY, "recording")
 
-#: The key a version-2 document keeps its odors table under (`DATA.md#the-odors-table`).
+#: The key a version-2 document keeps its odors table under.
 ODORS_KEY = "odors"
 
 #: The keys a recorded run keeps its copy of the animal's implant and its
-#: channels table under (`RECORDING.md#what-is-written`). Each is a whole
+#: channels table under. Each is a whole
 #: block, given to `build` by this name among its fields.
 IMPLANT_KEY = "implant"
 CHANNELS_KEY = "channels"
@@ -192,7 +190,7 @@ def build(fields: Mapping[str, Any], params: Mapping[str, Any], snapshot: Any = 
 
 
 def from_header(header: Mapping[str, Any]) -> Document:
-    """The version-2 document a `.tsv` header describes (`DATA.md#the-tsv-log`),
+    """The version-2 document a `.tsv` header describes,
     with every run fact the header does not state null.
 
     A header that opens with this build's `schema_version` names each field,
@@ -346,7 +344,7 @@ def host_seed_of(document: Document) -> Any:
     return _field(document, "host_seed")
 
 
-# --- what the board announced before READY (`TASKS.md#confirming-the-parameters`) --- #
+# --- what the board announced before READY --- #
 
 def interp_of(document: Document) -> Any:
     return _field(document, "interp")
@@ -357,12 +355,12 @@ def free_ram_of(document: Document) -> Any:
 
 
 def stream_of(document: Document) -> Any:
-    """The stream grammar the board announced as `STREAM=<n>` (`TASKS.md#stream-grammar`)."""
+    """The stream grammar the board announced as `STREAM=<n>`."""
     return _field(document, "stream")
 
 
 def sync_of(document: Document) -> Any:
-    """`"tick"` for one sync pulse per strobing tick (`RECORDING.md#firmware-pulse`)."""
+    """`"tick"` for one sync pulse per strobing tick."""
     return _field(document, "sync")
 
 
@@ -374,7 +372,7 @@ def channel_set_hash_version_of(document: Document) -> Any:
     return _field(document, "channel_set_hash_version")
 
 
-# --- the Intan recording the run was inside (`RECORDING.md#what-is-written`) --- #
+# --- the Intan recording the run was inside --- #
 
 def recording_name_of(document: Document) -> Any:
     return _field(document, "intan_recording")
@@ -401,8 +399,7 @@ def recording_sample_rate_of(document: Document) -> Any:
 
 
 def recording_sync_of(document: Document) -> Any:
-    """A recorded run's alignment counts, `{"matched", "missed", "stray"}`
-    (`RECORDING.md#alignment-at-session-end`); None until the run is aligned,
+    """A recorded run's alignment counts, `{"matched", "missed", "stray"}`; None until the run is aligned,
     and for a version-1 document, which has no place for them."""
     return _block(document, "recording").get("sync") if is_version_2(document) else None
 
@@ -424,7 +421,7 @@ def params_of(document: Document) -> Document:
 
 
 def odors_of(document: Document) -> Any:
-    """A version-2 document's odors table (`DATA.md#the-odors-table`); None for
+    """A version-2 document's odors table; None for
     one that has none, and for a version-1 document, which never does."""
     return document.get(ODORS_KEY) if is_version_2(document) else None
 
@@ -447,7 +444,7 @@ def param_of(document: Document, metadata_key: str) -> Any:
 # --- the profile snapshot, the strobes and the trial table ------------------- #
 
 def snapshot_of(document: Document) -> Any:
-    """The run's own profile snapshot (`DATA.md#the-embedded-task-profile`)."""
+    """The run's own profile snapshot."""
     return document.get(SNAPSHOT_KEY)
 
 
@@ -469,7 +466,7 @@ def stored_trial_table(document: Document, block: Any) -> Any:
 
 
 def trial_table_of(document: Document) -> Any:
-    """The stored trial-table block (`DATA.md#the-trial-table`), in the
+    """The stored trial-table block, in the
     shape `sessions/derived.py` derives it in: its rows under `trials`."""
     if is_version_2(document):
         return _renamed(document.get(TRIALS_KEY), _ROWS[2], _ROWS[1])

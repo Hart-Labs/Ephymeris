@@ -1,7 +1,7 @@
-"""Each animal's electrode impedance history (`RECORDING.md#impedance-tracking`).
+"""Each animal's electrode impedance history.
 
 The `electrode_impedances` table, reached only through `Database.write` and
-`Database.read` (`DATA.md#transactions`). A measurement is the rows that share
+`Database.read`. A measurement is the rows that share
 an animal and a `measured_at`.
 """
 

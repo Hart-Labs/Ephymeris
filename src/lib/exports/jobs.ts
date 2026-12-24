@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Exports in flight, app-wide (`ARCHITECTURE.md#export-progress`).
+ * Exports in flight, app-wide.
  *
  * Every file the app writes for the operator — a report PNG, a log PDF, the
  * strobe vocabulary — reports here, and `ExportProgress` (mounted once in

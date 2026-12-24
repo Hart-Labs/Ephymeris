@@ -1,25 +1,23 @@
-"""A stream-grammar-2 run as a trial table (`ANALYTICS.md#stream-grammar-2`).
+"""A stream-grammar-2 run as a trial table.
 
-A board flashed with stream grammar 2 (`TASKS.md#stream-grammar`) frames every
+A board flashed with stream grammar 2 frames every
 trial the same way whatever happened in it: a header (`TRIAL_START`, the
 side the row rewards, the row's `TRIAL_TYPE_<n>` code), the timeline
 `runTrial()` strobes, exactly one outcome code, `INVALID_TRIAL` when the same
 trial comes back, and `END_TRIAL`. So a trial is decoded by splitting on the
 header and reading, never by matching a pattern against the names: `table_of`
 reads such a run into the rows a legacy run has (`legacy/decode.py`), and
-`rows_of` into the per-trial table its `.json` and `.mat` carry
-(`DATA.md#the-trial-table`).
+`rows_of` into the per-trial table its `.json` and `.mat` carry.
 
 Which grammar a run speaks is `grammar_of`: the `stream` the board announced
 before `READY` when the file records one; otherwise the codes themselves, a
 stream closed by grammar 1's terminators being grammar 1 and one carrying both
 the header and the footer being grammar 2.
 
-Names come out of the profile's `strobes` map, never from numbers
-(`TASKS.md#strobes`); the decoder reads the vocabulary's own names and a
+Names come out of the profile's `strobes` map, never from numbers; the decoder reads the vocabulary's own names and a
 profile whose map lacks them decodes nothing here.
 
-What differs from a legacy row (`ANALYTICS.md#how-a-legacy-run-becomes-a-trial-table`):
+What differs from a legacy row:
 `outcome` is the trial's one outcome code, as its class (`trial_table.OUTCOME_CLASSES`); `correct` is
 read from it (a hold failure is wrong, an abort is excluded), while `scores`
 still carries the profile's metric verdicts, as Mission Control showed them;
@@ -55,7 +53,7 @@ from .trial_table import ConditionScore, ReplayTrial, correct_of
 GRAMMAR_1 = 1
 GRAMMAR_2 = 2
 
-# The vocabulary's names for the grammar (`TASKS.md#stream-grammar`).
+# The vocabulary's names for the grammar.
 HEADER = "TRIAL_START"
 SIDES = {"TRIAL_GO_LEFT": "left", "TRIAL_GO_RIGHT": "right", "TRIAL_NO_GO": "withhold"}
 END = "END_TRIAL"
@@ -91,8 +89,7 @@ _BUCKET = {"correct": "rewarded", "hold_broken": "hold_failed", "wrong_response"
 
 @dataclass(frozen=True)
 class TrialRow:
-    """One trial of the per-trial table a grammar-2 run's files carry
-    (`DATA.md#the-trial-table`): what the header, the timeline and the
+    """One trial of the per-trial table a grammar-2 run's files carry: what the header, the timeline and the
     outcome said, column by column. Every value is plain, and every time is ms
     from the run's earliest strobe."""
 
@@ -102,7 +99,7 @@ class TrialRow:
     #: The odor line the trial presented, from its `ODOR_<n>_ON` code; None when
     #: no odor was delivered.
     odor_line: int | None
-    #: That line's name in the run's odors table (`DATA.md#the-odors-table`);
+    #: That line's name in the run's odors table;
     #: `''` when no odor was delivered, None when the table lists no such line.
     odor_name: str | None
     #: What the header said the row rewards: `left`, `right` or `no_go`.
@@ -140,7 +137,7 @@ class TrialRow:
     reward_on_ms: int | None
     end_ms: int | None
     # Each time above on the recording's clock, in seconds. None until a
-    # recorded run is aligned (ADR 0009): all None means "not aligned", never
+    # recorded run is aligned: all None means "not aligned", never
     # "nothing happened".
     start_s: float | None = None
     light_on_s: float | None = None
@@ -225,8 +222,7 @@ def scores_grammar_2(profile: TaskProfile) -> bool:
 
 
 def for_grammar_1(profile: TaskProfile, codes: list[int], vocabulary: Vocabulary) -> TaskProfile:
-    """`profile` as a grammar-1 stream can be scored by it
-    (`ANALYTICS.md#stream-grammar-2`).
+    """`profile` as a grammar-1 stream can be scored by it.
 
     A generated profile's metrics score the outcome codes, and a stream
     recorded before the grammar carries none: scored as declared, every trial
@@ -375,7 +371,7 @@ def table_of(document: dict[str, Any], profile: TaskProfile | None,
     by_code = {code: name for name, code in names.items()}
 
     # Each odor line's name: the document's own odors table, else the one its
-    # profile gives (`DATA.md#the-odors-table`).
+    # profile gives.
     listed = odors_of(document)
     odor_names = {row.get("line"): row.get("name")
                   for row in (listed if isinstance(listed, list) else odor_table(profile, {}))
@@ -534,7 +530,7 @@ def tally_conditions(table: Grammar2Table) -> list[ConditionOutcomes]:
 
 
 def tape_of(table: Grammar2Table) -> list[TrialRecord]:
-    """The per-trial tape (`ANALYTICS.md#per-trial-tape`): the rows the tallies
+    """The per-trial tape: the rows the tallies
     sum over, in order, one per trial a condition opened and a tally counts."""
     trigger = {c.id: c.trigger for c in table.conditions}
     out: list[TrialRecord] = []

@@ -14,7 +14,7 @@ import { AnimalMark, Footnote } from "./parts";
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
 /**
- * What changed since each animal's previous run (`DATA.md#what-changed`): the
+ * What changed since each animal's previous run: the
  * facts a notebook most often fails to record because nobody thought them
  * worth writing down at the time.
  *

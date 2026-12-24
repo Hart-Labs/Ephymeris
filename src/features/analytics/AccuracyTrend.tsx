@@ -34,13 +34,11 @@ import {
 } from "./view";
 
 /**
- * Cohort accuracy across sessions — **both strictnesses on one plot**
- * (`DATA.md#pooling-across-tasks`).
+ * Cohort accuracy across sessions — **both strictnesses on one plot**.
  *
  * The two figures are the same question asked of the *choice* and of the
  * *drop*: response accuracy is legacy P(hit), the correct well answered
- * first, held or not, over the trials answered at all
- * (`ANALYTICS.md#rewarded-and-response-accuracy`); rewarded
+ * first, held or not, over the trials answered at all; rewarded
  * accuracy counts only the earned drop, over every trial administered. The
  * response line is always the higher of the pair, and **the shaded gap
  * between them is what the choice did not turn into fluid**: a broken hold, a
@@ -51,13 +49,13 @@ import {
  * rewarded is `OUTCOME_STYLE.rewarded` and response is Starlight — exactly
  * the pair the session summary header prints those two figures in.
  *
- * Pooled across **every task** (`DATA.md#pooling-across-tasks`); the task strip above shares these x
+ * Pooled across **every task**; the task strip above shares these x
  * slots and each dashed rule here marks where the dominant task changed.
  * Hovering an animal fades the cohort figure back and overlays that animal's
  * own pair of lines.
  */
 
-/** Below this many trials a point is drawn hollow (`ANALYTICS.md#uncertainty`): answered ones for the
+/** Below this many trials a point is drawn hollow: answered ones for the
  *  response line, administered ones for the rewarded line. */
 const THIN = 30;
 
@@ -149,7 +147,7 @@ function TrendBody({
   // The band between the two lines — right answers not paid, and trials not
   // answered — drawn as area so
   // it reads as a quantity rather than as a distance to be estimated. Split
-  // wherever either figure is missing, like the lines themselves (`ANALYTICS.md#edge-cases`).
+  // wherever either figure is missing, like the lines themselves.
   const gapBands = holdGapBands(points);
 
   const overall = poolOutcomes(summary.runs);

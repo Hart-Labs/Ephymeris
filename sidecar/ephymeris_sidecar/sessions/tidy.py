@@ -1,4 +1,4 @@
-"""Tidying a cohort's session records — `DATA.md#tidy-records`.
+"""Tidying a cohort's session records.
 
 Two kinds of leftover pile up when a day goes wrong:
 
@@ -93,7 +93,7 @@ def plan(
 
     `run_counts` counts every run a record owns — recorded runs, and recovered
     files attributed to it (`archive._adoption_owners`). `annotated` holds the
-    records the operator has written in (`DATA.md#the-session-log`): a note is
+    records the operator has written in: a note is
     data as much as a file is, so such a record is never empty. `protect` holds the
     session the runner is holding; a group containing it is left whole, since
     moving runs under a live session could strand what it is about to write.

@@ -258,8 +258,7 @@ describe("telemetry", () => {
   });
 });
 
-// A reconnect replays `port.telemetry` for a Debug run still going
-// (`ARCHITECTURE.md#replay-on-connect`). That replay is what the store already
+// A reconnect replays `port.telemetry` for a Debug run still going. That replay is what the store already
 // holds, so it must not draw a second point.
 describe("a Debug run across a reconnect", () => {
   const metric = (value: number, n = 1) => [{ id: "accuracy", value, n, triggered: n, counted: n, hits: n }];
@@ -457,7 +456,7 @@ describe("a Debug run that ended while disconnected", () => {
 });
 
 // The store notices a new run on the events it already receives; no caller
-// tells it (`ARCHITECTURE.md#overview`: the frontend renders what the sidecar
+// tells it (the frontend renders what the sidecar
 // reports and never predicts a transition).
 describe("a new run clears the last one", () => {
   it("clears a box when its port enters IN_SESSION, and only that box", () => {

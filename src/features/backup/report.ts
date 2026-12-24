@@ -1,7 +1,7 @@
 import { ERR, SidecarCommandError, type BackupStatus } from "@/lib/ws/protocol";
 
 /**
- * How the sidecar's backup report reads (`DATA.md#failures`), shared by
+ * How the sidecar's backup report reads, shared by
  * Settings' note, its Storage tile and Mission Control's pill so no two of
  * them can disagree. Pure: it maps what the sidecar said and predicts nothing.
  */
@@ -59,8 +59,7 @@ export const DEFERRED_DETAIL =
   "The database copy is waiting for a write to finish; the next pass makes it.";
 
 /**
- * Mission Control's pill: near-silent while healthy, in words when not
- * (`DATA.md#backup-mirroring`).
+ * Mission Control's pill: near-silent while healthy, in words when not.
  */
 export function backupPill(status: BackupStatus): { text: string; tone: BackupTone; title: string } {
   if (status.state === "failed") {

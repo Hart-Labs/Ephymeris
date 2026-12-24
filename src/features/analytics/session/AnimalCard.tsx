@@ -25,7 +25,7 @@ import { springPanel, springSnappy } from "@/lib/motion";
 import { AnimalDetail } from "./AnimalDetail";
 
 /**
- * One animal's card (`DATA.md#pooling-across-tasks`). A separate component per
+ * One animal's card. A separate component per
  * animal because that is what the cross-panel highlight scheme requires
  * (`context.ts`'s `useIsHighlighted` invariant) — a single component looping
  * over animals would silently lose it.
@@ -168,7 +168,7 @@ export function AnimalCard({
           <Unscored run={run} reason={reason} />
         ) : (
           <>
-            {/* Per condition (`ANALYTICS.md#per-condition-tally`): how many trials
+            {/* Per condition: how many trials
                 of this kind were administered, how many paid out, and — the
                 classification the whole card is for — how the administered ones
                 resolved. */}
@@ -236,8 +236,7 @@ export function AnimalCard({
 /**
  * The card of a run that can't be scored — muted, with the reason, never a
  * row of zeroes. "This animal earned nothing" and "we cannot say" are
- * different claims, and a zeroed card asserts the first
- * (`DATA.md#pooling-across-tasks`).
+ * different claims, and a zeroed card asserts the first.
  */
 function Unscored({ run, reason }: { run: RunSummary; reason: string }) {
   const end = runEnd(run);
@@ -255,8 +254,8 @@ function Unscored({ run, reason }: { run: RunSummary; reason: string }) {
  * Offered, trials, administered — the header every rate below is a fraction
  * of. All three are shown because they are different facts: 200 trials with 90
  * administered is a very different session from 200 with 195 at identical
- * accuracy (`ANALYTICS.md#trial-counts`), and 300 *offered* with 200 reaching odor
- * is different again (`ANALYTICS.md#engagement-ladder`).
+ * accuracy, and 300 *offered* with 200 reaching odor
+ * is different again.
  */
 function Effort({
   outcomes,
@@ -285,7 +284,7 @@ function Effort({
   );
 }
 
-/** The engagement ladder spelled out (`ANALYTICS.md#engagement-ladder`) — the two
+/** The engagement ladder spelled out — the two
  *  gaps are different behaviours, and the header line only has room for their
  *  endpoints. */
 function describeEngagement(engagement: TrialEngagement): string {
@@ -312,7 +311,7 @@ const CONDITION_GRID =
  * the card.
  *
  * When the profile declares no reward vocabulary there is no per-condition
- * tally to show (`ANALYTICS.md#per-condition-tally`), so the row falls back to the
+ * tally to show, so the row falls back to the
  * metric's own scored-trial count and says nothing about outcomes — a dash
  * rather than a zero, because "this task has no notion of a reward" is not
  * "none was earned".

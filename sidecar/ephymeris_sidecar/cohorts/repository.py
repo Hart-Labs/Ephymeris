@@ -1,8 +1,7 @@
-"""Cohort persistence and validation — `DATA.md#data-model`, `DATA.md#validation`,
-`DATA.md#archive-and-delete`.
+"""Cohort persistence and validation.
 
 Synchronous by design; callers wrap these in `asyncio.to_thread`. Every write
-is a unit of work (`DATA.md#transactions`) -- its own, or the caller's `tx` --
+is a unit of work -- its own, or the caller's `tx` --
 so a single mutation is atomic with respect to any other.
 """
 
@@ -117,8 +116,7 @@ class CohortRepository:
         Animals are replaced wholesale when present, which is what the editor
         sends.
 
-        **An animal left out of the posted roster is not simply deleted**
-        (`DATA.md#former-members`). One with history here — a run, an adoption,
+        **An animal left out of the posted roster is not simply deleted**. One with history here — a run, an adoption,
         a note — becomes a former member, keeping its id and name so that
         history still reads as an animal. One with none was a typo or a
         placeholder and goes, as before. Posting a former member's id again
@@ -196,13 +194,13 @@ class CohortRepository:
             existing = self._load_one(conn, cohort_id)
             if existing is None:
                 raise CohortNotFound(cohort_id)
-            # An archived name is free for reuse (`DATA.md#validation`), so the original may have
+            # An archived name is free for reuse, so the original may have
             # been claimed while this one was away.
             self._assert_name_free(conn, existing.name, exclude_id=cohort_id)
             return self._set_archived(cohort_id, None, tx=conn)
 
     def purge(self, cohort_id: str, *, tx: Tx | None = None) -> None:
-        """Remove a record without the archive-first guard (`DATA.md#archive-and-delete`).
+        """Remove a record without the archive-first guard.
 
         Rollback only: used when the cohort row was written but a subsequent
         step of the same operation failed. Never reachable from the wire.
@@ -211,7 +209,7 @@ class CohortRepository:
             unit.execute("DELETE FROM cohorts WHERE id = ?", (cohort_id,))
 
     def delete(self, cohort_id: str, *, tx: Tx | None = None) -> None:
-        """Permanent delete — the two-step guard (`DATA.md#archive-and-delete`).
+        """Permanent delete — the two-step guard.
 
         Removes only the app's own bookkeeping. The cohort's `dataFolder` on
         disk is never touched.
@@ -305,7 +303,7 @@ def _assert_ids_free(conn: Query, animals: list[Animal], cohort_id: str) -> None
 
     Ids are global primary keys, so this used to surface as an integrity
     error — "couldn't save" with no reason. An animal belongs to one cohort;
-    moving one is its own operation (`DATA.md#moving-animals-between-cohorts`)
+    moving one is its own operation
     because its files and history move with it.
     """
     errors: dict[str, str] = {}
@@ -330,7 +328,7 @@ def _keep_former(
     conn: Query, cohort_id: str, existing: Cohort, posted: list[Animal]
 ) -> None:
     """Turn roster removals with history into former members, and posted
-    former members back into roster animals (`DATA.md#former-members`).
+    former members back into roster animals.
 
     Runs inside `update`'s transaction, before the roster is rewritten.
     """
@@ -342,7 +340,7 @@ def _keep_former(
             continue
         if animal.id not in history:
             # Deleted outright, so its implant goes too; a former member's stays
-            # under its id (`DATA.md#implants`).
+            # under its id.
             implants.save(conn, animal.id, None)
             continue
         conn.execute(
@@ -442,7 +440,7 @@ def _opt_text(value: Any) -> str | None:
 
 
 def _validate(animals: list[Animal]) -> None:
-    """The validation rules (`DATA.md#validation`), reported per-field so the editor can show them inline."""
+    """The validation rules, reported per-field so the editor can show them inline."""
     errors: dict[str, str] = {}
     seen_names: dict[str, str] = {}
 
@@ -463,8 +461,7 @@ def _validate(animals: list[Animal]) -> None:
             continue
 
         # The usual box is a default for set-up, so two animals may share one;
-        # a clash only matters among the animals picked for the same round
-        # (`DATA.md#validation`).
+        # a clash only matters among the animals picked for the same round.
         if animal.box_number is not None and not MIN_BOX <= animal.box_number <= MAX_BOX:
             errors[field] = f"Box must be between {MIN_BOX} and {MAX_BOX}."
 

@@ -1,5 +1,4 @@
-"""Scoring a run, and the cache in front of it — `ANALYTICS.md#which-profile-decodes-a-run`,
-`DATA.md#caching`.
+"""Scoring a run, and the cache in front of it.
 
 `RunScorer` owns the profile ladder, the derived-metrics cache and its key. The
 service asks it to score a pass of runs (`score`) or to decode one run for a
@@ -11,11 +10,10 @@ for a fixed set of canary runs, and this machine's strobe vocabulary. A
 change to the maths, the payload's shape, inference, the recorded config or
 the parsing of an embedded profile moves the canary's answers, so the
 version, so every warm row is recomputed — without anyone remembering to bump
-anything. What the canary cannot reach is listed at `SCORE_VERSION`
-(`DATA.md#caching`).
+anything. What the canary cannot reach is listed at `SCORE_VERSION`.
 
 > **No analytics operation may slow, stall, or fail a session**
-> (`DATA.md#never-at-the-expense-of-a-session`). Reads are sequential in one
+>. Reads are sequential in one
 > worker thread, in chunks, and a pass writes in one transaction.
 """
 
@@ -55,7 +53,7 @@ PROGRESS_EVERY = 10
 #: a chunk of cache misses can't stall a live `port.output` batch.
 INDEX_CHUNK = 32
 
-#: The part of the cache version a person sets (`DATA.md#caching`). The rest
+#: The part of the cache version a person sets. The rest
 #: of it is computed (`current_version`): the canary's answers move by
 #: themselves whenever scoring does, for every input the canary reaches.
 #:
@@ -82,10 +80,10 @@ INDEX_CHUNK = 32
 #: hashes `OUTCOME_CLASSES`.
 #:
 #: Version 12: the reader hands every document on in the version-2 shape and
-#: refuses one from a newer build (`DATA.md#the-json-document`).
+#: refuses one from a newer build.
 #:
 #: Version 13: the reader gives a file with no odors table the one its
-#: snapshot and parameters give (`DATA.md#the-odors-table`).
+#: snapshot and parameters give.
 #:
 #: **"The numbers didn't move" is not an exemption.** A cached row is served
 #: verbatim, so a field added to the payload without a version change goes
@@ -95,8 +93,7 @@ SCORE_VERSION = 13
 
 @dataclass
 class _Resolved:
-    """A profile plus how much it can be trusted
-    (`ANALYTICS.md#which-profile-decodes-a-run`)."""
+    """A profile plus how much it can be trusted."""
 
     profile: TaskProfile | None
     source: str  # 'snapshot' | 'sketch-current' | 'unavailable'
@@ -123,7 +120,7 @@ class _Pass:
     `remember` collects the profiles the pass decoded with, by digest, for
     `score` to write in the one transaction that ends the pass. `None` makes
     the pass read-only — `decode`'s — so nothing is collected and nothing can
-    be written (`DATA.md#caching`).
+    be written.
     """
 
     #: The strobe vocabulary, read once for the whole pass: inference reads
@@ -146,7 +143,7 @@ class _Pass:
 
 @dataclass(frozen=True)
 class Decoded:
-    """One run read and decoded, for a chart (`DATA.md#learning-curves`).
+    """One run read and decoded, for a chart.
 
     `document` is None exactly when the file could not be read; `status` and
     `detail` then say why. `profile`, `source` and `digest` are what `score`
@@ -168,13 +165,12 @@ class RunScorer:
         sketch_lookup: Callable[[str], str | None] | None = None,
     ) -> None:
         #: The database itself, not only its repository: a pass's write is one
-        #: unit of work (`DATA.md#transactions`).
+        #: unit of work.
         self._db = db
         self._repo = AnalyticsRepository(db)
         #: Resolve a document's `sketch` *name* to a sketch in this install's
-        #: library, for adopted orphans whose run record never existed
-        #: (`DATA.md#orphan-adoption`). The honest analog of the
-        #: `sketch-current` fallback (`ANALYTICS.md#which-profile-decodes-a-run`) —
+        #: library, for adopted orphans whose run record never existed. The honest analog of the
+        #: `sketch-current` fallback —
         #: and exactly as trustworthy, which is to say: marked as such, never
         #: as a snapshot.
         self._sketch_lookup = sketch_lookup
@@ -193,7 +189,7 @@ class RunScorer:
 
         Reads are sequential in a worker thread, not a pool: the live `.tsv`
         write path is the priority and a pool would multiply disk contention
-        against it (`DATA.md#never-at-the-expense-of-a-session`). The caller
+        against it. The caller
         holds the archive lock.
         """
         vocabulary = await asyncio.to_thread(registry.vocabulary)
@@ -216,7 +212,7 @@ class RunScorer:
                 if cached.get(run.id) is not entry:
                     fresh.append(entry)
                 # Judged against THIS request's threshold, hit or miss: the
-                # cache holds no threshold (`DATA.md#caching`).
+                # cache holds no threshold.
                 out.append(
                     replace(entry, summary=stream.with_threshold(entry.summary, min_counted))
                 )
@@ -232,10 +228,10 @@ class RunScorer:
         return out
 
     def _write(self, fresh: list[CachedRun], profiles: dict[str, TaskProfile]) -> None:
-        """The pass's one unit of work (`DATA.md#transactions`): every profile
+        """The pass's one unit of work: every profile
         it decoded with, then every row it recomputed — so no row names a
         `scored_profile_hash` without its `task_profiles` row, and the pass
-        commits once (`DATA.md#never-at-the-expense-of-a-session`).
+        commits once.
 
         The profiles are content-addressed `INSERT OR IGNORE`s, so the hundredth
         pass over the same archive adds nothing, and a unit that changed nothing
@@ -261,7 +257,7 @@ class RunScorer:
 
         Chunking does not add concurrency — the runs inside a chunk are still
         read one after another on one thread, and the whole pass is still
-        behind the archive lock (`DATA.md#never-at-the-expense-of-a-session`).
+        behind the archive lock.
         It only stops the loop paying a thread
         hop per run, which at archive scale costs more than the reads do once
         the cache is warm.
@@ -293,13 +289,12 @@ class RunScorer:
         # Stat, not read. The cache key is answerable from the stat alone, so a
         # hit costs one syscall and opens nothing — which is the difference
         # between a warm dashboard open reading a whole archive off a network
-        # share and reading none of it (`DATA.md#caching`).
+        # share and reading none of it.
         stat = reader.stat_run(run.file_path)
 
         if stat.status == "missing":
             # Keep the last good summary rather than dropping it — a briefly
-            # unreachable share must not erase history from the charts
-            # (`DATA.md#caching`).
+            # unreachable share must not erase history from the charts.
             # This stays *before* the key comparison: a vanished file has no
             # stat to build a key from.
             if cached is not None and cached.status == "ok":
@@ -368,8 +363,7 @@ class RunScorer:
         ladder `score` scores with, so a chart draws the trials the summary
         counted.
 
-        Synchronous and blocking: the caller runs it in a worker thread
-        (`DATA.md#never-at-the-expense-of-a-session`). **It never writes**: the
+        Synchronous and blocking: the caller runs it in a worker thread. **It never writes**: the
         read-only `series` path must leave nothing behind, not even an
         uncommitted insert for the next writer's commit to carry.
         """
@@ -391,8 +385,7 @@ class RunScorer:
     # --- the ladder --------------------------------------------------------
 
     def _resolve_profile(self, run: SessionAnimalRun, pass_: _Pass) -> _Resolved:
-        """Snapshot, then today's `task.json`, then nothing
-        (`ANALYTICS.md#which-profile-decodes-a-run`).
+        """Snapshot, then today's `task.json`, then nothing.
 
         Three states, not two: the fallback itself can fail, because the
         recorded `sketch_path` may have been renamed, moved, or dropped from
@@ -403,7 +396,7 @@ class RunScorer:
         `task.json` read and sha256.
 
         **It is scoped to the pass and must stay that way.** Resolution happens
-        at read time on purpose (`ANALYTICS.md#which-profile-decodes-a-run`): a
+        at read time on purpose: a
         newly saved task,
         or an edited `task.json`, takes effect on the very next summary. A memo that
         outlived the pass would freeze exactly what that rule exists to keep
@@ -418,8 +411,7 @@ class RunScorer:
         if key in pass_.memo:
             resolved, sketch_path = pass_.memo[key]
             # Replay the path the first run of this key resolved to. It is not
-            # bookkeeping: `summary` reports `sketchPath` per run
-            # (`ANALYTICS.md#which-profile-decodes-a-run`), so
+            # bookkeeping: `summary` reports `sketchPath` per run, so
             # skipping this would leave one run of a group naming its sketch
             # and the rest naming nothing.
             run.sketch_path = sketch_path
@@ -506,7 +498,7 @@ resolved: _Resolved, document: dict[str, Any], pass_: _Pass
 
     1. the database snapshot, resolved already — the profile this rig
        recorded the run with;
-    2. **the file's own snapshot** (`DATA.md#the-embedded-task-profile`),
+    2. **the file's own snapshot**,
        which is the same claim made by
        the file instead of by this machine's database, and is what lets a
        session recorded on another rig decode exactly as it does at home;
@@ -571,7 +563,7 @@ def _scorable(profile: TaskProfile, document: dict[str, Any], pass_: _Pass) -> T
     """The copy of a declared profile that is scored: a no-go metric widened
     to every response port (`infer.widen_no_go`), and a profile that reads
     stream grammar 2 re-expressed for a grammar-1 run
-    (`grammar2.for_grammar_1`, `ANALYTICS.md#stream-grammar-2`). Never the
+    (`grammar2.for_grammar_1`). Never the
     stored profile, or its digest and its snapshot would move."""
     if not grammar2.is_grammar2_run(document, profile):
         profile = grammar2.for_grammar_1(profile, stream.codes_of(document), pass_.vocabulary)
@@ -600,11 +592,11 @@ def _scored(
         detail = resolved.reason
         payload["detail"] = detail
     # What the FILE says it ran on. Only ever read for a run this database
-    # has no row for (`DATA.md#the-embedded-task-profile`) — the row's own
+    # has no row for — the row's own
     # `params_hash` and `config` win where there is one — so this costs a
     # dictionary comprehension on the runs that would otherwise report no
     # parameters at all. The values ride along for the session log's
-    # what-changed (`DATA.md#what-changed`).
+    # what-changed.
     recorded = task_profile.recorded_config(document, profile)
     return CachedRun(
         run_id=run_id,
@@ -619,12 +611,11 @@ def _scored(
     )
 
 
-# --- the version (`DATA.md#caching`) --------------------------------------
+# --- the version --------------------------------------
 
 
 def current_version(vocabulary: Vocabulary | None = None) -> int:
-    """The version a cached row must carry to be served now
-    (`DATA.md#caching`), under `vocabulary` or the one in force.
+    """The version a cached row must carry to be served now, under `vocabulary` or the one in force.
 
     The canary is scored once per process (`_process_canary`): code cannot
     change under a running sidecar. The vocabulary can — it is edited on the
@@ -689,7 +680,7 @@ def score_version(canary: str, vocabulary: Vocabulary) -> int:
 def canary_fingerprint() -> str:
     """What this code answers for a fixed set of runs, hashed.
 
-    The runs cover every rung of the ladder (`ANALYTICS.md#which-profile-decodes-a-run`)
+    The runs cover every rung of the ladder
     — a database snapshot, the file's own snapshot with recorded parameters,
     a damaged one, today's `task.json`, inference with a withheld and an
     unanswered condition, a stream with no condition at all, a utility profile,
@@ -828,7 +819,7 @@ def _canary_runs(
     })
     snapshot = task_profile.parse_profile(declared)
     utility = task_profile.parse_profile({**declared, "kind": "utility"})
-    # The legacy adapter's branches (`ANALYTICS.md#how-a-legacy-run-becomes-a-trial-table`):
+    # The legacy adapter's branches:
     # two conditions on one onset, each keeping its own verdict, and a profile
     # naming no trial light and no reward, whose tallies stay null.
     shared_onset = task_profile.parse_profile({**declared, "liveMetrics": [
@@ -867,7 +858,7 @@ def _canary_runs(
     unclean = document(session[: len(session) // 2], stop_reason="host stopped")
     unclean = run_document.without_field(unclean, "trial_seed")
 
-    # A stream-grammar-2 run (`ANALYTICS.md#stream-grammar-2`): every outcome
+    # A stream-grammar-2 run: every outcome
     # once, read off the headers and outcome codes by a generated-style profile.
     def g2(header: str, *rest: str) -> list[int]:
         return [code("TRIAL_START"), code(header), *(code(n) for n in rest), code("END_TRIAL")]

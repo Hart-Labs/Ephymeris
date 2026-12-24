@@ -1,4 +1,4 @@
-"""The verified copy both transfers use — `DATA.md#verified-transfer`.
+"""The verified copy both transfers use.
 
 What it must never do: delete the only copy of a file's content, or leave a
 partial file under a real name.

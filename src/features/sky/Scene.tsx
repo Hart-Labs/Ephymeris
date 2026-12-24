@@ -28,7 +28,7 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
 
 /**
  * The shared 3D constellation browser — camera, controls, and the animation
- * grammar (`ARCHITECTURE.md#one-sky`).
+ * grammar.
  *
  * Two views use it and they are deliberately the *same instrument*: Mission
  * Control browses a cohort's animals, Debug Mode browses the rig's boxes. Both

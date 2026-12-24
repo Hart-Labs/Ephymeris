@@ -1,4 +1,4 @@
-"""A run walked trial by trial — `DATA.md#learning-curves`, `DATA.md#strategy-plane`.
+"""A run walked trial by trial.
 
 The summary is a session's endpoint; these are its shape. Both read the run's
 trial table, the same rows the summary is counted from, so a curve agrees with
@@ -44,7 +44,7 @@ class MetricSeries:
 
 @dataclass(frozen=True)
 class StrategyPoint:
-    """One sample of the within-session strategy walk (`DATA.md#strategy-plane`)."""
+    """One sample of the within-session strategy walk."""
 
     #: Counted trials resolved across **both** conditions at this sample — the
     #: only shared clock the two metrics have. Not a wall time, and not either
@@ -91,8 +91,7 @@ def series(
     mode: str = "rolling",
     metric_ids: Iterable[str] | None = None,
 ) -> list[MetricSeries]:
-    """The within-session trajectory, one entry per counted trial
-    (`DATA.md#learning-curves`), read off the run's trial table.
+    """The within-session trajectory, one entry per counted trial, read off the run's trial table.
 
     `mode="cumulative"` widens the window to the whole session, so the curve
     is the running whole-session average rather than the rolling one.
@@ -126,8 +125,7 @@ def series(
 
 @dataclass(frozen=True)
 class StrategyAxes:
-    """How this profile's conditions fold onto the plane's two axes
-    (`DATA.md#strategy-plane`).
+    """How this profile's conditions fold onto the plane's two axes.
 
     The plane's whole meaning is that **an animal answering the same way
     regardless of stimulus sits on `x + y = 1`**, so its two axes have to be
@@ -203,7 +201,7 @@ def strategy_trail(
     *,
     min_window: int = DEFAULT_MIN_COUNTED,
 ) -> list[StrategyPoint]:
-    """The within-session walk through the strategy space (`DATA.md#strategy-plane`).
+    """The within-session walk through the strategy space.
 
     The cross-session strategy space plots one point per session, so a
     session is an endpoint there and its shape is invisible: an animal that
@@ -229,8 +227,7 @@ def strategy_trail(
     thrashes between the edges for its first few trials — an artefact of the
     estimator that reads as a behaviour, which is the worst kind of wrong here.
     `DEFAULT_MIN_COUNTED` is reused rather than a fresh constant invented: it is
-    already the app's answer to "too few trials to read firmly"
-    (`ANALYTICS.md#uncertainty`). A window authored shorter than that caps the
+    already the app's answer to "too few trials to read firmly". A window authored shorter than that caps the
     requirement at its own size, so a small-window profile still gets a walk.
     """
     if profile is None or not ran_by_the_trial_runner(document):

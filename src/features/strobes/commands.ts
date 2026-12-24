@@ -2,7 +2,7 @@ import { CMD } from "@/lib/ws/protocol";
 import type { SidecarPort } from "@/lib/ws/port";
 
 /**
- * The `strobes.*` calls — `TASKS.md#strobe-vocabulary`.
+ * The `strobes.*` calls.
  *
  * EVERY RULE LIVES IN THE SIDECAR. Whether a code may be retired or removed is
  * reported by `strobes.usage` (`retireBlocker`, `removeBlocker`) and enforced

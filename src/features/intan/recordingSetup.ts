@@ -1,5 +1,5 @@
 /**
- * The Record step's rules (`RECORDING.md#record-step`), pure so they can be
+ * The Record step's rules, pure so they can be
  * tested: which rows the form holds for the mapped boxes, which port each is
  * guessed onto, whether the setup is ready, and the `intan.configure` it
  * sends. `SessionRecording` gathers the facts and renders the answers.
@@ -38,7 +38,7 @@ export interface MappedBox {
 // --- the rows -----------------------------------------------------------------
 
 /**
- * Each animal's probe map, by animal id: its implant's (`DATA.md#implants`),
+ * Each animal's probe map, by animal id: its implant's,
  * the one place a probe map is entered. An animal with no implant, or an
  * implant with no map, has none.
  */
@@ -103,7 +103,7 @@ function seedRow(
  * The form's rows for the boxes mapped now, given the rows it already holds (a
  * restored draft, or what was typed).
  *
- * Keyed to the CURRENT boxes, never to the rows (`ARCHITECTURE.md#leaving-set-up`):
+ * Keyed to the CURRENT boxes, never to the rows:
  * - the same animal on the same box keeps what was typed for it (under its
  *   current name, should it have been renamed);
  * - a box no longer mapped is dropped;
@@ -220,7 +220,7 @@ export function assignPorts(rows: BoxRow[], ports: Readonly<Record<string, numbe
 // --- where it saves -----------------------------------------------------------
 
 /**
- * Where RHX saves this session (`RECORDING.md#record-step`): `<session>/ephys`,
+ * Where RHX saves this session: `<session>/ephys`,
  * or the session's folder name under a chosen root. "" until the session's
  * folder is known.
  */
@@ -241,8 +241,7 @@ export interface ReadinessCheck {
 }
 
 /**
- * Why a setup that saves spikes without their snapshots is refused
- * (`RECORDING.md#record-step`); the sidecar refuses it too, before RHX is touched.
+ * Why a setup that saves spikes without their snapshots is refused; the sidecar refuses it too, before RHX is touched.
  */
 export const UNSORTABLE_REASON =
   "Spikes would be saved without their snapshots, so there would be nothing to sort. " +

@@ -1,4 +1,4 @@
-"""The uncertainty every probability carries — `ANALYTICS.md#uncertainty`.
+"""The uncertainty every probability carries.
 """
 
 from __future__ import annotations
@@ -8,8 +8,7 @@ import math
 
 #: z for a 95% interval. Wilson rather than the normal approximation because
 #: this data lives at small n *and* at p near 1 — a trained animal sits around
-#: 0.95 — which is exactly where the normal approximation runs past 1.0
-#: (`ANALYTICS.md#uncertainty`).
+#: 0.95 — which is exactly where the normal approximation runs past 1.0.
 Z_95 = 1.959964
 
 
@@ -41,7 +40,7 @@ def t_quantile_975(df: int) -> float:
 
     The published value up to 30; past it the Cornish-Fisher expansion about
     z, good to 1e-5 there and better beyond. A few lines rather than
-    `scipy.stats.t` (`ARCHITECTURE.md#dependency-policy`)."""
+    `scipy.stats.t`."""
     if df < 1:
         raise ValueError("a t quantile needs at least one degree of freedom")
     if df <= len(_T_975):
@@ -56,7 +55,7 @@ def t_quantile_975(df: int) -> float:
 
 def mean_interval(values: list[float]) -> tuple[float, float | None, float | None] | None:
     """The mean of `values` and its 95% Student-t interval, (mean, low, high),
-    or None for no values (`ANALYTICS.md#uncertainty`). One value has a mean
+    or None for no values. One value has a mean
     and no spread to bound it, so its low and high are None."""
     n = len(values)
     if n == 0:

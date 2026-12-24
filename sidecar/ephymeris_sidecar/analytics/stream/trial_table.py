@@ -1,5 +1,4 @@
-"""The trial table's row, and the outcome classes it is scored by
-(`ANALYTICS.md#the-trial-table`).
+"""The trial table's row, and the outcome classes it is scored by.
 
 Every run becomes one table of `ReplayTrial` rows: a stream-grammar-2 run's
 from its headers and outcome codes (`grammar2.py`), a grammar-1 run's from the
@@ -13,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 #: The outcome classes a trial can end in. Append only: a class's name is
-#: written into every derived trial table (`DATA.md#the-trial-table`).
+#: written into every derived trial table.
 OUTCOME_CLASSES = (
     "correct",
     "wrong_response",
@@ -28,7 +27,7 @@ OUTCOME_CLASSES = (
 CORRECT = "correct"
 
 #: The version of the derived trial table a run's `.json` and `.mat` carry, as
-#: their block's `replay_version` (`DATA.md#the-trial-table`). **Bump it
+#: their block's `replay_version`. **Bump it
 #: whenever a run's trial table would change**: a column added, removed or read
 #: differently, here or in a grammar-2 run's `grammar2.TrialRow`.
 #: `test_derived_trials.py` pins a fingerprint of fixed runs' tables; when it
@@ -37,8 +36,7 @@ CORRECT = "correct"
 #: re-read its archive.
 REPLAY_VERSION = 5
 
-#: The outcome classes a trial is right in, for P(correct)
-#: (`ANALYTICS.md#metrics-from-the-trial-table`). A withhold is a no-go
+#: The outcome classes a trial is right in, for P(correct). A withhold is a no-go
 #: condition's correct answer, so a perfect go/no-go session scores 1.0. Every
 #: other class (false alarm, wrong response, omission, hold broken, one added
 #: later) is a miss, except the aborts in `EXCLUDED`; those and a trial with no
@@ -87,9 +85,8 @@ class ConditionScore:
 
 @dataclass(frozen=True)
 class ReplayTrial:
-    """One row of the trial table (`ANALYTICS.md#the-trial-table`), a
-    grammar-2 run's and a decoded legacy run's alike
-    (`ANALYTICS.md#how-a-legacy-run-becomes-a-trial-table`). Its columns are
+    """One row of the trial table, a
+    grammar-2 run's and a decoded legacy run's alike. Its columns are
     written into every derived table, so a column no decoder fills
     (`phase_entries`, `input_counts`, `counter_n`) stays. Every value is plain
     (numbers, strings, booleans, None, and lists of them or of flat objects), so a

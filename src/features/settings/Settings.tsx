@@ -20,7 +20,7 @@ import { useSettings } from "./context";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Settings (`ARCHITECTURE.md#where-each-setting-is-edited`) — storage and interface.
+ * Settings — storage and interface.
  *
  * Everything hardware-shaped (boxes, baud, arduino-cli, wiring)
  * lives on the Rig tab; this screen is what's left. Deliberately usable
@@ -209,7 +209,7 @@ export function Settings() {
  *
  * Ordered by what would hurt most. No data directory means nothing is being
  * written anywhere and takes the error tone outright; a failing mirror is the
- * next worst thing (`DATA.md#backup-mirroring` — a backup that silently stopped is a promise
+ * next worst thing (a backup that silently stopped is a promise
  * the app isn't keeping); a live mirror earns Ion; no mirror at all is quiet
  * static, because it is a choice rather than a fault. The backup's tone and
  * phrase come from `backupTone`/`backupPhrase`, as `BackupStatusNote`'s tone

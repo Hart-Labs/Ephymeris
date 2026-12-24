@@ -4,8 +4,7 @@ import { Button } from "@/components/common/controls";
 import type { Animal, FormerAnimal } from "./types";
 
 /**
- * Animals with history in this cohort that are no longer on its roster
- * (`DATA.md#former-members`).
+ * Animals with history in this cohort that are no longer on its roster.
  *
  * Two kinds, one list. A **removed** animal was taken off the roster and kept,
  * so its history still reads under its name. One **found in files** was removed

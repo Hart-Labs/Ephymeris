@@ -1,4 +1,4 @@
-"""The hardware utility baseline — `ARCHITECTURE.md#hardware-utility-baseline`.
+"""The hardware utility baseline.
 
 Exercised against the real `PortManager` and a fake board tool, because the
 rules that matter here are all about the port state machine: which states a
@@ -258,8 +258,7 @@ async def test_a_rig_definition_write_waits_for_a_restore_then_gets_its_own(rig_
 
 async def test_unloaded_wiring_holds_every_restore_and_identify() -> None:
     """The utility built meanwhile is on the SHIPPED pins: its setup drives
-    every listed output, and identify lights whatever the shipped cue pin is
-    (`ARCHITECTURE.md#hardware-utility-baseline`)."""
+    every listed output, and identify lights whatever the shipped cue pin is."""
     problem: dict[str, str | None] = {"now": "wiring.json did not load: it will not parse."}
     baseline, _manager, tool, _ = await make_baseline(wiring_problem=lambda: problem["now"])
 
@@ -289,7 +288,7 @@ async def test_force_reflashes_a_ready_box() -> None:
 
 
 async def test_never_takes_a_port_someone_else_owns() -> None:
-    """`ARCHITECTURE.md#three-rules-it-never-breaks` — a console the user opened is not a restore opportunity."""
+    """A console the user opened is not a restore opportunity."""
     baseline, manager, tool, _ = await make_baseline()
     manager.open_passthrough(1)
 

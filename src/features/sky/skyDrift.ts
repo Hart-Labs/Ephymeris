@@ -1,6 +1,5 @@
 /**
- * The backdrop's drift — the numbers behind "drifting through space"
- * (`ARCHITECTURE.md#one-sky`).
+ * The backdrop's drift — the numbers behind "drifting through space".
  *
  * The far sky sits at infinity and never moves; two nearer layers of stars
  * slide past along one direction at one speed, so the only thing that makes a

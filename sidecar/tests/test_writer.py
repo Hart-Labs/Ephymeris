@@ -1,6 +1,6 @@
-"""Per-animal session writer — `DATA.md#per-animal-files`, `DATA.md#crash-safety`.
+"""Per-animal session writer.
 
-Includes the crash-durability kill test (`DATA.md#what-is-guaranteed`): hard-kill a live writer
+Includes the crash-durability kill test: hard-kill a live writer
 mid-session and prove the `.tsv` is intact up to the last flushed line.
 """
 
@@ -59,7 +59,7 @@ def make_writer(tmp_path: Path, *, profile: dict | None = PROFILE) -> AnimalWrit
     )
 
 
-# --- the .tsv header and live lines (`DATA.md#written-live`) --------------
+# --- the .tsv header and live lines --------------
 
 
 def test_the_header_is_written_before_any_strobe(tmp_path: Path) -> None:
@@ -89,7 +89,7 @@ def test_strobes_append_in_the_boards_exact_format(tmp_path: Path) -> None:
     assert data_lines == ["221\t0", "222\t1000"]
 
 
-# --- finalization (`DATA.md#built-once-at-the-end`) -----------------------
+# --- finalization -----------------------
 
 
 def test_finalize_writes_the_footer_and_builds_json_and_mat(tmp_path: Path) -> None:
@@ -103,7 +103,7 @@ def test_finalize_writes_the_footer_and_builds_json_and_mat(tmp_path: Path) -> N
     assert "# stop_reason: BF_END_SESSION received" in tsv
     assert "# n_events: 2" in tsv
 
-    # `DATA.md#the-json-document` — the run, the task, the parameters and the data, each in its block.
+    # The run, the task, the parameters and the data, each in its block.
     assert document["schema_version"] == 2
     assert document["run"] == {"animal": "remy1", "session_id": "2O-Bdisc_25", "serial_port": "COM6",
                                "stop_reason": "BF_END_SESSION received", "n_events": 2}
@@ -121,7 +121,7 @@ def test_finalize_writes_the_footer_and_builds_json_and_mat(tmp_path: Path) -> N
 
 
 def test_the_parameters_sit_in_their_own_block_never_at_the_top_level(tmp_path: Path) -> None:
-    """`DATA.md#the-json-document` — so a parameter can never overwrite a field of the run."""
+    """So a parameter can never overwrite a field of the run."""
     writer = make_writer(tmp_path)
     writer.open_files()
     document = writer.finalize("operator stop")
@@ -130,7 +130,7 @@ def test_the_parameters_sit_in_their_own_block_never_at_the_top_level(tmp_path: 
 
 
 def test_the_document_carries_its_task_profile(tmp_path: Path) -> None:
-    """`DATA.md#the-embedded-task-profile` — the file is self-describing, which is what lets a copy of it
+    """The file is self-describing, which is what lets a copy of it
     decode on a machine that has never seen the sketch."""
     import json
 
@@ -169,7 +169,7 @@ def test_the_tsv_header_carries_the_snapshot_on_one_line(tmp_path: Path) -> None
 
 
 def test_a_profile_less_sketch_writes_no_snapshot(tmp_path: Path) -> None:
-    """Running a bare `START` is supported (`TASKS.md#task-profile`), and a document that
+    """Running a bare `START` is supported, and a document that
     carried an empty snapshot would claim a declaration that never existed."""
     from ephymeris_sidecar.tasks.profile import SNAPSHOT_KEY
 
@@ -203,7 +203,7 @@ def test_records_after_finalize_are_ignored(tmp_path: Path) -> None:
 
 
 def test_an_existing_tsv_is_refused_not_overwritten(tmp_path: Path) -> None:
-    """`DATA.md#written-live` — the durable file is opened exclusively.
+    """The durable file is opened exclusively.
 
     The `HHMMSS` in the filename makes this practically unreachable, but this
     is the one file carrying the durability guarantee: refusing to start beats
@@ -240,13 +240,13 @@ def test_a_write_to_a_bad_path_raises_writeerror(tmp_path: Path) -> None:
         writer.open_files()
 
 
-# --- crash durability: the kill test (`DATA.md#what-is-guaranteed`) -------
+# --- crash durability: the kill test -------
 
 
 def test_tsv_survives_a_mid_session_hard_kill(tmp_path: Path) -> None:
     """Hard-kill a live writer; the .tsv must hold every flushed line, no footer.
 
-    This is the guarantee `DATA.md#crash-safety` exists to make real: if the lab PC
+    This is the crash-safety guarantee: if the lab PC
     loses power mid-session, everything up through the last completed line is
     already on disk.
 
@@ -340,8 +340,7 @@ def test_two_writes_of_one_file_at_once_each_land_whole(tmp_path: Path) -> None:
 
 
 def test_two_writes_of_one_file_take_turns_at_the_rename(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Windows refuses a replace onto a name another replace is still landing on
-    (`DATA.md#built-once-at-the-end`), so two writers of one file rename it one at
+    """Windows refuses a replace onto a name another replace is still landing on, so two writers of one file rename it one at
     a time. Their `.part`s are still written side by side: both reach the end of
     the write before either renames. Here `os.replace` behaves as Windows does,
     holding its window open, so the overlap is certain on any platform."""
@@ -393,7 +392,7 @@ def test_two_writes_of_one_file_take_turns_at_the_rename(tmp_path: Path, monkeyp
     assert [p.name for p in tmp_path.iterdir()] == ["remy1.json"]
 
 
-# --- the startup sweep of writer parts (`DATA.md#built-once-at-the-end`) ---
+# --- the startup sweep of writer parts ---
 #
 # A part's age is read from both its mtime and its ctime, and `os.utime` can
 # only set the first, so these tests date the process start instead: a part

@@ -339,7 +339,7 @@ def test_analytics_derive_payloads_match_schema() -> None:
 
 
 def test_a_legacy_trial_table_matches_schema() -> None:
-    """The legacy decoder's table (`ANALYTICS.md#how-a-legacy-run-becomes-a-trial-table`),
+    """The legacy decoder's table,
     as `analytics.series` carries it, with every row kind and every nullable arm
     reached: onset rows, an odor-less presentation, no clock, a no-go flag and two
     conditions on one onset."""

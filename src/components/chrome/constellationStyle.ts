@@ -6,7 +6,7 @@
  * family. All of them import these rather than each carrying its own
  * literals, which is the only way that stays true over time.
  *
- * Flat, matte fills only — no glow, no gradients (`ARCHITECTURE.md#theme`).
+ * Flat, matte fills only — no glow, no gradients.
  */
 
 /** Links between nodes are always Pulsar, only their opacity varies. */
@@ -37,7 +37,7 @@ export const NODE_PRIMARY = "var(--color-pulsar)";
  * Literal values of the same tokens, for WebGL.
  *
  * three.js materials take colors, not CSS custom properties, so the 3D
- * constellation (`ARCHITECTURE.md#one-sky`) can't read the variables above.
+ * constellation can't read the variables above.
  * These are declared here, beside them, so the duplication is visible and the
  * two can't quietly diverge — they must match the `@theme` block in
  * `styles/index.css`.
@@ -54,7 +54,7 @@ export const GL = {
  * Box health as a WebGL colour — the 3D counterpart of `NODE_FILL`.
  *
  * Debug's constellation now shares Mission Control's temperature ramp for the
- * star surfaces themselves (`ARCHITECTURE.md#one-sky`), so
+ * star surfaces themselves, so
  * of these only `fault` still reaches the 3D scene — the error ring around a
  * faulted box's star, the one status that must keep its colour.
  *
@@ -68,13 +68,12 @@ export const GL_HEALTH = {
 } as const;
 
 /**
- * Navigation lights on a cage-ship's hull
- * (`ARCHITECTURE.md#shaders-and-lights`) — port red, starboard green, the
+ * Navigation lights on a cage-ship's hull — port red, starboard green, the
  * aviation convention that is the entire reason a lit hull reads as a *craft*
  * rather than a glowing dot.
  *
  * **This is a deliberate, bounded exception to "status colours are state only,
- * never decorative" (`ARCHITECTURE.md#theme`).** Red earns its keep here only
+ * never decorative".** Red earns its keep here only
  * because it arrives as half of a red/green *pair*, on a hull, at annotation
  * scale — and a fault is a ring around a *star*. The two cannot be read for one
  * another, and a lone red never appears on a ship. Reusing the existing

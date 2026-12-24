@@ -25,7 +25,7 @@ import {
 } from "./strategyPlane";
 
 /**
- * The strategy plane, walked **within one session** (`DATA.md#strategy-plane`).
+ * The strategy plane, walked **within one session**.
  *
  * `StrategySpace` plots one point per session, so a session is an endpoint
  * there and its shape is invisible: an animal that answered the same port for

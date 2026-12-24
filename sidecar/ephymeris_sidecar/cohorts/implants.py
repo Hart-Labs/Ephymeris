@@ -1,20 +1,19 @@
-"""An animal's implant — `DATA.md#implants`.
+"""An animal's implant.
 
 Entered once, on the animal: the device, when it went in, an optional probe
-map, its **targets** (`GLOSSARY.md#target`: a group of the device's channels
+map, its **targets** (a group of the device's channels
 at one place in the brain) and the dated lowerings of its drive. Kept in the
 wire's own shape (`protocol/schema/`'s `Implant`), as JSON, in a table
 keyed by the animal's id.
 
 **Its own table, with no foreign key.** `cohorts.update` deletes and
-re-inserts every `animals` row on each roster save (`DATA.md#indexes`), so an
+re-inserts every `animals` row on each roster save, so an
 implant stored on that row, or cascading from it, would be wiped by a rename.
 Keyed by id alone, it follows the animal through a rename, a removal to a
 former member and a move between cohorts.
 
 **Channels are numbered on the device**, never by RHX's native name, which
-depends on the port and range the box was given that day
-(`RECORDING.md#record-step`).
+depends on the port and range the box was given that day.
 """
 
 from __future__ import annotations
@@ -173,7 +172,7 @@ def depth_on(implant: dict[str, Any], target: dict[str, Any], on: str) -> tuple[
     return round(depth, 6), max((entry["date"] for entry in past), default=implant["surgeryDate"])
 
 
-# --- a recorded run's copy (`RECORDING.md#what-is-written`) ---------------------- #
+# --- a recorded run's copy ---------------------- #
 
 def on_date(implant: dict[str, Any] | None, on: str) -> dict[str, Any] | None:
     """The implant as a run of `on` copies it into its document: each target
@@ -229,7 +228,7 @@ def channel_rows(
     return rows
 
 
-# --- storage (`DATA.md#implants`) ------------------------------------------------ #
+# --- storage ------------------------------------------------ #
 
 def load(conn: sqlite3.Connection, animal_ids: Iterable[str]) -> dict[str, dict[str, Any]]:
     """Each of these animals' implants, by id; an animal with none is absent."""
@@ -258,7 +257,7 @@ def save(conn: sqlite3.Connection, animal_id: str, implant: dict[str, Any] | Non
 
 
 def follow(conn: sqlite3.Connection, old_id: str, new_id: str) -> None:
-    """A move joined `old_id` into `new_id` (`DATA.md#moving-animals-between-cohorts`):
+    """A move joined `old_id` into `new_id`:
     the implant goes with it, unless the animal it joins has its own, which stands."""
     conn.execute(f"UPDATE OR IGNORE {TABLE} SET animal_id = ? WHERE animal_id = ?", (new_id, old_id))
     conn.execute(f"DELETE FROM {TABLE} WHERE animal_id = ?", (old_id,))

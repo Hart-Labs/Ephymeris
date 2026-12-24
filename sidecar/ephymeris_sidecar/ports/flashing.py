@@ -1,4 +1,4 @@
-"""The flash queue: every flash the app performs (`ARCHITECTURE.md#the-flash-queue`).
+"""The flash queue: every flash the app performs.
 
 Three kinds of caller want a box flashed — the utility baseline's restores, the
 session's placement walk, and Debug Mode — and all of them under the same
@@ -57,8 +57,8 @@ PORT_WAIT_S = 180.0
 #: How often a waiting job re-checks its deadline when no port changes.
 TICK_S = 1.0
 
-#: What each origin's flash may take (`ARCHITECTURE.md#port-verbs`). Entering
-#: `FLASHING` force-releases a console (`ARCHITECTURE.md#exclusivity`), which is
+#: What each origin's flash may take. Entering
+#: `FLASHING` force-releases a console, which is
 #: right when a person asked and never for a background restore.
 TAKES: dict[Origin, frozenset[PortState]] = {
     "session": IDLE_OR_CONSOLE,
@@ -139,8 +139,7 @@ class SharedBuilds:
     build is still being uploaded waits for those uploads to end.
 
     One upload at a time, rig-wide, too: six `avrdude`s at once loaded a
-    marginal USB path until a box's verify failed
-    (`docs/adr/DECISIONS.md#0004-restores-share-one-compile-and-upload-in-turn`).
+    marginal USB path until a box's verify failed.
     A flash waiting its turn keeps its build live, so the restores still
     share one compile.
     """
@@ -209,7 +208,7 @@ class FlashQueue:
         self._ports = ports
         self._discovery = discovery
         self._broadcast = broadcast
-        #: The rig definition's read side (`TASKS.md#the-rig-definition`):
+        #: The rig definition's read side:
         #: held from choosing the sketch until what it carries is recorded.
         self._reading = reading
         #: Told of every successful flash before anything can yield, so the
