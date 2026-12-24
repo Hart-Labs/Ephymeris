@@ -1,7 +1,7 @@
-"""Cohort/Animal data model — `DATA.md#data-model`.
+"""Cohort/Animal data model.
 
-`to_json` produces exactly the payload shapes documented in
-`PROTOCOL.md#payload-shapes`, so the wire format is defined in one place rather
+`to_json` produces exactly the payload shapes declared in
+`protocol/schema/cohorts.py`, so the wire format is defined in one place rather
 than assembled ad hoc at each call site.
 """
 
@@ -12,7 +12,7 @@ from typing import Any, Literal
 
 Sex = Literal["M", "F", "unknown"]
 
-#: The surfaces the planet shader can draw (`ARCHITECTURE.md#cohort-browser`). Validated here so
+#: The surfaces the planet shader can draw. Validated here so
 #: a value the renderer cannot draw never reaches the store; anything else is
 #: refused rather than silently coerced, because a cohort saved with a typo
 #: would come back looking like a different world.
@@ -25,7 +25,7 @@ MAX_BOX = 6
 
 @dataclass
 class Appearance:
-    """How a cohort's world looks — the operator's four choices (`ARCHITECTURE.md#cohort-browser`).
+    """How a cohort's world looks — the operator's four choices.
 
     **Absent is the normal state and is not a gap.** A cohort with no
     appearance derives all four from a hash of its `id`, exactly as the icon it
@@ -89,7 +89,7 @@ class Animal:
     sex: Sex | None = None
     id_number: str | None = None
     notes: str | None = None
-    #: The animal's implant as the wire carries it (`DATA.md#implants`), None
+    #: The animal's implant as the wire carries it, None
     #: for none. On a POSTED animal, `IMPLANT_UNSAID` when the roster named no
     #: implant at all, which leaves the stored one alone.
     implant: Any = None
@@ -109,8 +109,7 @@ class Animal:
 
 @dataclass
 class FormerAnimal:
-    """An animal that has history in a cohort but is no longer on its roster
-    (`DATA.md#former-members`).
+    """An animal that has history in a cohort but is no longer on its roster.
 
     Two sources, one shape. `removed` is a roster removal the cohort kept a row
     for; `files` is an id the cohort's runs, adoptions or notes still name with
@@ -131,7 +130,7 @@ class FormerAnimal:
     id_number: str | None = None
     cage: int | None = None
     notes: str | None = None
-    #: Its implant, kept under its id while it is off the roster (`DATA.md#implants`).
+    #: Its implant, kept under its id while it is off the roster.
     implant: dict[str, Any] | None = None
 
     def to_json(self) -> dict[str, Any]:
@@ -189,13 +188,13 @@ class Cohort:
             "createdAt": self.created_at,
             "updatedAt": self.updated_at,
             # Null on almost every cohort, and that is the answer rather than a
-            # missing one: the client derives the world from `id` (`ARCHITECTURE.md#cohort-browser`).
+            # missing one: the client derives the world from `id`.
             "appearance": self.appearance.to_json() if self.appearance else None,
             "formerAnimals": [a.to_json() for a in self.former_animals],
         }
 
     def to_summary(self) -> dict[str, Any]:
-        """The grid/dashboard shape — no animal detail (`PROTOCOL.md#shape-cohortsummary`).
+        """The grid/dashboard shape — no animal detail.
 
         `assignedBoxes` and `cageCount` are the two exceptions to "no animal
         detail", and both earn it the same way — the browser needs the answer
@@ -221,7 +220,7 @@ class Cohort:
 
 
 class ValidationError(Exception):
-    """One or more validation rules (`DATA.md#validation`) were broken.
+    """One or more validation rules were broken.
 
     Carries per-field detail so the editor can render errors inline against the
     offending row rather than as a detached toast.
@@ -237,8 +236,8 @@ class CohortNotFound(Exception):
 
 
 class NameTaken(Exception):
-    """Name already belongs to an *active* cohort (`DATA.md#validation`)."""
+    """Name already belongs to an *active* cohort."""
 
 
 class NotArchived(Exception):
-    """Permanent delete attempted before archiving (the two-step guard, `DATA.md#archive-and-delete`)."""
+    """Permanent delete attempted before archiving (the two-step guard)."""

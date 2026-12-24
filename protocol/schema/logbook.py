@@ -21,7 +21,7 @@ from wire_dsl import (
 )
 
 SHAPES = (
-    # The session log (DATA.md#the-session-log)
+    # The session log
     Shape(
         "NoteTag",
         lit("observation", "intervention", "hardware", "animal-health", "protocol-deviation"),
@@ -58,8 +58,7 @@ SHAPES = (
             f(
                 "offsetMs",
                 nullable(INT),
-                doc="`at` minus the session's `clockStartedAt` "
-                "(`DATA.md#the-session-clock`) — the T+ the log shows. Derived "
+                doc="`at` minus the session's `clockStartedAt` — the T+ the log shows. Derived "
                 "on every read, never stored. Null when `at` falls outside the "
                 "session's running window, e.g. a note written the next morning.",
             ),
@@ -77,7 +76,7 @@ SHAPES = (
                 "resolved outside one, or that session has since been tidied away.",
             ),
         ),
-        doc="One timestamped log entry (`DATA.md#the-session-log`). A deleted "
+        doc="One timestamped log entry. A deleted "
         "note is never sent.",
     ),
     Shape(
@@ -119,8 +118,7 @@ SHAPES = (
             f(
                 "recovered",
                 BOOL,
-                doc="Adopted from a file this database never recorded "
-                "(`DATA.md#orphan-adoption`); compared from what the file records.",
+                doc="Adopted from a file this database never recorded; compared from what the file records.",
             ),
             f("previousRunId", nullable(STR)),
             f("previousSessionId", nullable(STR)),
@@ -148,7 +146,7 @@ SHAPES = (
             f(
                 "falseStart",
                 BOOL,
-                doc="Set aside (`ANALYTICS.md#false-starts`): compared with nothing and "
+                doc="Set aside: compared with nothing and "
                 "never the previous run of the next one, which is compared with "
                 "the run before this instead.",
             ),
@@ -159,7 +157,7 @@ SHAPES = (
             ),
         ),
         doc="What differs between a run and the same animal's previous run, "
-        "recorded and recovered alike (`DATA.md#what-changed`).",
+        "recorded and recovered alike.",
     ),
     Shape(
         "HealthEntry",
@@ -177,7 +175,7 @@ SHAPES = (
             ),
             f("recordedAt", STR, doc="When it was last written, UTC ISO."),
         ),
-        doc="One animal's weigh-in on one day (`DATA.md#weigh-ins`). Keyed by "
+        doc="One animal's weigh-in on one day. Keyed by "
         "animal and day, never by session: two sessions on one day share it.",
     ),
     Shape(
@@ -187,8 +185,7 @@ SHAPES = (
             f(
                 "crossings",
                 nullable(INT),
-                doc="Threshold crossings counted live over `RunSignal.countedSeconds` "
-                "(`RECORDING.md#active-site-yield`). Null when the run kept no live count.",
+                doc="Threshold crossings counted live over `RunSignal.countedSeconds`. Null when the run kept no live count.",
             ),
             f(
                 "spikes",
@@ -216,8 +213,7 @@ SHAPES = (
                 "bin open-ended. A spike under the first edge is in none.",
             ),
         ),
-        doc="One electrode site's signal over a recorded run "
-        "(`RECORDING.md#unit-like-sites`). Raw measurements only: the webview judges.",
+        doc="One electrode site's signal over a recorded run. Raw measurements only: the webview judges.",
     ),
     Shape(
         "RunSignal",
@@ -252,7 +248,7 @@ SHAPES = (
             f("sites", ListOf(Ref("SiteSignal")), doc="Every site the run recorded, in RHX's order."),
         ),
         doc="How much signal one recorded run's electrode sites carried, the "
-        "basis of the Logbook's unit-like estimate (`RECORDING.md#unit-like-sites`).",
+        "basis of the Logbook's unit-like estimate.",
     ),
     Shape(
         "LogbookCohort",
@@ -291,8 +287,7 @@ COMMANDS = (
         "logbook.cohort",
         args=obj(f("cohortId", STR)),
         result=Ref("LogbookCohort"),
-        doc="A cohort's notes, session fields and what-changed entries "
-        "(`DATA.md#the-session-log`). **Database only**, like `sessions.list`. "
+        doc="A cohort's notes, session fields and what-changed entries. **Database only**, like `sessions.list`. "
         "`COHORT_NOT_FOUND` for an unknown cohort.",
         section="Session log",
     ),
@@ -377,8 +372,7 @@ COMMANDS = (
             f("baseline", BOOL, optional=True, doc="Absent keeps the mark as it is; a new weigh-in starts unmarked."),
         ),
         result=obj(f("entry", nullable(Ref("HealthEntry")), doc="Null once removed.")),
-        doc="Write, change or remove one animal's weigh-in for one day "
-        "(`DATA.md#weigh-ins`). `SESSION_INVALID` for an animal that is neither "
+        doc="Write, change or remove one animal's weigh-in for one day. `SESSION_INVALID` for an animal that is neither "
         "in the cohort nor a former member of it, an unreadable date, or a "
         "weight out of range. Broadcasts `logbook.updated` naming the cohort's "
         "sessions of that day.",

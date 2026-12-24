@@ -15,15 +15,14 @@ import { offeredKeys } from "@/features/tasks/exposure";
 import { QUICK_TUNE_GROUPS } from "@/features/tasks/topology";
 
 /**
- * Per-box pre-flight config form
- * (`ARCHITECTURE.md#mapping-and-the-placement-walk`).
+ * Per-box pre-flight config form.
  *
  * Fields, labels and defaults come straight from the sketch's Task Profile
- * `config` array (`TASKS.md#config-fields`) — the app knows nothing
+ * `config` array — the app knows nothing
  * task-specific. A sketch with no profile renders nothing at all, and gets a
  * bare `START`.
  *
- * This is the *override* layer (`TASKS.md#three-layer-merge`), and the summary
+ * This is the *override* layer, and the summary
  * line says how many values differ from the rig's defaults for this animal.
  * Two shapes, by where it sits. In a list of boxes it is a disclosure,
  * collapsed by default and capped in height when open: a behaviour sketch
@@ -37,7 +36,7 @@ import { QUICK_TUNE_GROUPS } from "@/features/tasks/topology";
  * `overrides` on top, and `onOverridesChange` reports only the keys the
  * operator touched. A seeded snapshot would hide a default changed mid-setup:
  * the untouched field would keep the old value, read as an override, and go to
- * the board (`TASKS.md#three-layer-merge`).
+ * the board.
  *
  * Opened, the pane leads with **Quick tune** — the `QUICK_TUNE_GROUPS`
  * registry's groups (correction budgets, the lazy-penalty escalation),
@@ -48,7 +47,7 @@ import { QUICK_TUNE_GROUPS } from "@/features/tasks/topology";
  * repeating them, because a field shown twice in one form reads as two
  * settings even while shared state keeps them honest.
  *
- * **It offers only what the task exposes** (`TASKS.md#parameters`): a
+ * **It offers only what the task exposes**: a
  * generated profile carries `exposed`, and the fields outside it stay at
  * their defaults, unseen, and still ride the `SET` lines. A profile with no
  * such list (a hand-written `task.json`) offers every field, as before.

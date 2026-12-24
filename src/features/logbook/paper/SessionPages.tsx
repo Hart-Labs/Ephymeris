@@ -74,7 +74,7 @@ function useSpread({ cohortId, session, entry, roster, names }: PageProps) {
     [runs, changes],
   );
   // A former member who ran in this session can still be written about and
-  // weighed (`DATA.md#former-members`); one who didn't is not offered.
+  // weighed; one who didn't is not offered.
   const pickable = useMemo(() => {
     const onRoster = new Set(roster.map((a) => a.id));
     const former = [...ran]

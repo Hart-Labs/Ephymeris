@@ -50,7 +50,7 @@ async def port_send_start(app: Application, args: Args) -> dict[str, Any]:
     box = box_arg(args)
     path = args["sketchPath"]
     # The profile is read from a generated folder a rig definition write
-    # would rebuild (`TASKS.md#the-rig-definition`).
+    # would rebuild.
     async with app.rig_definition.reading():
         sketch = app.sketches.find(path)
         if sketch is None:
@@ -88,9 +88,9 @@ async def flash_enqueue(app: Application, args: Args) -> dict[str, Any]:
     baud = args.get("baud")
     if (problem := app.rig_definition.wiring_problem()) is not None:
         # Every sketch here is built on the pins in force, the shipped ones
-        # meanwhile (`ARCHITECTURE.md#unloaded-wiring-holds-it`).
+        # meanwhile.
         raise WiringNotLoaded(problem)
-    # Only a discovered sketch is flashable (`TASKS.md#sketch-library`) —
+    # Only a discovered sketch is flashable —
     # enforced here, not just by the picker only listing discovered
     # sketches, and again when the job runs.
     if app.sketches.find(path) is None:

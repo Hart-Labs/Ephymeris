@@ -1,4 +1,4 @@
-"""Derived metrics — `ANALYTICS.md#how-a-strobe-stream-is-scored`.
+"""Derived metrics.
 
 These numbers are the scientific output, so the tests are written against the
 definition rather than against the implementation. The most important one is
@@ -82,7 +82,7 @@ def document(codes: list[int], **extra) -> dict:
 
 
 # The full GRGL vocabulary, as a real task.json declares it — the outcome
-# tally (`ANALYTICS.md#rewarded-and-response-accuracy`) reads these by name, so the names matter as much as the codes.
+# tally reads these by name, so the names matter as much as the codes.
 GRGL_FULL = {
     **GRGL,
     "strobes": {
@@ -117,7 +117,7 @@ NO_RESPONSE_1 = [101, 226]
 #: Odor 1, the animal left the odor port early — never administered.
 ABORTED_1 = [101, 225]
 
-# The presentation layer above all of those (`ANALYTICS.md#engagement-ladder`). The firmware strobes the
+# The presentation layer above all of those. The firmware strobes the
 # trial light first and unconditionally, then the odor poke, and only reaches an
 # odor-on code once the pre-odor hold has cleared — so these prefix the trial
 # fixtures above rather than replacing them.
@@ -130,7 +130,7 @@ LAZY = [222, 223, 234]
 POKE_BAIL = [222, 224, 225, 234]
 
 
-# --- trial outcomes: rewarded vs side accuracy (`ANALYTICS.md#rewarded-and-response-accuracy`) ---
+# --- trial outcomes: rewarded vs side accuracy ---
 
 
 def test_each_outcome_lands_in_its_own_bucket() -> None:
@@ -229,7 +229,7 @@ def test_rewarded_accuracy_is_independent_of_the_declared_metrics() -> None:
     assert summary2.outcomes.p_side == 0.5
 
 
-# --- the engagement ladder (`ANALYTICS.md#engagement-ladder`) -------------------
+# --- the engagement ladder -------------------
 
 
 def test_the_ladder_counts_each_stage_a_presentation_reached() -> None:
@@ -370,7 +370,7 @@ def test_a_run_that_offered_nothing_reports_null_rates_not_zero() -> None:
     assert ladder.p_engaged is None and ladder.p_delivered is None
 
 
-# --- the same tally, per condition (`ANALYTICS.md#per-condition-tally`) ---------
+# --- the same tally, per condition ---------
 
 #: Odor 3's mirror of the odor-1 fixtures above — left is the correct well.
 REWARDED_3 = [103, 226, 248, 252, 369]
@@ -443,7 +443,7 @@ def test_conditions_ride_along_on_the_summary() -> None:
     assert stream.summarize(document(HIT_1), PROFILE).to_json()["conditions"] == []
 
 
-# --- the per-trial tape (`ANALYTICS.md#per-trial-tape`) -------------------------
+# --- the per-trial tape -------------------------
 
 
 def test_the_tape_tallied_reproduces_the_outcome_tally() -> None:
@@ -519,7 +519,7 @@ def test_the_wire_spelling_is_hyphenated() -> None:
     assert [t.to_json()["outcome"] for t in tape] == ["hold-failed", "no-response"]
 
 
-# --- the within-session strategy walk (`DATA.md#strategy-plane`) -----------
+# --- the within-session strategy walk -----------
 
 
 def test_the_trail_pairs_both_conditions_on_one_clock() -> None:
@@ -691,7 +691,7 @@ def test_a_window_shorter_than_the_floor_still_produces_a_walk() -> None:
     assert trail and all(point.n == 4 for point in trail)
 
 
-# --- the boundary-code trap (`ANALYTICS.md#boundary-codes`) --------------------
+# --- the boundary-code trap --------------------
 
 
 def test_boundaries_are_the_union_of_every_trigger() -> None:
@@ -735,7 +735,7 @@ def test_offline_scoring_equals_the_live_run() -> None:
         assert metric.counted == live_n, f"{metric.id} counted trials drifted from live"
 
 
-# --- two probabilities, never one (`ANALYTICS.md#two-probabilities-per-metric`) ---
+# --- two probabilities, never one ---
 
 
 def test_p_session_and_p_window_differ_when_the_window_is_short() -> None:
@@ -840,7 +840,7 @@ def test_a_profile_less_run_has_no_overall() -> None:
     assert stream.summarize(document([221, 222]), None).overall is None
 
 
-# --- trial counts (`ANALYTICS.md#trial-counts`) ---------------------------------
+# --- trial counts ---------------------------------
 
 
 def test_excluded_counts_the_unanswered_trials() -> None:
@@ -851,7 +851,7 @@ def test_excluded_counts_the_unanswered_trials() -> None:
     assert metric.excluded == 1
 
 
-# --- uncertainty (`ANALYTICS.md#uncertainty`) -----------------------------------
+# --- uncertainty -----------------------------------
 
 
 def test_a_wilson_interval_never_leaves_the_unit_range() -> None:
@@ -885,14 +885,14 @@ def test_no_interval_without_trials() -> None:
 
 
 def test_low_confidence_is_flagged_but_the_value_is_still_reported() -> None:
-    """The sidecar never suppresses — presentation decides (`ANALYTICS.md#uncertainty`)."""
+    """The sidecar never suppresses — presentation decides."""
     metric = stream.summarize(document(HIT_1 * 3), PROFILE, min_counted=10).metrics[0]
     assert metric.low_confidence is True
     assert metric.p_session == 1.0, "the value is reported regardless"
     assert metric.counted == 3
 
 
-# --- edge cases (`ANALYTICS.md#edge-cases`) -------------------------------------
+# --- edge cases -------------------------------------
 
 
 def test_zero_counted_trials_is_null_never_zero() -> None:
@@ -1109,7 +1109,7 @@ def test_an_unevidenced_condition_gets_a_stable_arbitrary_side() -> None:
     assert profile_hash(first) == profile_hash(second)
 
 
-# --- the guide's worked example (`ANALYTICS.md#a-worked-example`) ------------
+# --- the guide's worked example ------------
 
 
 def test_the_guides_worked_example_scores_as_printed() -> None:

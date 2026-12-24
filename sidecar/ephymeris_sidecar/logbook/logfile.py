@@ -1,4 +1,4 @@
-"""The session folder's `log.json` — `DATA.md#the-log-file`.
+"""The session folder's `log.json`.
 
 What a machine knows about a session beyond its run files, written beside
 them so it travels with the folder: the session's record (which session this

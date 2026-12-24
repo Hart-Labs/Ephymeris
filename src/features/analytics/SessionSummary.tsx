@@ -18,8 +18,7 @@ import { OUTCOME_ORDER, OUTCOME_STYLE, poolOutcomes } from "./view";
 import { springSnappy } from "@/lib/motion";
 
 /**
- * One session, per animal (`DATA.md#pooling-across-tasks`,
- * `ANALYTICS.md#rewarded-and-response-accuracy`).
+ * One session, per animal.
  *
  * The panel answers "what happened in this session" at a glance, which the
  * cohort-scale views deliberately cannot: they compare sessions, this one
@@ -59,8 +58,7 @@ export function SessionSummary({
    * `"auto"` is the dashboard's `xl:` breakpoint, which is a **viewport**
    * query — fine on screen, wrong for a report sheet, whose own width has
    * nothing to do with the window's. Left on auto, an export taken from a
-   * narrow window would silently come out one card wide
-   * (`DATA.md#exporting-a-sheet`).
+   * narrow window would silently come out one card wide.
    */
   columns?: 1 | 2 | "auto";
   /** False renders everything inert — the export sheet cannot be clicked. */
@@ -161,8 +159,7 @@ export function SessionSummary({
               </>
             }
           />
-          {/* Gated on `interactive`: this panel is also the export sheet
-              (`DATA.md#exporting-a-sheet`), and a button in a PNG is a lie. */}
+          {/* Gated on `interactive`: this panel is also the export sheet, and a button in a PNG is a lie. */}
           {interactive && session.folderPath && (
             <FolderButton
               path={session.folderPath}

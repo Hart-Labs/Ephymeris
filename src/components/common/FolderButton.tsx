@@ -20,7 +20,7 @@ import { shell } from "@/lib/shell";
  * `controls.tsx`, so it degrades with them: a rig with no pointer hover simply
  * shows the resting state. Framer carries only the lift, which is decoration.
  * Colour stays within the outline-button vocabulary — border and text
- * brighten, no Pulsar fill, and per `ARCHITECTURE.md#theme` no glow.
+ * brighten, no Pulsar fill, and no glow.
  */
 export function FolderButton({
   path,

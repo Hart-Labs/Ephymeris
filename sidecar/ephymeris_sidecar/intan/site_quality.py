@@ -1,4 +1,4 @@
-"""How much signal each electrode site carried — `RECORDING.md#unit-like-sites`.
+"""How much signal each electrode site carried.
 
 Not spike sorting. For every site of one animal, from the snapshots RHX saved
 around each threshold crossing:
@@ -19,7 +19,7 @@ re-measure.
 (`sort_export`): the noise is a histogram of ADC levels per site, filled chunk
 by chunk, never the lead-in samples themselves; each spike adds 9 bytes.
 
-numpy is imported by the caller and handed in (`DATA.md#the-mat-mirror`).
+numpy is imported by the caller and handed in.
 """
 
 from __future__ import annotations

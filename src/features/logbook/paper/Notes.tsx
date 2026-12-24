@@ -17,8 +17,7 @@ export interface ComposeRequest {
 }
 
 /**
- * A session's notes in the order they happened, as entries down the page
- * (`DATA.md#notes`). The margin carries when: the session clock's T+ over the
+ * A session's notes in the order they happened, as entries down the page. The margin carries when: the session clock's T+ over the
  * room's time, so an entry reads against the run and the wall at once. An
  * entry written after the session has only the wall clock: it has no honest
  * offset.

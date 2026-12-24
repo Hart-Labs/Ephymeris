@@ -1,4 +1,4 @@
-"""The tether alarm's detector (`RECORDING.md#tether-alarm`) against synthetic
+"""The tether alarm's detector against synthetic
 RHX streams: what a cut tether, a lost ground and a chewing artifact look like
 in a box's crossings, and what must NOT raise an alarm -- one dead site, a
 short glitch, a stalled stream, every box going quiet at once."""

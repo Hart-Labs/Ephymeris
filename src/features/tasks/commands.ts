@@ -29,7 +29,7 @@ export async function previewTask(client: SidecarPort, definition: TaskDefinitio
   return client.call(CMD.TASKS_PREVIEW, { definition });
 }
 
-/** One simulated session of `definition` against `animal` (`TASKS.md#simulating-a-task`). */
+/** One simulated session of `definition` against `animal`. */
 export async function simulateTask(
   client: SidecarPort,
   definition: TaskDefinition,
@@ -39,7 +39,7 @@ export async function simulateTask(
   return client.call(CMD.TASKS_SIMULATE, { definition, animal, ...options });
 }
 
-/** Several animals over the same sessions of `definition` (`TASKS.md#the-stress-test`). */
+/** Several animals over the same sessions of `definition`. */
 export async function stressTestTask(
   client: SidecarPort,
   definition: TaskDefinition,
@@ -57,8 +57,7 @@ export async function deleteTask(client: SidecarPort, taskId: string) {
   return client.call(CMD.TASKS_DELETE, { taskId });
 }
 
-/** One task as it travels to the other lab machine
- *  (`TASKS.md#moving-a-task-between-machines`). */
+/** One task as it travels to the other lab machine. */
 export async function exportTask(client: SidecarPort, taskId: string) {
   return client.call(CMD.TASKS_EXPORT, { taskId });
 }

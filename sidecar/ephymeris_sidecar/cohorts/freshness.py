@@ -1,4 +1,4 @@
-"""Carrying a file's freshness key across a transfer — `DATA.md#caching`.
+"""Carrying a file's freshness key across a transfer.
 
 Three tables remember the (mtime, size) of the file each row was read from,
 so the next read can tell from a `stat` alone whether the file changed:
@@ -8,7 +8,7 @@ the copy's stat need not be the original's: a volume that keeps mtimes
 coarser than NTFS rounds them on the way in (exFAT to 10 ms, FAT32 to 1 s).
 A row left with the original's key then misses — and for an adopted run a
 miss is not only a re-read: the rescan matches it to an animal by name again,
-which a rename since adoption breaks (`DATA.md#orphan-adoption`).
+which a rename since adoption breaks.
 
 So each row moves to the copy's stat — but only a row that was fresh for the
 original. One already stale stays stale, or the copy would vouch for a

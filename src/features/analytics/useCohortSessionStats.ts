@@ -7,7 +7,7 @@ export interface CohortSessionStats {
   sessions: number;
   /** The latest session's calendar day (`YYYY-MM-DD`), or null for none. */
   lastDate: string | null;
-  /** Its start instant, for ordering — never the name (`DATA.md#directory-layout-and-naming`). */
+  /** Its start instant, for ordering — never the name. */
   lastStartedAt: number | null;
 }
 

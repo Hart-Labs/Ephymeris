@@ -1,5 +1,5 @@
 /**
- * Presentation for the hardware utility baseline (`ARCHITECTURE.md#hardware-utility-baseline`).
+ * Presentation for the hardware utility baseline.
  *
  * The baseline is meant to be invisible while it works, so these labels are
  * written for the moment it *doesn't*: each one says what the operator would
@@ -38,7 +38,7 @@ export function baselineColor(state: BaselineState): string {
 }
 
 /**
- * What a grid row's setting reads as now (`TASKS.md#utility-controls-and-telemetry`),
+ * What a grid row's setting reads as now,
  * from the value each box's latest `STATUS` reports under the setting's `state`
  * key: one value for a single box, one per box across the rig. The board is the
  * authority, so this never assumes the last option sent took effect.

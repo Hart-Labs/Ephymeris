@@ -1,4 +1,4 @@
-"""A recorded run knows its implant and its channels — `RECORDING.md#what-is-written`.
+"""A recorded run knows its implant and its channels.
 
 Beside its `recording` block, a recorded run's document carries a copy of
 the animal's implant as it stood on the run's date, and a `channels` table:

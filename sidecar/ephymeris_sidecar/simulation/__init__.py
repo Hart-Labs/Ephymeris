@@ -1,4 +1,4 @@
-"""Running a task definition off the rig (`TASKS.md#simulating-a-task`).
+"""Running a task definition off the rig.
 
 The firmware itself runs the task: `build` compiles the real sketch and trial
 runner for this computer, `session` drives one through the board's own start

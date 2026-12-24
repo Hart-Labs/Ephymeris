@@ -74,7 +74,7 @@ import { useSidecar } from "@/lib/ws/context";
 const NO_RUNS: RunSummary[] = [];
 
 /**
- * The Analytics dashboard — the "Observatory" (`DATA.md#analytics-views`).
+ * The Analytics dashboard — the "Observatory".
  *
  * One route, no tabs. Cohort, session and animal are persistent selectors, and
  * **selection is a filter, not navigation**: picking a session narrows every
@@ -128,7 +128,7 @@ export function Analytics() {
   const connected = status === "connected";
 
   // Arriving from a session that just ended goes straight to that cohort —
-  // the guided flow's last step is a payoff, not another picker (`DATA.md#session-order`).
+  // the guided flow's last step is a payoff, not another picker.
   // Arriving cold shows the picker instead: auto-selecting the most recent
   // cohort answers a question the reader hasn't asked yet.
   //
@@ -202,7 +202,7 @@ export function Analytics() {
     void store.load(client, cohortId);
   }, [client, connected, cohortId, store, version]);
 
-  // There is no dashboard-wide task filter (`DATA.md#pooling-across-tasks`). The outcome
+  // There is no dashboard-wide task filter. The outcome
   // panels pool every run and disclose the task mix (the strip and the
   // dashed change rules); the panels whose metrics genuinely cannot cross
   // tasks — the strategy planes — scope themselves and offer a panel-local
@@ -239,7 +239,7 @@ export function Analytics() {
   );
   const sessionSeries = useRunSeries(client, sessionAllRuns);
 
-  // The export (`DATA.md#exporting-a-sheet`) composes the very panels above out of these same props,
+  // The export composes the very panels above out of these same props,
   // which is what keeps the PNG and the screen from drifting apart. The scope
   // decides which sheet: exporting is a picture of what you are looking at, in
   // the same spirit as the header's "selection is a filter, not navigation".
@@ -321,7 +321,7 @@ export function Analytics() {
   }
 
   /**
-   * Re-derive (`DATA.md#re-derive`): rewrite the derived trial table in
+   * Re-derive: rewrite the derived trial table in
    * stream-grammar-2 runs' files. Analytics never reads that table, so there is nothing to
    * refresh afterwards; the note says what was rewritten.
    */
@@ -437,7 +437,7 @@ export function Analytics() {
               <div className="min-w-0">
                 {/* What the display is showing, in its own idiom — and the
                     link it is reading over, Ion because that is exactly the
-                    one thing Ion means (`ARCHITECTURE.md#theme`). */}
+                    one thing Ion means. */}
                 <p className="flex items-center gap-2 font-mono text-[9px] tracking-[0.18em] text-static/70 uppercase">
                   <span>
                     Telemetry ·{" "}
@@ -481,8 +481,7 @@ export function Analytics() {
               </div>
             </div>
             {/* No Task or Metric selector. The panels below show the whole
-                archive and scope themselves where a task boundary is real
-                (`DATA.md#pooling-across-tasks`) — the reader never has to maintain a filter to be sure
+                archive and scope themselves where a task boundary is real — the reader never has to maintain a filter to be sure
                 they are seeing everything. */}
             <div className="flex items-center gap-2">
               {/* First in the row: the only button here about *where the data
@@ -666,8 +665,7 @@ export function Analytics() {
                   />
                 )}
               </AnimatePresence>
-              {/* A recorded session's spikes around its named events
-                  (`RECORDING.md#event-psth`); nothing for a behaviour-only one. */}
+              {/* A recorded session's spikes around its named events; nothing for a behaviour-only one. */}
               {selectedSession && (
                 <EventPsthPanel
                   key={selectedSession.id}
@@ -760,7 +758,7 @@ function Notice({ children }: { children: ReactNode }) {
  *
  * Coloured by whether the numbers can be trusted, not by how good they are: the
  * warning tone while the cohort's folder is out of reach, because every figure
- * under it is then the last successful read (`DATA.md#caching`); quiet otherwise. Not Ion
+ * under it is then the last successful read; quiet otherwise. Not Ion
  * when healthy — a readable archive is the normal state, and status colour is
  * for the exceptions.
  */
@@ -788,7 +786,7 @@ function ArchiveFact({
   );
   const n = (count: number, word: string) =>
     `${count} ${word}${count === 1 ? "" : "s"}`;
-  // The roster and its former members counted apart (`DATA.md#former-members`):
+  // The roster and its former members counted apart:
   // "12 animals" for a cohort of ten would misreport the room.
   const former = summary.animals.filter((animal) => animal.former).length;
   const parts = [n(sessions.length, "session"), n(summary.animals.length - former, "animal")];

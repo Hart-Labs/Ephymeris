@@ -1,6 +1,6 @@
-"""Build the start command from a Task Profile — `TASKS.md#building-the-line`.
+"""Build the start command from a Task Profile.
 
-A run starts in three steps (`TASKS.md#the-start-line`):
+A run starts in three steps:
 
 1. the parameters go to the board as `SET <wireKey>=<value> …` lines, each
    capped at `SET_LINE_MAX`;
@@ -25,7 +25,7 @@ from typing import Any
 from ..wire.protocol import ErrCode
 from .profile import ConfigField, TaskProfile, TaskProfileError
 
-#: The wire key carrying the host-drawn trial seed (`TASKS.md#seed`).
+#: The wire key carrying the host-drawn trial seed.
 #: Reserved across every profile rather than declared by any one of them: a
 #: profile that named `SEED` in its own `config` would collide with this and
 #: silently lose one of the two values.
@@ -35,8 +35,7 @@ SEED_WIRE_KEY = "SEED"
 #: `libraries/BehaviorBox/BehaviorBox.h`. Two files, one value:
 #: `tasks/tests/test_start_command.py` reads the header and fails when they disagree.
 #:
-#: It is a buffer size, terminator included, so a line must be shorter than it
-#: (`TASKS.md#the-length-cap`).
+#: It is a buffer size, terminator included, so a line must be shorter than it.
 #:
 #: A line is checked rather than trusted because `readLineInto()` truncates an
 #: overlong line in silence. Even so, the board's `PARAMS` reply would disagree
@@ -48,7 +47,7 @@ _SET_VERB = "SET"
 
 #: Opens every parameter block. The board forgets whatever an earlier attempt
 #: left, so a refused Debug Mode start can be corrected and sent again on the
-#: same open console (`TASKS.md#confirming-the-parameters`).
+#: same open console.
 BEGIN_LINE = "BEGIN"
 
 #: The board's answer to a `SET` line, and the keys it moved, which precede it.
@@ -337,7 +336,7 @@ def build_start_command(profile: TaskProfile | None, config: dict[str, Any]) -> 
     """Assemble the parameter block as capped `SET` lines.
 
     `config` is keyed by `metadataKey` (what the pre-flight form collects and
-    what lands in the session file, `DATA.md#the-json-document`); the profile maps each to its `wireKey`.
+    what lands in the session file); the profile maps each to its `wireKey`.
     A field absent from `config` falls back to the profile's declared default;
     a field the profile doesn't declare is ignored, so stale UI state can't leak
     unknown tokens onto the wire.

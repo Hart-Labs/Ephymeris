@@ -182,7 +182,7 @@ export function PanelFrame({
         <div className="min-w-[260px] flex-1">{charts}</div>
 
         <div className="flex w-[300px] max-w-full flex-col gap-3">
-          {/* The sidecar-computed metrics (`ANALYTICS.md#trials-hits-misses-and-exclusions`) —
+          {/* The sidecar-computed metrics —
               the same strip the collapsed tile shows, so focusing a star never
               costs the readout it was showing. */}
           <HudSection title="Live metrics">
@@ -213,7 +213,7 @@ function rowOpacity(slot: number): number {
 
 /**
  * The most recent strobes from this box, newest first, decoded to the
- * profile's human names (`TASKS.md#strobes`); a sketch with no profile
+ * profile's human names; a sketch with no profile
  * gets the raw code labeled as such. Rows arrive from the top with the
  * app's snappy spring and dim as they age down the frame.
  */

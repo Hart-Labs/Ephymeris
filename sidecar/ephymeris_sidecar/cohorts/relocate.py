@@ -1,10 +1,9 @@
-"""Moving a cohort's data folder, records and all — `DATA.md#data-folder`.
+"""Moving a cohort's data folder, records and all.
 
 Run records, recovered runs and session records store **absolute** paths. A
 "move existing contents" relocate that moved the files and only repointed the
 cohort left every one of those paths at the old place — and the next Rescan,
-finding the files gone and the storage reachable, pruned the records
-(`DATA.md#pruning`), losing the box, stop reason and parameters that only a
+finding the files gone and the storage reachable, pruned the records, losing the box, stop reason and parameters that only a
 recorded run carries.
 
 So the paths move with the files, in the order that makes it safe:
@@ -88,13 +87,12 @@ def rewrite_paths(
     same place below `new_root`. Never commits; returns how many rows changed.
 
     That includes where each recorded round told RHX to save: by default
-    `<session folder>/ephys`, which moves with the folder
-    (`RECORDING.md#what-is-written`), whichever cohort's session it now is. A
+    `<session folder>/ephys`, which moves with the folder, whichever cohort's session it now is. A
     save location elsewhere is left alone.
 
     `only_existing` is the repair's caution: a path moves only when what it
     names is there — the file, or for a run its write-ahead `.tsv`, which
-    recovery rebuilds the rest from (`DATA.md#crash-recovery`).
+    recovery rebuilds the rest from.
     """
     from ..analytics import reader  # analytics imports cohorts
 
@@ -122,7 +120,7 @@ def rewrite_paths(
             conn.execute("UPDATE sessions SET folder_path = ? WHERE id = ?", (new, session_id))
             changed += 1
     # Every cohort's: a session moved to another cohort keeps its recording
-    # where RHX wrote it, in this folder (`DATA.md#moving-animals-between-cohorts`).
+    # where RHX wrote it, in this folder.
     for session_id, recording_json in conn.execute(
         "SELECT id, recording_json FROM sessions WHERE recording_json IS NOT NULL"
     ).fetchall():
@@ -416,7 +414,7 @@ def out_of_reach(path: Path) -> bool:
     reach. A missing path counts as gone only when, walking up, a folder
     answers before anything errors: a deleted tree leaves the drive root at
     worst, an unmounted volume leaves nothing. The prune reads absence the
-    same way (`analytics/walk._storage_is_reachable`, `DATA.md#pruning`)."""
+    same way (`analytics/walk._storage_is_reachable`)."""
     try:
         os.stat(path)
         return False
@@ -607,7 +605,7 @@ def _refuse_records_since(conn: Query, cohort_id: str, known: set[str]) -> None:
     """The copy's own check at commit: a session or run recorded while it ran
     wrote its files at the old place, after the copy had passed them. Moving
     its records would point them at files that are not there, and the next
-    Rescan would prune them (`DATA.md#pruning`)."""
+    Rescan would prune them."""
     _refuse_open_sessions(conn, cohort_id)
     if _record_ids(conn, cohort_id) - known:
         raise DataFolderError(
@@ -642,7 +640,7 @@ def _copies(source: Path, target: Path) -> list[transfer.FileCopy]:
 
 
 def _copy_tree(source: Path, target: Path) -> list[transfer.FileCopy]:
-    """Copy every file, verified (`DATA.md#verified-transfer`), and every
+    """Copy every file, verified, and every
     folder, empty ones included."""
     for folder in [source, *(p for p in source.rglob("*") if p.is_dir())]:
         (target / folder.relative_to(source)).mkdir(parents=True, exist_ok=True)
@@ -735,8 +733,7 @@ def rehome(db: Database, cohort_id: str) -> int:
     old_root = votes.most_common(1)[0][0]
     # One unit of work, which always commits or rolls back: `changed` does
     # not count the strobe-scan cache rows `rewrite_paths` also re-points, so
-    # it can't decide whether there is anything to commit
-    # (`DATA.md#transactions`).
+    # it can't decide whether there is anything to commit.
     with db.write() as tx:
         changed = rewrite_paths(tx, cohort_id, old_root, folder, only_existing=True)
     if changed:

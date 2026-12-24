@@ -1,4 +1,4 @@
-"""The sketches this rig can flash, as of the last scan (`TASKS.md#sketch-library`).
+"""The sketches this rig can flash, as of the last scan.
 
 `discovery.discover` walks the bundled library, the rebuilt bundled sketches
 and the saved task profiles; this keeps its latest answer, is the one place
@@ -6,7 +6,7 @@ that re-asks, and resolves a recorded sketch name back to a folder.
 
 A rescan reads the filesystem, so it runs off the event loop. It never runs
 mid rig-definition write by itself: its callers hold `RigDefinition.reading()`
-or are the write (`TASKS.md#the-rig-definition`).
+or are the write.
 """
 
 from __future__ import annotations
@@ -72,7 +72,7 @@ class SketchLibrary:
 
     def find(self, path: object) -> Sketch | None:
         """The discovered sketch at `path`. Only a discovered sketch is
-        flashable or startable (`TASKS.md#sketch-library`)."""
+        flashable or startable."""
         return next((s for s in self._current.sketches if s.path == path), None)
 
     def bundled_named(self, name: str) -> Sketch | None:
@@ -82,12 +82,10 @@ class SketchLibrary:
 
     def path_for_name(self, name: str) -> str | None:
         """A document's `sketch` field resolved against the library -- how an
-        adopted orphan finds a `task.json` to decode with
-        (`DATA.md#orphan-adoption`). First discovery-order match wins, same as
+        adopted orphan finds a `task.json` to decode with. First discovery-order match wins, same as
         the picker.
 
-        Falls back to profiles that *declare* the name in `legacyNames`
-        (`TASKS.md#legacy-names`), which is how a run recorded by older software
+        Falls back to profiles that *declare* the name in `legacyNames`, which is how a run recorded by older software
         under a human label ("Shape - L") reaches the sketch that can decode it.
         Declared, never inferred: resemblance is not evidence, and decoding
         real data with the wrong strobe map is worse than not decoding it.
@@ -130,7 +128,7 @@ class SketchLibrary:
 
 
 def refuse_decode_only(sketches: SketchLibrary, path: object, box: int | None = None) -> None:
-    """Enforced here, not just by the pickers leaving it out (`TASKS.md#decode-only-sketches`)."""
+    """Enforced here, not just by the pickers leaving it out."""
     sketch = sketches.find(path)
     if sketch is not None and sketch.decode_only:
         raise SketchDecodeOnly(sketch.name, path, box)

@@ -19,7 +19,7 @@ import { useSidecar } from "@/lib/ws/context";
 import { BOX_IDS, type PortStateName } from "@/features/rig/store";
 
 /**
- * The signature element (`ARCHITECTURE.md#status-constellation`).
+ * The signature element.
  *
  * Box-status nodes joined by thin Pulsar lines. The layout is the user's
  * chosen zodiac constellation — boxes occupy stars, unoccupied stars
@@ -250,8 +250,7 @@ export function ConstellationStatus({
         })}
 
         {/* Unoccupied stars: faint markers, distinct from an `absent` box
-            (which keeps full radius). No stroke, no glow
-            (`ARCHITECTURE.md#theme`). */}
+            (which keeps full radius). No stroke, no glow. */}
         {emptyStars.map((s) => (
           <circle
             key={`empty-${s.star}`}

@@ -1,11 +1,10 @@
 /**
- * Where a session stands in the guided flow, and where each step lives
- * (`ARCHITECTURE.md#the-flow`).
+ * Where a session stands in the guided flow, and where each step lives.
  *
  * Pure: every answer here is derived from what the sidecar reports — the
  * session record, whether it holds the rig, the runner's boxes — and the live
  * port state, never from events this client happened to see. Live session
- * events are not replayed on connect (`ARCHITECTURE.md#replay-on-connect`), so
+ * events are not replayed on connect, so
  * a count of `session.animalEnded` reads zero after a reload over a finished
  * round, and a decision built on it discards a session that ran or never
  * offers the wrap-up. `useSessionFlow` gathers the facts; the step routes
@@ -26,8 +25,7 @@ export const stepUrl = {
 
 /**
  * Where the way back into a held session leads: Mission Control while a round
- * is on the rig, the Boxes step while it is between rounds
- * (`ARCHITECTURE.md#between-rounds`) — an empty cockpit is not the next step there.
+ * is on the rig, the Boxes step while it is between rounds — an empty cockpit is not the next step there.
  */
 export function sessionDoor(running: Pick<SessionSnapshot, "session" | "boxes">): string {
   const id = running.session.id;
@@ -72,7 +70,7 @@ export interface SessionFlow {
    * question the sidecar will answer.
    */
   hasRun: boolean;
-  /** Also an Intan recording (`RECORDING.md`), on the record — never the URL. */
+  /** Also an Intan recording, on the record — never the URL. */
   isRecording: boolean;
   progress: RoundProgress;
   /**
@@ -94,7 +92,7 @@ export interface SessionFlow {
   rigStep: "control" | "boxes" | null;
   /**
    * The round on the rig has finished: time to ask whether more animals run
-   * or the session ends (`ARCHITECTURE.md#between-rounds`).
+   * or the session ends.
    */
   roundOver: boolean;
 }

@@ -1,5 +1,5 @@
 /**
- * The editor's page arrangement — `TASKS.md#editor`. The promise under test is
+ * The editor's page arrangement. The promise under test is
  * the floor: at every page width the app's window allows, the state machine's
  * drawing is at least `EDITOR_MIN_W`, so it never has to scale.
  */

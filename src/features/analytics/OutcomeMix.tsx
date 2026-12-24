@@ -23,7 +23,7 @@ import {
 } from "./view";
 
 /**
- * How each session's administered trials resolved (`DATA.md#pooling-across-tasks`).
+ * How each session's administered trials resolved.
  *
  * The rewarded line above answers "how often was fluid earned"; this panel
  * answers "and what happened instead" — whether the misses were hold
@@ -37,7 +37,7 @@ import {
  * administered count — composition, deliberately not effort, because the
  * effort panel beside it already shows the counts and folding both into one
  * bar would hide each behind the other. A session that administered nothing
- * leaves its slot empty rather than inventing a composition (`DATA.md#pooling-across-tasks`).
+ * leaves its slot empty rather than inventing a composition.
  */
 
 const HEIGHT = 54;

@@ -1,5 +1,4 @@
-"""A run's derived trial table, written into its `.json` and `.mat`
-(`DATA.md#the-trial-table`).
+"""A run's derived trial table, written into its `.json` and `.mat`.
 
 Finalization and recovery derive it once and `run_document.with_trial_table`
 writes what it gives into the document as one block: `trials`, its rows under
@@ -25,7 +24,7 @@ number is a `double` (null is `NaN`, never `[]`, so `[trials.latency_ms]` stays
 one value per trial), a bool a `logical`, a string `char` (null is `''`), a
 tuple of numbers a row vector, and a tuple of dataclasses an N×1 struct array.
 
-numpy is imported on use only (`DATA.md#the-mat-mirror`).
+numpy is imported on use only.
 """
 
 from __future__ import annotations
@@ -77,8 +76,7 @@ def derive(document: dict[str, Any], seconds: Mapping[int, float] | None = None)
 
 
 def _profile_for(document: dict[str, Any]) -> task_profile.TaskProfile | None:
-    """The names a grammar-2 run is read with: its own snapshot
-    (`DATA.md#the-embedded-task-profile`), else this machine's vocabulary with
+    """The names a grammar-2 run is read with: its own snapshot, else this machine's vocabulary with
     the conditions inferred from the stream, as scoring falls back to."""
     embedded = task_profile.embedded_profile(document)
     if embedded is not None:
@@ -235,8 +233,7 @@ _CHANNEL_KINDS = tuple(
 
 
 def implant_to_matlab(implant: Any) -> dict[str, Any]:
-    """A run's implant copy as `savemat` should write it
-    (`RECORDING.md#what-is-written`): a struct whose `targets` is an N×1
+    """A run's implant copy as `savemat` should write it: a struct whose `targets` is an N×1
     struct array. None is the same struct with nothing in it."""
     held = implant if isinstance(implant, dict) else {}
     return {
@@ -257,8 +254,7 @@ def _bmp(text: str) -> str:
     (`\\ud83d\\udc2d`), as the embedded profile's labels always were.
 
     `savemat` sizes a char array in code points where MATLAB counts UTF-16
-    code units, so such a character would be written wrongly
-    (`DATA.md#the-mat-mirror`). Escaped, a row, channel or phase name with an
+    code units, so such a character would be written wrongly. Escaped, a row, channel or phase name with an
     emoji never costs the run its `.mat`, and `jsondecode(['"' s '"'])` gives
     it back.
     """
@@ -294,7 +290,7 @@ def _mat(kind: _Kind, value: Any) -> Any:
 
 
 def rederive_file(json_path: Path) -> dict[str, Any] | None:
-    """Re-derive one run's block (`DATA.md#re-derive`), as a `RederivedRun`
+    """Re-derive one run's block, as a `RederivedRun`
     entry plus `written`, the files it wrote; or None for a file that is not
     derived (or does not parse). The `.tsv` is never opened.
 
@@ -365,7 +361,7 @@ def rederive_file(json_path: Path) -> dict[str, Any] | None:
 
     refused = matwriter.refusal(document)
     if refused is not None:
-        # Not this run's failure: no build can write it (`DATA.md#the-mat-mirror`).
+        # Not this run's failure: no build can write it.
         entry["matError"] = refused
         if entry["status"] != "rewritten":
             entry.update(status="skipped", reason=refused)
@@ -388,7 +384,7 @@ def with_stored_seconds(block: dict[str, Any], stored: Any) -> dict[str, Any]:
     """`block` with each row's recording-clock times (`*_s`) as the stored
     block has them. Re-derive decodes the strobes, which know nothing of the
     recording, so without this it would wipe an alignment the session-end pass
-    wrote (`RECORDING.md#alignment-at-session-end`). Row for row, and only
+    wrote. Row for row, and only
     where the two tables have the same trials; otherwise the times are left
     empty, which reads as "not aligned"."""
     rows, old = block.get("trials"), stored.get("trials") if isinstance(stored, dict) else None

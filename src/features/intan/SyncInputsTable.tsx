@@ -9,7 +9,7 @@ import { useSettings } from "@/features/settings/context";
 import { INTAN_DIGITAL_INPUTS } from "@/features/settings/schema";
 
 /**
- * Box → recording-controller digital input (`RECORDING.md#wiring-and-binding`).
+ * Box → recording-controller digital input.
  *
  * A box has a USB lead to this machine and, if it records, a sync line to one
  * of the controller's sixteen digital inputs. Both are bindings between two

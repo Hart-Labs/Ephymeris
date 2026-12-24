@@ -35,12 +35,12 @@ import type { HealthEntry } from "../types";
 
 import { AnimalMark, Caption, Footnote, SiteStrip, Sparkline } from "./parts";
 
-/** A page's tables, each ruled like `booktabs` (`ARCHITECTURE.md#the-paper-exception`). */
+/** A page's tables, each ruled like `booktabs`. */
 
 // --- Table: performance ---------------------------------------------------
 
 /**
- * How each animal did (`DATA.md#pooling-across-tasks`): one row per counted
+ * How each animal did: one row per counted
  * run, one column per condition the session's tasks declare, grouped by the
  * well it pays at, each cell the share of sampled trials that paid out over
  * R/A, rewarded over sampled — the lab's paper log sheet, filled in. The same
@@ -219,7 +219,7 @@ export interface WeighRow {
 }
 
 /**
- * The day's weigh-ins, as a ledger (`DATA.md#weigh-ins`): a weight is typed
+ * The day's weigh-ins, as a ledger: a weight is typed
  * into its animal's row and kept when the cell is left; Enter moves down a
  * row, so a rack is entered without the mouse. Each row reads its weight
  * against the weigh-in before it and, once one has been marked, against the
@@ -515,7 +515,7 @@ const GRADE_INK: Record<Grade, string> = {
 };
 
 /**
- * What there is to sort, animal by animal (`RECORDING.md#unit-like-sites`):
+ * What there is to sort, animal by animal:
  * each electrode site as a square, how many of them carried unit-like signal,
  * and what that says about sorting this day's recording first.
  *

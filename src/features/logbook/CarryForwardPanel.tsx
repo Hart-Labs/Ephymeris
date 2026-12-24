@@ -9,7 +9,7 @@ import type { SessionNote } from "./types";
 import { scopeLabel, tagOf } from "./tags";
 
 /**
- * A cohort's open carry-forward flags (`DATA.md#carry-forward-flags`): things
+ * A cohort's open carry-forward flags: things
  * someone wanted the next person at the rig to know. Shown in Step 1, on the
  * running session and in the Log, until someone resolves them.
  *

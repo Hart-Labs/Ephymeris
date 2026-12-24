@@ -1,6 +1,6 @@
 /**
  * Pure view helpers for Analytics — colour identity, the diverging ramp, the
- * date scale, and the run pivot (`DATA.md#analytics-views`).
+ * date scale, and the run pivot.
  *
  * Kept free of React and of the store so each piece is obvious in isolation:
  * these are the parts where a quiet mistake shows up as a wrong-looking chart
@@ -18,7 +18,7 @@ import type {
   TrialOutcomes,
 } from "./types";
 
-// --- per-animal identity colour (`DATA.md#colour-palette`) ------------------
+// --- per-animal identity colour ------------------
 
 /**
  * Emitted as `var(--…)` strings for direct SVG `fill`/`stroke` use, exactly
@@ -51,7 +51,7 @@ export function buildAnimalColors(
   return new Map(animals.map((animal, index) => [animal.id, colorForIndex(index)]));
 }
 
-// --- the diverging ramp (`DATA.md#colour-palette`) --------------------------
+// --- the diverging ramp --------------------------
 
 export interface HeatBin {
   /** Exclusive upper bound. */
@@ -99,7 +99,7 @@ export function pickMetric(run: RunSummary, metricId: string | null) {
   return run.metrics.find((m) => m.id === metricId) ?? null;
 }
 
-// --- the date scale (`DATA.md#session-order`) -------------------------------
+// --- the date scale -------------------------------
 
 /**
  * Whole calendar days between two ISO dates.
@@ -131,7 +131,7 @@ function parseIsoDate(value: string): number | null {
  * above is the part that was genuinely shared.
  */
 
-// --- task scoping (`DATA.md#pooling-across-tasks`) --------------------------
+// --- task scoping --------------------------
 //
 // There is no global task filter. The outcome tallies and the engagement
 // ladder are defined by the shared strobe vocabulary, not
@@ -179,8 +179,7 @@ export function taskLabels(summary: AnalyticsSummary): Map<string, string> {
  * whole point.** `sketchPath` is where *this machine* found a `task.json` to
  * decode with, which is empty for a session recorded on the other rig and
  * copied into the cohort folder: the archive walk adopts the file, the name it
- * records matches no sketch in this install, and the run scores by inference
- * (`ANALYTICS.md#which-profile-decodes-a-run`). Reading the path alone displayed
+ * records matches no sketch in this install, and the run scores by inference. Reading the path alone displayed
  * every such run as "unknown sketch" — a claim that the record is silent, when
  * the file says exactly what it ran.
  */
@@ -260,8 +259,7 @@ export function strategyAxes(group: ProfileGroup | null): StrategyAxes | null {
  * Summing hits and counted answers "how often was this animal right on either
  * of these conditions". Averaging the two proportions instead would let a
  * condition the animal barely met pull the axis as hard as one it met
- * constantly — the same mistake `_overall` exists to avoid
- * (`ANALYTICS.md#pooled-accuracy`).
+ * constantly — the same mistake `_overall` exists to avoid.
  */
 export function pooledAxis(
   run: RunSummary,
@@ -280,8 +278,7 @@ export function pooledAxis(
 /**
  * One run's accuracy at one well, pooled over integers across every condition
  * answered there — read off the run's OWN metrics (`answerSide`), so no profile
- * group is needed and any task lands on the same two axes
- * (`DATA.md#strategy-plane`).
+ * group is needed and any task lands on the same two axes.
  *
  * Left is left whatever the task: a side is a physical well, which is what
  * makes runs of different tasks comparable on one plane when conditions are
@@ -326,7 +323,7 @@ export function sideLowConfidence(run: RunSummary): boolean {
 
 /**
  * A run's response accuracy for the animal rail's sparkline: its pooled
- * overall P(hit) (`ANALYTICS.md#rewarded-and-response-accuracy`), which sees
+ * overall P(hit), which sees
  * a no-go withhold a grammar-1 run's outcome tally cannot.
  */
 export function responseAccuracyOf(run: RunSummary): number | null {
@@ -360,8 +357,7 @@ export function recentSessions(
  *
  * **Drawn from the runs, not from a list of known tasks.** A cohort holds
  * whatever it holds: sessions recorded on this rig, sessions copied from
- * another and decoded from their own embedded snapshot
- * (`DATA.md#the-embedded-task-profile`), and runs whose conditions were
+ * another and decoded from their own embedded snapshot, and runs whose conditions were
  * inferred from the strobes because no profile resolved at all. All three are
  * real profiles with real runs and all three belong in the picker — what
  * separates them is provenance, which the runs carry, not membership.
@@ -450,7 +446,7 @@ export function declaredMetrics(group: ProfileGroup | null) {
   return group ? group.metrics.filter((metric) => metric.id !== OVERALL_ID) : [];
 }
 
-// --- trial outcomes (`ANALYTICS.md#rewarded-and-response-accuracy`) --------------
+// --- trial outcomes --------------
 
 /**
  * The trial-outcome palette — status colours plus Halo, so nothing new enters
@@ -481,8 +477,7 @@ export type OutcomeKey = keyof typeof OUTCOME_STYLE;
 
 /** A pooled outcome tally — one session's, one animal's, or a whole cohort's. */
 export interface PooledOutcomes {
-  /** Every trial boundary seen — administered or not
-   *  (`ANALYTICS.md#rewarded-and-response-accuracy`). */
+  /** Every trial boundary seen — administered or not. */
   trials: number;
   administered: number;
   rewarded: number;
@@ -566,7 +561,7 @@ export function wilsonInterval(hits: number, n: number): [number, number] | null
  * Pool the outcome tallies of several runs.
  *
  * Pooled by summing trials rather than averaging each run's proportion, for
- * the same reason `_overall` does (`ANALYTICS.md#pooled-accuracy`): a session where
+ * the same reason `_overall` does: a session where
  * one animal ran 200 trials and another ran 20 is not two equal votes.
  */
 export function poolOutcomes(runs: RunSummary[]): PooledOutcomes {
@@ -607,7 +602,7 @@ export function poolOutcomes(runs: RunSummary[]): PooledOutcomes {
 }
 
 /**
- * A pooled engagement ladder (`ANALYTICS.md#engagement-ladder`) — the layer above
+ * A pooled engagement ladder — the layer above
  * `PooledOutcomes`, counting the trials the boxes *offered*.
  *
  * Monotone like the per-run ladder it sums: `presented ≥ poked ≥ odorDelivered`
@@ -638,7 +633,7 @@ export const NO_ENGAGEMENT: PooledEngagement = {
 };
 
 /** Pool several runs' engagement ladders — summed trials, not averaged rates,
- *  for the same reason `poolOutcomes` sums (`ANALYTICS.md#pooled-accuracy`). */
+ *  for the same reason `poolOutcomes` sums. */
 export function poolEngagement(runs: RunSummary[]): PooledEngagement {
   const total = { ...NO_ENGAGEMENT };
   for (const run of runs) {
@@ -663,7 +658,7 @@ export function poolEngagement(runs: RunSummary[]): PooledEngagement {
 export interface SessionOutcomePoint {
   session: SessionListItem;
   outcomes: PooledOutcomes;
-  /** The presentation layer above `outcomes` (`ANALYTICS.md#engagement-ladder`) —
+  /** The presentation layer above `outcomes` —
    *  how many trials the boxes offered, which is the denominator the outcome
    *  counts are silently conditioned on. `known: false` for a task that
    *  declares no trial light. */
@@ -678,7 +673,7 @@ export interface SessionOutcomePoint {
 /**
  * One point per session with at least one run that carries an outcome tally —
  * **every** such session, whatever tasks it ran. The outcome tally is defined
- * by the shared strobe vocabulary (`DATA.md#pooling-across-tasks`), not by any
+ * by the shared strobe vocabulary, not by any
  * task's metrics, so "fluid delivered / administered" is the same measurement
  * on a shaping day and a discrimination day. What differs is difficulty — which
  * is why each point carries its task mix and the panels draw the task changes,
@@ -692,10 +687,10 @@ export interface SessionOutcomePoint {
  *
  * A session whose runs all report `outcomes: null` contributes nothing: no
  * task in it has a reward vocabulary, which is not a session that earned
- * nothing (`ANALYTICS.md#rewarded-and-response-accuracy`). But a session whose
+ * nothing. But a session whose
  * administered count is zero *stays* — "ran and aborted everything" is data,
  * and the panels that can't plot it show a gap rather than pretending the
- * session never happened (`ANALYTICS.md#edge-cases`).
+ * session never happened.
  */
 export function sessionOutcomePoints(summary: AnalyticsSummary): SessionOutcomePoint[] {
   const bySession = new Map<string, RunSummary[]>();
@@ -742,8 +737,7 @@ export function sessionSlot(index: number, total: number): number {
  *
  * The pair is deliberately symmetric — same x slots, same denominator, same
  * hollow-mark rule — because the whole point of showing both is that the
- * **vertical gap between them is the hold-failure rate**
- * (`ANALYTICS.md#rewarded-and-response-accuracy`). A reader can only read that gap
+ * **vertical gap between them is the hold-failure rate**. A reader can only read that gap
  * if nothing else differs.
  */
 export interface AccuracyReading {
@@ -765,7 +759,7 @@ export const REWARDED_ACCURACY: AccuracyReading = {
 /**
  * The correct well answered first, whether or not the hold earned the drop —
  * the choice rather than the consummatory act — over the trials answered at
- * all: legacy P(hit)'s figure (`ANALYTICS.md#rewarded-and-response-accuracy`).
+ * all: legacy P(hit)'s figure.
  */
 export const RESPONSE_ACCURACY: AccuracyReading = {
   value: (o) => o.pResponse,
@@ -805,8 +799,7 @@ export function accuracyBand(
 export interface AnimalAccuracyPoint {
   x: number;
   y: number;
-  /** Too few administered trials to read firmly — drawn hollow
-   * (`ANALYTICS.md#uncertainty`). */
+  /** Too few administered trials to read firmly — drawn hollow. */
   thin: boolean;
 }
 
@@ -814,7 +807,7 @@ export interface AnimalAccuracyPoint {
  * Each animal's own line at the pooled line's x slots, so the two are directly
  * comparable. A slot where the animal administered nothing stays `null`, so
  * its line shows the gap rather than interpolating through a session it sat
- * out (`ANALYTICS.md#edge-cases`). Animals that ran nothing at all are dropped
+ * out. Animals that ran nothing at all are dropped
  * entirely.
  */
 export function animalAccuracyLines(

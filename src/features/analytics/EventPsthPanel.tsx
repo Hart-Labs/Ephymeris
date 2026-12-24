@@ -21,8 +21,7 @@ const GROUP_COLORS = [
 type Split = EventPsth["split"];
 
 /**
- * Spikes around a named behavioural event, after the session
- * (`RECORDING.md#event-psth`). RHX's own PSTH can only trigger on a digital
+ * Spikes around a named behavioural event, after the session. RHX's own PSTH can only trigger on a digital
  * edge, and every event of a box pulses the same one; this aligns to the
  * event by NAME, from RHX's saved spikes and the run's strobes, every site at
  * once, split by trial condition or outcome.

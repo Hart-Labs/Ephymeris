@@ -1,5 +1,5 @@
 /**
- * The selection modes in words — `TASKS.md#selection-modes`. These pin the
+ * The selection modes in words. These pin the
  * hand mirror of the firmware: what each mode reads, and the shares it deals.
  */
 

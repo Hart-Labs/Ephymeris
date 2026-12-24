@@ -9,7 +9,6 @@
  *   - an allowed advisory is no longer reported, so the entry would outlive its reason
  *
  * Reads only package-lock.json and the registry's advisory database: no install needed.
- * docs/DEVELOPING.md#npm-advisories says when to add an entry and when to fix instead.
  */
 
 import { spawnSync } from "node:child_process";

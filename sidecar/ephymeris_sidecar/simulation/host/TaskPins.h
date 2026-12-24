@@ -1,6 +1,6 @@
 /*
   TaskPins.h -- the TASK SIMULATOR's stand-in for the header Ephymeris generates
-  beside every sketch (docs/TASKS.md#simulating-a-task).
+  beside every sketch.
 
   A generated TaskPins.h fixes one task's sizes, pins and strobe codes at compile
   time. The simulator is built once and must run any task, so here:

@@ -1,4 +1,4 @@
-"""Pinning the legacy adapter to the scorer it replaced (`ANALYTICS.md#how-a-legacy-run-becomes-a-trial-table`).
+"""Pinning the legacy adapter to the scorer it replaced.
 
 Everything a legacy run reports, as one canonical value per run: its summary
 payload, its rolling and cumulative series, its strategy trail and its tape.

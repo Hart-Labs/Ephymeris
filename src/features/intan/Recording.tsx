@@ -25,10 +25,9 @@ import { useSettings } from "@/features/settings/context";
 import { useRecordingDefaults } from "@/features/settings/useRecordingDefaults";
 
 /**
- * Recording — everything about the link to Intan RHX, on one screen
- * (`ARCHITECTURE.md#where-each-setting-is-edited`, `RECORDING.md#recording-tab`).
+ * Recording — everything about the link to Intan RHX, on one screen.
  *
- * Drawn as a telemetry display (`ARCHITECTURE.md#telemetry-panels`), the same
+ * Drawn as a telemetry display, the same
  * surface Analytics is: a **readout strip** across the top says what RHX is
  * and whether the boxes are wired to it; under it, while a recording exists,
  * the **Live** panel and the way back to Mission Control. Then two columns in

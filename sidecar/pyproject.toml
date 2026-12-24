@@ -7,10 +7,10 @@ license = "MIT"
 dependencies = [
     "pyserial>=3.5",
     "websockets>=14",
-    # Every entry below the first two is admitted and fenced under
-    # ARCHITECTURE.md#dependency-policy.
+    # Every entry below the first two may be missing: only its own feature is
+    # disabled, never the process holding the serial ports.
     #
-    # The arduino-cli gRPC daemon client (ARCHITECTURE.md#flashing): the
+    # The arduino-cli gRPC daemon client: the
     # subprocess backend remains as a fallback, so a failed grpcio install
     # degrades flashing to the old path, never breaks it.
     "grpcio>=1.60",
@@ -27,7 +27,7 @@ dependencies = [
     # fail to install; a packaged build resolves it once and freezes the result,
     # so lab machines never run pip for it.
     "jsonschema>=4.20",
-    # The .mat mirror (sessions/matwriter.py, DATA.md#the-mat-mirror), in place
+    # The .mat mirror (sessions/matwriter.py), in place
     # of a hand-written MAT-5 writer. Imported only there and preloaded at
     # startup off the session path; a failure costs the .mat, never the .tsv
     # or .json beside it.

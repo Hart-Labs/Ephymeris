@@ -11,8 +11,7 @@ import { bakeFarSky, makeFarSkyTarget } from "./farSkyBake";
 import { GALAXY_PLANE, HomeGalaxy } from "./HomeGalaxy";
 
 /**
- * The sky at infinity — the part of the backdrop that does not drift
- * (`ARCHITECTURE.md#one-sky`).
+ * The sky at infinity — the part of the backdrop that does not drift.
  *
  * A painted dome (the galactic band and the nebulae, baked once), the home
  * galaxy, the distant galaxies and a field of faint fixed stars, all riding

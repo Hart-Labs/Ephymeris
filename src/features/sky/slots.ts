@@ -1,5 +1,5 @@
 /**
- * Slot logic — which box sits on which star (`ARCHITECTURE.md#status-constellation`).
+ * Slot logic — which box sits on which star.
  *
  * Pure functions, no React. `reconcileSlots` is the single authority for slot
  * hygiene; everything that mutates boxes or switches constellations funnels

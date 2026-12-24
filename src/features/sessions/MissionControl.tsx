@@ -59,9 +59,9 @@ import { CMD } from "@/lib/ws/protocol";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Mission Control (`ARCHITECTURE.md#running-boxes`).
+ * Mission Control.
  *
- * The 3D constellation is the centerpiece (`ARCHITECTURE.md#one-sky`), so it is the whole view: a
+ * The 3D constellation is the centerpiece, so it is the whole view: a
  * full-bleed sky with the chrome in two HUD rails over it, the same stage the
  * Dashboard is. The cards used to sit in a grid
  * *below* the sky, which meant six boxes pushed the constellation off the top of
@@ -119,7 +119,7 @@ export function MissionControl() {
   const { client, status } = useSidecar();
 
   const [actionError, setActionError] = useState<string | null>(null);
-  /** Boxes the last start was refused for, unflashed (`ARCHITECTURE.md#what-a-board-carries`). */
+  /** Boxes the last start was refused for, unflashed. */
   const [needFlash, setNeedFlash] = useState<number[] | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -130,7 +130,7 @@ export function MissionControl() {
   const error = actionError ?? loadError;
   const {
     hasRun,
-    // Also an Intan recording (`RECORDING.md`). Everything it adds to this screen
+    // Also an Intan recording. Everything it adds to this screen
     // is an ADDITION — the rail block and each box's live firing map — and renders
     // nothing for a behavior-only session.
     isRecording,
@@ -139,7 +139,7 @@ export function MissionControl() {
   } = flow;
   const roundDone = flow.progress.done;
 
-  // The session log (`DATA.md#the-session-log`): the quick note, this cohort's
+  // The session log: the quick note, this cohort's
   // open carry-forward flags, and the wrap-up's operator and summary.
   const logStore = useLogbookStore();
   const logEntry = useLogbook(cohortId);
@@ -168,7 +168,7 @@ export function MissionControl() {
   // this round is present but inert.
   const portStates = useAllPortStatuses();
   // A lit star's colour is its temperature, and its temperature is this
-  // animal's pooled rolling accuracy (`ARCHITECTURE.md#live-session-views`) — so the overview answers "who is
+  // animal's pooled rolling accuracy — so the overview answers "who is
   // doing well" without opening a panel.
   // One fetch per distinct sketch, read by two things that must agree: the
   // star temperatures below, and the titles on every box's metric strip.
@@ -241,7 +241,7 @@ export function MissionControl() {
   const journeyStep = flow.roundOver ? ("finish" as const) : ("run" as const);
 
   /*
-   * The way back out (`USER-GUIDE.md#when-a-round-finishes`): which boxes have
+   * The way back out: which boxes have
    * had their animal carried home, ticked by the operator. Kept per round — a
    * new round's animals are new animals — and "All animals are out" is the
    * one-press answer for the operator who emptied the rig before looking at
@@ -294,8 +294,7 @@ export function MissionControl() {
   }, [note.open, wrapOpen, session, openNote]);
 
   // Whole-session elapsed, for the wrap-up's fact line only — the header has
-  // its own ticking clock. Both count from the session clock
-  // (`DATA.md#the-session-clock`): the first round's start, never the record's.
+  // its own ticking clock. Both count from the session clock: the first round's start, never the record's.
   const sessionSeconds = session?.clockStartedAt
     ? Math.max(0, Math.floor((Date.now() - new Date(session.clockStartedAt).getTime()) / 1000))
     : 0;
@@ -331,7 +330,7 @@ export function MissionControl() {
     navigate(stepUrl.boxes(sessionId!));
   }
 
-  // Shared by the left rail's End Session and the round-over prompt's (`USER-GUIDE.md#ending-the-session`).
+  // Shared by the left rail's End Session and the round-over prompt's.
   function doEndSession() {
     void run(async () => {
       // A session that never ran is discarded, not "ended": marking it
@@ -355,8 +354,7 @@ export function MissionControl() {
     });
   }
 
-  // Shared by the rail's button and the round-over prompt
-  // (`USER-GUIDE.md#when-a-round-finishes`): end this round on the rig, then
+  // Shared by the rail's button and the round-over prompt: end this round on the rig, then
   // choose who runs next, and where, on the Boxes step.
   function doRunMore() {
     void run(async () => {
@@ -462,7 +460,7 @@ export function MissionControl() {
             <Header
               name={sessionName ?? "—"}
               date={session?.date ?? ""}
-              // The session clock (`DATA.md#the-session-clock`): the first
+              // The session clock: the first
               // round's start, the same moment the log's T+ offsets count
               // from. Gated on the session having run — until then, "started
               // 11:49" with a ticking counter describes a run that never began.
@@ -487,8 +485,7 @@ export function MissionControl() {
                 {error}
               </div>
             )}
-            {/* A start refused because a board doesn't carry its mapped sketch
-                (`ARCHITECTURE.md#what-a-board-carries`). Mission Control is
+            {/* A start refused because a board doesn't carry its mapped sketch. Mission Control is
                 where set-up ends, so nothing else leads back to the step that
                 flashes. Not while a box runs: re-confirming there would reset
                 the mapping under it. */}
@@ -563,8 +560,7 @@ export function MissionControl() {
               </Button>
             </div>
 
-            {/* Whatever the last session asked this one to check
-                (`DATA.md#carry-forward-flags`). Resolving it here records that
+            {/* Whatever the last session asked this one to check. Resolving it here records that
                 it was dealt with during this session. */}
             <CarryForwardPanel
               flags={logEntry.openFlags}
@@ -738,7 +734,7 @@ export function MissionControl() {
         </motion.div>
       </motion.div>
 
-      {/* The round-over prompt (`USER-GUIDE.md#when-a-round-finishes`): every
+      {/* The round-over prompt: every
           box has finished, and what happens next is the operator's call: more
           animals under this session, or the end of it. */}
       <SessionWrapUp
@@ -836,7 +832,7 @@ function Header({
 }
 
 /**
- * Mirroring state, mid-run (`DATA.md#backup-mirroring`).
+ * Mirroring state, mid-run.
  *
  * Deliberately near-silent when healthy — a session screen shouldn't spend
  * attention on something that's working. But a backup target dying during an
@@ -869,7 +865,7 @@ function clock24(when: Date): string {
  * One box, as a tile in the right rail.
  *
  * `.hud` rather than `.surface`: these sit over the sky now, and an opaque card
- * there would punch a hole in it (`ARCHITECTURE.md#theme`). Clicking the tile
+ * there would punch a hole in it. Clicking the tile
  * flies to that box's star and opens its panel — the rail swaps to it, so the
  * tile and the panel are one object at two sizes rather than two places the
  * same controls live.
@@ -929,7 +925,7 @@ function BoxCard({
         <StateChip state={port.state} reason={port.reason} />
       </div>
 
-      {/* Stop (`ARCHITECTURE.md#running-boxes`) is a request the firmware honours at a trial boundary, so
+      {/* Stop is a request the firmware honours at a trial boundary, so
           it stays available while the box is live and doesn't force a state. */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button variant="primary" disabled={busy || live} onClick={onStart}>

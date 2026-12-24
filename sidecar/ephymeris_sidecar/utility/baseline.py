@@ -1,8 +1,8 @@
-"""The hardware utility baseline — `ARCHITECTURE.md#hardware-utility-baseline`.
+"""The hardware utility baseline.
 
 The baseline is one idea: **a box that isn't doing anything else is a box
 Ephymeris can talk to.** The sketch is not a choice: it is the box utility
-the app generates from this rig (`TASKS.md#the-box-utility`) — the one bundled
+the app generates from this rig — the one bundled
 sketch that includes `UtilityChannels.h` — and the app quietly returns every
 idle, bound box to it — at startup, when a board appears, and whenever a run or
 session ends. Nothing about that is announced; it is the resting state, not an
@@ -13,7 +13,7 @@ Two rules keep this from being hostile:
 
 * **A restore only ever takes an `IDLE` port.** Never a console the user has
   open, never a flash, never a running session. Entering `FLASHING` may
-  force-release `PASSTHROUGH` (`ARCHITECTURE.md#exclusivity`) — exactly what
+  force-release `PASSTHROUGH` — exactly what
   must not happen here — so a restore's flash job takes `IDLE_ONLY`
   (`ports/flashing.py`'s `TAKES`), and `PortHandler.release_for` refuses
   anything else. `_decide` checks `IDLE` too, but only to report the box as
@@ -32,7 +32,7 @@ Two rules keep this from being hostile:
   utility sketch themselves.
 
 The payoff is `identify()`: with a known sketch on the board, the app can ask
-one box to point at itself (`ARCHITECTURE.md#mapping-and-the-placement-walk`). The commands come
+one box to point at itself. The commands come
 from the profile's `identify` pair, never from anything hardcoded here.
 """
 
@@ -120,7 +120,7 @@ class UtilityBaseline:
         #: `RigDefinition.wiring_problem`. While the stored wiring did not
         #: load, the utility is built on the SHIPPED pins: its setup drives
         #: every listed output and identify lights the shipped cue pin. So no
-        #: restore flashes and identify refuses (ARCHITECTURE.md#hardware-utility-baseline).
+        #: restore flashes and identify refuses.
         self._wiring_problem = wiring_problem
         self._ports = ports
         self._discovery = discovery

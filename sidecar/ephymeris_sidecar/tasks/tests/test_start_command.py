@@ -1,5 +1,4 @@
-"""The start command: capped `SET` lines, confirmed by CRC, then `START SEED=<n>`
-(`TASKS.md#the-length-cap`, `TASKS.md#the-start-line`).
+"""The start command: capped `SET` lines, confirmed by CRC, then `START SEED=<n>`.
 
 The seam is `build_start_command` and what a `StartCommand` says about the
 board's reply. The CRC literals come from zlib, and the firmware host test
@@ -194,7 +193,7 @@ def test_no_line_of_any_profile_reaches_the_cap() -> None:
 
 
 def test_the_set_line_cap_matches_the_firmware() -> None:
-    """Two files, one value (`TASKS.md#the-length-cap`). Were they to disagree
+    """Two files, one value. Were they to disagree
     upward the firmware would truncate a line the host had accepted."""
     match = re.search(r"^#define SET_LINE_MAX (\d+)", HEADER.read_text(encoding="utf-8"), re.M)
     assert match is not None, "BehaviorBox.h no longer defines SET_LINE_MAX"
@@ -285,7 +284,7 @@ def _pasted_strings(block: str) -> list[str]:
 
 
 def test_the_firmware_confirms_the_set_lines_the_app_builds_for_grgl() -> None:
-    """`TASKS.md#the-start-line`: the firmware host test feeds a pasted copy of
+    """The firmware host test feeds a pasted copy of
     GRGL's `SET` lines to the real parser and checks the `PARAMS` it prints. The
     copy proves nothing once it is stale, because a key the app sends and the
     firmware does not know is simply not counted. Rebuild it here, so a stale

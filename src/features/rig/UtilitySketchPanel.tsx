@@ -6,8 +6,7 @@ import type { BoxBinding } from "@/features/settings/schema";
 import type { UtilityStatus } from "@/lib/ws/protocol";
 
 /**
- * What the hardware utility baseline is doing
- * (`ARCHITECTURE.md#hardware-utility-baseline`).
+ * What the hardware utility baseline is doing.
  *
  * The restores themselves are silent by design — this panel exists so that
  * "silent" never means "unaccountable". It answers the two questions a silent
@@ -15,7 +14,7 @@ import type { UtilityStatus } from "@/lib/ws/protocol";
  * actually took it.
  *
  * NOT A CHOICE. The sketch is the box utility the app generates from this
- * rig's wiring (`TASKS.md#the-box-utility`), found by the sidecar and named
+ * rig's wiring, found by the sidecar and named
  * here. It used to be a picker, which let any sketch be named — including a
  * behavior task, flashed to every idle box with animals being placed in them.
  */

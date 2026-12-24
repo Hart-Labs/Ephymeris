@@ -41,11 +41,10 @@ import { useSidecar } from "@/lib/ws/context";
 const RIFFLE_MS = 130;
 
 /**
- * The Log (`USER-GUIDE.md#keeping-the-log`, `DATA.md#the-session-log`): a
+ * The Log: a
  * cohort's lab notebook, open on the desk.
  *
- * The one screen that steps out of the instrument
- * (`ARCHITECTURE.md#the-paper-exception`). The desk keeps the app's colours
+ * The one screen that steps out of the instrument. The desk keeps the app's colours
  * and its controls; the notebook on it is paper, typeset, and read by turning
  * pages: one spread per session, oldest first, behind a title page and a
  * table of contents. What a person wrote is on the left page, what was
@@ -119,8 +118,7 @@ export function Log() {
   }, [analytics, client, cohortId, connected, version]);
 
   // A fresh summary means the index has just read files, recovered runs'
-  // among them, whose parameters the log's what-changed is computed from
-  // (`DATA.md#what-changed`). The log is database-only and cheap; ask again.
+  // among them, whose parameters the log's what-changed is computed from. The log is database-only and cheap; ask again.
   useEffect(() => {
     if (summary && cohortId) void store.load(cohortId, true);
   }, [summary, cohortId, store]);
@@ -220,7 +218,7 @@ export function Log() {
     });
   }, []);
 
-  // The archive walk, as Analytics offers it (`DATA.md#reading-the-archive`):
+  // The archive walk, as Analytics offers it:
   // session files copied in from another machine have no record here until a
   // rescan finds them, and the notebook is where their absence is noticed.
   const [rescanning, setRescanning] = useState(false);
@@ -343,7 +341,7 @@ export function Log() {
 
   return (
     <div className="relative h-full">
-      {/* Every route mounts a constellation (`ARCHITECTURE.md#one-sky`), and
+      {/* Every route mounts a constellation, and
           never inside anything that fades. */}
       <SkyBackdrop opacity={DENSE_SKY_OPACITY} paused={covered} />
       <motion.div

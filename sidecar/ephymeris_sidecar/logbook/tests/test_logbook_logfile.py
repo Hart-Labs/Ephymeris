@@ -1,4 +1,4 @@
-"""The session folder's `log.json`, as a format — `DATA.md#the-log-file`.
+"""The session folder's `log.json`, as a format.
 
 What goes in, that it comes back out the same, and that nothing unreadable is
 ever guessed at. `test_log_travels.py` covers what is done with it.

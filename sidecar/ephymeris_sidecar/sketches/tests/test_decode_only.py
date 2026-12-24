@@ -1,4 +1,4 @@
-"""A decode-only sketch (`TASKS.md#decode-only-sketches`): still bundled, so the
+"""A decode-only sketch: still bundled, so the
 runs it recorded decode, but never offered at mapping or in Debug Mode, and
 refused by the sidecar if a client names it anyway.
 """
@@ -65,8 +65,7 @@ def test_the_mark_leaves_the_profile_hash_alone():
 
 
 async def test_a_run_a_decode_only_sketch_recorded_still_finds_its_profile(tmp_path, monkeypatch):
-    # A run's file names its sketch; Analytics resolves it against the library
-    # (`DATA.md#orphan-adoption`), decode-only or not.
+    # A run's file names its sketch; Analytics resolves it against the library, decode-only or not.
     monkeypatch.setenv(LIBRARY_ENV, str(FIRMWARE))
 
     async def announce() -> None:

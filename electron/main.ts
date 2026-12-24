@@ -1,5 +1,5 @@
 /**
- * The Electron shell's main process (ADR 0006, `ARCHITECTURE.md#the-electron-shell`).
+ * The Electron shell's main process.
  * Owns only what a shell must: it starts the sidecar and says where
  * it listens, draws the windows, shows dialogs, writes the file the operator
  * picked, keeps `settings.json`, and installs updates. Every bit of state
@@ -74,7 +74,7 @@ process.on("exit", () => sidecar.shutdown());
 void app.whenReady().then(() => {
   console.info(`Ephymeris ${app.getVersion()}; app data directory: ${dataDir}`);
   // An ordinary path, not a verbatim `\\?\C:\…`, which arduino-cli
-  // silently mishandles (`ARCHITECTURE.md#which-sidecar-runs`).
+  // silently mishandles.
   console.info(`resources: ${process.resourcesPath}`);
 
   // The only permission a page asks for is the clipboard (copying a debug log).

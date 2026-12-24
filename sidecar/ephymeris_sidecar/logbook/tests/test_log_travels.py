@@ -1,5 +1,4 @@
-"""The log travels in the session folder — `DATA.md#the-log-file`,
-`DECISIONS.md#0011-the-log-travels-in-the-session-folder`.
+"""The log travels in the session folder.
 
 Two machines here are two databases with a cohort of the same name and the
 same animals **under different ids**, each with its own data folder. A session

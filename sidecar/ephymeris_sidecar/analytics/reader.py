@@ -1,4 +1,4 @@
-"""Reading finalized session files back off disk — `DATA.md#reading-the-archive`.
+"""Reading finalized session files back off disk.
 
 The sidecar has never done this before: `writer.finalize` returns its document
 in memory precisely so callers *don't* re-read it. Analytics is the first
@@ -7,7 +7,7 @@ caller.
 
 **A bad file is data, not an error.** Every failure below becomes a status and
 a message on the run, never a raised exception — one unreadable `.json` must
-not blank a year of history (`DATA.md#caching`).
+not blank a year of history.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from .stream import odors
 log = logging.getLogger(__name__)
 
 #: Sibling format folders, so a missing `.json` can be checked against the
-#: write-ahead log that may still hold the data (`DATA.md#layout`).
+#: write-ahead log that may still hold the data.
 TSV_DIR = "behavior.tsv"
 JSON_DIR = "behavior.json"
 
@@ -58,7 +58,7 @@ PRUNED_DIRS = frozenset({"__MACOSX"})
 
 
 def is_set_aside_dir(name: str) -> bool:
-    """A directory the archive walk never enters (`DATA.md#set-aside-folders`).
+    """A directory the archive walk never enters.
 
     Dotted names are the system's; a leading underscore is the operator's way
     of saying "keep this beside the data, but it isn't a session" — a backup
@@ -105,7 +105,7 @@ class StatResult:
 
     Split out from `ReadResult` because the cache key is answerable without
     opening the file, and the indexing path asks that question about every run
-    on every dashboard open (`DATA.md#caching`).
+    on every dashboard open.
     """
 
     status: str  # 'ok' | 'missing' | 'unreadable'
@@ -165,7 +165,7 @@ def is_sidecar_file(path: Path) -> bool:
 def run_identity(path: Path) -> str:
     """What makes two files the same run, regardless of where they sit.
 
-    The per-animal filename (`DATA.md#names`) is
+    The per-animal filename is
     `<animal>_<prefix>_<number>_<date>_<HHMMSS>` — animal plus session plus
     start time. That is precisely a run's identity, which is what makes the
     stem usable as one. Two copies of a run in different folders are one run;
@@ -178,7 +178,7 @@ def run_identity(path: Path) -> str:
 def animal_token(path: Path, session_folder: Path | None = None) -> str | None:
     """The animal a per-animal file's name records, as written — or None.
 
-    Only a stem with exactly the shape `DATA.md#names` prescribes counts:
+    Only a stem with exactly the shape the writer gives it counts:
     `<animal>_<the session folder the file sits in>_<HHMMSS>`, checked against
     the folder rather than assumed, so a file that doesn't follow the
     convention contributes nothing. Pure string work on the path — nothing is
@@ -225,7 +225,7 @@ def stat_run(path: str | Path) -> StatResult:
 
     * **missing** — nothing at that path. When the sibling `.tsv` *is* there,
       say so: that is the disk-full-at-finalization case
-      (`DATA.md#built-once-at-the-end`: the writer writes `.json` best-effort
+      (the writer writes `.json` best-effort
       and only logs an `OSError`), the data is
       not lost, and the crash-recovery utility is what fixes it.
     * **unreadable** — the path itself can't be interrogated.
@@ -274,13 +274,13 @@ def parse_run(path: str | Path, stat: StatResult) -> ReadResult:
     if refused is not None:
         return ReadResult(status="unreadable", detail=f"{target.name} {refused}")
 
-    # A run's derived trial table (`DATA.md#the-trial-table`) is for the lab's
+    # A run's derived trial table is for the lab's
     # own scripts. Analytics never reads it: every number is decoded afresh,
     # so the copy is dropped here, at the one door a file comes in by. A flat
     # (version-1) file is regrouped into the version-2 shape at the same door.
     document = run_document.lifted(run_document.without_trial_table(raw))
     if run_document.odors_of(document) is None:
-        # A file from before the odors table (`DATA.md#the-odors-table`) gets the
+        # A file from before the odors table gets the
         # one its own snapshot and parameters give.
         document = odors.with_odor_table(document)
     return ReadResult(
@@ -309,8 +309,7 @@ def read_run(path: str | Path) -> ReadResult:
 
 
 def walk_session_files(cohort_folder: str | Path) -> list[Path]:
-    """Every per-animal `.json` under one cohort's data folder
-    (`DATA.md#database-first`).
+    """Every per-animal `.json` under one cohort's data folder.
 
     Only used by the explicit rescan — the normal path reads what run records
     point at. Two rules do all the work here, and both are stated positively so
@@ -332,8 +331,7 @@ def walk_session_files(cohort_folder: str | Path) -> list[Path]:
 
     A directory that can't be read costs a warning and its own contents, never
     the cohort: **a bad directory is data too**, the same call
-    `DATA.md#caching` makes for a
-    bad file. That is why this returns a list and not an error.
+    made for a bad file. That is why this returns a list and not an error.
     """
     found: list[Path] = []
     for here, filenames in _walk_format_dirs(cohort_folder):
@@ -350,16 +348,16 @@ def walk_orphaned_tsvs(cohort_folder: str | Path, *, parse_json: bool = False) -
     """Every `.tsv` under one cohort's data folder with no `.json` sibling
     (or, with `parse_json`, one that does not parse).
 
-    The crash-recovery backfill's discovery pass (`DATA.md#crash-recovery`)
+    The crash-recovery backfill's discovery pass
     — the same traversal as `walk_session_files`, looking at the *other*
     format folders. A `.tsv` whose structured copy never got written is
     precisely a run that ended in a crash (no finalization at all) or in a
-    failed best-effort `.json` write (`DATA.md#built-once-at-the-end`) — either
+    failed best-effort `.json` write — either
     way, the write-ahead log
     is the surviving authority and the file is worth offering for recovery.
 
     `parse_json` is the recovery's: a `.json` that does not parse is a write
-    the power cut short (`DATA.md#crash-recovery`), so it counts as missing and
+    the power cut short, so it counts as missing and
     the run is offered again. It opens every finalized run's `.json`, so only
     the explicit Recover asks for it; the strobe usage scan, which walks
     every archive whenever the vocabulary editor asks, keeps to a stat. A
@@ -419,9 +417,7 @@ def walk_session_dirs(cohort_folder: str | Path) -> list[Path]:
 def _walk_format_dirs(cohort_folder: str | Path):
     """Yield every format folder under a cohort folder as `(path, filenames)`.
 
-    The one traversal both walks share — orphan adoption
-    (`DATA.md#orphan-adoption`) and the crash-recovery backfill
-    (`DATA.md#crash-recovery`). Format folders are matched **by
+    The one traversal both walks share — orphan adoption and the crash-recovery backfill. Format folders are matched **by
     name at any depth**, pruned at the format folder, set-aside folders
     (dotted, `_`-prefixed, `__MACOSX`: `is_set_aside_dir`) skipped, depth floored at `MAX_FORMAT_DEPTH`. A directory that can't be read
     costs a warning and its own contents, never the cohort.

@@ -1,4 +1,4 @@
-"""Metrics read off a legacy table (`ANALYTICS.md#how-a-legacy-run-becomes-a-trial-table`):
+"""Metrics read off a legacy table:
 P(hit) per condition and the pooled figure.
 
 **Pure**, like the rest of `stream/`.
@@ -24,11 +24,11 @@ def verdicts(table: LegacyTable, condition: str) -> list[bool]:
 
 
 def legacy_metrics(table: LegacyTable, *, min_counted: int = 10) -> list[MetricSummary]:
-    """P(hit) per condition, in authored order (`ANALYTICS.md#trials-hits-misses-and-exclusions`).
+    """P(hit) per condition, in authored order.
 
     `pSession` and `pWindow` are read off one list of verdicts, so they differ
     *only* in averaging window and cannot disagree on how a trial was
-    classified (`ANALYTICS.md#two-probabilities-per-metric`).
+    classified.
     """
     out = []
     for c in table.conditions:
@@ -60,8 +60,7 @@ def legacy_metrics(table: LegacyTable, *, min_counted: int = 10) -> list[MetricS
 
 
 def legacy_overall(metrics: Sequence[MetricSummary], *, min_counted: int = 10) -> MetricSummary | None:
-    """Accuracy pooled across every condition — correct trials over scored trials
-    (`ANALYTICS.md#pooled-accuracy`).
+    """Accuracy pooled across every condition — correct trials over scored trials.
 
     Why this exists, and why it is every per-run readout's default: **a single
     metric cannot show a side bias.** An animal that pokes right on every trial

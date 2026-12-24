@@ -5,8 +5,7 @@ import type {
 } from "@/lib/ws/protocol";
 
 /**
- * The channel-set import dialog's reading of the sidecar's plan
- * (`TASKS.md#adding-a-channel-lab-wide`).
+ * The channel-set import dialog's reading of the sidecar's plan.
  *
  * NOTHING HERE JUDGES A PIN. The free pins, the conflicts and whether a pick
  * holds all come from `hardware.importChannelSet`'s plan, re-planned with the

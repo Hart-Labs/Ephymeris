@@ -1,15 +1,12 @@
 """Guards the generated protocol files against going stale.
 
 `protocol/schema/` is the single source of truth for the wire;
-`ephymeris_sidecar/wire/protocol.py`, `src/lib/ws/protocol.ts` and
-`docs/PROTOCOL.md` are generated from it and committed. The check here
-regenerates all three in a subprocess and fails if any committed file differs —
+`ephymeris_sidecar/wire/protocol.py` and `src/lib/ws/protocol.ts` are
+generated from it and committed. The check here regenerates both in a subprocess and fails if any committed file differs —
 which catches a hand-edited output and a schema change committed without
 regeneration alike.
 
-Because the reference is generated, a name cannot be missing from it; what can
-be missing is a description. Every command, event and error code must carry
-one, so nothing exists on the wire that the reference cannot explain.
+Every command, event and error code must carry a description.
 """
 
 from __future__ import annotations

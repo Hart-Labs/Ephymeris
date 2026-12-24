@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 /**
  * Where an unfinished session set-up was left — so the Dashboard tab can take
- * the operator back to it (`ARCHITECTURE.md#leaving-set-up`).
+ * the operator back to it.
  *
  * The guided steps (`/session/new` → mapping → recording) live under
  * the Dashboard tab, and every other tab unmounts them outright. Checking the

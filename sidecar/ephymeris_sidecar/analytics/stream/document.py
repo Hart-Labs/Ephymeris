@@ -1,7 +1,6 @@
-"""The strobe stream out of a finalized run's document — `ANALYTICS.md#run-level-scalars`.
+"""The strobe stream out of a finalized run's document.
 
-A run's `.json` holds its stream as `ts_data`, `[[code, timestamp], …]`
-(`DATA.md#the-json-document`). Everything else in `stream/` reads it through
+A run's `.json` holds its stream as `ts_data`, `[[code, timestamp], …]`. Everything else in `stream/` reads it through
 here, so a malformed row is skipped the same way everywhere.
 """
 
@@ -35,7 +34,7 @@ def ran_by_the_trial_runner(document: dict[str, Any]) -> bool:
 def codes_of(document: dict[str, Any]) -> list[int]:
     """The strobe codes out of `ts_data`, skipping malformed rows.
 
-    `ts_data` is `[[code, timestamp], …]` (`DATA.md#the-json-document`), but a
+    `ts_data` is `[[code, timestamp], …]`, but a
     hand-edited or recovery-produced file can hold anything, and an
     `IndexError` escaping from a worker thread would take out an indexing pass
     over an entire cohort.

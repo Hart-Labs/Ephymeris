@@ -22,7 +22,7 @@ async def sessions_list(app: Application, args: Args) -> dict[str, Any]:
     """
     cohort_id = str_arg(args, "cohortId")
     include_aborted = args.get("includeAborted") is True
-    # Recovered sessions (DATA.md#orphan-adoption) are listed beside the
+    # Recovered sessions are listed beside the
     # recorded ones so the Analytics selectors cover the whole archive; the
     # archive reads the database only, so the no-filesystem rule holds.
     view = await asyncio.to_thread(
@@ -48,7 +48,7 @@ async def analytics_summary(app: Application, args: Args) -> dict[str, Any]:
 
 
 async def analytics_set_false_start(app: Application, args: Args) -> dict[str, Any]:
-    """A person's ruling on one run (`ANALYTICS.md#false-starts`)."""
+    """A person's ruling on one run."""
     cohort_id = str_arg(args, "cohortId")
     run_id = str_arg(args, "runId")
     value = args["falseStart"]
@@ -80,13 +80,13 @@ async def analytics_series(app: Application, args: Args) -> dict[str, Any]:
 
 
 async def analytics_rescan(app: Application, args: Args) -> dict[str, Any]:
-    """The explicit archive walk (`DATA.md#database-first`) — never a side
+    """The explicit archive walk — never a side
     effect of opening a view."""
     cohort_id = str_arg(args, "cohortId")
     adopting = args.get("adoptOrphans") is not False
     result = await app.require_archive().rescan(cohort_id, adopt_orphans=adopting)
     # What was just read in is written back out, and every session folder
-    # that had no log file gets one (`DATA.md#the-log-file`): after the
+    # that had no log file gets one: after the
     # reply, off its path, like every other mirror write. A scan that only
     # looks writes nothing.
     if app.logbook is not None and adopting and not result["folderMissing"]:
@@ -95,8 +95,7 @@ async def analytics_rescan(app: Application, args: Args) -> dict[str, Any]:
 
 
 async def sessions_tidy(app: Application, args: Args) -> dict[str, Any]:
-    """Merge a day's split session records and drop empty ones
-    (`DATA.md#tidy-records`).
+    """Merge a day's split session records and drop empty ones.
 
     `apply` false (the default) is a preview. The held session is never
     touched, whatever the plan says; everything else the planner decides.
@@ -116,13 +115,13 @@ async def analytics_recent_sessions(app: Application, args: Args) -> dict[str, A
 
 
 async def sessions_recover(app: Application, args: Args) -> dict[str, Any]:
-    """The crash-recovery backfill (`DATA.md#crash-recovery`), through the
+    """The crash-recovery backfill, through the
     archive (`CohortArchive.recover`)."""
     return await app.require_archive().recover(str_arg(args, "cohortId"))
 
 
 async def sessions_rederive(app: Application, args: Args) -> dict[str, Any]:
-    """Re-derive a cohort's runs' trial tables (`DATA.md#re-derive`), through the
+    """Re-derive a cohort's runs' trial tables, through the
     archive (`CohortArchive.rederive`)."""
     return await app.require_archive().rederive(str_arg(args, "cohortId"))
 

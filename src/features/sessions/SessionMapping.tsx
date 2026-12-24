@@ -91,9 +91,7 @@ import {
 
 /**
  * Step 2 — one round's set-up: which animals run, in which boxes, on which
- * task and parameters; then the guided placement walk and the flash sequence
- * (`ARCHITECTURE.md#mapping-and-the-placement-walk`,
- * `ARCHITECTURE.md#flash-sequence`).
+ * task and parameters; then the guided placement walk and the flash sequence.
  *
  * **Any animal, any box.** The rig is drawn as its six boxes, and each takes
  * any animal of the cohort. It opens on the animals that have not run in this
@@ -115,7 +113,7 @@ import {
  * a time, with that box lit), then flash. Splitting them into routes would
  * mean re-establishing which row you were on twice.
  *
- * **The flash rides the walk** (`ARCHITECTURE.md#flash-sequence`). The mapping is confirmed the moment the
+ * **The flash rides the walk**. The mapping is confirmed the moment the
  * walk starts, and each box is flashed the moment its enclosure is closed —
  * while the operator is already carrying the next animal. A six-box round used
  * to be placed and *then* flashed six times in a row, with the operator
@@ -126,7 +124,7 @@ import {
  *
  * **The sidecar flashes; this step asks and shows.** Each closed enclosure is
  * a `sessions.flash` for that box, and the cards read the sidecar's flash
- * queue (`ARCHITECTURE.md#the-flash-queue`), so leaving the step mid-walk or
+ * queue, so leaving the step mid-walk or
  * reloading loses no flash, and coming back picks the walk up where it was.
  */
 
@@ -221,7 +219,7 @@ export function SessionMapping() {
     if (seeded.current !== null) setSetupDraft(draftKey, mappings);
   }, [draftKey, mappings]);
 
-  // What "back" means depends on whether the session has run yet (`ARCHITECTURE.md#mapping-and-the-placement-walk`): the
+  // What "back" means depends on whether the session has run yet: the
   // record's status distinguishes first entry (`configuring`) from re-entry
   // between rounds (`running` — after a round, or continued).
   const midSession = session?.status === "running";
@@ -264,7 +262,7 @@ export function SessionMapping() {
     }
   }
 
-  // A setup file, read and waiting in its review (`TASKS.md#loading-a-setup-file`).
+  // A setup file, read and waiting in its review.
   const [setupFile, setSetupFile] = useState<LoadedSetupFile | null>(null);
 
   // Once the walk starts the mapping is the sidecar's to hold, so a file still
@@ -461,7 +459,7 @@ export function SessionMapping() {
    * --- the flashes ---------------------------------------------------------
    *
    * One box at a time, in the order their enclosures were closed, run by the
-   * sidecar's one flash queue (`ARCHITECTURE.md#the-flash-queue`): it waits
+   * sidecar's one flash queue: it waits
    * for each port to come free — a baseline restore queued the instant the
    * walk began may still be flashing that very box — and reads each box's
    * sketch from the confirmed mapping when its turn comes. Before the mapping
@@ -523,7 +521,7 @@ export function SessionMapping() {
    * Confirming *first* is what lets the boxes be flashed as the walk goes:
    * the confirmed mapping puts the utility baseline on hold, and without that
    * a box falling idle after its task flash would be quietly restored to the
-   * utility sketch before the session ever started (`ARCHITECTURE.md#three-rules-it-never-breaks`). The
+   * utility sketch before the session ever started. The
    * baseline nudge goes out just before, for a box still carrying last
    * session's sketch; the hold that follows drops whatever of it hasn't
    * started, and a session flash of a box waits out a restore already in
@@ -1071,7 +1069,7 @@ function lightHint(light: Light | null, canLight: boolean): string {
  *
  * A fault that happened in this window carries the real cause ("flash failed:
  * …"). One inherited from before a reload carries only the replay placeholder
- * (`ARCHITECTURE.md#replay-on-connect` sends `reason: "initial state"`), which
+ * (`reason: "initial state"`), which
  * explains nothing — so that case gets a sentence instead of a shrug.
  */
 function faultReason(reason: string | undefined): string {
@@ -1266,8 +1264,7 @@ function BoxRow({
 }
 
 /**
- * The selected box's parameters, in one place that does not move
- * (`ARCHITECTURE.md#mapping-and-the-placement-walk`).
+ * The selected box's parameters, in one place that does not move.
  *
  * It stays in view beside the list as the page scrolls and scrolls its own
  * form, so a forty-field task never pushes the boxes off the screen. Before

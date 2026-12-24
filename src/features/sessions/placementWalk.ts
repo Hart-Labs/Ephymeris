@@ -1,5 +1,5 @@
 /**
- * The Boxes step's rules (`ARCHITECTURE.md#mapping-and-the-placement-walk`),
+ * The Boxes step's rules,
  * pure so they can be tested: the mapping it opens on, whether it may be
  * confirmed, what `sessions.confirmMapping` carries, and the placement walk as
  * one reducer. `SessionMapping` gathers the facts, sends the commands and
@@ -15,7 +15,7 @@ import { defaultConfig, sketchName, type BoxMapping, type TaskProfile } from "./
 export type TaskDefaults = Readonly<Record<string, Record<string, unknown>>>;
 
 /**
- * This rig's saved defaults for a sketch (`TASKS.md#three-layer-merge`) — the
+ * This rig's saved defaults for a sketch — the
  * middle layer, under the operator's overrides and over the profile's own.
  */
 export function rigDefaultsFor(taskDefaults: TaskDefaults, sketchPath: string | null): Record<string, unknown> {
@@ -32,7 +32,7 @@ export function rigDefaultsFor(taskDefaults: TaskDefaults, sketchPath: string | 
  * bench for the operator to place. An empty rig (every animal has run) is a
  * legitimate opening: the operator picks who runs again. The draft holds only
  * the operator's own edits, so restoring it cannot carry a default that
- * changed during the visit (`TASKS.md#three-layer-merge`).
+ * changed during the visit.
  */
 export function seedRound(
   animals: readonly Pick<Animal, "id" | "name" | "boxNumber">[],
@@ -59,8 +59,7 @@ export function seedRound(
  * already in another box moves, keeping its sketch and edits, and whoever held
  * the box takes the one it left: picking an animal that is elsewhere is a
  * swap. An animal coming off the bench sends the box's occupant to it. One
- * animal per box and one box per animal, by construction
- * (`ARCHITECTURE.md#mapping-and-the-placement-walk`).
+ * animal per box and one box per animal, by construction.
  */
 export function assignBox(
   mappings: readonly BoxMapping[],
@@ -94,7 +93,7 @@ export function copyOverrides(mappings: readonly BoxMapping[], from: number): Bo
   );
 }
 
-/** The walk order: by box number, never by animal (`ARCHITECTURE.md#mapping-and-the-placement-walk`). */
+/** The walk order: by box number, never by animal. */
 export function placementOrder(mappings: readonly BoxMapping[]): BoxMapping[] {
   return [...mappings].sort((a, b) => a.box - b.box);
 }
@@ -121,8 +120,7 @@ export interface MappingReadiness {
  * Whether the mapping may be confirmed. Confirm merges each box's config from
  * its profile, so it waits for every chosen profile: without one the rig layer
  * and the operator's edits would both be dropped from the line. A box in
- * ERROR blocks it too: `ERROR → FLASHING` is refused
- * (`ARCHITECTURE.md#transitions`), so it is acknowledged first. A mapped box
+ * ERROR blocks it too: `ERROR → FLASHING` is refused, so it is acknowledged first. A mapped box
  * with no board is said, not refused: flashing it is a guaranteed failure,
  * worth knowing before the walk reaches it with the rest of the rig flashed.
  */
@@ -175,7 +173,7 @@ export function mappingReadiness(
 
 /**
  * The boxes `sessions.confirmMapping` carries: each with its config merged
- * across the three layers (`TASKS.md#three-layer-merge`) from the profiles as
+ * across the three layers from the profiles as
  * they are now — never from a value seeded earlier.
  */
 export function confirmPayload(

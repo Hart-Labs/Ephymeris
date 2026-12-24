@@ -3,9 +3,8 @@ import { Eye, Hand, HeartPulse, Split, Wrench, type LucideIcon } from "lucide-re
 import type { NoteScope, NoteTag, SessionNote } from "./types";
 
 /**
- * The note vocabulary (`DATA.md#notes`). Told apart by icon and word, never by
- * colour alone: the palette has no decorative hues to spend
- * (`ARCHITECTURE.md#theme`), and a tag is a kind, not a state.
+ * The note vocabulary. Told apart by icon and word, never by
+ * colour alone: the palette has no decorative hues to spend, and a tag is a kind, not a state.
  */
 export const TAGS: ReadonlyArray<{
   value: NoteTag;

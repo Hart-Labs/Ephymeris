@@ -1,5 +1,4 @@
-"""Planning a move of animals between cohorts —
-`DATA.md#moving-animals-between-cohorts`.
+"""Planning a move of animals between cohorts.
 
 A cohort is its folder as much as its records: the two lab machines keep
 separate databases over one shared archive, so the files are the only fact both
@@ -423,7 +422,7 @@ def _plan_notes(
     staying: list[sqlite3.Row],
     whole: bool,
 ) -> None:
-    """Who keeps which note (`DATA.md#moving-animals-between-cohorts`).
+    """Who keeps which note.
 
     A note about a moved animal moves with it. A note about the whole session
     belongs to both halves of it, so it is copied. A note about a box follows

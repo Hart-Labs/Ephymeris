@@ -1,5 +1,5 @@
 /**
- * Exposed parameters (`TASKS.md#parameters`): what the picker lists, what the
+ * Exposed parameters: what the picker lists, what the
  * panel shows, and what the Start dialog offers, all from one list.
  */
 

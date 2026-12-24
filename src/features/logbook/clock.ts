@@ -1,5 +1,5 @@
 /**
- * The session clock, rendered (`DATA.md#the-session-clock`).
+ * The session clock, rendered.
  *
  * The sidecar defines when a session ran (`clockStartedAt`, `clockEndedAt`);
  * these only format it. Pure, so the Log, Mission Control and the PDF read

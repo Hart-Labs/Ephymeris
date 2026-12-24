@@ -75,8 +75,7 @@ export interface SceneIntent {
    */
   interactive: boolean;
   /**
-   * The whole constellation is the subject — Debug's all-boxes view
-   * (`ARCHITECTURE.md#one-sky`). The camera flies to its own pose
+   * The whole constellation is the subject — Debug's all-boxes view. The camera flies to its own pose
    * (`ALL_POSITION`, the overview pulled back and aimed low so the asterism
    * rises above a bottom-docked panel) and, with `docksPanel`, applies
    * `frameShift` with nothing focused — in either direction.

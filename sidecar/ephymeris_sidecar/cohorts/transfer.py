@@ -1,4 +1,4 @@
-"""Copying a cohort's files to another place, verified — `DATA.md#verified-transfer`.
+"""Copying a cohort's files to another place, verified.
 
 The file half of both transfers that move data between folders: a relocate
 onto another volume (`relocate`) and a move of animals between cohorts

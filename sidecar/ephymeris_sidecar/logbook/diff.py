@@ -1,11 +1,11 @@
-"""What changed since an animal's previous run — `DATA.md#what-changed`.
+"""What changed since an animal's previous run.
 
 Pure: handed a cohort's runs in chronological order, recorded and recovered
 alike, returns one `RunChange` per run. The order is the caller's — session
 date, then the run's own start — never session names: "10" sorts before "9" as
 a string.
 
-A **recovered** run (an adopted orphan, `DATA.md#orphan-adoption`) is compared
+A **recovered** run (an adopted orphan) is compared
 from what its own file records: the task from the embedded profile's hash (or
 the sketch name when there is none), the parameters from the values the file
 carries. Its **box** is honestly unknown — a file names only the OS port it
@@ -93,9 +93,9 @@ def param_changes(before: dict[str, Any], after: dict[str, Any]) -> list[dict[st
 def compare(
     runs: Iterable[ComparedRun], verdicts: Mapping[str, Verdict] | None = None
 ) -> dict[str, dict[str, Any]]:
-    """`RunChange` payloads keyed by run id (`PROTOCOL.md#shape-runchange`).
+    """`RunChange` payloads keyed by run id.
 
-    A false start (`verdicts`, `ANALYTICS.md#false-starts`) is compared with nothing
+    A false start (`verdicts`) is compared with nothing
     and is nobody's previous run: the run that restarted it is compared with
     the animal's run before it, which is the change that actually happened.
     """

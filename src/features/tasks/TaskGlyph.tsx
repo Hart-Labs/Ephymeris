@@ -21,7 +21,7 @@ import type { TaskEntry } from "./types";
  * shaped pool task.
  *
  * THE SERIES RAMP, NOT NEW COLOURS. `colorForIndex` is already the app's
- * per-item identity ramp (`DATA.md#colour-palette`) — it colours an animal
+ * per-item identity ramp — it colours an animal
  * across its card, its curve and its trail. A condition is the same kind of
  * thing, so it borrows the same six rather than introducing a seventh idea of
  * "colourful". Emitted as `var(--…)` strings and never as templated Tailwind

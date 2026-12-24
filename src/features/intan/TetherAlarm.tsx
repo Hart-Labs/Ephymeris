@@ -13,7 +13,7 @@ const WHAT: Record<"silent" | "noisy", { headline: string; check: string }> = {
 };
 
 /**
- * One recording box's tether alarm (`RECORDING.md#tether-alarm`), on its
+ * One recording box's tether alarm, on its
  * Mission Control card. Loud until acknowledged, then a quiet line until the
  * box recovers. Only ever a warning: nothing stops, by the recording's rule.
  */

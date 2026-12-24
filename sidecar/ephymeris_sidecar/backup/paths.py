@@ -1,7 +1,6 @@
-"""Mirror path resolution — `DATA.md#mirror-layout`.
+"""Mirror path resolution.
 
-A cohort's data folder can be relocated anywhere via `cohorts.setDataFolder`
-(`DATA.md#data-folder`), so a mirror path **cannot** be derived by subtracting
+A cohort's data folder can be relocated anywhere via `cohorts.setDataFolder`, so a mirror path **cannot** be derived by subtracting
 `Settings.dataDirectory` from a source path — the source may not live under it.
 Every mirrored file is anchored on the cohort folder that contains it instead:
 

@@ -13,14 +13,14 @@ import { conditionName } from "./session";
 import type { RunSeries, RunSummary } from "./types";
 
 /**
- * Rolling P(correct) within one session (`DATA.md#learning-curves`): the
+ * Rolling P(correct) within one session: the
  * value per counted trial for each condition any of the session's runs
  * declares, from the `analytics.series` reply the route fetches once.
  * Conditions are the union across the session's runs — a mixed-task session
  * offers more choices rather than hiding runs.
  *
  * Session scope only. Across sessions, the accuracy trend and the strategy
- * plane answer "how is each animal doing" (`DATA.md#analytics-views`); a third
+ * plane answer "how is each animal doing"; a third
  * per-animal accuracy chart only repeated them at a lower resolution.
  *
  * The x axis is **trial index, never time**. Timestamps are elapsed since each
@@ -177,7 +177,7 @@ interface CurveLayerData {
 /**
  * One animal's ribbon and curve. One component instance per animal, so a
  * hover re-renders these layers and never the chart around them.
- * Weight, not colour alone, marks the highlight (`DATA.md#colour-palette`).
+ * Weight, not colour alone, marks the highlight.
  *
  * Picking an animal also re-lays its curve down in order — left to right,
  * which on this panel's x axis, trial order, is chronological. The `key` is what

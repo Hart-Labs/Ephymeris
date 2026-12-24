@@ -1,9 +1,9 @@
-"""Backup Directory mirroring — `DATA.md#backup-mirroring`.
+"""Backup Directory mirroring.
 
 Two guarantees protect two different failures, and conflating them is the
 mistake this module exists to avoid:
 
-* The `.tsv` write-ahead log (`DATA.md#crash-safety`) protects against the app
+* The `.tsv` write-ahead log protects against the app
   or the power dying mid-session, on the **same** disk. It is already built, and per-line
   `fsync` is what makes it real.
 * This module protects against losing that disk entirely — drive failure or
@@ -14,8 +14,7 @@ backup target may be a slow or networked volume, and no failure of it may ever
 slow, stall, or fail a session:
 
 * The strobe thread never touches this module beyond a lock-free `track()`.
-* Session finalization *queues* files; it never waits for a copy
-  (`DATA.md#session-files`).
+* Session finalization *queues* files; it never waits for a copy.
 * `.tsv` mirroring is periodic (every ~10s), not per-line, and the interval is
   measured from the end of the previous pass — a slow target stretches the
   cadence instead of queuing overlapping passes.
@@ -46,7 +45,7 @@ from .paths import MirrorLayout
 log = logging.getLogger(__name__)
 
 #: Seconds between `.tsv` mirror passes, measured from the end of the previous
-#: pass (`DATA.md#session-files`). At the real session rate of well under one event
+#: pass. At the real session rate of well under one event
 #: per second this leaves at most ~10 strobes unmirrored, against a local file
 #: that is already `fsync`'d per line.
 MIRROR_INTERVAL_S = 10.0
@@ -56,8 +55,7 @@ MIRROR_INTERVAL_S = 10.0
 #: save would copy the whole file to a network share.
 DB_DEBOUNCE_S = 5.0
 
-#: How long the database copy may keep being deferred behind an open write
-#: (`DATA.md#the-database-copy`) before it is logged as a warning. Writes
+#: How long the database copy may keep being deferred behind an open write before it is logged as a warning. Writes
 #: end in seconds; one open this long was left open by something that died.
 DB_DEFER_WARN_S = 60.0
 
@@ -144,8 +142,7 @@ class BackupManager:
         """Point the mirror at a new directory (or nowhere), from a settings push.
 
         Re-pointing deliberately does **not** backfill: the user chooses when to
-        copy an existing archive across, via `backup.syncNow`
-        (`DATA.md#no-automatic-backfill`). What it does do is back the
+        copy an existing archive across, via `backup.syncNow`. What it does do is back the
         database up promptly, which is what gives a backup "on every app
         start" — settings arrive immediately after the sidecar comes
         up, so a fresh launch always produces one.
@@ -199,7 +196,7 @@ class BackupManager:
     # --- status -----------------------------------------------------------
 
     def status(self) -> dict[str, Any]:
-        """The `backup.status` payload (`PROTOCOL.md#evt-backup.status`)."""
+        """The `backup.status` payload."""
         with self._lock:
             target = self._target
             pending = len(self._queue)
@@ -297,7 +294,7 @@ class BackupManager:
             await self._publish()
 
     def _settle(self, error: str | None, deferred: bool) -> None:
-        """Set the state a pass or sync ended in (`DATA.md#failures`)."""
+        """Set the state a pass or sync ended in."""
         self._last_error = error
         if error is not None:
             self._state = "failed"
@@ -389,8 +386,7 @@ class BackupManager:
                 log.debug("couldn't remove temporary db snapshot %s", local)
 
     def _write_daily_snapshot(self, target: Path, local: Path) -> None:
-        """One dated copy per day, kept `DB_SNAPSHOT_KEEP` deep
-        (`DATA.md#the-database-copy`).
+        """One dated copy per day, kept `DB_SNAPSHOT_KEEP` deep.
 
         First backup of the day wins — later ones would only overwrite the
         snapshot with the very state a user might be trying to undo.
@@ -413,8 +409,7 @@ class BackupManager:
     # --- explicit sync ----------------------------------------------------
 
     async def sync_now(self) -> dict[str, Any]:
-        """Copy anything missing from the mirror — the Settings "Sync now"
-        (`DATA.md#no-automatic-backfill`).
+        """Copy anything missing from the mirror — the Settings "Sync now".
 
         Setting a backup directory deliberately doesn't backfill on its own: it
         could mean an unannounced multi-gigabyte copy to a network share the

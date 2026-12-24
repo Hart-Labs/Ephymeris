@@ -1,7 +1,7 @@
 """Board tooling interface.
 
 Two backends sit behind this interface — the `arduino-cli` gRPC daemon and the
-subprocess fallback (`ARCHITECTURE.md#flashing`) — and the callers never know
+subprocess fallback — and the callers never know
 which one is running.
 
 Everything above this line works in terms of `DetectedBoard`, never in terms of
@@ -21,7 +21,7 @@ ProgressLine = Callable[[str, str], None]
 #: stalled. A working upload recovers from a few (three, through a good hub). A
 #: board whose page writes never land reports four per page, a round every
 #: ~5.5 s, until the upload timeout. Twelve is three such rounds: about 16 s
-#: rather than two minutes of a box shown flashing (`ARCHITECTURE.md#flashing`).
+#: rather than two minutes of a box shown flashing.
 STALL_TIMEOUTS = 12
 
 STALLED_MESSAGE = (
@@ -34,8 +34,7 @@ class FlashFailed(Exception):
     """A compile or upload step failed.
 
     Carries which phase failed and the tool output that explains why, so the
-    frontend gets a parsed message rather than a bare exit code
-    (`ARCHITECTURE.md#flashing`).
+    frontend gets a parsed message rather than a bare exit code.
     """
 
     def __init__(self, phase: str, message: str, detail: str | None = None) -> None:
@@ -118,7 +117,6 @@ class BoardTool(ABC):
         """Enumerate connected boards without opening any port.
 
         Must never open a serial port: presence polling is out-of-band
-        (`ARCHITECTURE.md#board-discovery`)
         precisely so it never contends with the per-port state machine for
         ownership.
         """
@@ -147,8 +145,7 @@ class BoardTool(ABC):
     ) -> None:
         """Upload a compiled sketch to `address`, streaming progress.
 
-        The caller owns the state machine and must have released the port
-        (`ARCHITECTURE.md#exclusivity`) before calling. Raises `FlashFailed`
+        The caller owns the state machine and must have released the port before calling. Raises `FlashFailed`
         on error.
         """
 

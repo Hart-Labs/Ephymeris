@@ -7,8 +7,7 @@ import { springSnappy } from "@/lib/motion";
 import type { ConfigField, TaskProfile } from "./types";
 
 /**
- * The one renderer for a Task Profile's `config` array
- * (`TASKS.md#config-fields`), shared by this rig's per-sketch defaults on the
+ * The one renderer for a Task Profile's `config` array, shared by this rig's per-sketch defaults on the
  * Task tab and the per-box override on the mapping step — the middle and outer
  * layers of the three-layer merge, rendered by the same component so they
  * cannot disagree about what a field is.
@@ -56,7 +55,7 @@ export function ConfigFields({
    * Report a reset as the keys reset rather than as values. The mapping step
    * keeps only the operator's own edits, and a reset there has to DROP them so
    * the field follows the layer underneath; written back as the baseline's
-   * value it would pin today's default (`TASKS.md#three-layer-merge`). Without
+   * value it would pin today's default. Without
    * it, a reset is an `onChange` with the baseline's values.
    */
   onReset?: (keys: string[]) => void;

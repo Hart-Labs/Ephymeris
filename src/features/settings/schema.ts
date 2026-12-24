@@ -1,5 +1,5 @@
 /**
- * Settings schema (`ARCHITECTURE.md#settings-keys`).
+ * Settings schema.
  *
  * The shell owns settings and is the source of truth; the sidecar receives a
  * push and reads only the keys it needs. The wire shapes themselves live in
@@ -34,7 +34,7 @@ export type {
 } from "@/lib/ws/protocol";
 export type { RecordingDefaults } from "@/features/intan/defaults";
 
-/** Hardware ceiling: six Mega2560s (`ARCHITECTURE.md#box-bindings`). */
+/** Hardware ceiling: six Mega2560s. */
 export const BOX_COUNT = 6;
 /**
  * Every bundled sketch opens at 115200 — each declares its own `baudRate` and
@@ -49,20 +49,20 @@ export const BOX_COUNT = 6;
  */
 export const DEFAULT_BAUD = 115200;
 
-/** Offered in the picker; Debug Mode also allows a per-box override (`ARCHITECTURE.md#baud`). */
+/** Offered in the picker; Debug Mode also allows a per-box override. */
 export const BAUD_RATES = [9600, 19200, 38400, 57600, 115200, 230400, 250000] as const;
 
 /**
  * Boxes are user-managed: the rig might run two boxes or six, so Settings
  * starts empty and the user adds rows. Box *numbers* remain 1–6 and stay the
- * stable key everywhere else (`ARCHITECTURE.md#invariants`) — only which of them exist is
+ * stable key everywhere else — only which of them exist is
  * configurable.
  */
 export function newBinding(box: number): BoxBinding {
   return { box, hardwareId: null, label: `Box ${box}`, intanDigitalIn: null };
 }
 
-/** The recording controller has sixteen digital inputs (`RECORDING.md#wiring-and-binding`). */
+/** The recording controller has sixteen digital inputs. */
 export const INTAN_DIGITAL_INPUTS = 16;
 
 /** Intan RHX's own defaults (Network → Remote TCP Control). */
@@ -93,11 +93,11 @@ export const DEFAULT_SETTINGS: EphymerisSettings = {
   // sidecar never reads it, so the wire carries it as a loose record.
   recordingDefaults: { ...DEFAULT_RECORDING_DEFAULTS },
   reducedMotion: false,
-  // Null = the legacy fixed layout, until the user picks a zodiac (`ARCHITECTURE.md#status-constellation`).
+  // Null = the legacy fixed layout, until the user picks a zodiac.
   constellation: null,
   constellationSlots: {},
   // No rig defaults (this layer has no editor); every sketch starts on
-  // the values its own task.json declares (`TASKS.md#three-layer-merge`).
+  // the values its own task.json declares.
   taskDefaults: {},
 };
 
@@ -178,8 +178,7 @@ function normalizeSlots(value: unknown): Record<string, number> {
 }
 
 /**
- * `{sketchName: {metadataKey: value}}` — this rig's saved task parameters
- * (`TASKS.md#three-layer-merge`).
+ * `{sketchName: {metadataKey: value}}` — this rig's saved task parameters.
  *
  * Values are carried through unexamined on purpose: what a key means is the
  * sketch's `task.json` to say, and this file has never seen one. A stored key
@@ -207,17 +206,15 @@ export function normalizeSettings(raw: unknown): EphymerisSettings {
   return {
     dataDirectory: optString(value["dataDirectory"]),
     backupDirectory: optString(value["backupDirectory"]),
-    // `arduinoDirectory` was retired when sketches began shipping with the app
-    // (`TASKS.md#sketch-library`). A stored value is dropped here — silently on purpose: the
+    // `arduinoDirectory` was retired when sketches began shipping with the app. A stored value is dropped here — silently on purpose: the
     // key configured a directory that nothing reads any more, so there is
     // nothing to migrate it INTO. Don't reintroduce it.
     arduinoCliPath: optString(value["arduinoCliPath"]),
     // `utilitySketchName` (and the older `utilitySketchPath`) were retired when
-    // the box utility began being generated from the rig
-    // (`TASKS.md#the-box-utility`): the sidecar finds it, so there is nothing
+    // the box utility began being generated from the rig: the sidecar finds it, so there is nothing
     // to choose. A stored value is dropped here, like `arduinoDirectory`.
     // Whole, like every number the sidecar declares an int: it refuses a push
-    // that carries a fraction (`ARCHITECTURE.md#dispatch`).
+    // that carries a fraction.
     defaultBaud:
       typeof baud === "number" && Number.isInteger(baud) && baud > 0 ? baud : DEFAULT_BAUD,
     boxes: normalizeBoxes(value["boxes"]),
@@ -250,7 +247,7 @@ export const EMPTY_DISCOVERY: SketchDiscovery = {
 
 /**
  * The sketches a picker offers: every discovered one but the decode-only, which
- * stay bundled only so their runs decode (`TASKS.md#decode-only-sketches`). The
+ * stay bundled only so their runs decode. The
  * sidecar refuses them anyway; this keeps them out of the list.
  */
 export function offeredSketches(discovery: SketchDiscovery): SketchEntry[] {

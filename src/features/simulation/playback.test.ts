@@ -1,5 +1,5 @@
 /**
- * Reading a simulated session at its playhead — `TASKS.md#playing-a-simulation-back`.
+ * Reading a simulated session at its playhead.
  *
  * The view draws only what these return, so a wrong cut is a token on the wrong
  * state or a reward counted early, with nothing thrown.

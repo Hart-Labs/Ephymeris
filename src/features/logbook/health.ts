@@ -1,5 +1,5 @@
 /**
- * Weigh-ins, read (`DATA.md#weigh-ins`). Pure.
+ * Weigh-ins, read. Pure.
  *
  * A weigh-in belongs to an animal and a calendar day, never to a session, so
  * every reading here is made from the animal's whole history and a day: the

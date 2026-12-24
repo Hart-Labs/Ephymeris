@@ -35,8 +35,7 @@ export async function resetRig(client: SidecarPort) {
   return client.call(CMD.HARDWARE_RESET, {});
 }
 
-/** The channel set and vocabulary as they travel to the other lab machine
- *  (`TASKS.md#moving-the-channel-set-between-machines`). */
+/** The channel set and vocabulary as they travel to the other lab machine. */
 export async function exportChannelSet(client: SidecarPort) {
   return client.call(CMD.HARDWARE_EXPORT_CHANNEL_SET, {});
 }
@@ -55,8 +54,7 @@ export async function importChannelSet(
 }
 
 /**
- * Queue a Debug Mode flash of one sketch onto these boxes, one at a time
- * (`ARCHITECTURE.md#the-flash-queue`). Returns once queued; `flash.queue`
+ * Queue a Debug Mode flash of one sketch onto these boxes, one at a time. Returns once queued; `flash.queue`
  * reports the rest. With `baud`, each box ends in a console opened at it.
  */
 export async function enqueueFlash(

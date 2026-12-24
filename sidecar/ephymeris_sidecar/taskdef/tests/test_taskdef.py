@@ -355,7 +355,7 @@ def test_a_no_go_type_carries_the_sentinel_and_no_reward():
 
 
 def test_exposed_parameters_ride_the_definition_into_the_profile_and_never_its_hash():
-    """`TASKS.md#parameters`: the editor's choice of parameters to show is saved
+    """The editor's choice of parameters to show is saved
     with the task and generated into `task.json`, so the Start dialog offers
     the same ones; a key the catalogue does not declare is dropped there; and
     exposing a field moves no history, so it stays out of `profile_hash`."""
@@ -542,7 +542,7 @@ def test_an_undeclared_strobe_is_reported():
 def test_two_types_sharing_an_odor_line_are_reported():
     """Two conditions reporting one code are indistinguishable in the data —
     every analysis would pool them without saying so. A line declares one onset
-    code (`TASKS.md#onset-codes`), so sharing a code is sharing a line."""
+    code, so sharing a code is sharing a line."""
     assert "TSK105" in codes(a_task(trials=[
         TrialTypeDef("odor_line_1", "ODOR_1_ON", True, "right_well", "fluid_2"),
         TrialTypeDef("odor_line_1", "ODOR_1_ON", True, "left_well", "fluid_0"),
@@ -638,7 +638,7 @@ def test_an_unordered_ramp_is_reported():
 
 
 def test_a_long_ramp_is_spread_over_set_lines_not_refused():
-    """The cap is on each `SET` line, not on the run (`TASKS.md#the-length-cap`):
+    """The cap is on each `SET` line, not on the run:
     forty stages are two hundred tokens, which take several lines and fit."""
     task = a_task(stages=[StageRow(trials=i * 10) for i in range(40)])
     profile = generate.build_profile(task)
@@ -1394,7 +1394,7 @@ async def test_no_task_is_saved_or_deleted_while_a_session_is_set_up(
     sidecar: LiveSidecar, tmp_path: Path
 ) -> None:
     """A task's folder is what its box is flashed from, and the session read its
-    profile from that folder at mapping (`TASKS.md#the-rig-definition`)."""
+    profile from that folder at mapping."""
     probe = presets.instantiate("grgl_2odor", "probe", "Probe Task")
     await sidecar.call("tasks.save", definition=probe.to_json())
     await hold_the_rig(sidecar, await create_cohort(sidecar, tmp_path / "Batch A"))

@@ -16,8 +16,7 @@ import { CMD } from "@/lib/ws/protocol";
 import { PrimeControls } from "./PrimeControls";
 
 /**
- * Debug-Mode controls + live status for a **utility** sketch
- * (`TASKS.md#utility-controls-and-telemetry`). Driven entirely by the sketch's
+ * Debug-Mode controls + live status for a **utility** sketch. Driven entirely by the sketch's
  * Task Profile:
  *
  *  - `controls` render as buttons / selects / channel grids; each sends its
@@ -25,7 +24,7 @@ import { PrimeControls } from "./PrimeControls";
  *    command). Enabled only in `PASSTHROUGH`, matching the console's send gate.
  *  - `telemetry` parses the sketch's non-persisted `STATUS` lines out of
  *    `port.output` into a labelled strip. Nothing here is stored — it's live
- *    display only (`ARCHITECTURE.md#invariants`).
+ *    display only.
  *  - **Prime** (`PrimeControls`) is the one composed control: it is built from
  *    the fluid grid's own `pulse` commands and the profile's pulse-width verb,
  *    and is offered whenever a grid of fluid lines is declared.
@@ -427,8 +426,7 @@ export function SelectControl({
 
 /**
  * The colour family a grid row belongs to: the rig channel kind its profile
- * declares (`kind`, which a generated profile always sets —
- * `TASKS.md#the-box-utility`), so a fluid line here wears the colour it wears
+ * declares (`kind`, which a generated profile always sets), so a fluid line here wears the colour it wears
  * on the board map. A row that declares none is drawn neutral: guessing a
  * family from a channel's name would be a hand-listed channel.
  */

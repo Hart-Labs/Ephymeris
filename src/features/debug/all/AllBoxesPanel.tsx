@@ -46,7 +46,7 @@ interface Report {
 }
 
 /**
- * Debug Mode for the whole rig at once (`USER-GUIDE.md#commanding-every-box`).
+ * Debug Mode for the whole rig at once.
  *
  * Everything a box's own panel can do — open and close its console, reset,
  * acknowledge an error, the utility sketch's switches and pulses and Prime,

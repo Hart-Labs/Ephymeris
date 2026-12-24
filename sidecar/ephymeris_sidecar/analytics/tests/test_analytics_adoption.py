@@ -1,4 +1,4 @@
-"""Orphan adoption against a legacy, hand-managed archive — `DATA.md#orphan-adoption`.
+"""Orphan adoption against a legacy, hand-managed archive.
 
 Models the lab's real pre-Ephymeris layout, which differs from the current
 writer's in every way that matters: format folders named `behavior_json` /
@@ -181,10 +181,10 @@ class LegacyRig:
         if sketch is not None:
             document["sketch"] = sketch
         if params is not None:
-            # Flat at the top level, exactly as `finalize` writes them (`DATA.md#the-json-document`).
+            # Flat at the top level, exactly as `finalize` writes them.
             document.update(params)
         if profile is not None:
-            # The snapshot a modern file carries with it (`DATA.md#the-embedded-task-profile`).
+            # The snapshot a modern file carries with it.
             document["task_profile"] = profile
         path.write_text(json.dumps(document), encoding="utf-8")
         if with_tsv:
@@ -266,7 +266,7 @@ def test_walk_finds_both_layouts(rig: LegacyRig) -> None:
 
 
 def test_walk_still_ignores_a_stray_json(rig: LegacyRig) -> None:
-    """Scoping to format folders is what keeps an unrelated file out (`DATA.md#database-first`)."""
+    """Scoping to format folders is what keeps an unrelated file out."""
     rig.add_legacy_run("remy1", HIT_1 * 5)
     (rig.root / "2O-Bdisc" / "notes.json").write_text("{}", encoding="utf-8")
     assert len(reader.walk_session_files(rig.root)) == 1
@@ -326,8 +326,7 @@ def test_the_walk_stops_at_the_depth_cap(rig: LegacyRig) -> None:
 @pytest.mark.skipif(os.name == "nt", reason="POSIX permissions")
 @pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root reads anything")
 def test_an_unreadable_directory_does_not_blank_the_cohort(rig: LegacyRig) -> None:
-    """A bad directory is data too (`DATA.md#caching`'s corrupt-file rule, one
-    level up). Losing a year of
+    """A bad directory is data too (the corrupt-file rule, one level up). Losing a year of
     history to one bad permission bit is the failure worth ruling out."""
     run = rig.add_legacy_run("remy1", HIT_1 * 5)
     walled = rig.root / "locked"
@@ -380,7 +379,7 @@ async def test_adopted_runs_reach_the_summary_and_are_scored(rig: LegacyRig) -> 
     assert run["animalId"] == "a1"
     assert run["metrics"][0]["pSession"] == 0.75
     # Decoded with today's task.json, which is exactly as trustworthy as that
-    # sounds — never reported as a snapshot (`ANALYTICS.md#which-profile-decodes-a-run`).
+    # sounds — never reported as a snapshot.
     assert run["profileSource"] == "sketch-current"
     assert run["boxNumber"] is None, "a filename carries no box number"
     assert validate_command_result("analytics.summary", payload) == []
@@ -415,7 +414,7 @@ async def test_a_run_from_another_rig_still_names_its_program(
 async def test_a_file_that_carries_its_profile_decodes_as_a_snapshot(
     rig: LegacyRig,
 ) -> None:
-    """THE POINT OF THE EMBEDDED SNAPSHOT (`DATA.md#the-embedded-task-profile`), end to end.
+    """THE POINT OF THE EMBEDDED SNAPSHOT, end to end.
 
     A session recorded on the Windows rig and copied here: this install has no
     run record for it and no sketch by that name, so every rung of the ladder
@@ -467,7 +466,7 @@ async def test_the_files_own_profile_outranks_a_same_named_sketch_here(
 async def test_a_copied_run_reports_the_parameters_its_file_records(
     rig: LegacyRig,
 ) -> None:
-    """Comparability is the PAIR (`ANALYTICS.md#which-profile-decodes-a-run`). An adopted run has no row here to
+    """Comparability is the PAIR. An adopted run has no row here to
     carry `paramsHash`, so without the snapshot naming which of the document's
     fields are parameters, two differently-tuned runs of one task pool
     silently."""
@@ -680,7 +679,7 @@ async def test_adoption_synthesizes_sessions_without_writing_rows(
 async def test_a_recovered_session_closes_its_clock_from_its_files(rig: LegacyRig) -> None:
     """Nothing records when a recovered run stopped, but its file records how
     long it ran: the session's clock ends at the latest run's start plus its
-    stream's span (`DATA.md#the-session-clock`) — on the summary, and on
+    stream's span — on the summary, and on
     `sessions.list` once the index has cached the files."""
     rig.add_legacy_run("remy1", HIT_1 * 5, time="120022")  # ten events, a 9 s stream
     rig.add_legacy_run("remy2", HIT_1 * 8, time="120100")  # sixteen events, 15 s
@@ -780,7 +779,7 @@ async def test_two_cohorts_over_one_archive_keep_their_own_adoptions(
 ) -> None:
     """B15. Two cohorts whose folders hold the same file each keep their own
     adoption of it, under their own animal, however their rescans interleave:
-    the id names the cohort (`DATA.md#orphan-adoption`)."""
+    the id names the cohort."""
     path = rig.add_legacy_run("remy1", HIT_1 * 15 + MISS_1 * 5)
     # Nested: the second cohort is attached to the prefix folder inside the first's.
     other = _second_cohort(rig, path.parents[2] if nested else rig.root)
@@ -803,8 +802,7 @@ async def test_two_cohorts_over_one_archive_keep_their_own_adoptions(
 
 def test_storing_an_adoption_never_takes_another_cohorts_row(rig: LegacyRig) -> None:
     """B15. Storing an adoption never takes a row another cohort holds. Taking
-    a run from one cohort to another is a move's job
-    (`DATA.md#moving-animals-between-cohorts`), never a rescan's: the write
+    a run from one cohort to another is a move's job, never a rescan's: the write
     that would do it is left out, and the rest of its batch lands."""
     path = rig.add_legacy_run("remy1", HIT_1 * 5)
     spare = rig.add_legacy_run("remy2", HIT_1 * 5)
@@ -858,7 +856,7 @@ async def test_a_rescan_keeps_the_id_a_held_adoption_was_stored_under(
     rig: LegacyRig,
 ) -> None:
     """A rescan never re-keys a row its cohort holds: a person's ruling and the
-    cached scores are keyed by that id (`ANALYTICS.md#false-starts`). The row has no
+    cached scores are keyed by that id. The row has no
     stat, so the rescan reads the file again and rewrites the row."""
     path = rig.add_legacy_run("remy1", HIT_1 * 5)
     held = _stored_adoption(rig, path, with_stat=False)
@@ -872,8 +870,7 @@ async def test_a_rescan_keeps_the_id_a_held_adoption_was_stored_under(
 async def test_a_ruling_follows_a_stem_keyed_run_re_adopted_from_a_new_place(
     rig: LegacyRig,
 ) -> None:
-    """A person's false-start ruling on a run stored under its stem-only id
-    (`ANALYTICS.md#false-starts`) survives the run's file moving within the archive.
+    """A person's false-start ruling on a run stored under its stem-only id survives the run's file moving within the archive.
     The prune drops the row, since its file is gone; the walk finds the file at
     its new place and adopts it under a new id; and the ruling goes with it
     rather than staying behind on an id no row holds."""
@@ -898,7 +895,7 @@ async def test_a_ruling_follows_a_stem_keyed_run_re_adopted_from_a_new_place(
 async def test_a_ruling_stays_with_the_cohort_whose_row_holds_it(rig: LegacyRig) -> None:
     """A ruling moves only off an id no row holds. While one cohort still holds
     the run under its stem-only id, another cohort adopting the same file does
-    not take that cohort's ruling (`ANALYTICS.md#false-starts`)."""
+    not take that cohort's ruling."""
     path = rig.add_legacy_run("remy1", HIT_1 * 5)
     held = _stored_adoption(rig, path, with_stat=True)
     rig.repo.set_false_start(held.id, True)
@@ -916,11 +913,9 @@ async def test_a_ruling_stays_with_the_cohort_whose_row_holds_it(rig: LegacyRig)
 async def test_a_ruling_follows_a_moved_run_re_adopted_in_its_new_cohort(
     rig: LegacyRig, tmp_path: Path
 ) -> None:
-    """A moved run keeps the id its first cohort stored it under
-    (`DATA.md#moving-animals-between-cohorts`). When the destination's operator
+    """A moved run keeps the id its first cohort stored it under. When the destination's operator
     refiles its session folder, the prune drops that row and the walk adopts the
-    run again under the destination's own id; a person's ruling goes with it
-    (`ANALYTICS.md#false-starts`)."""
+    run again under the destination's own id; a person's ruling goes with it."""
     rig.add_legacy_run("remy1", HIT_1 * 5)
     await rig.archive.rescan(rig.cohort.id)
     [adopted] = rig.repo.adopted_for_cohort(rig.cohort.id)
@@ -950,7 +945,7 @@ async def test_a_ruling_follows_a_moved_run_whose_file_was_away_for_a_whole_resc
     is pruned there, and nothing adopts it in that pass. When the file comes
     back, a later rescan adopts it afresh under the destination's own id, and a
     person's ruling, still on the id the run's first cohort stored it under,
-    goes with it (`ANALYTICS.md#false-starts`)."""
+    goes with it."""
     rig.add_legacy_run("remy1", HIT_1 * 5)
     await rig.archive.rescan(rig.cohort.id)
     [adopted] = rig.repo.adopted_for_cohort(rig.cohort.id)
@@ -983,7 +978,7 @@ async def test_a_ruling_waits_for_the_cohort_whose_folder_still_holds_the_run(
     """Two cohorts on one folder each adopt a run, and one rules on it. With
     the file away, both prune it. When it returns, the other cohort's fresh
     adoption leaves the ruling where it is: the cohort that made it reads the
-    same file again under the id it ruled on (`ANALYTICS.md#false-starts`)."""
+    same file again under the id it ruled on."""
     path = rig.add_legacy_run("remy1", HIT_1 * 5)
     other = _second_cohort(rig, rig.root)
     await rig.archive.rescan(rig.cohort.id)
@@ -1011,7 +1006,7 @@ async def test_a_copy_in_another_cohort_takes_no_waiting_ruling(
     """A cohort adopting its own copy of a run for the first time takes no
     ruling it never had a move bring it. The cohort that ruled pruned the run
     while its file was away, and reads it again under the id it ruled on when
-    the file is back (`ANALYTICS.md#false-starts`)."""
+    the file is back."""
     path = rig.add_legacy_run("remy1", HIT_1 * 5)
     await rig.archive.rescan(rig.cohort.id)
     [ours] = rig.repo.adopted_for_cohort(rig.cohort.id)
@@ -1043,7 +1038,7 @@ async def test_a_ruling_follows_a_run_moved_twice_whose_file_was_away(
     first cohort minted. Pruned in its third cohort while its file was away,
     it is adopted afresh there later and the ruling still follows, even once
     its first cohort is deleted: the moves are recorded apart from the
-    cohorts (`DATA.md#moving-animals-between-cohorts`)."""
+    cohorts."""
     rig.add_legacy_run("remy1", HIT_1 * 5)
     await rig.archive.rescan(rig.cohort.id)
     [adopted] = rig.repo.adopted_for_cohort(rig.cohort.id)
@@ -1081,7 +1076,7 @@ async def test_a_re_read_takes_no_ruling_off_another_cohorts_pruned_row(
 ) -> None:
     """A ruling follows a run only into a row adopted afresh. A cohort reading
     a run it already holds keeps that row's own standing, and never takes the
-    ruling another cohort's pruned row left (`ANALYTICS.md#false-starts`)."""
+    ruling another cohort's pruned row left."""
     ours = rig.add_legacy_run("remy1", HIT_1 * 5)
     held = _stored_adoption(rig, ours, with_stat=True)
     rig.repo.set_false_start(held.id, True)
@@ -1106,7 +1101,7 @@ async def test_a_re_read_takes_no_ruling_off_another_cohorts_pruned_row(
 
 
 async def test_a_second_rescan_does_not_read_the_files_again(rig: LegacyRig) -> None:
-    """`DATA.md#carrying-adoptions-forward`. Adoption used to be redone in full on every click — every file
+    """Adoption used to be redone in full on every click — every file
     opened, parsed and written back — to recompute the first scan's answer from
     the same inputs. On the machine whose archive is a network share that was
     the whole archive pulled over the wire per click."""
@@ -1126,7 +1121,7 @@ async def test_a_second_rescan_does_not_read_the_files_again(rig: LegacyRig) -> 
 
 
 async def test_a_carried_row_is_not_rewritten(rig: LegacyRig) -> None:
-    """Every commit marks the database dirty for backup (`DATA.md#the-database-copy`), so rewriting an
+    """Every commit marks the database dirty for backup, so rewriting an
     archive's worth of identical rows is a whole-file copy to a possibly
     networked target per click."""
     rig.add_legacy_run("remy1", HIT_1 * 5)
@@ -1208,7 +1203,7 @@ async def test_a_carried_row_still_beats_a_poorer_duplicate(rig: LegacyRig) -> N
 async def test_an_adoption_yields_to_a_run_record_that_claims_its_file(
     rig: LegacyRig,
 ) -> None:
-    """Database-first (`DATA.md#database-first`), enforced in both directions.
+    """Database-first, enforced in both directions.
 
     The walk skips a path a run record claims, so an adoption made *before*
     that record existed was never revisited — and the file then reached the
@@ -1242,7 +1237,7 @@ async def test_an_adoption_yields_to_a_run_record_that_claims_its_file(
 
 
 async def test_an_adoption_is_dropped_when_its_file_goes(rig: LegacyRig) -> None:
-    """The prune (`DATA.md#pruning`) reaches adoptions too, and this is the easy half: an
+    """The prune reaches adoptions too, and this is the easy half: an
     adopted row holds nothing that isn't re-derivable from the file it names,
     so a row deleted in error costs exactly one rescan."""
     kept = rig.add_legacy_run("remy1", HIT_1 * 5, number="01")
@@ -1423,8 +1418,7 @@ async def test_an_unresolvable_sketch_with_nothing_to_infer_says_why(
     rig: LegacyRig,
 ) -> None:
     """When the stream ALSO presents no recognisable condition, the run must
-    name the sketch it wanted — that is the one thing the operator can act on
-    (`ANALYTICS.md#which-profile-decodes-a-run`), and "no metrics" alone offers nothing to fix."""
+    name the sketch it wanted — that is the one thing the operator can act on, and "no metrics" alone offers nothing to fix."""
     rig.add_legacy_run("remy1", [222, 224, 226, 233], sketch="Shape - L")
 
     await rig.archive.rescan(rig.cohort.id)
@@ -1441,7 +1435,7 @@ async def test_a_declared_legacy_name_makes_an_old_run_scorable(
     db: Database, tmp_path: Path
 ) -> None:
     """`legacyNames` is the declared bridge from an old human label to the
-    sketch that can decode it (`TASKS.md#legacy-names`) — the lab's shaping
+    sketch that can decode it — the lab's shaping
     archive is recorded as "Shape - L", not `shaping_GL`."""
     shaping = tmp_path / "sketches" / "shaping_GL"
     shaping.mkdir(parents=True, exist_ok=True)
@@ -1491,7 +1485,7 @@ async def test_fallback_decoded_runs_still_label_their_profile_group(
     """A comparability group needs a `taskName` to label itself with, and an
     archive that predates snapshots has *only* fallback decodes — so the
     fallback profile is stored too. Storing it must not promote the run's
-    trust level (`ANALYTICS.md#which-profile-decodes-a-run`)."""
+    trust level."""
     rig.add_legacy_run("remy1", HIT_1 * 5)
     await rig.archive.rescan(rig.cohort.id)
 
@@ -1515,7 +1509,7 @@ async def test_a_cache_hit_pass_leaves_no_open_transaction(rig: LegacyRig) -> No
     assert not rig.db.in_transaction
 
 
-# --- a real archive's shape (see DATA.md#orphan-adoption) -------------------
+# --- a real archive's shape -------------------
 
 
 def test_applesingle_sidecars_are_not_data(rig: LegacyRig) -> None:
@@ -1609,7 +1603,7 @@ async def test_adopted_runs_serve_series(rig: LegacyRig) -> None:
     assert result["adopted"] == 1
 
 
-# --- set-aside folders (DATA.md#set-aside-folders) -------------------------
+# --- set-aside folders -------------------------
 
 
 def _set_aside_copy(run: Path, name: str) -> Path:

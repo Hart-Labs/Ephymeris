@@ -1,5 +1,5 @@
 """The sidecar as the frontend meets it: a real `Application` behind a real
-`SidecarServer`, driven over a WebSocket (`ARCHITECTURE.md#wire-protocol`).
+`SidecarServer`, driven over a WebSocket.
 
 A command sent here goes through authentication, dispatch, the handler's own
 error mapping and the reply's schema check (`conftest.py` turns wire validation

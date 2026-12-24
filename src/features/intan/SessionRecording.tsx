@@ -58,7 +58,7 @@ import { useSidecar } from "@/lib/ws/context";
 import { CMD } from "@/lib/ws/protocol";
 
 /**
- * The recording step (`RECORDING.md#record-step`) — between Boxes and Run, on a session
+ * The recording step — between Boxes and Run, on a session
  * created from the Dashboard's Start Recording tile.
  *
  * AFTER the mapping on purpose: what this screen asks is which headstage port
@@ -110,12 +110,10 @@ export function SessionRecording() {
   const [rows, setRows] = useState<BoxRow[]>(draft?.rows ?? []);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Each recorded animal's latest impedances and the ones before
-  // (`RECORDING.md#impedance-tracking`), keyed by animal id.
+  // Each recorded animal's latest impedances and the ones before, keyed by animal id.
   const [impedance, setImpedance] = useState<Record<string, ImpedanceComparison>>({});
   const [measuring, setMeasuring] = useState(false);
-  // Each recorded animal's recent runs with their spike counts
-  // (`RECORDING.md#active-site-yield`), keyed by animal id.
+  // Each recorded animal's recent runs with their spike counts, keyed by animal id.
   const [yieldRuns, setYieldRuns] = useState<Record<string, RunYield[]>>({});
 
   useEffect(() => {
@@ -140,7 +138,7 @@ export function SessionRecording() {
   }, [boxes]);
 
   // Each row's probe map is its animal's implant's, the one place it is
-  // entered (`DATA.md#implants`): followed once the cohort is in, and again
+  // entered: followed once the cohort is in, and again
   // if the roster changes.
   useEffect(() => {
     if (implantMaps === null) return;

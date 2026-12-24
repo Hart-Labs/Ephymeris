@@ -1,6 +1,6 @@
 /**
  * The session log as a printable document — a plain-data model the PDF
- * renders (`DATA.md#exporting-a-log`). Pure, so what a page says is tested
+ * renders. Pure, so what a page says is tested
  * here and the renderer only lays it out; and built from the same helpers the
  * screen uses, so the PDF can't drift from the Log it was exported from.
  */
@@ -92,9 +92,9 @@ export interface DocSession {
   changes: Array<{ animal: string; box: string; parts: string[] }>;
   /** Said once under the changes, not on each row (`unknownParamsNote`). */
   changesNote: string | null;
-  /** The day's weigh-ins (`DATA.md#weigh-ins`); only animals weighed that day. */
+  /** The day's weigh-ins; only animals weighed that day. */
   weights: DocWeight[];
-  /** Each recorded animal's unit-like sites (`RECORDING.md#unit-like-sites`). */
+  /** Each recorded animal's unit-like sites. */
   recording: DocRecording[];
 }
 
@@ -166,7 +166,7 @@ export interface DocCohort {
 }
 
 /**
- * Text the PDF's embedded faces can actually draw (`DATA.md#exporting-a-log`).
+ * Text the PDF's embedded faces can actually draw.
  *
  * The faces are Inter and JetBrains Mono's latin subsets, with Inter's
  * latin-ext and Greek as fallbacks. A character none of them has does not
@@ -255,7 +255,7 @@ export function performanceOf(
 ): DocPerformance | null {
   const counted = sessionRunsOf(summary, sessionId);
   // Printed after the counted runs and labelled, as on screen: set aside,
-  // never dropped (`ANALYTICS.md#false-starts`).
+  // never dropped.
   const setAside = sessionFalseStartsOf(summary, sessionId);
   const runs = [...counted, ...setAside];
   if (runs.length === 0) return null;
@@ -272,7 +272,7 @@ export function performanceOf(
       animal: names.get(run.animalId) ?? animalNames.get(run.animalId) ?? run.animalId,
       start: wallClock(run.startedAt),
       // The screen's rule: a recovered run's end is derived from the recorded
-      // stream's own span, and marked "~" (`DATA.md#orphan-adoption`).
+      // stream's own span, and marked "~".
       end: (() => {
         const end = runEnd(run);
         return end.derived ? `~${end.text}` : end.text;
@@ -311,7 +311,7 @@ function sessionModel(
   const open = session.clockEndedAt === null;
   const recovered = session.id.startsWith("adopted:");
   // A recovered session's end is derived from its files' streams, never
-  // recorded, so it prints `~` as on screen (`DATA.md#the-session-clock`).
+  // recorded, so it prints `~` as on screen.
   const approx = recovered && !open ? "~" : "";
   const elapsed = elapsedSeconds(session.clockStartedAt, session.clockEndedAt, now);
   const log = entry.logs.get(session.id) ?? null;
@@ -387,7 +387,7 @@ export function buildCohort(
 }
 
 /**
- * The lab's paper log sheet, filled in (`DATA.md#the-log-sheet`): the binder
+ * The lab's paper log sheet, filled in: the binder
  * page a printed log opens with, laid out like the hand-filled black-and-white
  * sheet so the two file side by side. A sheet is one real week: a block per
  * working day, Monday to Friday, and a row per rat. A day nothing ran on keeps

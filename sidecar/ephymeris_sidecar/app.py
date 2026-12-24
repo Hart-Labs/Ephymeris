@@ -2,8 +2,7 @@
 
 Keeps `__main__` thin and owns the hardware layer. Each feature's handlers are in
 its own `commands.py`, take a command's schema-checked arguments and return its
-result; the exceptions they let through are answered by `wire/wire_errors.py`
-(`ARCHITECTURE.md#dispatch`), so every other domain module stays protocol-free.
+result; the exceptions they let through are answered by `wire/wire_errors.py`, so every other domain module stays protocol-free.
 """
 
 from __future__ import annotations
@@ -142,16 +141,16 @@ class Application:
         self.sessions = SessionRepository(self.db)
         self.impedances = ImpedanceStore(self.db)
         self.spike_yields = SpikeYieldStore(self.db)
-        # Recorded runs read back for the named-event PSTH (`RECORDING.md#event-psth`).
+        # Recorded runs read back for the named-event PSTH.
         self.offline_runs = OfflineRuns(lambda code: rig_registry.vocabulary().name_of(code))
         self.runner: SessionRunner | None = None
         self.backup: BackupManager | None = None
         self.archive: CohortArchive | None = None
         self.analytics: AnalyticsService | None = None
-        #: The session log (`DATA.md#the-session-log`). Off the session path:
+        #: The session log. Off the session path:
         #: the runner never calls it, and its `notes.md` writes never block a reply.
         self.logbook: LogbookService | None = None
-        #: The Intan RHX recording subsystem (`RECORDING.md`). Never on the
+        #: The Intan RHX recording subsystem. Never on the
         #: session path except at `start_recording`.
         self.intan: IntanService | None = None
         self.profiles = AnalyticsRepository(self.db)
@@ -164,7 +163,7 @@ class Application:
         #: One preview at a time, for load alone: `hardware.preview` and
         #: `tasks.preview` fire on every keystroke and re-validate every stored
         #: task profile. Correctness needs no lock -- a hypothetical is
-        #: context-local (`TASKS.md#the-rig-definition`).
+        #: context-local.
         self.preview_gate = asyncio.Semaphore(1)
         self.simulation_gate = asyncio.Lock()
         #: The rig's own wiring, if it has one. Pointed at the registries by
@@ -175,8 +174,7 @@ class Application:
         #: wiring record's own absence, which a lost record would fake
         #: (`HardwareStore.settle_record`). Marked once `start` connects.
         self._first_start = not has_mark(data_dir / DB_FILENAME, wiring_store.FIRST_START_MARK)
-        #: This machine's strobe vocabulary — the one source of every code
-        #: (`TASKS.md#strobe-vocabulary`). Seeded from the shipped default on
+        #: This machine's strobe vocabulary — the one source of every code. Seeded from the shipped default on
         #: first start, caught up with the codes a newer build ships on every
         #: later one, then pointed at the registry exactly as the wiring is.
         self.vocab_store = strobe_store.VocabularyStore(data_dir)
@@ -186,8 +184,7 @@ class Application:
         except (OSError, strobe_store.StrobeRefused) as exc:
             log.error("could not seed or catch up the strobe vocabulary (%s); decoding with what is there", exc)
         #: The rig wiring plus the vocabulary: installs both, and owns every
-        #: write to either and the lock generated-folder readers take
-        #: (`TASKS.md#the-rig-definition`).
+        #: write to either and the lock generated-folder readers take.
         self.rig_definition = rig_definition.RigDefinition(
             hardware=self.hardware_store,
             vocabulary=self.vocab_store,
@@ -218,7 +215,7 @@ class Application:
 
     def register(self) -> None:
         """Every command's handler, the error table and the snapshots a
-        client is sent on connect (`ARCHITECTURE.md#dispatch`)."""
+        client is sent on connect."""
         self.server.map_errors(ERRORS)
         self.server.register(Cmd.SETTINGS_PUSH, self._settings_push)
         for feature in FEATURES:
@@ -258,7 +255,7 @@ class Application:
             self.db.set_mark(wiring_store.FIRST_START_MARK)
         # scipy is NOT imported here: `__main__._run` preloads it before the
         # parent-watch thread exists, and importing it any later than that
-        # deadlocks the frozen build (`DATA.md#the-mat-mirror`).
+        # deadlocks the frozen build.
         self._log_rig_wiring()
         # Every generated folder rebuilt before anything can flash one
         # (`RigDefinition.rebuild_at_startup` says why).
@@ -279,7 +276,7 @@ class Application:
         )
         # Every commit marks the database for backup — no write path can forget
         # to, and `session_animal_runs` written overnight counts just as much as
-        # a cohort edit (`DATA.md#the-database-copy`).
+        # a cohort edit.
         self.db.on_commit(self.backup.mark_db_dirty)
         self.backup.start()
         self.archive = CohortArchive(
@@ -300,13 +297,13 @@ class Application:
             sketch_lookup=self.sketches.path_for_name,
         )
         # A move a crash interrupted is finished or undone before anything can
-        # read the archive (`DATA.md#moving-animals-between-cohorts`). Never
+        # read the archive. Never
         # fatal: the journal stays, and the next start tries again.
         try:
             move_apply.resume(self.db)
         except Exception:  # noqa: BLE001
             log.exception("couldn't finish an interrupted move of animals")
-        # Likewise a data-folder relocate (`DATA.md#data-folder`).
+        # Likewise a data-folder relocate.
         try:
             relocate.resume(self.db)
         except Exception:  # noqa: BLE001
@@ -382,13 +379,12 @@ class Application:
             wiring_problem=self.rig_definition.wiring_problem,
         )
         if self.archive is not None:
-            # A recording's runs are aligned when it stops, through the archive
-            # (`RECORDING.md#alignment-at-session-end`).
+            # A recording's runs are aligned when it stops, through the archive.
             self.lifecycle.align_runs = self.archive.align_recorded
 
     async def stop(self) -> None:
         # First, and it only closes OUR sockets: a recording in progress belongs
-        # to RHX and outlives the sidecar (`RECORDING.md#when-rhx-goes-away`).
+        # to RHX and outlives the sidecar.
         if self.intan is not None:
             await self.intan.stop()
         # Before the ports go: a lit box has a console open that must be closed
@@ -433,8 +429,7 @@ class Application:
         if problem:
             # Never "the shipped pinout": the registry composes it meanwhile, but
             # the rig's own wiring is what failed to load or is held, and no box
-            # may start until it is saved or reset
-            # (`TASKS.md#the-channel-set-and-the-pin-map`).
+            # may start until it is saved or reset.
             log.error("wiring: the stored rig wiring is not in force. %s", problem)
             return
         status = self.hardware_store.status()
@@ -446,8 +441,7 @@ class Application:
         log.info("wiring: %s, %s", wiring, channels().content_hash())
 
     def _cohort_roots(self) -> list[str]:
-        """Every cohort's data folder — the anchors for mirror paths
-        (`DATA.md#mirror-layout`).
+        """Every cohort's data folder — the anchors for mirror paths.
 
         Archived cohorts are included deliberately: archival is a bookkeeping
         state, and their data is exactly as worth protecting as anyone else's.
@@ -455,8 +449,7 @@ class Application:
         return [c.data_folder for c in self.cohorts.list_cohorts()]
 
     def _sweep_parts(self) -> None:
-        """Remove the `.part`s an earlier run's interrupted writes left
-        (`DATA.md#built-once-at-the-end`). On its own daemon thread, once per
+        """Remove the `.part`s an earlier run's interrupted writes left. On its own daemon thread, once per
         process: no command or session waits on it, and it never holds up exit."""
         try:
             roots = [*self._cohort_roots()]
@@ -518,8 +511,8 @@ class Application:
             )
         )
         # A board lost mid-run is the runner's to finalize, and it hears of it
-        # from its own claim on the port (`ARCHITECTURE.md#board-drop`).
-        # `ARCHITECTURE.md#when-a-restore-happens`: a box that has just become
+        # from its own claim on the port.
+        # A box that has just become
         # nobody's is a box that should go back
         # to baseline. Driving this off the transition rather than off each
         # command means every way a port can fall idle — a run ending, a
@@ -552,8 +545,7 @@ class Application:
         await self.server.broadcast(event(Evt.BOARDS_PRESENCE, {"boards": boards}))
         if self.utility is not None:
             # This is also the startup path: the first poll that finds the rig
-            # is what triggers the first baseline restore
-            # (`ARCHITECTURE.md#when-a-restore-happens`).
+            # is what triggers the first baseline restore.
             self.utility.note_presence(
                 str(b.get("hardwareId")) for b in boards if b.get("hardwareId")
             )
@@ -636,7 +628,7 @@ class Application:
         await self.server.publish(Evt.COHORTS_UPDATED)
 
     async def _archive_changed(self, change: ArchiveChange) -> None:
-        """Everyone who hears an archive write (`DATA.md#the-cohort-archive`),
+        """Everyone who hears an archive write,
         once it is done: the backup mirror, the cohort list, the Dashboard's
         dock and the session log of each cohort it touched."""
         if self.backup is not None and change.files_to_back_up:
@@ -684,7 +676,7 @@ class Application:
 
     def align_later(self, archive: CohortArchive, run_file: str) -> None:
         """Fill one viewed run's sync counts and recording-clock times, in the
-        background (`RECORDING.md#alignment-at-session-end`). Never raises: a
+        background. Never raises: a
         busy archive or a running box leaves it for the next view."""
 
         async def fill() -> None:
@@ -700,7 +692,7 @@ class Application:
     async def _tether_note(self, session_id: str, box: int, state: str, since: str) -> None:
         """A tether alarm goes in the session log as a box note, dated from
         when its evidence began, so the session says which stretch of data to
-        distrust (`RECORDING.md#tether-alarm`)."""
+        distrust."""
         what = (
             "every site went silent — check the tether and headstage"
             if state == "silent"

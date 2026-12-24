@@ -1,4 +1,4 @@
-"""The per-run trial seed — `TASKS.md#seed`.
+"""The per-run trial seed.
 
 The property under test is a negative one: **no two runs draw the same trial
 sequence**. That can't be proven by a test, but the three ways it has actually
@@ -71,7 +71,7 @@ def test_the_seed_rides_on_the_start_line_and_the_config_on_the_set_lines() -> N
 
 
 def test_a_profile_less_sketch_still_gets_a_seed() -> None:
-    """A bare `START` is the profile-less case (`TASKS.md#task-profile`), not a case where trial
+    """A bare `START` is the profile-less case, not a case where trial
     order stops mattering — the shaping sketches declare no config at all and
     are the ones that were running a fixed sequence."""
     assert build_start_command(None, {}).start_line(7) == "START SEED=7"

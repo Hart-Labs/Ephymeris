@@ -26,7 +26,7 @@ _STATE = obj(f("state", Ref("PortStateName")))
 _SESSION = obj(f("session", Ref("Session")))
 
 SHAPES = (
-    # Prefixes, sessions, Task Profiles (DATA.md#sessions-and-runs)
+    # Prefixes, sessions, Task Profiles
     Shape("Prefix", obj(f("id", STR), f("name", STR)), doc="Global — shared across cohorts."),
     Shape("SessionStatus", lit("configuring", "running", "completed", "aborted")),
     Shape(
@@ -42,7 +42,7 @@ SHAPES = (
                 "name of the group that ran. Null on every round recorded since.",
             ),
         ),
-        doc="One set of animals run together in a session (`GLOSSARY.md#round`). "
+        doc="One set of animals run together in a session. "
         "Which animals, in which boxes, is on the session's run records.",
     ),
     Shape(
@@ -60,8 +60,7 @@ SHAPES = (
                 "clockStartedAt",
                 STR,
                 doc="When the session actually began running: the first "
-                "round's start, or `startedAt` before any round ran "
-                "(`DATA.md#the-session-clock`). `startedAt` is when Step 1 "
+                "round's start, or `startedAt` before any round ran. `startedAt` is when Step 1 "
                 "created the record. Elapsed time and note offsets count from this.",
             ),
             f(
@@ -70,8 +69,7 @@ SHAPES = (
                 doc="The last round's end once every round is closed, else "
                 "`endedAt`; null while the session is open. For a session "
                 "recovered from files, the latest run's start plus its stream's "
-                "span, once the index has read the files "
-                "(`DATA.md#the-session-clock`) — derived, so shown as `~`.",
+                "span, once the index has read the files — derived, so shown as `~`.",
             ),
             f("status", Ref("SessionStatus")),
             f("folderPath", STR),
@@ -85,8 +83,7 @@ SHAPES = (
             f(
                 "recording",
                 nullable(Ref("SessionRecording")),
-                doc="Set when the session is also an Intan recording "
-                "(`RECORDING.md#what-is-written`): one entry per round "
+                doc="Set when the session is also an Intan recording: one entry per round "
                 "recorded. Null = behavior only.",
             ),
         ),
@@ -100,8 +97,7 @@ SHAPES = (
             f("sketchPath", STR),
             f("config", MapOf(ANY), doc="Keyed by `metadataKey`, per the Task Profile."),
         ),
-        doc="One box's session-local mapping + task config "
-        "(`ARCHITECTURE.md#session-lifecycle`).",
+        doc="One box's session-local mapping + task config.",
     ),
     Shape(
         "SessionBox",
@@ -124,8 +120,7 @@ SHAPES = (
                 doc="This box's run in the round on the rig has finished and been "
                 "recorded, and the box has not been started again. Cleared by a "
                 "new mapping and by the box's next start. What lets a reloaded "
-                "Mission Control tell a finished round from one never started "
-                "(`ARCHITECTURE.md#running-boxes`).",
+                "Mission Control tell a finished round from one never started.",
             ),
         ),
         doc="One box as the runner sees it — the source Mission Control renders.",
@@ -150,8 +145,7 @@ SHAPES = (
             ),
             f("hits", INT, doc="Hits among `counted`: `hits / counted` is whole-run P(hit)."),
         ),
-        doc="One live metric: its rolling value, and its whole-run totals "
-        "(`ARCHITECTURE.md#live-session-views`). The totals only grow within a run.",
+        doc="One live metric: its rolling value, and its whole-run totals. The totals only grow within a run.",
     ),
     Shape(
         "BoxTelemetry",
@@ -162,7 +156,7 @@ SHAPES = (
         obj(
             f("box", INT),
             f("animalId", STR),
-            f("stopReason", STR, doc="One of the stop reasons in `ARCHITECTURE.md#session-lifecycle`."),
+            f("stopReason", STR),
             f("filePath", nullable(STR)),
         ),
     ),
@@ -208,8 +202,7 @@ SHAPES = (
                 "the sidecar started. Nothing else in this payload is guaranteed to "
                 "change when the same mapping is confirmed again, so this is how a "
                 "client learns a new round is set up: a value it has not seen "
-                "means clear every box's live run "
-                "(`ARCHITECTURE.md#live-session-views`). Per process, not persisted.",
+                "means clear every box's live run. Per process, not persisted.",
             ),
         ),
         doc="Everything unfinished, discoverable with no prior knowledge of ids. "
@@ -229,8 +222,7 @@ COMMANDS = (
         "`BEGIN`) one at a time and hold "
         "the board's `PARAMS <n> <crc32>` and any `CLAMPED <key>` against what "
         "was sent, then send `START SEED=<n>`, capture an optional `SEED`, and "
-        "parse strobes (`TASKS.md#confirming-the-parameters`, "
-        "`ARCHITECTURE.md#session-lifecycle`). Requires `IDLE`. The reply "
+        "parse strobes. Requires `IDLE`. The reply "
         "returns at the claim, before the board answers: a start the board's "
         "answer refuses (`PARAMS_MISMATCH`, `PARAMS_CLAMPED`, "
         "`FIRMWARE_OUTDATED`) arrives as a `sidecar.error` event for the box, "
@@ -240,7 +232,7 @@ COMMANDS = (
         "the session `running` if this is the round's first box. "
         "`SESSION_INVALID` for a box with no confirmed mapping, and, with "
         "`detail.boxes`, for a box whose board does not carry its mapped "
-        "sketch's current build (`ARCHITECTURE.md#what-a-board-carries`); "
+        "sketch's current build; "
         "both come before RHX or the box starts. Long-running on a recording "
         "session; the client raises its reply timeout.",
     ),
@@ -259,12 +251,12 @@ COMMANDS = (
     #
     # Prefixes and session records live in the same SQLite database as
     # cohorts. The per-strobe file writing happens sidecar-side and is not a
-    # command (`DATA.md#crash-safety`).
+    # command.
     Command(
         "prefixes.list",
         result=obj(f("prefixes", ListOf(Ref("Prefix")))),
         doc="Every session prefix. Prefixes are global, shared across all "
-        "cohorts (`DATA.md#sessions-and-runs`).",
+        "cohorts.",
         section="Prefixes and sessions",
     ),
     Command(
@@ -321,8 +313,7 @@ COMMANDS = (
                 "recording",
                 BOOL,
                 optional=True,
-                doc="True makes the session an Intan recording as well "
-                "(`RECORDING.md#start-and-end`): `Session.recording` is then "
+                doc="True makes the session an Intan recording as well: `Session.recording` is then "
                 "`{runs: []}` rather than null, and starting a round refuses "
                 "unless `intan.configure` has run for it.",
             ),
@@ -342,8 +333,7 @@ COMMANDS = (
         "from the runner, drops an unstarted recording setup, and hands the "
         "rig back to the utility baseline. Nothing on disk is touched. A "
         "recording Start All began before any box started is stopped, and its "
-        "run is kept on the aborted session, since RHX's files exist "
-        "(`RECORDING.md`): the reply can then take RHX's stop, about 16 s at "
+        "run is kept on the aborted session, since RHX's files exist: the reply can then take RHX's stop, about 16 s at "
         "worst. `SESSION_INVALID` once a round has run.",
     ),
     Command(
@@ -355,13 +345,12 @@ COMMANDS = (
         "`config`. `TASK_PROFILE_INVALID` when a parameter cannot be sent, "
         "naming the box and the reason: a value of the wrong type for its "
         "field (the board would read `4.9` as 4), or one too long for a "
-        "`SET` line (`SET_LINE_MAX`), which the board could not report "
-        "(`TASKS.md#the-length-cap`). `SESSION_INVALID` for a mapping missing "
+        "`SET` line (`SET_LINE_MAX`), which the board could not report. `SESSION_INVALID` for a mapping missing "
         "its box, sketch, or an animal of this cohort, or naming a box or an "
         "animal twice; any animal of the cohort may take any box. From here until the "
         "session lets go the rig is **held**: no baseline restore runs. "
         "Broadcasts `session.lifecycle`. "
-        "Waits for a rig definition write in progress (`TASKS.md#the-rig-definition`).",
+        "Waits for a rig definition write in progress.",
     ),
     Command(
         "sessions.flash",
@@ -370,8 +359,7 @@ COMMANDS = (
             f("boxes", ListOf(INT), doc="Queued in this order — the placement walk's."),
         ),
         result=Ref("FlashQueueStatus"),
-        doc="Queue the held mapping's sketches onto these boxes "
-        "(`ARCHITECTURE.md#flash-sequence`). **Returns once they are queued**; "
+        doc="Queue the held mapping's sketches onto these boxes. **Returns once they are queued**; "
         "progress arrives on `flash.queue`, so leaving the Boxes step or "
         "reloading loses nothing. Each box's sketch is read from the mapping "
         "when its flash runs, so a mapping confirmed again in between gets its "
@@ -396,8 +384,7 @@ COMMANDS = (
                 "ranAnimalIds",
                 ListOf(STR),
                 doc="Animals with a recorded run in this session, so the Boxes "
-                "step can offer the ones still to run "
-                "(`ARCHITECTURE.md#mapping-and-the-placement-walk`). A run is "
+                "step can offer the ones still to run. A run is "
                 "recorded when it ends.",
             ),
         ),
@@ -415,8 +402,7 @@ COMMANDS = (
         "box starts**, and an `INTAN_*` refusal (no recording configured for "
         "this round, RHX unreachable) leaves every box untouched — a session "
         "quietly missing its electrophysiology cannot be re-run. Every box not "
-        "running must carry its mapped sketch's current build first "
-        "(`ARCHITECTURE.md#what-a-board-carries`): otherwise `SESSION_INVALID` "
+        "running must carry its mapped sketch's current build first: otherwise `SESSION_INVALID` "
         "with `detail.boxes` naming each one, before RHX or any box starts. "
         "A box whose board then refuses its parameters is reported per box as "
         "`sidecar.error`, as for `port.startSession`. "
@@ -457,8 +443,7 @@ COMMANDS = (
         "utility baseline. A behavior-only session sends `STOP` and waits only "
         "briefly, cutting the trial in flight; a **recording** waits for each "
         "box's own end strobe (`intan.status.waitingOn`, cut short by "
-        "`intan.forceStop`), then post-rolls and stops RHX "
-        "(`RECORDING.md#start-and-end`). Only the **held** session's boxes are "
+        "`intan.forceStop`), then post-rolls and stops RHX. Only the **held** session's boxes are "
         "stopped: closing out a crash orphan while another session runs marks "
         "the orphan and touches nothing live. The only command that finishes a "
         "session. Long-running on a recording; the client raises its reply "
@@ -527,7 +512,7 @@ ERRORS = (
         "A start refused because the board's `PARAMS <n> <crc32>` reply does "
         "not match the parameters the host sent: `detail.reason` is `count` "
         "(the board did not parse every key) or `crc` (a line arrived cut or "
-        "garbled). Nothing was started (`TASKS.md#the-start-line`).",
+        "garbled). Nothing was started.",
     ),
     ErrorCode(
         "PARAMS_CLAMPED",
@@ -537,12 +522,12 @@ ERRORS = (
         "or the board read the text as something else (`4.9` as "
         "4, `abc` as 0). `detail.keys` names them (`*` for more than it can "
         "list). Changing the value fixes it, and reflashing does not. Nothing "
-        "was started (`TASKS.md#confirming-the-parameters`).",
+        "was started.",
     ),
     ErrorCode(
         "FIRMWARE_OUTDATED",
         "A start refused because the board never answered the `SET` lines with "
         "`PARAMS`: it carries a sketch older than this app. Reflash it. "
-        "Nothing was started (`TASKS.md#the-start-line`).",
+        "Nothing was started.",
     ),
 )

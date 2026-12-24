@@ -11,7 +11,7 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
 const ICON: Record<ExportKind, LucideIcon> = { image: FileImage, pdf: FileText, json: Braces };
 
 /**
- * The export cards (`ARCHITECTURE.md#export-progress`): one per export in
+ * The export cards: one per export in
  * flight, stacked in the bottom-right corner above every route.
  *
  * Mounted once in `AppShell` and portalled to `body` — fixed positioning is

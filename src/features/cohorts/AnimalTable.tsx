@@ -11,11 +11,10 @@ import type { Animal } from "./types";
 import { springSnappy } from "@/lib/motion";
 
 /**
- * The editable animal roster — `DATA.md#data-model`.
+ * The editable animal roster.
  *
- * Name, sex, ID number, notes, the animal's **implant** (`ImplantEditor`,
- * `DATA.md#implants`) and the **usual box**: the box session set-up
- * offers first for the animal, and nothing more (`DATA.md#data-model`). Which
+ * Name, sex, ID number, notes, the animal's **implant** (`ImplantEditor`) and the **usual box**: the box session set-up
+ * offers first for the animal, and nothing more. Which
  * animals run together, and in which boxes, is chosen per round at set-up, so
  * animals may share a usual box and none is required. Only boxes this machine
  * has are offered (`boxAvailability.ts`); a stored box it lacks stays
@@ -27,8 +26,7 @@ import { springSnappy } from "@/lib/motion";
  * stays for the afterthought animal.
  *
  * Validation errors arrive keyed `animal:<id>` from the sidecar and render
- * inline against the offending row, not as a toast after the fact
- * (`DATA.md#validation`).
+ * inline against the offending row, not as a toast after the fact.
  */
 
 const SEX_OPTIONS = [
@@ -71,8 +69,7 @@ export function AnimalTable({
   attention?: boolean;
   onChange: (next: Animal[]) => void;
   /**
-   * Move a saved animal, with its history, to another cohort
-   * (`DATA.md#moving-animals-between-cohorts`). Absent hides the column (a
+   * Move a saved animal, with its history, to another cohort. Absent hides the column (a
    * cohort not yet created); null shows it disabled while edits are unsaved,
    * so the row doesn't reflow as the operator types.
    */
@@ -233,8 +230,7 @@ export function AnimalTable({
                   variant="outline"
                   shape="icon"
                   onClick={() => onChange(animals.filter((a) => a.id !== animal.id))}
-                  // A removal keeps the animal's history under its name
-                  // (`DATA.md#former-members`); saying so is what stops a
+                  // A removal keeps the animal's history under its name; saying so is what stops a
                   // removal being mistaken for a deletion, or avoided as one.
                   title={`Remove ${animal.name || "this animal"} from the roster — any sessions it ran stay in this cohort's history`}
                 >

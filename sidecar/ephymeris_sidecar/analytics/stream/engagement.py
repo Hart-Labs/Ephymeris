@@ -1,5 +1,4 @@
-"""How far each offered trial got before the animal dropped out —
-`ANALYTICS.md#engagement-ladder`.
+"""How far each offered trial got before the animal dropped out.
 """
 
 from __future__ import annotations
@@ -14,8 +13,7 @@ from .legacy import decode
 
 @dataclass(frozen=True)
 class TrialEngagement:
-    """How far each *offered* trial got before the animal dropped out
-    (`ANALYTICS.md#engagement-ladder`).
+    """How far each *offered* trial got before the animal dropped out.
 
     `TrialOutcomes` and every accuracy above it are delimited on **odor onset**,
     and the firmware only reaches its odor-on strobe after the animal has poked
@@ -86,8 +84,7 @@ class TrialEngagement:
 
 
 def tally_engagement(table: decode.LegacyTable) -> TrialEngagement | None:
-    """The ladder, read off a legacy table's presentations
-    (`ANALYTICS.md#engagement-ladder`): every row that opens one, poked when an
+    """The ladder, read off a legacy table's presentations: every row that opens one, poked when an
     onset opened it or the animal let go before odor, delivered when an onset did.
 
     `None` when the profile declares neither the light nor the poke: "the box

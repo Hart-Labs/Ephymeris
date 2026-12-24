@@ -1,4 +1,4 @@
-# npm advisories against scripts/audit-allowed.json (docs/DEVELOPING.md#npm-advisories).
+# npm advisories against scripts/audit-allowed.json.
 #
 # Advisories are published whether or not anything here changed, so this runs weekly as
 # well as on a dependency change, instead of in check.yml, where a new advisory would turn

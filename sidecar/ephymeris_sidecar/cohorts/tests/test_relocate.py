@@ -1,4 +1,4 @@
-"""Relocating a cohort's data folder — `DATA.md#data-folder`.
+"""Relocating a cohort's data folder.
 
 The bug this exists to prevent: "Change data folder…" with "Move existing
 contents" moved the files and repointed the cohort, but every run record,

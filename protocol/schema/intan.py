@@ -22,7 +22,7 @@ from wire_dsl import (
 )
 
 SHAPES = (
-    # Intan recording (RECORDING.md)
+    # Intan recording
     Shape(
         "RecordingBox",
         obj(
@@ -101,8 +101,7 @@ SHAPES = (
             f("threshold", Ref("RecordingThreshold")),
             f("boxes", ListOf(Ref("RecordingBoxConfig"))),
         ),
-        doc="Everything the recording walkthrough collects "
-        "(`RECORDING.md#recording-walkthrough`).",
+        doc="Everything the recording walkthrough collects.",
     ),
     Shape(
         "IntanState",
@@ -126,8 +125,7 @@ SHAPES = (
             f(
                 "state",
                 lit("learning", "ok", "silent", "noisy"),
-                doc="`learning` its baseline; `silent`/`noisy` an alarm "
-                "(`RECORDING.md#tether-alarm`).",
+                doc="`learning` its baseline; `silent`/`noisy` an alarm.",
             ),
             f("since", nullable(STR), doc="While alarmed: when the evidence began (UTC ISO)."),
             f("acknowledged", BOOL, doc="The operator has seen this alarm; it stays until the box recovers."),
@@ -156,7 +154,7 @@ SHAPES = (
                 "confirmsWrites",
                 nullable(BOOL),
                 doc="False when this RHX does not answer a `get` that rides a batch, "
-                "so a refused command cannot be detected (`RECORDING.md#talking-to-rhx`). "
+                "so a refused command cannot be detected. "
                 "The values that matter are read back either way.",
             ),
             f("rigHasSync", BOOL, doc="This rig's wiring declares a `sync` channel."),
@@ -164,7 +162,7 @@ SHAPES = (
                 "liveStreams",
                 BOOL,
                 doc="RHX's waveform and spike sockets are both open: the sync check "
-                "and the live firing map are fed (`RECORDING.md#data-sockets`).",
+                "and the live firing map are fed.",
             ),
             f("recording", nullable(Ref("RecordingRun"))),
             f(
@@ -202,7 +200,7 @@ SHAPES = (
                 doc="Native channel name → impedance, for the channels the box records.",
             ),
         ),
-        doc="One animal's sites, measured once (`RECORDING.md#impedance-tracking`).",
+        doc="One animal's sites, measured once.",
     ),
     Shape(
         "ImpedanceComparison",
@@ -237,8 +235,7 @@ SHAPES = (
             ),
             f("counts", MapOf(INT), doc="Native channel name → threshold crossings, every recorded site."),
         ),
-        doc="One recorded run's spike counts per site, the basis of active-site yield "
-        "(`RECORDING.md#active-site-yield`).",
+        doc="One recorded run's spike counts per site, the basis of active-site yield.",
     ),
     Shape(
         "EventPsthSite",
@@ -280,7 +277,7 @@ SHAPES = (
                 doc="Per group, per trial, `rasterChannel`'s spikes in ms from the event.",
             ),
         ),
-        doc="One recorded run's spikes around one named event (`RECORDING.md#event-psth`).",
+        doc="One recorded run's spikes around one named event.",
     ),
     Shape(
         "IntanSpikes",
@@ -297,7 +294,7 @@ SHAPES = (
                 nullable(FLOAT),
                 doc="The slowest of these spikes: from RHX's clock reaching its sample to "
                 "the sidecar reading it. Reads about 10 ms low, since `currenttimestamp` "
-                "trails RHX's TCP output (`RECORDING.md#live-firing-map`). Null until "
+                "trails RHX's TCP output. Null until "
                 "RHX's clock has been read.",
             ),
             f(
@@ -318,7 +315,7 @@ COMMANDS = (
     Command(
         "intan.status",
         result=Ref("IntanStatus"),
-        doc="The current recording snapshot (`RECORDING.md#talking-to-rhx`). "
+        doc="The current recording snapshot. "
         "Also replayed on connect and pushed as the `intan.status` event.",
         section="Intan recording",
     ),
@@ -341,8 +338,7 @@ COMMANDS = (
         args=obj(f("sessionId", STR), f("config", Ref("RecordingConfig"))),
         result=Ref("IntanStatus"),
         doc="Apply a recording setup to RHX **for one round** — animals, "
-        "and so ports and probes, change between rounds "
-        "(`RECORDING.md#recording-walkthrough`). Connects first if needed. The "
+        "and so ports and probes, change between rounds. Connects first if needed. The "
         "three values a recording cannot be wrong about — file format, save "
         "path, base filename — are read back and refused on a mismatch "
         "(`INTAN_COMMAND_FAILED`), which is the only thing that catches RHX "
@@ -375,7 +371,7 @@ COMMANDS = (
         args=obj(f("box", INT)),
         result=obj(f("probeMap", ANY)),
         doc="The probe map configured for this box in the current recording, "
-        "or null: what the live firing map draws (`RECORDING.md#live-firing-map`).",
+        "or null: what the live firing map draws.",
     ),
     Command(
         "intan.measureImpedance",
@@ -395,7 +391,7 @@ COMMANDS = (
             )
         ),
         doc="Measure every electrode's impedance in RHX and keep each box's "
-        "sites under its animal (`RECORDING.md#impedance-tracking`). Animals "
+        "sites under its animal. Animals "
         "come from the held session's confirmed mapping, as for `intan.configure` "
         "(`SESSION_INVALID` with `detail.boxes` for boxes it lacks). RHX must "
         "not be recording; one left in Run is stopped. `INTAN_NOT_READY` for "
@@ -414,7 +410,7 @@ COMMANDS = (
             )
         ),
         doc="Each animal's latest impedances, for the Record step to show "
-        "before anything is measured (`RECORDING.md#impedance-tracking`).",
+        "before anything is measured.",
     ),
     Command(
         "intan.yieldHistory",
@@ -430,14 +426,14 @@ COMMANDS = (
             )
         ),
         doc="Each animal's recent recorded runs with their spike counts per site, "
-        "for the Record step's yield trend (`RECORDING.md#active-site-yield`).",
+        "for the Record step's yield trend.",
     ),
     Command(
         "intan.acknowledgeTether",
         args=obj(f("box", INT)),
         result=Ref("IntanStatus"),
         doc="The operator has seen this box's tether alarm: it stays until the "
-        "box recovers, only less loudly (`RECORDING.md#tether-alarm`). A box "
+        "box recovers, only less loudly. A box "
         "with no alarm is left as it is.",
     ),
     Command(
@@ -445,7 +441,7 @@ COMMANDS = (
         args=obj(f("sessionId", STR)),
         result=obj(f("runIds", ListOf(STR), doc="The session's runs whose file names an Intan recording.")),
         doc="Which of a session's runs were recorded, read from their files' headers; "
-        "nothing is loaded (`RECORDING.md#event-psth`).",
+        "nothing is loaded.",
     ),
     Command(
         "intan.eventPsth",
@@ -460,7 +456,7 @@ COMMANDS = (
         ),
         result=Ref("EventPsth"),
         doc="A recorded run's PSTH around one named event, every site, from RHX's "
-        "saved files and the run's strobes (`RECORDING.md#event-psth`). The first "
+        "saved files and the run's strobes. The first "
         "call for a run reads its whole recording and writes its events file; "
         "later ones are served from memory until a file changes. "
         "`RECORDING_UNREADABLE` says why a run has no PSTH.",
@@ -486,7 +482,7 @@ EVENTS = (
         "intan.spikes",
         Ref("IntanSpikes"),
         doc="One box's spikes, batched every `SPIKES_PUBLISH_S` while RHX streams "
-        "them (`RECORDING.md#live-firing-map`). Sent only for a box with spikes "
+        "them. Sent only for a box with spikes "
         "to report. Never persisted: RHX's own files are the durable copy.",
     ),
 )

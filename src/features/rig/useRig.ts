@@ -48,7 +48,7 @@ export interface RigSession {
   /** Tasks this change would newly stop compiling. */
   breaks: RigImpact[];
   /** The edge codes a save of this draft would issue, as the sidecar plans
-   *  them (`TASKS.md#edge-codes`); after a save, the ones it did issue. */
+   *  them; after a save, the ones it did issue. */
   allocations: RigAllocation[];
   /** The codes the last save issued. Kept through the reload its own
    *  `hardware.updated` triggers, which clears `allocations` (the reloaded

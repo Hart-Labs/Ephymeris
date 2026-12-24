@@ -20,7 +20,7 @@ from wire_dsl import (
 )
 
 SHAPES = (
-    # Analytics (DATA.md#analytics-views)
+    # Analytics
     Shape(
         "SessionListItem",
         obj(
@@ -35,8 +35,7 @@ SHAPES = (
                 "clockStartedAt",
                 STR,
                 doc="When the session actually began running: the first "
-                "round's start, or `startedAt` before any round ran "
-                "(`DATA.md#the-session-clock`). `startedAt` is when Step 1 "
+                "round's start, or `startedAt` before any round ran. `startedAt` is when Step 1 "
                 "created the record. Elapsed time and note offsets count from this.",
             ),
             f(
@@ -45,8 +44,7 @@ SHAPES = (
                 doc="The last round's end once every round is closed, else "
                 "`endedAt`; null while the session is open. For a session "
                 "recovered from files, the latest run's start plus its stream's "
-                "span, once the index has read the files "
-                "(`DATA.md#the-session-clock`) — derived, so shown as `~`.",
+                "span, once the index has read the files — derived, so shown as `~`.",
             ),
             f("status", Ref("SessionStatus")),
             f("folderPath", STR),
@@ -79,8 +77,7 @@ SHAPES = (
                 "recorded",
                 BOOL,
                 doc="True when this machine's database knows the folder — a session row, or "
-                "adopted runs from a rescan, which writes no session row on purpose "
-                "(`DATA.md#reading-the-archive`). False only "
+                "adopted runs from a rescan, which writes no session row on purpose. False only "
                 "for a folder another Ephymeris machine wrote that no rescan here has adopted.",
             ),
         ),
@@ -123,14 +120,14 @@ SHAPES = (
                 "answerSide",
                 nullable(Ref("AnswerSide")),
                 doc="Which answer this condition rewards, read off its metric's "
-                "`successCode` (`TASKS.md#derived-state-machine`). Null whenever the profile "
+                "`successCode`. Null whenever the profile "
                 "cannot prove one — never guessed, and never taken from "
                 "`alternateCode`, which on a no-go metric means 'any port will "
                 "do'. This is what lets the strategy plane fold N conditions "
                 "onto two axes without knowing anything about odors.",
             ),
         ),
-        doc="One metric's whole-session result (`ANALYTICS.md#how-a-strobe-stream-is-scored`).",
+        doc="One metric's whole-session result.",
     ),
     Shape(
         "TrialOutcomes",
@@ -179,12 +176,12 @@ SHAPES = (
                 "pResponse",
                 nullable(FLOAT),
                 doc="Response accuracy, legacy P(hit)'s figure on both kinds of run: the right well first, hold or "
-                "not, over `responded` (`ANALYTICS.md#rewarded-and-response-accuracy`). Null when nothing was answered.",
+                "not, over `responded`. Null when nothing was answered.",
             ),
             f("responseLow", nullable(FLOAT)),
             f("responseHigh", nullable(FLOAT)),
         ),
-        doc="What actually happened per trial (`ANALYTICS.md#how-a-strobe-stream-is-scored`). Distinct "
+        doc="What actually happened per trial. Distinct "
         "from the declared metrics, which are reward-*unconditional* — they "
         "score a detected poke whether or not the fluid hold cleared.",
     ),
@@ -219,8 +216,7 @@ SHAPES = (
             f("engagedLow", nullable(FLOAT)),
             f("engagedHigh", nullable(FLOAT)),
         ),
-        doc="How far each offered trial got before the animal dropped out "
-        "(`ANALYTICS.md#how-a-strobe-stream-is-scored`). Delimited on the trial light, not on odor "
+        doc="How far each offered trial got before the animal dropped out. Delimited on the trial light, not on odor "
         "onset — the firmware only strobes odor-on after the animal has poked "
         "and held, so every other count in a run summary is silently "
         "conditioned on engagement and none of them can measure it. A ladder, "
@@ -245,20 +241,19 @@ SHAPES = (
                 doc="Always null: a condition's side is its metric's `answerSide`.",
             ),
         ),
-        doc="TrialOutcomes restricted to one declared condition "
-        "(`ANALYTICS.md#how-a-strobe-stream-is-scored`), in authored liveMetrics order; the "
+        doc="TrialOutcomes restricted to one declared condition, in authored liveMetrics order; the "
         "entries partition `RunSummary.outcomes` field for field. Answers 'how many trials of this "
         "kind were administered, and how many of those paid out'.",
     ),
     Shape(
         "RunStatus",
         lit("ok", "no-metrics", "missing", "unreadable"),
-        doc="Why a run has numbers or not (`ANALYTICS.md#why-a-run-has-no-numbers`).",
+        doc="Why a run has numbers or not.",
     ),
     Shape(
         "ProfileSource",
         lit("snapshot", "sketch-current", "inferred", "unavailable"),
-        doc="How much the decoding can be trusted (`DATA.md#reading-the-archive`). Four states — "
+        doc="How much the decoding can be trusted. Four states — "
         "`sketch-current` means the profile may have changed since the run; "
         "`inferred` means no profile resolved at all and the conditions were "
         "read out of the recorded stream itself, sound because the strobe "
@@ -273,7 +268,7 @@ SHAPES = (
             f(
                 "boxNumber",
                 nullable(INT),
-                doc="Null for an adopted orphan (`DATA.md#reading-the-archive`) — a "
+                doc="Null for an adopted orphan — a "
                 "filename carries no box.",
             ),
             f("startedAt", STR),
@@ -287,15 +282,14 @@ SHAPES = (
                 "segment of `sketchPath`. Not the same question as "
                 "`sketchPath`, which is where THIS machine found a `task.json` "
                 "to decode with and is empty for a file copied from another "
-                "rig (`DATA.md#reading-the-archive`). Empty only when the file named no "
+                "rig. Empty only when the file named no "
                 "sketch at all.",
             ),
             f("profileHash", nullable(STR)),
             f(
                 "paramsHash",
                 nullable(STR),
-                doc="Hash of the task parameters this run used "
-                "(`TASKS.md#profile-and-params-hashes`). Comparability is the PAIR with `profileHash` — that one "
+                doc="Hash of the task parameters this run used. Comparability is the PAIR with `profileHash` — that one "
                 "covers the profile declaration, which is identical across every "
                 "run of a sketch however it was tuned. Null when the run "
                 "recorded no parameters.",
@@ -305,7 +299,7 @@ SHAPES = (
             f(
                 "falseStart",
                 BOOL,
-                doc="Set aside as a false start (`ANALYTICS.md#false-starts`): restarted "
+                doc="Set aside as a false start: restarted "
                 "and short, or ruled so by hand. Such a run arrives in "
                 "`AnalyticsSummary.falseStarts`, never in `runs`.",
             ),
@@ -327,13 +321,12 @@ SHAPES = (
                 "overall",
                 nullable(Ref("MetricSummary")),
                 doc="Accuracy pooled across every metric — the only single number "
-                "that can tell learning from a side bias (`ANALYTICS.md#how-a-strobe-stream-is-scored`).",
+                "that can tell learning from a side bias.",
             ),
             f(
                 "outcomes",
                 nullable(Ref("TrialOutcomes")),
-                doc="Null when the profile declares no reward vocabulary "
-                "(`ANALYTICS.md#how-a-strobe-stream-is-scored`) — "
+                doc="Null when the profile declares no reward vocabulary — "
                 "absent rather than zeroed, since 'this task has no notion of a "
                 "reward delivery' is not 'this animal earned nothing'.",
             ),
@@ -347,8 +340,7 @@ SHAPES = (
             f(
                 "engagement",
                 nullable(Ref("TrialEngagement")),
-                doc="How many trials the box offered and how far each got "
-                "(`ANALYTICS.md#how-a-strobe-stream-is-scored`) — the layer above every other count here. Null when "
+                doc="How many trials the box offered and how far each got — the layer above every other count here. Null when "
                 "the profile declares no trial light, on the same rule as "
                 "`outcomes`: a zeroed ladder would read as an animal that never "
                 "engaged rather than as a task that can't say.",
@@ -372,7 +364,7 @@ SHAPES = (
             f(
                 "former",
                 BOOL,
-                doc="A former member (`DATA.md#former-members`), listed after "
+                doc="A former member, listed after "
                 "the roster and only when it has runs in this summary. Its "
                 "`boxNumber` is null.",
             ),
@@ -408,8 +400,7 @@ SHAPES = (
             f("metrics", ListOf(Ref("ProfileMetricInfo"))),
             f("runCount", INT),
         ),
-        doc="A comparability set: two runs share axes only if they share a hash "
-        "(`TASKS.md#profile-and-params-hashes`).",
+        doc="A comparability set: two runs share axes only if they share a hash.",
     ),
     Shape("AnalyticsWarning", obj(f("code", STR), f("runId", STR), f("message", STR))),
     Shape(
@@ -447,7 +438,7 @@ SHAPES = (
             f(
                 "falseStarts",
                 ListOf(Ref("RunSummary")),
-                doc="Runs set aside as false starts (`ANALYTICS.md#false-starts`). Listed "
+                doc="Runs set aside as false starts. Listed "
                 "where runs are listed, muted; counted nowhere.",
             ),
             f("profileGroups", ListOf(Ref("ProfileGroup"))),
@@ -490,7 +481,7 @@ SHAPES = (
             f("y", FLOAT, doc="The same for the conditions answered at the other well."),
             f("n", INT, doc="The smaller of the two rolling window lengths."),
         ),
-        doc="One sample of the within-session strategy walk (`DATA.md#analytics-views`).",
+        doc="One sample of the within-session strategy walk.",
     ),
     Shape(
         "TrialRecord",
@@ -508,7 +499,7 @@ SHAPES = (
                 lit("rewarded", "hold-failed", "wrong-well", "no-response", "aborted",
                     "withheld", "false-alarm"),
                 doc="The last two only on a stream-grammar-2 run, whose no-go trials say "
-                "which they were (`ANALYTICS.md#stream-grammar-2`).",
+                "which they were.",
             ),
             f(
                 "atMs",
@@ -523,7 +514,7 @@ SHAPES = (
                 "no-response/aborted trials, which nothing settles.",
             ),
         ),
-        doc="One classified trial (`ANALYTICS.md#how-a-strobe-stream-is-scored`) — the same classification "
+        doc="One classified trial — the same classification "
         "pass the outcome tallies come from, kept as a sequence instead of "
         "being summed away.",
     ),
@@ -580,25 +571,25 @@ SHAPES = (
             f("scores", ListOf(Ref("ConditionScore")), doc="The trial's verdict under every "
               "condition its onset opens."),
         ),
-        doc="One trial of a run, read off its strobes (`ANALYTICS.md#the-trial-table`).",
+        doc="One trial of a run, read off its strobes.",
     ),
     Shape(
         "TrialTable",
         obj(
             f("kind", lit("legacy", "grammar2"),
               doc="Read by the legacy decoder, or off a stream-grammar-2 run's "
-              "headers and outcome codes (`ANALYTICS.md#stream-grammar-2`)."),
+              "headers and outcome codes."),
             f("phases", ListOf(STR), doc="Always empty: no table names phases."),
             f(
                 "gaps",
                 ListOf(STR),
                 doc="The columns this table cannot fill, so empty means unknown rather than "
                 "none: `phase-entries`, `input-counts`, `no-go-outcomes`, `outcomes`, "
-                "`presentations` (`ANALYTICS.md#how-a-legacy-run-becomes-a-trial-table`).",
+                "`presentations`.",
             ),
             f("trials", ListOf(Ref("ReplayTrial"))),
         ),
-        doc="A run's trial table (`ANALYTICS.md#the-trial-table`).",
+        doc="A run's trial table.",
     ),
     Shape(
         "RunSeries",
@@ -630,8 +621,7 @@ SHAPES = (
             f(
                 "trialTable",
                 nullable(Ref("TrialTable")),
-                doc="The run's trial table, computed on each request and never cached "
-                "(`DATA.md#caching`). Null for a run nothing decodes.",
+                doc="The run's trial table, computed on each request and never cached. Null for a run nothing decodes.",
             ),
         ),
     ),
@@ -646,8 +636,7 @@ SHAPES = (
             f(
                 "animalId",
                 nullable(STR),
-                doc="Matched by name against the roster, never guessed "
-                "(`DATA.md#reading-the-archive`).",
+                doc="Matched by name against the roster, never guessed.",
             ),
             f(
                 "animalName",
@@ -681,8 +670,7 @@ SHAPES = (
             ),
             f("adopted", INT, doc="`adopted_runs` rows dropped."),
         ),
-        doc="What the rescan removed because the disk no longer has it "
-        "(`DATA.md#reading-the-archive`). "
+        doc="What the rescan removed because the disk no longer has it. "
         "Bookkeeping only — the rescan never deletes a file.",
     ),
     Shape(
@@ -711,8 +699,7 @@ SHAPES = (
                 "have. Their notes are kept, their weigh-ins are not.",
             ),
         ),
-        doc="What a rescan took in from the session folders' log files "
-        "(`DATA.md#the-log-file`). All zero for folders that have none.",
+        doc="What a rescan took in from the session folders' log files. All zero for folders that have none.",
     ),
     Shape(
         "RescanResult",
@@ -737,8 +724,7 @@ SHAPES = (
                 "rehomed",
                 INT,
                 doc="Records re-pointed, before the prune, from a folder this "
-                "cohort was moved out of to the files now under its own "
-                "(`DATA.md#data-folder`) — the repair for a relocate that once "
+                "cohort was moved out of to the files now under its own — the repair for a relocate that once "
                 "moved the files and left the records behind.",
             ),
             f(
@@ -823,7 +809,7 @@ SHAPES = (
                 "`.json` back; the next Re-derive finds the `.mat`'s table stale and writes it.",
             ),
         ),
-        doc="One run Re-derive rewrote or could not (`DATA.md#re-derive`).",
+        doc="One run Re-derive rewrote or could not.",
     ),
     Shape(
         "RederiveResult",
@@ -848,7 +834,7 @@ SHAPES = (
             f("dataFolder", STR, doc="The cohort's data folder, walked as `analytics.rescan` walks it."),
             f("folderMissing", BOOL, doc="Same distinction as RescanResult's: 'nothing there' vs 'nowhere to look'."),
         ),
-        doc="What `sessions.rederive` did to a cohort's runs (`DATA.md#re-derive`).",
+        doc="What `sessions.rederive` did to a cohort's runs.",
     ),
     Shape(
         "TidySession",
@@ -871,8 +857,7 @@ SHAPES = (
                 "every round recorded since groups were removed.",
             ),
         ),
-        doc="One session record as the tidy preview names it "
-        "(`DATA.md#reading-the-archive`).",
+        doc="One session record as the tidy preview names it.",
     ),
     Shape(
         "TidyMerge",
@@ -938,7 +923,7 @@ COMMANDS = (
             f("minCountedTrials", INT, optional=True),
         ),
         result=Ref("AnalyticsSummary"),
-        doc="The whole cohort table in **one** call (`DATA.md#analytics-views`): "
+        doc="The whole cohort table in **one** call: "
         "sessions, animals, run summaries, profile groups, counts and "
         "warnings. Every later session or animal selection filters it "
         "client-side rather than costing a round trip. A cold first index "
@@ -960,7 +945,7 @@ COMMANDS = (
             ),
         ),
         result=obj(f("runId", STR)),
-        doc="A person's ruling on one run (`ANALYTICS.md#false-starts`), stored in "
+        doc="A person's ruling on one run, stored in "
         "`run_flags`. Broadcasts `logbook.updated` for the run's session, since "
         "what changed is recomputed around it; the client refetches "
         "`analytics.summary`. `BAD_MESSAGE` for a run the cohort does not hold.",
@@ -979,7 +964,7 @@ COMMANDS = (
             f("metricIds", ListOf(STR), optional=True),
         ),
         result=Ref("SeriesResult"),
-        doc="Per-run learning-curve data (`ANALYTICS.md#how-a-strobe-stream-is-scored`), plus each "
+        doc="Per-run learning-curve data, plus each "
         "run's strategy-plane `trail` and per-trial `trials` tape, which ride "
         "here because the file is already open and decoded. The x-axis is "
         "the counted-trial index and is implicit.",
@@ -1001,13 +986,13 @@ COMMANDS = (
             ),
         ),
         result=Ref("RescanResult"),
-        doc="The explicit archive walk (`DATA.md#reading-the-archive`) — "
+        doc="The explicit archive walk — "
         "expensive reconciliation is a deliberate user action, never a side "
         "effect of opening a view. Reconciles **both ways**: files no record "
         "points at are adopted, and records pointing at files the disk no "
         "longer has are pruned — after records an earlier relocate left at "
         "the old folder are re-pointed (`rehomed`). Then each session folder's "
-        "`log.json` is read into the log (`logs`, `DATA.md#the-log-file`). Publishes "
+        "`log.json` is read into the log (`logs`). Publishes "
         "`analytics.progress`. `ARCHIVE_BUSY` while another archive write "
         "runs; `RIG_IN_USE` while any box is running, since a run finishing "
         "during the walk would be found twice. Broadcasts `cohorts.updated`, "
@@ -1037,7 +1022,7 @@ COMMANDS = (
         "sessions.recover",
         args=obj(f("cohortId", STR)),
         result=Ref("RecoverResult"),
-        doc="The crash-recovery backfill (`DATA.md#crash-recovery`): rebuilds "
+        doc="The crash-recovery backfill: rebuilds "
         "`.json`/`.mat` from orphaned write-ahead `.tsv` files, using the same "
         "traversal as `analytics.rescan` and the same explicit-action "
         "discipline. A `.tsv` with a footer keeps its recorded stop reason; a "
@@ -1054,7 +1039,7 @@ COMMANDS = (
         "sessions.rederive",
         args=obj(f("cohortId", STR)),
         result=Ref("RederiveResult"),
-        doc="Re-derive (`DATA.md#re-derive`): decode every stream-grammar-2 run under the "
+        doc="Re-derive: decode every stream-grammar-2 run under the "
         "cohort's data folder and, where the derived trial table its `.json` "
         "carries differs from what this build derives (a `REPLAY_VERSION` "
         "change, a missing block, a hand edit), rewrite the `.json` and `.mat` "
@@ -1075,7 +1060,7 @@ COMMANDS = (
         doc="Merge session records that share prefix, number and date — one "
         "folder, split by a day that went wrong — into the earliest record "
         "holding data, and delete records with no run, recording or file "
-        "behind them (`DATA.md#reading-the-archive`). An apply re-plans rather "
+        "behind them. An apply re-plans rather "
         "than replaying the preview. **Database only**, except the empty "
         "folder of a deleted record. Never touches the held session (or its "
         "folder-mates) nor a set-up from today; those are listed in "

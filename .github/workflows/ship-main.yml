@@ -5,7 +5,7 @@
 # 1.1.3-alpha.214, scripts/ship-version.mjs), is built like a tagged release, goes up as an
 # already-published pre-release, and the feed is pointed at it in the same run. Installed
 # copies then find it on their next check and install it when the operator clicks, exactly
-# as for a tagged release (docs/ARCHITECTURE.md#updates).
+# as for a tagged release.
 #
 # By hand rather than on every push: whatever this ships is what runs the lab's next
 # session, and that should be a decision rather than a side effect of merging.

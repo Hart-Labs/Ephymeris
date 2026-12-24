@@ -13,7 +13,7 @@ import { useSidecar } from "@/lib/ws/context";
 import { CMD } from "@/lib/ws/protocol";
 
 /**
- * The Recording tab's Connection tile body (`RECORDING.md#talking-to-rhx`): the
+ * The Recording tab's Connection tile body: the
  * link to Intan RHX, the one click in RHX that opens it, and where its three
  * TCP servers listen.
  *

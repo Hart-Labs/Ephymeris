@@ -160,7 +160,7 @@ class Recording:
     #: None for a setup made without one, which never starts a recording.
     confirmation: int | None = None
     #: `RecordingConfig.threshold` as configured: what each run's spike
-    #: counts were detected under (`RECORDING.md#active-site-yield`).
+    #: counts were detected under.
     threshold: dict[str, Any] | None = None
     file_timestamp: str | None = None
     started_at: str | None = None
@@ -214,8 +214,7 @@ class _RunCount:
 
 
 def refuse_unsortable(config: dict[str, Any]) -> None:
-    """Refuse a recording that saves spikes without their snapshots
-    (`RECORDING.md#record-step`): `spike.dat` would hold timestamps only, so
+    """Refuse a recording that saves spikes without their snapshots: `spike.dat` would hold timestamps only, so
     Offline Sorter would have no waveform to sort. Asked before RHX is
     touched, so a refused setup changes nothing there."""
     if config.get("saveSpikes") and not config.get("saveSpikeSnapshots"):
@@ -288,11 +287,10 @@ class IntanService:
         self._fired_lag: dict[int, float] = {}
         self._clock: SampleClock | None = None
         #: Each running box's spike counts since its START, and the samples
-        #: the waveform socket had delivered then (`RECORDING.md#active-site-yield`).
+        #: the waveform socket had delivered then.
         self._runs: dict[int, _RunCount] = {}
         self._samples_seen = 0
-        #: Every running box's tether, judged on RHX's samples
-        #: (`RECORDING.md#tether-alarm`), and each raised alarm: its state,
+        #: Every running box's tether, judged on RHX's samples, and each raised alarm: its state,
         #: when its evidence began, whether the operator has seen it.
         self._tether: TetherBoard | None = None
         self._alarms: dict[int, dict[str, Any]] = {}
@@ -356,8 +354,7 @@ class IntanService:
 
     def run_open_for(self, session_id: str) -> bool:
         """This session has a recording running, or one it started and has not
-        stopped yet -- which an End must still wait for, stop and record
-        (`RECORDING.md#when-rhx-goes-away`)."""
+        stopped yet -- which an End must still wait for, stop and record."""
         recording = self._recording
         return self._run_open and recording is not None and recording.session_id == session_id
 
@@ -696,8 +693,7 @@ class IntanService:
         await self.publish()
 
     async def measure_impedance(self, directory: str, base_filename: str) -> tuple[ImpedanceFile, Path]:
-        """Measure every channel's impedance and read RHX's CSV of them back
-        (`RECORDING.md#impedance-tracking`). RHX must be stopped: one left in
+        """Measure every channel's impedance and read RHX's CSV of them back. RHX must be stopped: one left in
         Run is stopped, as `configure` does; one recording is refused.
 
         RHX saves the file itself (`SaveImpedance`); it goes in `directory`,
@@ -890,7 +886,7 @@ class IntanService:
             if r.confirmation == confirmation:
                 return
             # RHX holds the notes, channels and digital inputs of the boxes
-            # the earlier mapping had (`RECORDING.md#record-step`).
+            # the earlier mapping had.
             raise IntanNotReady(
                 "The mapping was confirmed again after the Record step set this "
                 "recording up, so RHX is set up for the old boxes. Go through the "
@@ -1120,7 +1116,7 @@ class IntanService:
 
     def recording_positions(self, box: int) -> dict[str, tuple[float, float]]:
         """Each of this box's sites' position by native channel, from the probe
-        map it records with (`RECORDING.md#what-is-written`); empty without one."""
+        map it records with; empty without one."""
         recording = self._recording
         if recording is None or box not in recording.boxes:
             return {}
@@ -1340,7 +1336,7 @@ class IntanService:
         if lag is not None and lag > self._fired_lag.get(box, float("-inf")):
             self._fired_lag[box] = lag
 
-    # --- tether alarm (RECORDING.md#tether-alarm) --------------------------
+    # --- tether alarm --------------------------
 
     def _tether_changed(self, changes: list[TetherChange]) -> None:
         """On the loop, from the waveform reader: never awaits. Stamps RHX's

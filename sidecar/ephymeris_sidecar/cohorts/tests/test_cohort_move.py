@@ -1,4 +1,4 @@
-"""Moving animals between cohorts — `DATA.md#moving-animals-between-cohorts`.
+"""Moving animals between cohorts.
 
 The case this exists for: a grad student split a twelve-animal cohort into ten
 and two by deleting the two from the roster and adding same-named animals to a
@@ -246,7 +246,7 @@ def test_the_files_records_and_notes_move(lab: Lab) -> None:
 
 
 def test_an_animal_s_impedance_history_follows_it_into_the_animal_it_joins(lab: Lab) -> None:
-    """`RECORDING.md#impedance-tracking`: keyed by animal, so a move that
+    """Keyed by animal, so a move that
     joins slow1 to B's b-slow takes its implant's history with it."""
     from ephymeris_sidecar.intan.impedance import SiteImpedance
     from ephymeris_sidecar.intan.impedance_store import ImpedanceStore, Measurement
@@ -267,7 +267,7 @@ def test_an_animal_s_impedance_history_follows_it_into_the_animal_it_joins(lab: 
 
 
 def test_an_animal_s_weigh_ins_follow_it_into_the_animal_it_joins(lab: Lab) -> None:
-    """`DATA.md#weigh-ins`: keyed by animal, so a move that joins slow1 to B's
+    """Keyed by animal, so a move that joins slow1 to B's
     b-slow takes its weights with it. On a day both were weighed, the animal
     it joins keeps its own, and nothing is left under the old id."""
     from ephymeris_sidecar.logbook.repository import LogbookRepository
@@ -352,8 +352,7 @@ def one_run_adopted_by_both(lab: Lab) -> AnalyticsRepository:
 def test_a_moved_adoption_joins_the_run_the_destination_already_holds(lab: Lab) -> None:
     """#63. Moving the animal must leave the destination holding the run once
     -- under its own row, which its scores are keyed by -- with the ruling
-    made in the source carried across, not two rows counting the run twice
-    (`DATA.md#moving-animals-between-cohorts`)."""
+    made in the source carried across, not two rows counting the run twice."""
     repo = one_run_adopted_by_both(lab)
     repo.set_false_start("adopted:a", True)
 

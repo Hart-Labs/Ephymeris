@@ -1,4 +1,4 @@
-"""A run's odors table — `DATA.md#the-odors-table`.
+"""A run's odors table.
 
 One row per odor line a trial type presents: its line, the operator's name
 for it, its onset code, the side it rewards, how long its reward valve opens
@@ -20,7 +20,7 @@ from ...sessions.run_document import params_of, with_odors
 from ...tasks.profile import TaskProfile, embedded_profile
 from .legacy.strobes import answer_side_of
 
-#: An odor line's onset strobe, and the line it names (`TASKS.md#onset-codes`).
+#: An odor line's onset strobe, and the line it names.
 ONSET = re.compile(r"^ODOR_(\d+)_ON$")
 
 #: A row's columns, in order; `sessions/matwriter.py` writes one field per column.
@@ -34,7 +34,7 @@ _SIDES = {"left": "left", "right": "right", "withhold": "no_go"}
 def odor_table(profile: TaskProfile | None, params: Mapping[str, Any]) -> list[dict[str, Any]]:
     """The odors table of a run of `profile` on `params`, by `metadataKey`.
 
-    From the profile's `trialTypes` (`TASKS.md#trial-types-in-the-profile`)
+    From the profile's `trialTypes`
     where it has them. A profile from before that key gives what its success
     codes prove (`_proven`), and one that proves nothing gives no rows.
     """

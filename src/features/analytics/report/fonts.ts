@@ -1,5 +1,5 @@
 /**
- * The report sheet's fonts, inlined as data URLs (`DATA.md#exporting-a-sheet`).
+ * The report sheet's fonts, inlined as data URLs.
  *
  * A rasterizer serializes the sheet into an SVG `<foreignObject>` and loads it
  * as an image, which is a separate document that may not load external

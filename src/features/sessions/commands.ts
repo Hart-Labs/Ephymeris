@@ -1,6 +1,5 @@
 /**
- * Typed wrappers over the session and prefix commands
- * (`PROTOCOL.md#prefixes-and-sessions`).
+ * Typed wrappers over the session and prefix commands.
  */
 
 import type { SidecarPort } from "@/lib/ws/port";
@@ -23,8 +22,7 @@ export async function deletePrefix(client: SidecarPort, id: string): Promise<voi
 }
 
 /**
- * A sketch's Task Profile, or null when it has none — which is fully supported
- * (`TASKS.md#task-profile`): bare `START`, raw strobe log instead of charts.
+ * A sketch's Task Profile, or null when it has none — which is fully supported: bare `START`, raw strobe log instead of charts.
  */
 export async function getTaskProfile(
   client: SidecarPort,
@@ -37,7 +35,7 @@ export async function getTaskProfile(
 }
 
 /**
- * Step 1's pre-fill (`ARCHITECTURE.md#configuration`): the next numeric session number for this prefix,
+ * Step 1's pre-fill: the next numeric session number for this prefix,
  * plus the numbers already used today — the latter drives a *soft* warning,
  * never a block.
  */
@@ -63,7 +61,7 @@ export async function createSession(
     sessionNumber,
     // Optional on the wire — omitted entirely means "no time limit".
     ...(durationMinutes !== undefined ? { durationMinutes } : {}),
-    // Also an Intan recording (`RECORDING.md`). Omitted = behavior only.
+    // Also an Intan recording. Omitted = behavior only.
     ...(recording ? { recording: true } : {}),
   });
   return r.session;
@@ -83,8 +81,7 @@ export async function abandonSession(
 /**
  * Confirm a round's boxes. Each `config` is the full merged config, built by the
  * caller from the CURRENT profile at the click — a row's `overrides` alone would
- * drop the rig layer, and a stored snapshot would carry stale defaults
- * (`TASKS.md#three-layer-merge`).
+ * drop the rig layer, and a stored snapshot would carry stale defaults.
  */
 export async function confirmMapping(
   client: SidecarPort,
@@ -122,8 +119,7 @@ export async function startAll(client: SidecarPort, sessionId: string): Promise<
 }
 
 /**
- * End the round on the rig and leave the session BETWEEN ROUNDS
- * (`ARCHITECTURE.md#between-rounds`): still running, held, no boxes. The
+ * End the round on the rig and leave the session BETWEEN ROUNDS: still running, held, no boxes. The
  * operator then maps the next round on the Boxes step, or ends the session.
  */
 export async function endRound(client: SidecarPort, sessionId: string): Promise<Session> {
@@ -155,7 +151,7 @@ export async function startBox(client: SidecarPort, box: number): Promise<void> 
 
 /**
  * The boxes a Start or Start All was refused for because their boards don't
- * carry the mapped sketch (`ARCHITECTURE.md#what-a-board-carries`); null for
+ * carry the mapped sketch; null for
  * any other failure. Nothing started, and the way on is to flash them.
  */
 export function boxesNeedingFlash(err: unknown): number[] | null {
@@ -166,14 +162,13 @@ export function boxesNeedingFlash(err: unknown): number[] | null {
     : null;
 }
 
-/** Per-box Stop — sends `STOP`; the board's end strobe ends the run (`ARCHITECTURE.md#running-boxes`). */
+/** Per-box Stop — sends `STOP`; the board's end strobe ends the run. */
 export async function stopBox(client: SidecarPort, box: number): Promise<void> {
   await client.call(CMD.PORT_STOP_SESSION, { box });
 }
 
 /**
- * Queue the held mapping's sketches onto these boxes, in this order
- * (`ARCHITECTURE.md#flash-sequence`). Returns once they are queued; the sidecar
+ * Queue the held mapping's sketches onto these boxes, in this order. Returns once they are queued; the sidecar
  * flashes them one at a time and reports on `flash.queue`, so leaving the page
  * loses nothing. Each box lands in `IDLE` for the runner.
  */

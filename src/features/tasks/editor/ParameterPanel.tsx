@@ -21,7 +21,7 @@ import { Popover } from "./Popover";
 import { StageList } from "./StageList";
 
 /**
- * The task's parameters (`TASKS.md#parameters`): the ones this task exposes,
+ * The task's parameters: the ones this task exposes,
  * as plain fields grouped the way the profile groups them, and the ramp.
  *
  * EVERYTHING STARTS HIDDEN. A new task's forty-odd parameters are all at

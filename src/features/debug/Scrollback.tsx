@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import type { ConsoleLine } from "@/features/rig/store";
 
 /**
- * The console scrollback (`ARCHITECTURE.md#passthrough-read`): batched output
+ * The console scrollback: batched output
  * with sent commands interleaved, pinned to the bottom only while the user is
  * at the bottom — scrolling up to read must not be fought by the autoscroll.
  *
@@ -15,7 +15,7 @@ import type { ConsoleLine } from "@/features/rig/store";
 const PIN_THRESHOLD_PX = 24;
 
 /**
- * A sketch's live telemetry lines (`TASKS.md#utility-controls-and-telemetry`):
+ * A sketch's live telemetry lines:
  * received lines beginning with the profile's `telemetry.match`, conventionally
  * `STATUS`.
  *

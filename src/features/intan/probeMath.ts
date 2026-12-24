@@ -2,7 +2,7 @@
  * Probe geometry and channel naming, shared by the Record step's preview and
  * the live firing map.
  *
- * Pure on purpose (`DEVELOPING.md#tests`: Vitest covers pure modules only): a
+ * Pure on purpose (Vitest covers pure modules only): a
  * probe drawn upside down still draws a confident picture and throws nothing,
  * so it lives where it can be pinned without a renderer.
  */

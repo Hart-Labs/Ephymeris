@@ -1,5 +1,5 @@
 /**
- * The session log on paper (`DATA.md#exporting-a-log`): one session, or a
+ * The session log on paper: one session, or a
  * cohort's whole logbook. Pure layout over `features/logbook/document.ts`'s model —
  * every string is decided there, where it is tested.
  *

@@ -25,7 +25,7 @@ NUMBER = union(INT, FLOAT)
 _COHORT = obj(f("cohort", Ref("Cohort")))
 
 SHAPES = (
-    # Cohorts (DATA.md#cohorts-and-animals)
+    # Cohorts
     Shape("Sex", lit("M", "F", "unknown")),
     Shape(
         "ImplantTarget",
@@ -39,7 +39,7 @@ SHAPES = (
                 "dvMm",
                 NUMBER,
                 doc="Depth at surgery, mm. The depth on a later date adds every "
-                "lowering by then (`DATA.md#implants`).",
+                "lowering by then.",
             ),
             f(
                 "channels",
@@ -49,7 +49,7 @@ SHAPES = (
                 "implant may claim the same channel.",
             ),
         ),
-        doc="A group of a device's channels at one place in the brain (`GLOSSARY.md#target`).",
+        doc="A group of a device's channels at one place in the brain.",
     ),
     Shape(
         "ImplantLowering",
@@ -62,7 +62,7 @@ SHAPES = (
                 "electrode, so it moves every target.",
             ),
         ),
-        doc="One turn of an implant's drive (`DATA.md#implants`).",
+        doc="One turn of an implant's drive.",
     ),
     Shape(
         "Implant",
@@ -78,7 +78,7 @@ SHAPES = (
             f("targets", ListOf(Ref("ImplantTarget")), doc="At least one."),
             f("lowerings", ListOf(Ref("ImplantLowering")), doc="The drive's history, in date order."),
         ),
-        doc="An animal's implant, entered once on the animal (`DATA.md#implants`).",
+        doc="An animal's implant, entered once on the animal.",
     ),
     Shape(
         "Animal",
@@ -105,7 +105,7 @@ SHAPES = (
                 "implant",
                 nullable(Ref("Implant")),
                 optional=True,
-                doc="The animal's implant (`DATA.md#implants`); null for none. When "
+                doc="The animal's implant; null for none. When "
                 "posting a roster, null removes it and leaving the key out keeps "
                 "whatever is stored.",
             ),
@@ -130,7 +130,7 @@ SHAPES = (
                 "the world's weather, never its type, hue or size.",
             ),
         ),
-        doc="How a cohort's world looks (`ARCHITECTURE.md#frontend`). **Null is the normal "
+        doc="How a cohort's world looks. **Null is the normal "
         "state**: an untouched cohort derives every field from a hash of its "
         "`id`, so it already has a stable, distinct planet and the column that "
         "stores this carries no data for it.",
@@ -144,7 +144,7 @@ SHAPES = (
                 "dataFolder",
                 STR,
                 doc="Resolved once at creation and persisted verbatim; renaming the "
-                "cohort never moves it (`DATA.md#cohorts-and-animals`).",
+                "cohort never moves it.",
             ),
             f("animals", ListOf(Ref("Animal")), doc="The roster: active members only."),
             f("archivedAt", nullable(STR)),
@@ -160,7 +160,7 @@ SHAPES = (
                 "formerAnimals",
                 ListOf(Ref("FormerAnimal")),
                 doc="Animals with history in this cohort that are no longer on "
-                "its roster (`DATA.md#former-members`). Never posted back: a "
+                "its roster. Never posted back: a "
                 "former member is restored by posting its id in `animals`.",
             ),
         ),
@@ -194,11 +194,10 @@ SHAPES = (
                 "implant",
                 nullable(Ref("Implant")),
                 optional=True,
-                doc="Its implant, kept while it is off the roster (`DATA.md#implants`).",
+                doc="Its implant, kept while it is off the roster.",
             ),
         ),
-        doc="An animal with history in a cohort but no place on its roster "
-        "(`DATA.md#former-members`).",
+        doc="An animal with history in a cohort but no place on its roster.",
     ),
     Shape(
         "CohortSummary",
@@ -255,7 +254,7 @@ SHAPES = (
                 "status",
                 lit("active", "former", "files"),
                 doc="On the source's roster, a former member, or an id known "
-                "only from its files (`DATA.md#former-members`).",
+                "only from its files.",
             ),
             f(
                 "outcome",
@@ -340,8 +339,7 @@ SHAPES = (
                 doc="Why it can't be done. Empty means an apply would go ahead.",
             ),
         ),
-        doc="What moving animals between cohorts does, or did "
-        "(`DATA.md#moving-animals-between-cohorts`).",
+        doc="What moving animals between cohorts does, or did.",
     ),
     Shape("CohortsUpdatedData", obj(f("cohorts", ListOf(Ref("CohortSummary"))))),
 )
@@ -373,8 +371,7 @@ COMMANDS = (
                 STR,
                 optional=True,
                 doc="An explicit folder wins. Omitted, it is derived from the "
-                "configured `dataDirectory` and the name, suffixed until unused "
-                "(`DATA.md#cohorts-and-animals`).",
+                "configured `dataDirectory` and the name, suffixed until unused.",
             ),
             f(
                 "animals",
@@ -439,8 +436,7 @@ COMMANDS = (
             ),
         ),
         result=_COHORT,
-        doc="The explicit relocate, distinct from renaming "
-        "(`DATA.md#data-folder`). Moving the contents moves the records' "
+        doc="The explicit relocate, distinct from renaming. Moving the contents moves the records' "
         "stored paths with the files, journalled so a crash is finished or "
         "undone at the next start; refused (`RIG_IN_USE`) while a "
         "session is set up or running, and `ARCHIVE_BUSY` while another "
@@ -462,8 +458,7 @@ COMMANDS = (
             f("apply", BOOL, optional=True, doc="Default false: a preview that changes nothing."),
         ),
         result=Ref("AnimalMovePlan"),
-        doc="Move animals, their files and their history to another cohort "
-        "(`DATA.md#moving-animals-between-cohorts`). The files move into the "
+        doc="Move animals, their files and their history to another cohort. The files move into the "
         "destination's data folder; run records, recovered runs and notes "
         "about the animals follow, and notes about a session both cohorts ran "
         "are copied. An apply re-plans rather than replaying the preview, and "
@@ -495,7 +490,7 @@ ERRORS = (
     ),
     ErrorCode(
         "COHORT_INVALID",
-        "A cohort validation failure (`DATA.md#cohorts-and-animals`). "
+        "A cohort validation failure. "
         "`detail` carries per-field errors so the editor can show them inline.",
     ),
     ErrorCode(

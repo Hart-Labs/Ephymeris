@@ -97,7 +97,7 @@ export function StellarSurface({
    * Materials as objects, handed over with `material={…}` — not JSX
    * `<shaderMaterial uniforms={…}>`, which r3f copies entry by entry into the
    * material, so the frame callback's `uTime`/`uActivity` writes never reached
-   * the GPU and every surface sat frozen (`ARCHITECTURE.md#one-sky`).
+   * the GPU and every surface sat frozen.
    */
   const surfaceMaterial = useMemo(
     () =>

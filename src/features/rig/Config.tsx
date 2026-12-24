@@ -37,7 +37,7 @@ import { CMD, EVT } from "@/lib/ws/protocol";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Rig — everything about this rig's hardware, on one screen (`ARCHITECTURE.md#where-each-setting-is-edited`).
+ * Rig — everything about this rig's hardware, on one screen.
  *
  * **The screen is called Rig; the route and this file are still `config`.** The
  * name is the operator's word for the subject; the path is an internal address
@@ -62,7 +62,7 @@ import { useSidecar } from "@/lib/ws/context";
  * What is NOT here, and why:
  *
  * - **There is no utility-sketch picker.** The resting firmware is the box
- *   utility the app generates from this rig (`TASKS.md#the-box-utility`); the
+ *   utility the app generates from this rig; the
  *   Utility baseline tile names it and reports on it, nothing more.
  * - **There is no setup wizard.** The page itself reads in setup order; first
  *   run lands here with an empty Boxes table and its own "add one for each
@@ -229,8 +229,7 @@ export function Config() {
               {/* The one reference door this page keeps: the channel→pin map.
                   The strobe vocabulary used to sit beside it at half width, on
                   the argument that a code and a pin are the same kind of fact.
-                  It reads codes as a fact about the TASK now
-                  (`TASKS.md#strobe-vocabulary`) and lives on the Task tab; what is left is a single
+                  It reads codes as a fact about the TASK now and lives on the Task tab; what is left is a single
                   door, which is the width `WiringDoor` was drawn at. */}
               <motion.div variants={RISE}>
                 {/* The editor kept its own save discipline through every move —
@@ -354,7 +353,7 @@ function BoxesFact({
  * be a second, read-only rendering of a document whose whole page exists one
  * click away. On hover the tile lifts, the rule brightens, and the motif runs
  * a trace — one channel being wired, the gesture the room behind the door
- * exists for. Matte throughout: movement and a single accent, no glow (`ARCHITECTURE.md#theme`).
+ * exists for. Matte throughout: movement and a single accent, no glow.
  */
 function WiringDoor({
   summary,

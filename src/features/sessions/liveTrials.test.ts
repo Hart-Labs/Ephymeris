@@ -1,6 +1,5 @@
 /**
- * The live per-trial derivation reads both stream grammars
- * (`TASKS.md#stream-grammar`): grammar 1's ITI codes close a completed trial,
+ * The live per-trial derivation reads both stream grammars: grammar 1's ITI codes close a completed trial,
  * grammar 2's END_TRIAL closes every trial and its header opens the next.
  */
 

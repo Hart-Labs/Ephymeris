@@ -1,5 +1,5 @@
 /**
- * Where the nodes land — `TASKS.md#layout`.
+ * Where the nodes land.
  *
  * The defect these exist to prevent shipped for months and was invisible in
  * review: the abort band sat at constant rows while the condition fan grew from

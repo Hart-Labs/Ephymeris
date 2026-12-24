@@ -9,7 +9,7 @@ import { mulberry32, hashString } from "@/lib/prng";
 import type { CohortAppearance } from "@/lib/ws/protocol";
 
 /**
- * A cohort's world at icon scale — `ARCHITECTURE.md#cohort-browser`.
+ * A cohort's world at icon scale.
  *
  * It replaced `CohortIcon`, the seeded constellation, when the browser became a
  * sky of planets. The reason is continuity and nothing else: a cohort that is a
@@ -18,7 +18,7 @@ import type { CohortAppearance } from "@/lib/ws/protocol";
  * Same appearance record, same seeding contract, same five sizes.
  *
  * **Flat, and deliberately.** The 3D planet is a bounded exception to the
- * theme's no-gradients rule (`ARCHITECTURE.md#shaders-and-lights`), earned by
+ * theme's no-gradients rule, earned by
  * carrying readings at full size. A 32px disc carries none of them, so it gets
  * no exception: this is banded fills, a hard terminator and a hairline ring.
  * What survives the shrink is the thing the icon exists for — hue, banding and
@@ -70,7 +70,7 @@ export function PlanetDisc({
             shading on a sphere looks like. The first version drew the whole
             far half instead and read as a bisected pie rather than a lit
             world. Still hard-edged: a soft gradient is the one thing this file
-            is not allowed to draw (`ARCHITECTURE.md#theme`). */}
+            is not allowed to draw. */}
         <mask id={night} maskUnits="userSpaceOnUse">
           <circle cx={50} cy={50} r={DISC} fill="white" />
           <circle

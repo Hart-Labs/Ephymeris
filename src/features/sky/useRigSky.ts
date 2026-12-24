@@ -5,7 +5,7 @@ import { buildSky, type Sky, type SkyOccupant } from "@/features/sessions/stars"
 import { useBoundBoxes, useSettings } from "@/features/settings/context";
 
 /**
- * The rig's sky, built the one way (`ARCHITECTURE.md#one-sky`).
+ * The rig's sky, built the one way.
  *
  * **Every 3D view of the constellation goes through here**, and that is the
  * whole point of the hook rather than three callers assembling the same

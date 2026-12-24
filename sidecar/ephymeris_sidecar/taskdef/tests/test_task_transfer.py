@@ -1,4 +1,4 @@
-"""Moving a task between machines (TASKS.md#moving-a-task-between-machines).
+"""Moving a task between machines.
 
 A task exported on one lab machine imports on the other, where it compiles
 against that machine's pins and the shared channel set. The file carries the

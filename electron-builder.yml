@@ -1,5 +1,4 @@
-# The Electron shell's Windows installer and Apple silicon .dmg (ADR 0006,
-# `ARCHITECTURE.md#the-electron-shell`). Built by `npm run package:electron`, for
+# The Electron shell's Windows installer and Apple silicon .dmg. Built by `npm run package:electron`, for
 # whichever of the two the build machine is; the version is package.json's, which a CI
 # build overrides with `-c.extraMetadata.version=<version>`.
 
@@ -44,7 +43,7 @@ win:
       arch: [x64]
   icon: electron/icons/icon.ico
   artifactName: "${productName}-${version}-setup.${ext}"
-  # ADR 0006: an update is checked by its sha512 from the feed, over HTTPS, and the
+  # An update is checked by its sha512 from the feed, over HTTPS, and the
   # installer is not code-signed. electron-updater 7 otherwise refuses any update whose
   # Authenticode signature it cannot match to a publisher; this writes
   # `verifyUpdateCodeSignature: false` into app-update.yml so it checks the hash only.
@@ -58,10 +57,10 @@ nsis:
   deleteAppDataOnUninstall: false
   shortcutName: Ephymeris
   uninstallDisplayName: Ephymeris
-  # Removes a Tauri shell's copy left on the PC before installing (ADR 0006's crossover).
+  # Removes a Tauri shell's copy left on the PC before installing.
   include: electron/installer.nsh
 
-# Apple silicon, for reading data away from the rigs (`DEVELOPING.md#building-the-installer`).
+# Apple silicon, for reading data away from the rigs.
 # Ad-hoc signed (`identity: "-"`): arm64 macOS runs no unsigned code at all, and there is no
 # Developer ID to sign or notarize with, so the first launch is allowed by hand in System Settings.
 # The hardened runtime stays off because its library validation needs a Team ID, which an
@@ -82,7 +81,7 @@ mac:
 # resources/app-update.yml. `latest.yml` is written to the `updates` branch by
 # publish-update.yml; nothing is ever published from here (`--publish never`).
 # Copies built before the move to Hart-Labs still ask Chase-NJ/Ephymeris, which
-# works only while that name stays unused (ADR 0006, 2026-12-09 amendment).
+# works only while that name stays unused (2026-12-09 amendment).
 publish:
   provider: generic
   url: https://raw.githubusercontent.com/Hart-Labs/Ephymeris/updates
@@ -94,5 +93,5 @@ detectUpdateChannel: false
 
 # latest.yml is not signed: publish-update.yml rewrites each installer name in it to the
 # release asset's URL after the build, which a signature would not survive. An update is
-# held to the installer's sha512 from the feed, over HTTPS (ADR 0006).
+# held to the installer's sha512 from the feed, over HTTPS.
 updateManifest: false

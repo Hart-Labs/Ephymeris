@@ -6,12 +6,11 @@ import { useSidecar } from "@/lib/ws/context";
 import { CMD, EVT, SidecarCommandError } from "@/lib/ws/protocol";
 
 /**
- * The Rig tab's serial handshake test (`ARCHITECTURE.md#handshake-test`).
+ * The Rig tab's serial handshake test.
  *
  * Composed entirely from existing wire primitives — no handshake command
  * exists on the sidecar, deliberately. Opening a passthrough port asserts DTR,
- * which resets the Mega, and the boot output is captured into `port.output`
- * (`ARCHITECTURE.md#passthrough-read`). So the test is: open, listen, close.
+ * which resets the Mega, and the boot output is captured into `port.output`. So the test is: open, listen, close.
  * `port.reset` is unsuitable: its DTR pulse uses a throwaway unread handle, so
  * its own boot output is unobservable — and it would reset the board twice.
  *
@@ -36,7 +35,7 @@ export interface HandshakeState {
 /** Mirrors the sidecar's own READY budget (`SESSION_READY_TIMEOUT_S`). */
 const LISTEN_MS = 10_000;
 
-/** The same token the session path awaits (`ARCHITECTURE.md#entering-in_session`). */
+/** The same token the session path awaits. */
 const READY_RE = /^READY\b/;
 
 const FAILED_DETAIL: Record<string, string> = {

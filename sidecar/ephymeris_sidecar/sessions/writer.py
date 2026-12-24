@@ -1,14 +1,13 @@
-"""Per-animal session file writer — `DATA.md#per-animal-files`, `DATA.md#crash-safety`.
+"""Per-animal session file writer.
 
-The `.tsv` is the **write-ahead log** that makes the durability guarantee real
-(`DATA.md#crash-safety`), not a redundant export. Every strobe is appended and `flush()` +
+The `.tsv` is the **write-ahead log** that makes the durability guarantee real, not a redundant export. Every strobe is appended and `flush()` +
 `fsync()`'d the instant it arrives, in the exact `<code>\t<timestamp>` form the
 board sends — no transformation, so a formatting bug can't corrupt the one file
 that has to be bulletproof. `.json` and `.mat` are built once at clean
 finalization from the same in-memory list the `.tsv` was fed from.
 
 Per-line fsync is safe here because the real session rate is well under one event
-per second (`DATA.md#written-live`); a few-ms fsync per line is nowhere near a bottleneck.
+per second; a few-ms fsync per line is nowhere near a bottleneck.
 """
 
 from __future__ import annotations
@@ -60,7 +59,7 @@ def _replace_lock(path: Path) -> threading.Lock:
 
 
 def write_atomic(path: Path, data: str | bytes | Callable[[Path], None]) -> None:
-    """Write `path` whole or not at all (`DATA.md#built-once-at-the-end`).
+    """Write `path` whole or not at all.
 
     Into a `.part` beside it, fsync'd, then renamed over the real name: the
     steps `cohorts/transfer.py` copies with. A power cut leaves at most a
@@ -96,8 +95,7 @@ def write_atomic(path: Path, data: str | bytes | Callable[[Path], None]) -> None
 
 
 def sweep_parts(roots: Iterable[Path], *, started: float, skip: Iterable[Path] = ()) -> int:
-    """Remove the `.part`s earlier processes' `write_atomic` left under `roots`
-    (`DATA.md#built-once-at-the-end`).
+    """Remove the `.part`s earlier processes' `write_atomic` left under `roots`.
 
     A power cut mid-write leaves one, which no walk reads but nothing else
     removes. Only the writer's own shape (`_WRITER_PART`), from another pid,
@@ -196,10 +194,10 @@ class AnimalWriter:
         self._json_path = json_path
         self._mat_path = mat_path
         # The run's fields by name (rat, box, sketch, …) and its task-profile
-        # parameters; `run_document.build` puts each in its block (`DATA.md#the-json-document`).
+        # parameters; `run_document.build` puts each in its block.
         self._core = dict(core_metadata)
         self._config = dict(config_metadata)
-        # The serialized Task Profile this run was configured from (`DATA.md#the-embedded-task-profile`) — the
+        # The serialized Task Profile this run was configured from — the
         # one nested value in the document, and the reason a copy of this file
         # decodes on a machine that has never seen the sketch. None for a
         # profile-less sketch, which is a supported way to run a bare START.
@@ -216,10 +214,10 @@ class AnimalWriter:
     def open_files(self) -> None:
         """Create the folders, open the `.tsv`, and write its header.
 
-        Called after `START`/`SEED` resolve, before the first strobe (`DATA.md#the-tsv-log`).
+        Called after `START`/`SEED` resolve, before the first strobe.
 
         Opened **exclusively** (`"x"`), not truncating. The `HHMMSS` in the
-        filename (`DATA.md#names`) already makes a collision practically unreachable, so
+        filename already makes a collision practically unreachable, so
         this will effectively never fire — but this is the one file carrying
         the durability guarantee, and "practically unreachable" is a weaker
         claim there than anywhere else. Refusing to start beats silently
@@ -237,7 +235,7 @@ class AnimalWriter:
         except OSError as exc:
             raise WriteError(f"couldn't open {self._tsv_path}: {exc}") from exc
 
-        # `# key: value` header comment lines (`DATA.md#the-tsv-log`): the
+        # `# key: value` header comment lines: the
         # version, each field by name, then the parameters as one JSON line,
         # so a parameter can never be read back as a field of the same name.
         header = self.header()
@@ -246,12 +244,12 @@ class AnimalWriter:
             self._tsv.write(f"# {key}: {_render(value)}\n")
         params = json.dumps(run_document.params_of(header), separators=(",", ":"))
         self._tsv.write(f"# {run_document.PARAMS_KEY}: {params}\n")
-        # A recorded run's implant and channels (`RECORDING.md#what-is-written`),
+        # A recorded run's implant and channels,
         # each one JSON line, so a recovered run keeps them.
         for key, block in run_document.header_blocks(header).items():
             self._tsv.write(f"# {key}: {json.dumps(block, separators=(',', ':'))}\n")
         # The snapshot rides in the header too, as one compact JSON line, so a
-        # `.tsv` recovered after a crash (`DATA.md#crash-recovery`) rebuilds a `.json` that is still
+        # `.tsv` recovered after a crash rebuilds a `.json` that is still
         # self-describing. Written here rather than in the footer for the
         # reason the rest of the header is: it is known before the first strobe
         # and the durable file should carry it from the first fsync.
@@ -263,7 +261,7 @@ class AnimalWriter:
     # --- per-strobe -------------------------------------------------------
 
     def record(self, code: int, timestamp: int) -> None:
-        """Append one strobe to memory and to the `.tsv`, fsync'd (`DATA.md#written-live`)."""
+        """Append one strobe to memory and to the `.tsv`, fsync'd."""
         if self._finalized:
             return
         self._events.append([code, timestamp])
@@ -277,7 +275,7 @@ class AnimalWriter:
     # --- teardown ---------------------------------------------------------
 
     def finalize(self, stop_reason: str) -> dict[str, Any]:
-        """Append the `.tsv` footer, then build `.json` and `.mat` once (`DATA.md#built-once-at-the-end`).
+        """Append the `.tsv` footer, then build `.json` and `.mat` once.
 
         Returns the finished document (also the in-memory source for both
         structured formats), so callers don't re-read it off disk. Idempotent:
@@ -289,7 +287,7 @@ class AnimalWriter:
         self._finalized = True
         self._stop_reason = stop_reason
 
-        # Footer: the two fields not knowable at header time (`DATA.md#the-tsv-log`).
+        # Footer: the two fields not knowable at header time.
         # First, and fsync'd, so that nothing after it (the replay below) can
         # cost the run its recorded stop reason.
         if self._tsv is not None:
@@ -301,12 +299,11 @@ class AnimalWriter:
                 self._tsv.close()
                 self._tsv = None
 
-        # The run's trial table, derived here, in this worker thread, once
-        # (`DATA.md#the-trial-table`): never able to cost the run its files.
+        # The run's trial table, derived here, in this worker thread, once: never able to cost the run its files.
         document = derived.with_derived(self._document(stop_reason))
         self._final = document
 
-        # Structured formats, built once from the same list (`DATA.md#built-once-at-the-end`). A failure
+        # Structured formats, built once from the same list. A failure
         # here doesn't cost data — the .tsv already holds everything durably.
         # Each whole or not at all (`write_atomic`): a torn `.json` would read as
         # a finished run that is unreadable, where a missing one is a `.tsv`
@@ -330,7 +327,7 @@ class AnimalWriter:
         return _with_odors(run_document.build(self._core, self._config, self._profile))
 
     def _document(self, stop_reason: str) -> dict[str, Any]:
-        """The full per-animal document (`DATA.md#the-json-document`)."""
+        """The full per-animal document."""
         fields = {**self._core, "stop_reason": stop_reason, "n_events": len(self._events)}
         return _with_odors(run_document.build(fields, self._config, self._profile,
                                               [list(pair) for pair in self._events]))
@@ -346,7 +343,7 @@ class AnimalWriter:
 
 
 def _with_odors(document: dict[str, Any]) -> dict[str, Any]:
-    """`document` with its odors table (`DATA.md#the-odors-table`), or with an
+    """`document` with its odors table, or with an
     empty one if the table cannot be built: never at the cost of the run."""
     try:
         return odors.with_odor_table(document)

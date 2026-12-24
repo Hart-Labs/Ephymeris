@@ -11,7 +11,7 @@ import { ZODIAC, type ZodiacConstellation } from "@/features/sky/zodiac";
 import { springSnappy } from "@/lib/motion";
 
 /**
- * The zodiac catalogue picker (`ARCHITECTURE.md#status-constellation`).
+ * The zodiac catalogue picker.
  *
  * Star counts are shown honestly, and a constellation with fewer stars than
  * the rig has boxes is disabled rather than distorted — Aries genuinely

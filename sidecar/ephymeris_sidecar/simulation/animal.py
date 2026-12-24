@@ -1,4 +1,4 @@
-"""The simulated animal (`TASKS.md#the-simulated-animal`).
+"""The simulated animal.
 
 It is told only what an animal in the box could sense, and answers only by
 breaking beams: the trial light, the odor reaching the port (the vacuum closing

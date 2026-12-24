@@ -1,4 +1,4 @@
-"""Electrode impedance tracking (`RECORDING.md#impedance-tracking`): RHX's CSV,
+"""Electrode impedance tracking: RHX's CSV,
 each animal's history, and `intan.measureImpedance` end to end against the
 fake RHX, whose `SaveImpedance` writes the file RHX writes."""
 

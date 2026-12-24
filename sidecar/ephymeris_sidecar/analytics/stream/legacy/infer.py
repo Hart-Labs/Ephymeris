@@ -1,5 +1,5 @@
-"""A scoring profile inferred from the stream itself — the last rung of
-`ANALYTICS.md#which-profile-decodes-a-run`.
+"""A scoring profile inferred from the stream itself — the last rung
+of choosing which profile decodes a run.
 
 Every behaviour task this rig has ever run shares one firmware lineage and one
 **append-only strobe registry**: a code has meant the same thing in every file
@@ -21,7 +21,7 @@ What a profile normally supplies, and where inference gets it instead:
   only at the wrong one, so any settled trial names the side. Majority across
   the session's trials, because a hand-edited file can hold anything.
 * **the outcome vocabulary** — the registry itself, in-use and retired names
-  alike, so the outcome tallies (`ANALYTICS.md#rewarded-and-response-accuracy`) and
+  alike, so the outcome tallies and
   the engagement ladder read the same names a
   declared profile would have carried.
 
@@ -172,7 +172,7 @@ def _infer_sides(
       so it is weighed against the go-only evidence (a reward or an early
       release, which only a correct well produces) and never against the
       error votes: a grammar-2 board answers a no-go false alarm with the
-      well's error code (`TASKS.md#stream-grammar`), and counting those
+      well's error code, and counting those
       against the withholds read every no-go an animal mostly failed as a go
       condition.
 

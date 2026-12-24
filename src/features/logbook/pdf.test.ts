@@ -1,5 +1,5 @@
 /**
- * The logbook PDF actually renders, at length (`DATA.md#exporting-a-log`).
+ * The logbook PDF actually renders, at length.
  *
  * The one test here that touches components, and on purpose: react-pdf needs
  * no DOM, and its failures are the kind no pure test sees. The footer once grew

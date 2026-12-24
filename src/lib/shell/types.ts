@@ -1,6 +1,5 @@
 /**
- * Everything the webview asks of the desktop shell, as one interface
- * (`ARCHITECTURE.md#the-shell-module`).
+ * Everything the webview asks of the desktop shell, as one interface.
  *
  * The shell owns little: it starts the sidecar and says where it listens, draws
  * windows, shows the OS's dialogs, writes the one file the operator just
@@ -12,7 +11,7 @@
  * every implementation behind it.
  */
 
-/** Where the sidecar listens, from its handshake line (`ARCHITECTURE.md#startup-handshake`). */
+/** Where the sidecar listens, from its handshake line. */
 export interface SidecarEndpoint {
   port: number;
   token: string;
@@ -79,7 +78,7 @@ export interface Shell {
   /** The installed app's version. */
   appVersion(): Promise<string>;
 
-  /** `settings.json` in the app data directory (`ARCHITECTURE.md#persistence-and-push`). */
+  /** `settings.json` in the app data directory. */
   settings: {
     /** The stored settings, unvalidated; undefined when nothing is stored yet. */
     load(): Promise<unknown>;
@@ -96,7 +95,7 @@ export interface Shell {
     close(): Promise<void>;
   };
 
-  /** App updates (`ARCHITECTURE.md#updates`). */
+  /** App updates. */
   updates: {
     /** False in a dev build or with no shell: there is no installed app to update. */
     supported: boolean;

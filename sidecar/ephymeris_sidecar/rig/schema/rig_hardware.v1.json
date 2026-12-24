@@ -119,14 +119,14 @@
               "pwm_out",
               "tone_out"
             ],
-            "description": "Channel set (TASKS.md#the-channel-set-and-the-pin-map): what the line electrically is. It fixes which edges the channel has -- enter/exit on an input, on/off on an output, train_on/train_off on a train -- and must agree with the kind's direction (RIG107). pwm_out and tone_out are driven outputs (TASKS.md#driven-outputs), on a cue channel only. Defaults from the kind when absent."
+            "description": "Channel set: what the line electrically is. It fixes which edges the channel has -- enter/exit on an input, on/off on an output, train_on/train_off on a train -- and must agree with the kind's direction (RIG107). pwm_out and tone_out are driven outputs, on a cue channel only. Defaults from the kind when absent."
           },
           "mode": {
             "enum": [
               "level",
               "train"
             ],
-            "description": "digital_out only: level (the default, as when absent) or train, a pulse train (TASKS.md#driven-outputs). A train is a cue channel only (RIG107)."
+            "description": "digital_out only: level (the default, as when absent) or train, a pulse train. A train is a cue channel only (RIG107)."
           },
           "role": {
             "enum": [
@@ -137,7 +137,7 @@
               "routing",
               "sync"
             ],
-            "description": "Channel set: what the line is for in a task. Defaults from the kind when absent. BOX_Utility groups its outputs by it (TASKS.md#the-box-utility); no task generator reads it yet."
+            "description": "Channel set: what the line is for in a task. Defaults from the kind when absent. BOX_Utility groups its outputs by it; no task generator reads it yet."
           },
           "active_level": {
             "enum": [
@@ -159,7 +159,7 @@
           "edges": {
             "type": "object",
             "additionalProperties": false,
-            "description": "Each edge's strobe code, by NAME. Allocated by a save (TASKS.md#edge-codes) and never typed: a channel that is renamed keeps its codes, because they travel inside its entry. RIG107 checks each is a live code on one edge only.",
+            "description": "Each edge's strobe code, by NAME. Allocated by a save and never typed: a channel that is renamed keeps its codes, because they travel inside its entry. RIG107 checks each is a live code on one edge only.",
             "properties": {
               "enter": {
                 "type": "string",

@@ -1,4 +1,4 @@
-# Weekly npm update PRs (docs/DEVELOPING.md#npm-advisories). Security-fix PRs come
+# Weekly npm update PRs. Security-fix PRs come
 # from Dependabot security updates, a repository setting, whatever this file says.
 version: 2
 updates:

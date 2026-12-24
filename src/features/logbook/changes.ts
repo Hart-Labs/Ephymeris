@@ -1,5 +1,5 @@
 /**
- * A what-changed entry in words (`DATA.md#what-changed`) — one definition for
+ * A what-changed entry in words — one definition for
  * the Log, its PDF and anything else that prints one.
  *
  * `changeFacts` is the structured reading the Log lays out; `changeParts` is
@@ -167,7 +167,7 @@ export function unknownParamsNote(count: number): string | null {
   return `Parameters aren't on record for ${count} of these run${count === 1 ? "" : "s"} — files written before they were saved, or not read yet — so only the task is compared for ${count === 1 ? "it" : "them"}.`;
 }
 
-/** Where the box is printed: a recovered run names none (`DATA.md#what-changed`). */
+/** Where the box is printed: a recovered run names none. */
 export function boxText(box: number | null): string {
   return box === null ? "recovered" : `box ${box}`;
 }

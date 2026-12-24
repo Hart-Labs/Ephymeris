@@ -1,4 +1,4 @@
-"""Alignment at session end — `RECORDING.md#alignment-at-session-end`.
+"""Alignment at session end.
 
 Once RHX has closed its files, each recorded run is aligned without anyone
 opening Analytics: its `recording.sync` gets the counts, its trial table's

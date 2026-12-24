@@ -1,7 +1,7 @@
 """PortHandler — line splitting, ring buffer, batching, and send guards.
 
 Exercises the handler against a scripted board (`tests/scripted_board.py`) so the parsing and buffering
-rules from `ARCHITECTURE.md#passthrough-read` can be checked without hardware.
+rules can be checked without hardware.
 """
 
 from __future__ import annotations
@@ -88,7 +88,7 @@ def _shut_down_handlers():
         _created.pop().shutdown()
 
 
-# --- line splitting (`ARCHITECTURE.md#passthrough-read`) -----------------
+# --- line splitting -----------------
 
 
 @pytest.mark.parametrize(
@@ -156,7 +156,7 @@ def test_a_split_crlf_is_not_treated_as_two_breaks(fake_port) -> None:
 
 
 def test_undecodable_bytes_are_replaced_not_raised(fake_port) -> None:
-    """`ARCHITECTURE.md#passthrough-read` — opaque text, decoded with error-replacement."""
+    """Opaque text, decoded with error-replacement."""
     handler, board = reading(fake_port)
     board.heard(b"good \xff\xfe bytes\n")
     (line,) = handler.drain()
@@ -219,7 +219,7 @@ def test_open_moves_to_passthrough_and_close_returns_to_idle(fake_port) -> None:
 
 
 def test_a_failed_open_lands_in_error_not_idle() -> None:
-    """`ARCHITECTURE.md#states` — failures surface as ERROR, never a silent fall back to IDLE."""
+    """Failures surface as ERROR, never a silent fall back to IDLE."""
 
     def explode(*_args, **_kwargs):
         raise serial.SerialException("port busy")
@@ -241,7 +241,7 @@ def test_line_ending_is_appended_to_sent_text(fake_port, name: str, suffix: str)
 
 
 def test_sent_commands_are_echoed_into_scrollback(fake_port) -> None:
-    """`ARCHITECTURE.md#passthrough-send` — sent and received history interleave and stay reviewable."""
+    """Sent and received history interleave and stay reviewable."""
     handler, board = reading(fake_port)
     board.heard(b"from board\n")
     handler.write("to board", "lf")
@@ -263,7 +263,7 @@ def test_the_echo_records_the_text_without_the_line_ending(fake_port) -> None:
     "state", [PortState.IDLE, PortState.FLASHING, PortState.RESETTING, PortState.IN_SESSION]
 )
 def test_send_is_refused_outside_passthrough(fake_port, state: PortState) -> None:
-    """`ARCHITECTURE.md#passthrough-send` — enforced in the sidecar, not just by disabling the UI input."""
+    """Enforced in the sidecar, not just by disabling the UI input."""
     handler, _ = make_handler(fake_port)
     enter(handler, state)
     assert handler.state is state
@@ -280,7 +280,7 @@ def test_opening_while_in_session_is_an_illegal_transition(fake_port) -> None:
         handler.open_passthrough("/dev/fake", 115200)
 
 
-# --- release / auto-resume (`ARCHITECTURE.md#exclusivity`) ---------------
+# --- release / auto-resume ---------------
 
 
 def test_release_from_passthrough_reports_that_it_should_resume(fake_port) -> None:
@@ -310,7 +310,7 @@ def test_error_is_acknowledged_back_to_idle() -> None:
     assert handler.acknowledge_error() is PortState.IDLE
 
 
-# --- each verb names the states it leaves (`ARCHITECTURE.md#port-verbs`) ----
+# --- each verb names the states it leaves ----
 #
 # `TRANSITIONS` says which moves are ever legal; it cannot say who is asking.
 # `FLASHING → IDLE` is legal because a flash lands there, not so a console

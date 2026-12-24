@@ -1,8 +1,7 @@
 """One simulated session: the firmware started as a board is, an animal in the box.
 
 `simulate` hands the simulator its trial table (`tasksim.cpp`), then takes it
-through the start handshake a session takes a board through
-(`TASKS.md#confirming-the-parameters`) with the `SET` lines `build_start_command`
+through the start handshake a session takes a board through with the `SET` lines `build_start_command`
 writes for the task, and answers each output it switches with the animal's
 beams. What comes back is the strobe stream that board would have sent.
 

@@ -7,8 +7,7 @@
   This is the LOGIC, written once. The BOX -- which outputs exist, which pin
   each is on, what the operator calls it, which inputs there are -- arrives as
   a table in `UtilityChannels.h`, which Ephymeris generates from the rig's
-  channel set (types and roles) alongside `TaskPins.h`
-  (docs/TASKS.md#the-box-utility). A sketch is three includes and two calls:
+  channel set (types and roles) alongside `TaskPins.h`. A sketch is three includes and two calls:
 
       #include "TaskPins.h"          // GENERATED: pins + strobe codes
       #include "UtilityChannels.h"   // GENERATED: the utility's channel table
@@ -38,7 +37,7 @@
     STOP               abort a running self-test
     STATUS?            request a fresh snapshot
   <ch> is the output's channel name on the Rig page. A DRIVEN output is on as
-  its drive says (docs/TASKS.md#driven-outputs): a PWM line at its duty, a tone
+  its drive says: a PWM line at its duty, a tone
   line at its pitch, a train a test train of 5 ms pulses at its rate for as
   long as it is on, never held HIGH. A setting applies at once if the line is
   on, and is kept through OFF and ALLOFF. DUTY or HZ for the wrong kind of
@@ -70,8 +69,7 @@
 #define BOX_UTILITY_HAS_TONE 0 // a table with no tone row links no tone()
 #endif
 
-/* Which group an output is tested and shown with: its channel-set role
-   (docs/TASKS.md#the-box-utility). */
+/* Which group an output is tested and shown with: its channel-set role. */
 enum BoxUtilGroup : uint8_t
 {
   BOX_UTIL_STIMULUS,
@@ -80,7 +78,7 @@ enum BoxUtilGroup : uint8_t
   BOX_UTIL_ROUTING
 };
 
-/* How an output is driven while it is on (docs/TASKS.md#driven-outputs). */
+/* How an output is driven while it is on. */
 enum BoxUtilDrive : uint8_t
 {
   BOX_UTIL_LEVEL,
@@ -123,7 +121,7 @@ struct BoxUtilInput
 };
 
 #if !defined(BOX_UTILITY_OUTPUTS) || !defined(BOX_UTILITY_INPUTS) || !defined(BOX_UTILITY_LEVEL_CUE)
-#error "No utility channel table: Ephymeris generates UtilityChannels.h from the Rig page. Build the folder the app generated (docs/TASKS.md#the-box-utility)."
+#error "No utility channel table: Ephymeris generates UtilityChannels.h from the Rig page. Build the folder the app generated."
 #endif
 
 namespace box_utility

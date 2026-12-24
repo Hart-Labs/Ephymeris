@@ -1,4 +1,4 @@
-"""One way to read a run's document — `DATA.md#the-json-document`.
+"""One way to read a run's document.
 
 `sessions/run_document.py` is the only module that knows where a core field
 sits in a run's document, so a change of shape is a change in one file. That

@@ -1,4 +1,4 @@
-"""Backup Directory mirroring — `DATA.md#backup-mirroring`."""
+"""Backup Directory mirroring."""
 
 from .manager import BackupManager, BackupNotConfigured
 

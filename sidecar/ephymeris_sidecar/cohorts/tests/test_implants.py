@@ -1,4 +1,4 @@
-"""An animal's implant — `DATA.md#implants`.
+"""An animal's implant.
 
 Entered once on the animal: a device, its targets (each a group of the
 device's channels at one place in the brain) and the dated lowerings of its

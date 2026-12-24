@@ -1,4 +1,4 @@
-"""The inference rung — `analytics/infer.py`, `ANALYTICS.md#which-profile-decodes-a-run`.
+"""The inference rung — `analytics/infer.py`.
 
 The claim under test: a run that resolves NO profile scores the same trials,
 the same way, as it would have under the task's own declaration — because the
@@ -197,7 +197,7 @@ NO_GO_SESSION = (
     + WITHHELD_5 * 3 + FALSE_ALARM_5_L * 2 + FALSE_ALARM_5_R * 2
 )
 
-#: The same session as a grammar-2 board emits it (`TASKS.md#stream-grammar`):
+#: The same session as a grammar-2 board emits it:
 #: the verdict is an outcome code after the response. A generated profile
 #: scores that code; inference, which must read the archive, still scores the
 #: poke, which the stream carries too.

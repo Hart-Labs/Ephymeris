@@ -1,6 +1,6 @@
-"""Moving a task between machines (TASKS.md#moving-a-task-between-machines).
+"""Moving a task between machines.
 
-ADR 0003 makes the channel set lab-wide so a task moves between the two lab
+The channel set is lab-wide, so a task moves between the two lab
 machines without being rebuilt: exported on one, it compiles on the other
 against that machine's pins and strobes the same codes.
 
@@ -351,8 +351,7 @@ def _shown(value: Any) -> str:
 
 def _order_conflicts(here: list[str], there: list[str]) -> list[dict[str, Any]]:
     """An `order` conflict for every channel the task names whose place among
-    them differs. Declaration order is the odor index
-    (TASKS.md#order-is-meaning), the rule `rig/transfer.py` applies to the
+    them differs. Declaration order is the odor index, the rule `rig/transfer.py` applies to the
     whole channel set; counted among the channels both sides have, so a
     channel one side lacks shifts no one."""
     shared_here = [n for n in here if n in there]

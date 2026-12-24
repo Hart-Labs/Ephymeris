@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { PanelTitle } from "@/components/charts/PanelTitle";
 
 /**
- * A telemetry panel (`ARCHITECTURE.md#telemetry-panels`): the subject in mono
+ * A telemetry panel: the subject in mono
  * capitals with a note beside it, an optional control at the right, then the
  * body. The display surface Analytics, Recording, the task editor, the
  * Dashboard and Debug's all-boxes view share — one component, so every panel

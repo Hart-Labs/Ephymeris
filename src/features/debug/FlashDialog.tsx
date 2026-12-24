@@ -12,17 +12,17 @@ import { useSidecar } from "@/lib/ws/context";
 import { EVT } from "@/lib/ws/protocol";
 
 /**
- * The flashing flow (`ARCHITECTURE.md#flashing`): pick a sketch from the
+ * The flashing flow: pick a sketch from the
  * categorized list discovered in the sketch library, then watch
  * compile/upload progress stream in — not a spinner-until-done.
  *
- * The sidecar's flash queue runs it (`ARCHITECTURE.md#the-flash-queue`), behind
+ * The sidecar's flash queue runs it, behind
  * any other flash on the rig, and ends it in a console at this panel's baud:
  * someone who has just put a sketch on a board wants to talk to it. Closing
  * the dialog stops nothing.
  *
- * The list is the only path to a flashable sketch (`TASKS.md#discovery`),
- * and every library state (`TASKS.md#library-states`) renders distinctly here.
+ * The list is the only path to a flashable sketch,
+ * and every library state renders distinctly here.
  * The sidecar enforces list membership too; this UI is the convenient face of
  * that rule, not the rule itself.
  */

@@ -3,7 +3,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { shell, type UpdateInfo } from "@/lib/shell";
 
 /**
- * App updates, app-wide (`ARCHITECTURE.md#updates`).
+ * App updates, app-wide.
  *
  * The shell does the work (`shell.updates`): it asks the feed, downloads and
  * verifies the signed installer, stops the sidecar and hands over. This store

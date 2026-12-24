@@ -1,4 +1,4 @@
-"""Moving the channel set between machines (TASKS.md#moving-the-channel-set-between-machines).
+"""Moving the channel set between machines.
 
 Two lab machines must hold one channel set and emit identical codes. One edits
 it and exports it with its vocabulary; the other imports both. An import that

@@ -32,8 +32,7 @@ const STEPS: { id: JourneyStep; label: string }[] = [
  * A recording session's rail: the same journey with one more star.
  *
  * After Boxes, not before, because the recording step assigns a headstage port
- * to each MAPPED box — it has nothing to ask until the mapping exists
- * (`ARCHITECTURE.md#recording-step`).
+ * to each MAPPED box — it has nothing to ask until the mapping exists.
  */
 const RECORDING_STEPS: { id: JourneyStep; label: string }[] = STEPS.flatMap((s) =>
   s.id === "run" ? [{ id: "record" as const, label: "Record" }, s] : [s],

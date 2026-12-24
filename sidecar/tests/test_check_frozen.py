@@ -1,5 +1,4 @@
-"""The packaged sidecar's check (`packaging/check_frozen.py`,
-`DEVELOPING.md#building-the-installer`), run here on this interpreter's own
+"""The packaged sidecar's check (`packaging/check_frozen.py`), run here on this interpreter's own
 sidecar.
 
 The installer build is the only place the check meets a frozen sidecar, and it

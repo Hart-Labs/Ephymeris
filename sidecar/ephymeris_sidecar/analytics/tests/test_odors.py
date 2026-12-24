@@ -1,8 +1,7 @@
-"""The odors table — `DATA.md#the-odors-table`.
+"""The odors table.
 
 One row per odor line a trial type presents: which odor, which well, how
-much. Built from the run's own profile snapshot (its `trialTypes`,
-`TASKS.md#trial-types-in-the-profile`) and its merged parameters, so a
+much. Built from the run's own profile snapshot (its `trialTypes`) and its merged parameters, so a
 recovered or copied file has it too.
 """
 
@@ -101,7 +100,7 @@ def test_a_dropped_row_has_no_trial_type_and_the_rest_keep_their_parameter_keys(
 
 def test_trial_types_never_move_the_profile_hash() -> None:
     """Left out of `profile_hash` as `exposed` is, so writing it splits no
-    task's run history (`TASKS.md#profile-and-params-hashes`)."""
+    task's run history."""
     declared = generate.profile_json(eight_odor_task())
     without = {key: value for key, value in declared.items() if key != "trialTypes"}
     renamed = {**declared, "trialTypes": [{**t, "name": "other"} for t in declared["trialTypes"]]}
@@ -111,7 +110,7 @@ def test_trial_types_never_move_the_profile_hash() -> None:
 
 
 def test_the_snapshot_round_trips_with_its_trial_types_and_without() -> None:
-    """`DATA.md#the-embedded-task-profile`: byte for byte through `parse_profile`."""
+    """Byte for byte through `parse_profile`."""
     profile = generate.build_profile(eight_odor_task())
     snapshot = profile.to_json()
     assert snapshot["trialTypes"] == generate.profile_json(eight_odor_task())["trialTypes"]
@@ -127,7 +126,7 @@ def test_the_rebuild_gives_a_stored_task_its_trial_types_and_leaves_its_firmware
     tmp_path: Path, library: Path  # noqa: F811
 ) -> None:
     """A task saved by a build from before the key gets it at the next rebuild,
-    which every startup runs (`TASKS.md#task-definitions`). Only `task.json`
+    which every startup runs. Only `task.json`
     changes: nothing the board is compiled from."""
     tasks = store.TaskStore(tmp_path, library_root=library)
     definition = eight_odor_task(id="probe")

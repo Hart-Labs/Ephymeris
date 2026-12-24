@@ -1,5 +1,5 @@
 /**
- * How the sidecar is launched (`ARCHITECTURE.md#which-sidecar-runs`): either the
+ * How the sidecar is launched: either the
  * repo's venv interpreter running the package, or the PyInstaller-frozen
  * executable bundled with an installed app.
  *

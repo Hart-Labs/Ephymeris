@@ -1,9 +1,9 @@
-"""A stream-grammar-2 run, decoded (`ANALYTICS.md#stream-grammar-2`).
+"""A stream-grammar-2 run, decoded.
 
 The firmware's host test pins what a grammar-2 board emits for every outcome
 (`extras/host_test/test_trial_stream.cpp`); this pins what the app reads out of
 each of those sequences, which decoder a run is handed to, and the per-trial
-table its files carry (`DATA.md#the-trial-table`).
+table its files carry.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ SEED = Vocabulary(registry.default_vocabulary_document())
 _CODES = {name: c for c, name in SEED.code_map().items()}
 code = _CODES.__getitem__
 
-# --- the reference sequences, by name (`TASKS.md#stream-grammar`) -------------
+# --- the reference sequences, by name -------------
 
 HEADER_R = "TRIAL_START TRIAL_GO_RIGHT TRIAL_TYPE_1"
 HEADER_L = "TRIAL_START TRIAL_GO_LEFT TRIAL_TYPE_2"
@@ -177,7 +177,7 @@ def test_the_timestamps_are_the_strobes_that_say_so(profile: TaskProfile) -> Non
     assert lazy.reaction_ms is None and lazy.odor_poke_ms is None and lazy.response_ms is None
 
 
-# --- the columns people read (`DATA.md#the-trial-table`) -----------------------
+# --- the columns people read -----------------------
 
 #: Every reference sequence in one run, one strobe every 100 ms: each row's
 #: odor name, how long its reward valve was open, when it opened (from the
@@ -240,8 +240,7 @@ def test_an_odor_is_named_by_the_runs_odors_table(profile: TaskProfile) -> None:
 
 
 def test_every_time_has_a_recording_clock_column_empty_until_alignment(profile: TaskProfile) -> None:
-    """`*_s` is each `*_ms` time on the recording's clock, filled by alignment
-    (ADR 0009); a reaction time and a valve's open time are durations."""
+    """`*_s` is each `*_ms` time on the recording's clock, filled by alignment; a reaction time and a valve's open time are durations."""
     import dataclasses
 
     columns = [f.name for f in dataclasses.fields(grammar2.TrialRow)]
@@ -341,7 +340,7 @@ def test_a_grammar_2_profile_scores_the_archive_by_the_first_well_poked(profile:
     and carries no snapshot: scored as declared it would count nothing, so the
     scorer re-expresses each condition as the archive's own metric, with the
     side read from the stream, and the numbers are the ones the archive always
-    had (`ANALYTICS.md#stream-grammar-2`)."""
+    had."""
     from ephymeris_sidecar.analytics import scoring
 
     archive = document([GRAMMAR_1] * 4 + [

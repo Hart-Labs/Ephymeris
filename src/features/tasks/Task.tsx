@@ -43,7 +43,7 @@ import { EVT } from "@/lib/ws/protocol";
  * column of tiles over the sky. Both pages answer "what is set up here, and
  * where do I go to change it" — and the door at the foot of this one is the
  * one Rig used to carry, since the strobe vocabulary moved with the subject it
- * belongs to (`TASKS.md#strobe-vocabulary`).
+ * belongs to.
  *
  * The saved tasks are a LIST, most recently edited first, not a grid of cards:
  * a shelf of near-identical variants is compared column by column, and a grid
@@ -55,11 +55,11 @@ import { EVT } from "@/lib/ws/protocol";
  * **Duplicate** opens an unsaved copy in the editor, for the common case of a
  * small variation on a task that already runs. Named clear of every existing
  * task (`uniqueCopyName`) and WITHOUT the source's legacy names: a legacy name
- * resolves to exactly one sketch (`TASKS.md#legacy-names`), so a copy carrying them
+ * resolves to exactly one sketch, so a copy carrying them
  * would silently take over — or lose — the historical runs they decode.
  *
  * **Export** on a row and **Import task** in the header move a task to and
- * from the lab's other machine (`TASKS.md#moving-a-task-between-machines`).
+ * from the lab's other machine.
  * The sidecar writes the file's contents and judges every import; the dialog
  * renders its plan.
  */

@@ -1,4 +1,4 @@
-"""The strobe vocabulary this machine owns — `TASKS.md#strobe-vocabulary`.
+"""The strobe vocabulary this machine owns.
 
 Two halves, kept apart for the same reason `rig/wiring_store.py` keeps the rig document
 apart from the registries that compose it:

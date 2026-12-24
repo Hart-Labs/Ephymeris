@@ -1,11 +1,11 @@
-"""Per-port state machine — `ARCHITECTURE.md#port-state-machine`.
+"""Per-port state machine.
 
 Each of the six ports has its own independent state machine, and a port can
 only be in one state at a time. That single-owner invariant is the core of the
 whole hardware layer, because a serial port can only have one owner.
 
-The transition table here is the authority. `ARCHITECTURE.md#port-state-machine` is explicit that enforcement
-lives in the sidecar and that the GUI disabling buttons is a UX nicety, never
+The transition table here is the authority. Enforcement
+lives in the sidecar; the GUI disabling buttons is a UX nicety, never
 the source of truth — so every state change goes through `assert_transition`.
 """
 
@@ -29,12 +29,12 @@ class PortState(str, Enum):
     ERROR = "ERROR"
 
 
-#: Legal transitions, transcribed from `ARCHITECTURE.md#transitions`.
+#: Legal transitions.
 #:
 #: Note what is deliberately absent: nothing enters `IN_SESSION` except from
 #: `IDLE`, and `IN_SESSION` leads only to `IDLE` or `ERROR` — it is exclusive
-#: with every other operation (`ARCHITECTURE.md#exclusivity`). `FLASHING`/`RESETTING` may return to
-#: `PASSTHROUGH` rather than `IDLE`, which is the auto-resume (`ARCHITECTURE.md#exclusivity`).
+#: with every other operation. `FLASHING`/`RESETTING` may return to
+#: `PASSTHROUGH` rather than `IDLE`, which is the auto-resume.
 TRANSITIONS: dict[PortState, frozenset[PortState]] = {
     PortState.IDLE: frozenset(
         {
@@ -48,7 +48,7 @@ TRANSITIONS: dict[PortState, frozenset[PortState]] = {
     PortState.PASSTHROUGH: frozenset(
         {
             PortState.IDLE,
-            # Both auto-release the port before taking ownership (`ARCHITECTURE.md#exclusivity`).
+            # Both auto-release the port before taking ownership.
             PortState.FLASHING,
             PortState.RESETTING,
             PortState.ERROR,
@@ -65,7 +65,7 @@ TRANSITIONS: dict[PortState, frozenset[PortState]] = {
 }
 
 
-#: The states each port verb leaves (`ARCHITECTURE.md#port-verbs`). `TRANSITIONS`
+#: The states each port verb leaves. `TRANSITIONS`
 #: is every move that is ever legal; it cannot say who is asking, and a move it
 #: allows can still be the wrong caller's. `FLASHING → IDLE` is how a flash
 #: ends, not something a console close may do, and `ERROR → IDLE` belongs to the
@@ -83,7 +83,7 @@ RELEASE_FROM = frozenset({PortState.IN_SESSION})
 #: What a flash or reset may take (`release_for`). A background job, the
 #: utility baseline's restore, takes only a port nobody holds; one a person
 #: asked for (a session flash, a Debug flash, a reset) may also take a console,
-#: which it releases first (`ARCHITECTURE.md#exclusivity`).
+#: which it releases first.
 IDLE_ONLY = frozenset({PortState.IDLE})
 IDLE_OR_CONSOLE = frozenset({PortState.IDLE, PortState.PASSTHROUGH})
 

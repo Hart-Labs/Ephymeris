@@ -1,7 +1,6 @@
 /*
   tasksim.cpp -- the task simulator: the real sketch and the real trial runner,
-  run on the host against a clock that only moves when the firmware waits
-  (docs/TASKS.md#simulating-a-task).
+  run on the host against a clock that only moves when the firmware waits.
 
   Nothing of the task is restated here. GRGL.ino is included as it stands, with
   the simulator's TaskPins.h and TaskTrials.h beside it in place of the two
@@ -23,7 +22,7 @@
          STOP_AT <ms>            the host's STOP line arrives at this session time
          LIMIT <ms>              give up with @ABORT past this much session time
          END
-    2. The start handshake, the firmware's own (docs/TASKS.md#the-start-line):
+    2. The start handshake, the firmware's own:
        every stdin line goes to its serial input, every serial line it prints
        comes back, until a START line has gone in.
     3. The session. Serial output (the strobes) still comes back as printed.

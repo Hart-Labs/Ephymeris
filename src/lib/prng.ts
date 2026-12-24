@@ -1,7 +1,7 @@
 /**
  * Deterministic pseudo-randomness for generated visuals.
  *
- * Extracted from the starfield so a cohort's world (`ARCHITECTURE.md#cohort-browser`) seeds from
+ * Extracted from the starfield so a cohort's world seeds from
  * the same generator rather than growing a second one. Both need the same
  * property: identical output for identical input, forever — a cohort's icon is
  * its identity, so it must not drift between renders, sessions, or machines.

@@ -1,5 +1,5 @@
 /**
- * The named-event PSTH view's arithmetic (`RECORDING.md#event-psth`). Pure.
+ * The named-event PSTH view's arithmetic. Pure.
  */
 
 import type { EventPsth, EventPsthSite } from "@/lib/ws/protocol";

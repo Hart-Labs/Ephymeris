@@ -1,5 +1,5 @@
 /**
- * Which of a task's parameters are exposed (`TASKS.md#parameters`).
+ * Which of a task's parameters are exposed.
  *
  * A task's parameters all start at their defaults and out of sight. The
  * operator exposes the ones they mean to tune; only those appear in the

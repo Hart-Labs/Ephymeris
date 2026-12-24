@@ -8,7 +8,7 @@ import type { RigAllocation, RigImpact, RigProblem, RigStatus } from "./types";
  * - `problems` are the DRAFT's (schema and RIG101–RIG107, RIG109). Every preview
  *   replaces them, and any of them blocks Save.
  * - `status.notices` are the RIG's: stored wiring that did not load, or a file
- *   changed on disk since it was installed (`TASKS.md#the-channel-set-and-the-pin-map`).
+ *   changed on disk since it was installed.
  *   They describe the wiring in force, so no edit can make them go away; only
  *   a save or a reset does, and they never block either.
  *

@@ -1,6 +1,5 @@
 /*
-  Host test for the trial runner's strobe stream (stream grammar 2,
-  docs/TASKS.md#stream-grammar).
+  Host test for the trial runner's strobe stream (stream grammar 2).
 
   Every outcome a trial can have is driven through emitTrialHeader(),
   runTrial() and emitTrialFooter() by scripting the three IR beams against

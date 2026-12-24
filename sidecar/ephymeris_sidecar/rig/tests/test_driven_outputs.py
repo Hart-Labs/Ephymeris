@@ -1,4 +1,4 @@
-"""PWM, tone and pulse-train channels in the rig (TASKS.md#driven-outputs).
+"""PWM, tone and pulse-train channels in the rig.
 
 A `pwm_out`, a `tone_out` and a `digital_out` in `train` mode are channel-set
 declarations like any other: their edges get codes from a save, their type and

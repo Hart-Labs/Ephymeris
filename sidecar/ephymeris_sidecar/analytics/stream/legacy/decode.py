@@ -1,4 +1,4 @@
-"""A legacy run as a trial table (`ANALYTICS.md#how-a-legacy-run-becomes-a-trial-table`).
+"""A legacy run as a trial table.
 
 `table_of(document, profile)` reads a legacy run's strobes, through the profile
 that names them, into `ReplayTrial` rows, as a grammar-2 run's are.
@@ -10,7 +10,7 @@ the strobe scorer reported it before the table existed
 A row is one of two things, in stream order:
 
 - **an odor-onset trial**: one per trigger code, ending at the next boundary
-  code, as `ANALYTICS.md#boundary-codes` defines a trial;
+  code;
 - **a presentation that never reached odor**: a trial-light window with no
   onset in it, which only the engagement ladder counts.
 

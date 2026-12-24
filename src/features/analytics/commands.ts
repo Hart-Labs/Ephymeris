@@ -1,5 +1,5 @@
 /**
- * Typed wrappers over the analytics commands (`PROTOCOL.md#analytics`).
+ * Typed wrappers over the analytics commands.
  *
  * Same pattern as `cohorts/commands.ts`: command names and payload shapes in
  * one place rather than scattered through components.
@@ -33,7 +33,7 @@ export async function listSessions(
 }
 
 /**
- * A ruling on one run (`ANALYTICS.md#false-starts`): true sets it aside, false
+ * A ruling on one run: true sets it aside, false
  * counts it whatever the rule says, null hands it back to the rule.
  */
 export async function setFalseStart(
@@ -91,7 +91,7 @@ export async function rescan(
 }
 
 /**
- * The crash-recovery backfill (`DATA.md#crash-recovery`): rebuild
+ * The crash-recovery backfill: rebuild
  * `.json`/`.mat` from orphaned write-ahead `.tsv` files. Same explicit-action
  * discipline as the rescan — and its natural follow-up, since a recovered file
  * is an orphan the rescan can then adopt.
@@ -104,7 +104,7 @@ export async function recover(
 }
 
 /**
- * Re-derive (`DATA.md#re-derive`): rewrite the derived trial table in each
+ * Re-derive: rewrite the derived trial table in each
  * stream-grammar-2 run's `.json`/`.mat` where this build derives a different one. The
  * app never reads that table, so nothing in Analytics needs refreshing.
  */
@@ -116,8 +116,7 @@ export async function rederive(
 }
 
 /**
- * Merge a day's split session records and drop empty ones
- * (`DATA.md#tidy-records`). `apply: false` is the preview; the sidecar re-plans
+ * Merge a day's split session records and drop empty ones. `apply: false` is the preview; the sidecar re-plans
  * on apply rather than trusting the preview it sent.
  */
 export async function tidyRecords(

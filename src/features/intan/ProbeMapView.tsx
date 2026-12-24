@@ -21,8 +21,7 @@ const MARK_STROKE: Record<SiteMark["tone"], string> = {
  * site's fill itself, every frame, by its `data-channel`.
  *
  * SVG, not canvas: a probe is tens to a few hundred sites, and changing one
- * attribute per site per frame costs well under a millisecond
- * (`RECORDING.md#live-firing-map`).
+ * attribute per site per frame costs well under a millisecond.
  *
  * THE FILE'S COLOURS ARE IGNORED, deliberately. A probe map carries its own
  * background, outline and text colours, chosen for RHX's UI. Honouring them

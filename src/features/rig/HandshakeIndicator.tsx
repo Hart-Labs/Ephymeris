@@ -5,9 +5,9 @@ import { springSnappy } from "@/lib/motion";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
 /**
- * The animated handshake status dot (`ARCHITECTURE.md#handshake-test`).
+ * The animated handshake status dot.
  *
- * Flat matte fills only — no glow, no gradient (`ARCHITECTURE.md#theme`).
+ * Flat matte fills only — no glow, no gradient.
  * While a test runs the dot breathes on a mirrored spring (springs-only rule);
  * results settle with a snap. Reduced motion renders a static dot.
  */

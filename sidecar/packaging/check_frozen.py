@@ -1,5 +1,4 @@
-"""Start the packaged sidecar and have it do a piece of real work
-(`DEVELOPING.md#building-the-installer`).
+"""Start the packaged sidecar and have it do a piece of real work.
 
     python packaging/check_frozen.py <executable> [its arguments...]
 
@@ -10,8 +9,7 @@ the real writer. The `.mat` it rebuilds is read back here and compared with
 the strobes that went in, since recovery reports a run recovered whether or
 not its `.mat` was written. Closing stdin must then end it cleanly.
 
-That is what only a frozen build gets wrong and nothing else notices
-(`LESSONS.md#freezing-the-sidecar-pyinstaller`): an import the freeze left
+That is what only a frozen build gets wrong and nothing else notices: an import the freeze left
 out, the scipy load that hangs the launch, a `.mat` quietly not written.
 
 `tests/test_check_frozen.py` runs the same check against this interpreter's
@@ -36,7 +34,7 @@ LAUNCH_SECONDS = 120.0
 REPLY_SECONDS = 60.0
 EXIT_SECONDS = 30.0
 
-#: The crashed run's strobes, by name (`TASKS.md#strobe-vocabulary`), 500 ms apart.
+#: The crashed run's strobes, by name, 500 ms apart.
 STROBES = ("START_SESSION", "ODOR_1_ON", "FLUID_R", "END_SESSION")
 
 LOG_TAIL_LINES = 40
@@ -67,8 +65,7 @@ def crashed_run(data_folder: Path) -> tuple[Path, list[list[int]]]:
 
 
 def handshake(process: subprocess.Popen) -> tuple[int, str]:
-    """The port and token from the sidecar's first line of stdout
-    (`ARCHITECTURE.md#startup-handshake`). A sidecar that never prints it is
+    """The port and token from the sidecar's first line of stdout. A sidecar that never prints it is
     killed when the wait runs out."""
     hung = threading.Event()
 
@@ -132,7 +129,7 @@ async def recover(port: int, token: str, data_folder: Path) -> dict[str, Any]:
 
 
 def strobes_in(mat_path: Path) -> list[list[int]]:
-    """The strobes a `.mat` holds (`DATA.md#the-mat-mirror`)."""
+    """The strobes a `.mat` holds."""
     import scipy.io
 
     if not mat_path.is_file():

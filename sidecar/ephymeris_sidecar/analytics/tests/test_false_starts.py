@@ -1,4 +1,4 @@
-"""False starts — `ANALYTICS.md#false-starts`.
+"""False starts.
 
 A wrong call either way is plausible-looking data: count a false start and a
 session mean is dragged by a three-trial run and what-changed calls the real

@@ -1,4 +1,4 @@
-"""The questions only a REAL Intan RHX can answer (`RECORDING.md#not-yet-verified`).
+"""The questions only a REAL Intan RHX can answer.
 
 Opt-in, and doubly so: it needs `EPHYMERIS_REAL_RHX=1` AND RHX's command server
 free on 127.0.0.1:5000. RHX accepts ONE command client, so Ephymeris itself
@@ -165,7 +165,7 @@ async def probe_how_late_do_spikes_arrive(rhx):
 
 
 async def probe_does_rhx_measure_and_save_impedances(rhx):
-    """`RECORDING.md#impedance-tracking`: the parameter names, that the
+    """The parameter names, that the
     sentinel answers only once `MeasureImpedance` is done, and the CSV's
     shape. Writes one CSV to a temporary folder; puts every value back."""
     import tempfile

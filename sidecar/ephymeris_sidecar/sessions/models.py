@@ -1,7 +1,7 @@
-"""Session data model — `DATA.md#sessions-and-runs`.
+"""Session data model.
 
-`to_json` produces exactly the payload shapes documented in
-`PROTOCOL.md#shape-session` and `PROTOCOL.md#shape-prefix`.
+`to_json` produces exactly the payload shapes declared in
+`protocol/schema/sessions.py`.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ class Prefix:
 
 @dataclass
 class Round:
-    """One set of animals run together in a session (`GLOSSARY.md#round`).
+    """One set of animals run together in a session.
 
     `label` is set only on rounds migrated from a group run recorded before
     rounds existed: it is that group's name, kept so the record still says
@@ -66,10 +66,10 @@ class Session:
     folder_path: str
     ended_at: str | None = None
     rounds: list[Round] = field(default_factory=list)
-    #: Per-box time limit in whole minutes (`ARCHITECTURE.md#configuration`);
+    #: Per-box time limit in whole minutes;
     #: None means the session runs until stopped by the operator or board.
     duration_minutes: int | None = None
-    #: Set when the session is also an Intan recording (`RECORDING.md#what-is-written`):
+    #: Set when the session is also an Intan recording:
     #: `{"runs": [...]}`, one entry per round. None = behavior only. Kept as
     #: the JSON it is stored as -- nothing in the sidecar branches on its
     #: contents, only on its presence.
@@ -77,7 +77,7 @@ class Session:
 
     @property
     def clock_started_at(self) -> str:
-        """When the session actually began running (`DATA.md#the-session-clock`).
+        """When the session actually began running.
 
         `started_at` is when Step 1 created the record, which can be many
         minutes of set-up before a box ran. The first round's start is the
@@ -160,12 +160,12 @@ class SessionAnimalRun:
     file_path: str | None = None
     ended_at: str | None = None
     stop_reason: str | None = None
-    #: The Task Profile this run actually used (`DATA.md#run-records`). `None`
+    #: The Task Profile this run actually used. `None`
     #: for runs recorded before snapshotting existed — which is exactly the
     #: flag Analytics needs to mark them decoded with a possibly-changed
     #: profile, so it is meaningful rather than merely absent.
     profile_hash: str | None = None
-    #: The task parameters this run actually ran on (`TASKS.md#profile-and-params-hashes`),
+    #: The task parameters this run actually ran on,
     #: keyed by `metadataKey`, and a hash of them. `profile_hash` covers the
     #: profile DECLARATION only, so two runs of one sketch on wildly different
     #: parameters hash identically — which stopped being a safe assumption the
@@ -174,7 +174,7 @@ class SessionAnimalRun:
     config: dict[str, Any] | None = None
     params_hash: str | None = None
     #: What the board announced as `INTERP=<n>`, and the channel set its sketch
-    #: was generated against (`DATA.md#run-records`). `None` on runs recorded
+    #: was generated against. `None` on runs recorded
     #: before v16, and `interp` on a board that announced none.
     interp: int | None = None
     channel_set_hash: str | None = None

@@ -1,5 +1,5 @@
 /**
- * The note Re-derive leaves in the Analytics header (`DATA.md#re-derive`).
+ * The note Re-derive leaves in the Analytics header.
  */
 
 import type { RederiveResult } from "./types";

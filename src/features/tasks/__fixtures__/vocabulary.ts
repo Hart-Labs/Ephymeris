@@ -2,7 +2,7 @@
  * The shipped default strobe vocabulary, for tests — read from the one file
  * that defines it, never transcribed. A hand-written map here once carried
  * LIGHTS_ON as 220 (it is 222) and passed only because everything under test
- * looks codes up by name. `TASKS.md#strobe-vocabulary`.
+ * looks codes up by name.
  */
 
 import seed from "../../../../sidecar/ephymeris_sidecar/rig/schema/strobe_vocab.default.json";

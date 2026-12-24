@@ -1,4 +1,4 @@
-"""Cohort persistence and validation — `DATA.md#data-model`, `DATA.md#validation`, `DATA.md#archive-and-delete`."""
+"""Cohort persistence and validation."""
 
 from __future__ import annotations
 
@@ -82,7 +82,7 @@ def test_summary_reports_the_boxes_in_use(repo) -> None:
 
 
 def test_summary_boxes_are_deduplicated(repo) -> None:
-    """Animals may share a usual box (`DATA.md#validation`) — the grid cares
+    """Animals may share a usual box — the grid cares
     which boxes are needed, not how many animals want each one."""
     cohort = repo.create("Batch A", "/tmp/batch-a")
     saved = repo.update(
@@ -92,7 +92,7 @@ def test_summary_boxes_are_deduplicated(repo) -> None:
 
 
 def test_a_cohort_can_start_empty(repo) -> None:
-    """`DATA.md#data-model` — real lab setup is rarely a single sitting."""
+    """Real lab setup is rarely a single sitting."""
     cohort = repo.create("Batch A", "/tmp/a")
     assert repo.get(cohort.id).animals == []
 
@@ -102,7 +102,7 @@ def test_a_blank_name_is_rejected(repo) -> None:
         repo.create("   ", "/tmp/a")
 
 
-# --- name uniqueness (`DATA.md#validation`) -------------------------------
+# --- name uniqueness -------------------------------
 
 
 def test_active_names_must_be_unique(repo) -> None:
@@ -118,7 +118,7 @@ def test_name_uniqueness_ignores_case(repo) -> None:
 
 
 def test_archiving_frees_the_name_for_reuse(repo) -> None:
-    """`DATA.md#validation` — archived cohorts don't block name reuse."""
+    """Archived cohorts don't block name reuse."""
     first = repo.create("Batch A", "/tmp/a")
     repo.archive(first.id)
     reused = repo.create("Batch A", "/tmp/b")
@@ -145,7 +145,7 @@ def test_a_cohort_can_keep_its_own_name_on_update(repo) -> None:
     assert repo.update(cohort.id, {"name": "Batch A"}).name == "Batch A"
 
 
-# --- animal validation (`DATA.md#validation`) -----------------------------
+# --- animal validation -----------------------------
 
 
 def test_animal_names_are_unique_within_a_cohort(repo) -> None:
@@ -156,7 +156,7 @@ def test_animal_names_are_unique_within_a_cohort(repo) -> None:
 
 
 def test_the_same_animal_name_may_exist_in_another_cohort(repo) -> None:
-    """`DATA.md#validation` — uniqueness is per cohort, not global."""
+    """Uniqueness is per cohort, not global."""
     a = repo.create("A", "/tmp/a")
     b = repo.create("B", "/tmp/b")
     repo.update(a.id, {"animals": [animal("R1")]})
@@ -165,7 +165,7 @@ def test_the_same_animal_name_may_exist_in_another_cohort(repo) -> None:
 
 
 def test_animals_may_share_a_usual_box(repo) -> None:
-    """`DATA.md#validation` — the usual box is where set-up starts, and a
+    """The usual box is where set-up starts, and a
     clash only matters among the animals picked for one round."""
     cohort = repo.create("C", "/tmp/c")
     saved = repo.update(
@@ -192,7 +192,7 @@ def test_box_numbers_outside_one_to_six_are_rejected(repo, box: int) -> None:
 
 
 def test_extended_animal_metadata_round_trips(repo) -> None:
-    """`DATA.md#data-model` — sex, idNumber and notes."""
+    """Sex, idNumber and notes."""
     cohort = repo.create("Batch A", "/tmp/a")
     saved = repo.update(
         cohort.id,
@@ -214,7 +214,7 @@ def test_an_unrecognised_sex_value_is_discarded_rather_than_stored(repo) -> None
     assert saved.animals[0].sex is None
 
 
-# --- archive / delete (`DATA.md#archive-and-delete`) ----------------------
+# --- archive / delete ----------------------
 
 
 def test_archive_is_reversible(repo) -> None:
@@ -224,7 +224,7 @@ def test_archive_is_reversible(repo) -> None:
 
 
 def test_permanent_delete_requires_archiving_first(repo) -> None:
-    """`DATA.md#archive-and-delete` — the deliberate two-step guard."""
+    """The deliberate two-step guard."""
     cohort = repo.create("Batch A", "/tmp/a")
     with pytest.raises(NotArchived):
         repo.delete(cohort.id)
@@ -259,11 +259,11 @@ def test_missing_cohorts_raise_rather_than_returning_none(repo) -> None:
             call("nope")
 
 
-# --- data folder decoupling (`DATA.md#data-folder`) ----------------------
+# --- data folder decoupling ----------------------
 
 
 def test_renaming_does_not_change_the_data_folder(repo) -> None:
-    """`DATA.md#data-folder` — name and dataFolder are deliberately decoupled after creation."""
+    """Name and dataFolder are deliberately decoupled after creation."""
     cohort = repo.create("Batch A", "/tmp/batch-a")
     renamed = repo.update(cohort.id, {"name": "Renamed Entirely"})
     assert renamed.data_folder == "/tmp/batch-a"

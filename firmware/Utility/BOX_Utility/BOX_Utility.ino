@@ -7,7 +7,7 @@ Ephymeris Debug Mode, and the resting firmware the app keeps on every idle box
 BoxUtility.h; everything it knows about THIS box -- which outputs and beams
 exist, their pins, what the Rig page calls them -- is in UtilityChannels.h,
 which Ephymeris generates from the rig's wiring, together with this folder's
-task.json controls (docs/TASKS.md#the-box-utility).
+task.json controls.
 
 So there is nothing here to edit for a rewired or relabelled box: change the
 Rig page, and the app rebuilds this sketch to match.

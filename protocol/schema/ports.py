@@ -28,7 +28,7 @@ SHAPES = (
     Shape(
         "PortStateName",
         lit("IDLE", "PASSTHROUGH", "FLASHING", "RESETTING", "IN_SESSION", "ERROR"),
-        doc="Per-port state machine names (`ARCHITECTURE.md#port-state-machine`). One owner at a "
+        doc="Per-port state machine names. One owner at a "
         "time: FLASHING, RESETTING and IN_SESSION are each exclusive, and the "
         "first two force-release PASSTHROUGH and auto-resume it afterward.",
     ),
@@ -52,7 +52,7 @@ SHAPES = (
         ),
         doc="A board the out-of-band `arduino-cli board list` poll has seen.",
     ),
-    # The flash queue (ARCHITECTURE.md#the-flash-queue)
+    # The flash queue
     Shape(
         "FlashOrigin",
         lit("baseline", "session", "debug"),
@@ -100,7 +100,7 @@ SHAPES = (
                 "carries",
                 nullable(obj(f("path", STR), f("name", STR))),
                 doc="The sketch this process last flashed to the board now bound "
-                "here (`ARCHITECTURE.md#what-a-board-carries`). Null when that is "
+                "here. Null when that is "
                 "not known: after a restart, a failed flash, or a replug.",
             ),
         ),
@@ -165,8 +165,7 @@ COMMANDS = (
             ),
         ),
         result=_STATE,
-        doc="Open the box's serial console: `IDLE` → `PASSTHROUGH` "
-        "(`ARCHITECTURE.md#flashing-reset-and-passthrough`). Output then "
+        doc="Open the box's serial console: `IDLE` → `PASSTHROUGH`. Output then "
         "arrives as `port.output`. `PORT_NOT_BOUND` for a box with no bound "
         "board, `PORT_OPEN_FAILED` when the board is absent or the port busy.",
         section="Ports",
@@ -210,22 +209,20 @@ COMMANDS = (
         "No `SEED` token and nothing recorded: this is not a run. "
         "`SKETCH_UNKNOWN` for an undiscovered path; `TASK_PROFILE_INVALID` "
         "when a parameter cannot be sent: a value of the wrong type for its "
-        "field (the message names the field) or one too long for a `SET` line "
-        "(`TASKS.md#the-length-cap`); "
+        "field (the message names the field) or one too long for a `SET` line; "
         "`PARAMS_MISMATCH`, `PARAMS_CLAMPED` or `FIRMWARE_OUTDATED` when the "
         "board's reply refuses the start, with nothing started; "
         "`SEND_NOT_PASSTHROUGH` unless the port "
         "is in `PASSTHROUGH`. To end the run, send `STOP` with `port.send` and "
         "wait for `port.telemetry.running` to go false — the board ends it. "
-        "Waits for a rig definition write in progress (`TASKS.md#the-rig-definition`).",
+        "Waits for a rig definition write in progress.",
     ),
     Command(
         "port.reset",
         args=obj(f("box", INT)),
         result=obj(f("state", Ref("PortStateName")), f("resumedPassthrough", BOOL)),
         doc="DTR toggle through `RESETTING`, with the same passthrough "
-        "release-and-resume as a flash "
-        "(`ARCHITECTURE.md#flashing-reset-and-passthrough`).",
+        "release-and-resume as a flash.",
     ),
     Command(
         "flash.enqueue",
@@ -242,8 +239,7 @@ COMMANDS = (
             ),
         ),
         result=Ref("FlashQueueStatus"),
-        doc="Queue a Debug Mode flash of one sketch onto these boxes "
-        "(`ARCHITECTURE.md#the-flash-queue`). **Returns once they are queued**; "
+        doc="Queue a Debug Mode flash of one sketch onto these boxes. **Returns once they are queued**; "
         "progress arrives on `flash.queue` and `flash.progress`, and survives "
         "the dialog closing or the window reloading. Each box waits its turn "
         "and for its port — taking a console it finds open and resuming it "
@@ -273,7 +269,7 @@ COMMANDS = (
         result=_STATE,
         doc="`ERROR` → `IDLE`. The only way out of `ERROR`: a board dropping "
         "mid-session is a hard stop that a person clears, never an automatic "
-        "recovery (`ARCHITECTURE.md#port-state-machine`).",
+        "recovery.",
     ),
 )
 
@@ -291,8 +287,7 @@ EVENTS = (
         doc="Passthrough console lines, **batched** on a ~20 Hz tick per port "
         "rather than one message per line, with sent commands interleaved as "
         "`tx` so scrollback stays chronological. Never persisted beyond the "
-        "sidecar's capped in-memory ring buffer "
-        "(`ARCHITECTURE.md#flashing-reset-and-passthrough`).",
+        "sidecar's capped in-memory ring buffer.",
     ),
     Event(
         "port.telemetry",
@@ -307,8 +302,7 @@ EVENTS = (
     Event(
         "boards.presence",
         Ref("BoardsPresenceData"),
-        doc="The out-of-band `arduino-cli board list` poll "
-        "(`ARCHITECTURE.md#boxes-and-boards`). Never opens a port, so it never "
+        doc="The out-of-band `arduino-cli board list` poll. Never opens a port, so it never "
         "contends with the port state machine. Includes boards bound to no "
         "box (`boxId: null`) so Settings can offer them. Replayed on connect.",
     ),
@@ -323,16 +317,14 @@ EVENTS = (
         "flash.queue",
         Ref("FlashQueueStatus"),
         doc="The flash queue, whenever a job is queued, waits, starts, ends or "
-        "is cancelled. Replayed on connect "
-        "(`ARCHITECTURE.md#the-flash-queue`).",
+        "is cancelled. Replayed on connect.",
     ),
 )
 
 ERRORS = (
     ErrorCode(
         "ILLEGAL_TRANSITION",
-        "Operation not permitted from the port's current state "
-        "(`ARCHITECTURE.md#port-state-machine`). `detail` carries `from` and "
+        "Operation not permitted from the port's current state. `detail` carries `from` and "
         "`to`. Disabled buttons are a courtesy; this is the enforcement.",
     ),
     ErrorCode(

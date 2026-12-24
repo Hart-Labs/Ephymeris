@@ -7,8 +7,7 @@ import { NoteComposer } from "./NoteComposer";
 import type { RosterAnimal } from "./tags";
 
 /**
- * A note taken mid-session without leaving Mission Control
- * (`USER-GUIDE.md#writing-notes`). Always "now" — the moment is the point —
+ * A note taken mid-session without leaving Mission Control. Always "now" — the moment is the point —
  * and closed on save, so the operator is back at the rig in one keystroke.
  * The note arrives in the log, and back here, through `logbook.updated`.
  */

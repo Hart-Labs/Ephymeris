@@ -1,5 +1,5 @@
 /**
- * Analytics wire shapes (`PROTOCOL.md#analytics`).
+ * Analytics wire shapes.
  *
  * These are the largest payloads in the protocol. They are generated from
  * `protocol/schema/` into the protocol module and re-exported here so

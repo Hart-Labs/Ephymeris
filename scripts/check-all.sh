@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Every check CI runs on Linux, side by side, in one command:
 #   npm run check:all
-# Needs sidecar/.venv and node_modules (docs/DEVELOPING.md#setup). The firmware compile also
+# Needs sidecar/.venv and node_modules. The firmware compile also
 # needs arduino-cli with the arduino:avr core, and says so when it is skipped.
 # All of them run even if one fails; only a failure's output is printed. CI adds Windows.
 set -u

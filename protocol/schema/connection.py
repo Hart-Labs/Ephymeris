@@ -20,7 +20,7 @@ from wire_dsl import (
 )
 
 SHAPES = (
-    # Settings (pushed shell → sidecar; the shell owns them — ARCHITECTURE.md#settings)
+    # Settings (pushed shell → sidecar; the shell owns them)
     Shape(
         "BoxBinding",
         obj(
@@ -32,7 +32,7 @@ SHAPES = (
                 nullable(INT),
                 optional=True,
                 doc="Which of the recording controller's digital inputs this box's "
-                "sync line is wired to, 1–16 (`RECORDING.md#the-sync-line`). Null = the box is "
+                "sync line is wired to, 1–16. Null = the box is "
                 "not wired for recording. A binding like `hardwareId`, and for the "
                 "same reason a setting rather than part of the rig document: it "
                 "describes a cable between two instruments, not the box.",
@@ -89,7 +89,7 @@ SHAPES = (
                 MapOf(MapOf(ANY)),
                 doc="Sketch folder name → this rig's default task parameters for "
                 "it, keyed by `metadataKey` — the middle layer of the "
-                "three-layer merge (`TASKS.md#the-start-line`). Keyed by NAME, "
+                "three-layer merge. Keyed by NAME, "
                 "not path, because the name is what the session file records. "
                 "Shell-only — the frontend merges these under the profile's own "
                 "defaults and sends the result as each box's `config` at "
@@ -98,8 +98,7 @@ SHAPES = (
                 "these.",
             ),
         ),
-        doc="The shell-side store's schema; the store is the source of truth "
-        "(`ARCHITECTURE.md#settings`). The sidecar reads `dataDirectory`, "
+        doc="The shell-side store's schema; the store is the source of truth. The sidecar reads `dataDirectory`, "
         "`backupDirectory`, `arduinoCliPath`, "
         "`defaultBaud`, `boxes` and `intan`, and ignores the rest — including "
         "keys a stale store still carries — so adding a setting the sidecar "
@@ -121,8 +120,7 @@ COMMANDS = (
         result=obj(f("authenticated", BOOL)),
         doc="Must be the connection's first frame. A bad or missing token, any "
         "other first message, or `AUTH_TIMEOUT_S` (`wire/server.py`) of silence "
-        "closes the connection with code 1008 "
-        "(`ARCHITECTURE.md#wire-protocol`). Consumed by the server's "
+        "closes the connection with code 1008. Consumed by the server's "
         "authentication step and never dispatched to a handler.",
         section="Connection and settings",
     ),
@@ -131,12 +129,11 @@ COMMANDS = (
         args=obj(f("settings", Ref("EphymerisSettings"))),
         result=obj(f("library", Ref("SketchLibraryStatus"))),
         doc="Sent on every connect and every change, shell → sidecar only; the "
-        "sidecar is never the settings source of truth "
-        "(`ARCHITECTURE.md#settings`). Each push rescans the sketch library and "
+        "sidecar is never the settings source of truth. Each push rescans the sketch library and "
         "re-applies the backup directory, box bindings and utility baseline. "
         "The reply carries the bundled library's state so a client learns it "
         "on connect without a second round trip. "
-        "Waits for a rig definition write in progress (`TASKS.md#the-rig-definition`).",
+        "Waits for a rig definition write in progress.",
     ),
 )
 
@@ -152,10 +149,9 @@ EVENTS = (
         doc="A failure with no command to attribute it to. Emitted by the "
         "session runner when a mid-session `.tsv` write fails (disk full, "
         "permissions) with `code: \"INTERNAL\"`, a message naming the box, and "
-        "`detail: {box}` (`DATA.md#crash-safety`); and when a box's start is "
+        "`detail: {box}`; and when a box's start is "
         "refused after its click, with `PARAMS_MISMATCH`, `PARAMS_CLAMPED` or "
-        "`FIRMWARE_OUTDATED`, the reason in words, and `detail: {box, reason}` "
-        "(`ARCHITECTURE.md#entering-in_session`).",
+        "`FIRMWARE_OUTDATED`, the reason in words, and `detail: {box, reason}`.",
     ),
 )
 
@@ -178,6 +174,6 @@ ERRORS = (
         "INTERNAL",
         "Unhandled sidecar exception, or a subsystem that isn't running. Also "
         "the code `sidecar.error` carries for a mid-session write failure. Every "
-        "other refusal has its own code (`ARCHITECTURE.md#dispatch`).",
+        "other refusal has its own code.",
     ),
 )

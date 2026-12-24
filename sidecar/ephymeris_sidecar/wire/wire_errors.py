@@ -1,5 +1,4 @@
-"""Every exception a command can raise, and the error reply it becomes
-(`ARCHITECTURE.md#dispatch`).
+"""Every exception a command can raise, and the error reply it becomes.
 
 ONE TABLE. Domain modules raise their own exceptions and know nothing of the
 wire; this is the only module that imports both them and `ErrCode`, and the
@@ -180,7 +179,7 @@ ERRORS: ErrorTable = [
     (NotRunning, _fixed(ErrCode.INTERNAL)),
     (SketchUnknown, _detailed(ErrCode.SKETCH_UNKNOWN)),
     (SketchDecodeOnly, _detailed(ErrCode.SKETCH_DECODE_ONLY)),
-    # --- ports (ARCHITECTURE.md#port-state-machine) ---
+    # --- ports ---
     (BoxRefused, _box_refused),
     (StartRefused, _start_refused),
     # Asked to stop a run its port has left: the port's state didn't allow it.
@@ -207,7 +206,7 @@ ERRORS: ErrorTable = [
     )),
     (NoteInvalid, _fixed(ErrCode.SESSION_INVALID)),
     (NoteNotFound, _fixed(ErrCode.SESSION_INVALID, "That note no longer exists.")),
-    # --- cohorts and the archive (DATA.md) ---
+    # --- cohorts and the archive ---
     (CohortNotFound, _fixed(ErrCode.COHORT_NOT_FOUND, "That cohort no longer exists.")),
     (NameTaken, lambda e, _a: CommandError(
         ErrCode.COHORT_NAME_TAKEN,
@@ -229,7 +228,7 @@ ERRORS: ErrorTable = [
     # A write the rig being in use refuses: one code, as for the rig definition below.
     (ArchiveRigInUse, _fixed(ErrCode.RIG_IN_USE)),
     (BackupNotConfigured, _fixed(ErrCode.BACKUP_UNAVAILABLE)),
-    # --- the rig definition (TASKS.md#the-rig-definition) ---
+    # --- the rig definition ---
     (VocabularyInUse, _fixed(ErrCode.STROBE_SESSION_RUNNING)),
     (WiringSaveBlocked, _fixed(ErrCode.RIG_SAVE_BLOCKED)),
     (RigInUse, _fixed(ErrCode.RIG_IN_USE)),
@@ -252,14 +251,14 @@ ERRORS: ErrorTable = [
     (TaskDefinitionError, _fixed(ErrCode.TASK_INVALID)),
     (SimulationError, _fixed(ErrCode.SIMULATION_REFUSED)),
     (SimulatorUnavailable, _fixed(ErrCode.SIMULATOR_UNAVAILABLE)),
-    # --- moving a task between machines (TASKS.md#moving-a-task-between-machines) ---
+    # --- moving a task between machines ---
     (TaskTransferInvalid, _fixed(ErrCode.TASK_TRANSFER_INVALID)),
     (TaskImportConflict, lambda e, _a: CommandError(
         ErrCode.TASK_IMPORT_CONFLICT, str(e), {"conflicts": e.conflicts}
     )),
     (TaskImportReplaces, _fixed(ErrCode.TASK_IMPORT_REPLACES)),
     (TaskProfileError, _task_profile),
-    # --- recording (RECORDING.md) ---
+    # --- recording ---
     # Three codes, because the operator's next step differs: click Connect in
     # RHX (UNAVAILABLE), fix the setup (NOT_READY), or read what RHX said.
     (IntanNotReady, _fixed(ErrCode.INTAN_NOT_READY)),

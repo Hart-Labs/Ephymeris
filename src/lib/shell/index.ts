@@ -1,7 +1,7 @@
 /**
- * The webview's one way to the desktop shell (`ARCHITECTURE.md#the-shell-module`).
+ * The webview's one way to the desktop shell.
  *
- * Chosen once, at load: Electron when its preload exposed a bridge (ADR 0006),
+ * Chosen once, at load: Electron when its preload exposed a bridge,
  * and no shell in a plain browser or a unit test.
  */
 

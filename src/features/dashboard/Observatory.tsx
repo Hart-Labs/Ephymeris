@@ -25,7 +25,7 @@ const TABS: ReadonlyArray<{ id: Tab; label: string }> = [
 const MAX_ROWS = 6;
 
 /**
- * The lab at a glance (`USER-GUIDE.md#a-tour-of-the-app`): the cohorts, their
+ * The lab at a glance: the cohorts, their
  * reward accuracy over sessions, and the latest sessions on disk — three
  * readings of one archive, so one panel turned between them rather than three
  * cards stacked. The indicator travels between tabs; arrow keys move it.
@@ -216,8 +216,7 @@ function Empty({ children }: { children: ReactNode }) {
 /**
  * Per-cohort reward accuracy across sessions, for the sparklines. One point
  * per session in date order: rewarded over administered trials pooled across
- * that session's runs — **the earned-drop rate, not choice accuracy**
- * (`ANALYTICS.md#rewarded-and-response-accuracy`). Rides the app-level analytics
+ * that session's runs — **the earned-drop rate, not choice accuracy**. Rides the app-level analytics
  * cache, so it never disagrees with the rig's star temperatures about
  * freshness.
  */

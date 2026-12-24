@@ -18,7 +18,7 @@ import {
 } from "./implant";
 
 /**
- * One animal's implant — `DATA.md#implants`.
+ * One animal's implant.
  *
  * Entered once, on the animal: the device, its targets (each a group of the
  * device's channels at one place in the brain) and the dated lowerings of

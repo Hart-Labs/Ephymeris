@@ -5,13 +5,13 @@
  * `HardwareStore`: the prefix list (fed by `prefixes.updated`, replayed on
  * connect), per-box live telemetry (fed by `session.telemetry`, which is
  * pushed per metric update rather than batched — far lower frequency than raw
- * strobes, per `PROTOCOL.md#evt-session.telemetry`), and the active-session answer
+ * strobes), and the active-session answer
  * (queried via `sessions.active` on connect, kept live by `session.lifecycle`).
  *
  * It also notices on its own when a run begins, and forgets the last one: no
  * caller tells it, because a caller can only guess when the sidecar's run
  * begins, and a guess made before a START is answered is wrong whenever the
- * START is refused (`ARCHITECTURE.md#live-session-views`). See `attach` for the
+ * START is refused. See `attach` for the
  * three events.
  */
 
@@ -86,7 +86,7 @@ export class SessionStore {
   private debugRunning = new Set<number>();
   /**
    * Debug runs on screen at the last connect, each owed the snapshot the
-   * sidecar replays for it (`ARCHITECTURE.md#replay-on-connect`). The first
+   * sidecar replays for it. The first
    * payload that repeats what the box holds is that snapshot and adds no point;
    * one that differs is news, and the box stays owed until the repeat lands or
    * the replay is over. The sidecar reads no command until its replay is sent,
@@ -114,7 +114,7 @@ export class SessionStore {
   private strobeVersion = 0;
   /**
    * The global "what is running?" answer — queried on every connect (the
-   * ask-don't-replay pattern, `ARCHITECTURE.md#replay-on-connect`) and replaced wholesale by each
+   * ask-don't-replay pattern) and replaced wholesale by each
    * `session.lifecycle` broadcast. Note `running.boxes[].running` inside it
    * is point-in-time; live per-box state comes from `port.state`.
    */
@@ -143,7 +143,7 @@ export class SessionStore {
           // A broadcast landed while this was in flight, and either may be the
           // newer: the sidecar can read part of this answer before a transition
           // and send it after that transition's broadcast. Ask again rather than
-          // roll the screen back (`ARCHITECTURE.md#replay-on-connect`).
+          // roll the screen back.
           if (broadcasts !== seen) {
             ask();
             return;

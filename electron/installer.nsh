@@ -1,6 +1,6 @@
 ; Included in the Electron installer by electron-builder (`nsis.include` in electron-builder.yml).
 ;
-; ADR 0006's crossover: the Tauri shell installed Ephymeris to %LOCALAPPDATA%\Ephymeris, and this
+; The crossover from Tauri to Electron: the Tauri shell installed Ephymeris to %LOCALAPPDATA%\Ephymeris, and this
 ; installer puts the Electron one in %LOCALAPPDATA%\Programs\Ephymeris. Left alone, a lab PC would
 ; keep both, and the old one still starts its own sidecar. So before installing, remove the Tauri
 ; copy if there is one.

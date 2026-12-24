@@ -18,8 +18,7 @@ import { useSidecar } from "@/lib/ws/context";
 import type { ChannelSetImportPlan } from "@/lib/ws/protocol";
 
 /**
- * Import another lab machine's channel set and vocabulary
- * (`TASKS.md#moving-the-channel-set-between-machines`).
+ * Import another lab machine's channel set and vocabulary.
  *
  * THE SIDECAR PLANS, THIS RENDERS. Every conflict, every change and every task
  * the import would break is in `hardware.importChannelSet`'s plan; nothing here
@@ -28,7 +27,7 @@ import type { ChannelSetImportPlan } from "@/lib/ws/protocol";
  * of it again inside the write. The pins stay this machine's own, except a
  * channel the file adds: it takes a pin picked here from the plan's
  * `freePins`, and each pick re-plans, so a pin a wiring rule refuses is shown
- * before Import (`TASKS.md#adding-a-channel-lab-wide`).
+ * before Import.
  */
 export function ChannelSetImportDialog({
   open,

@@ -50,7 +50,7 @@ const BELOW: ReadonlyArray<{ value: Below; label: string }> = [
 ];
 
 /**
- * The task run off the rig (`TASKS.md#simulating-a-task`): the sidecar runs the
+ * The task run off the rig: the sidecar runs the
  * working definition's firmware against the animal on the right, and this plays
  * the session back, drawn as a running box is.
  */

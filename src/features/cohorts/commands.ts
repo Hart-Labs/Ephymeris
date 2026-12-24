@@ -1,5 +1,5 @@
 /**
- * Typed wrappers over the cohort commands (`PROTOCOL.md#cohorts`).
+ * Typed wrappers over the cohort commands.
  *
  * Keeps command names and payload shapes in one place rather than scattered
  * through components, and gives every caller the same typed result. Mutations
@@ -63,12 +63,12 @@ export async function restoreCohort(client: SidecarPort, id: string): Promise<Co
   return result.cohort;
 }
 
-/** Rejected by the sidecar (`DATA.md#archive-and-delete`) unless the cohort is already archived. */
+/** Rejected by the sidecar unless the cohort is already archived. */
 export async function deleteCohort(client: SidecarPort, id: string): Promise<void> {
   await client.call(CMD.COHORTS_DELETE, { id, confirm: true });
 }
 
-/** The explicit relocate (`DATA.md#data-folder`) — never triggered by a rename. */
+/** The explicit relocate — never triggered by a rename. */
 export async function setDataFolder(
   client: SidecarPort,
   id: string,
@@ -84,8 +84,7 @@ export async function setDataFolder(
 }
 
 /**
- * Move animals, their files and their history to another cohort
- * (`DATA.md#moving-animals-between-cohorts`). `apply: false` is the preview;
+ * Move animals, their files and their history to another cohort. `apply: false` is the preview;
  * the sidecar re-plans on apply rather than trusting the preview it sent. A
  * refused apply rejects with `ANIMAL_MOVE_REFUSED` and the fresh plan as its
  * detail — see `refusedPlan`.
@@ -112,8 +111,7 @@ export function refusedPlan(err: unknown): AnimalMovePlan | null {
 
 /**
  * Per-field validation errors from a `COHORT_INVALID` rejection, so the editor
- * can render them against the offending row rather than as a detached toast
- * (`DATA.md#validation`). Any other failure returns null and should surface as a general message.
+ * can render them against the offending row rather than as a detached toast. Any other failure returns null and should surface as a general message.
  */
 export function fieldErrors(err: unknown): Record<string, string> | null {
   if (!(err instanceof SidecarCommandError)) return null;

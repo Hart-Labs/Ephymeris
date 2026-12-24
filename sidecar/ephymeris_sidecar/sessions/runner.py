@@ -1,5 +1,5 @@
 """Live session runner — ties `IN_SESSION` serial I/O to file writing and
-telemetry (`ARCHITECTURE.md#entering-in_session`, `DATA.md#crash-safety`).
+telemetry.
 
 Owns the per-box run state that the port handler doesn't: which animal is in
 each box, its writer, its rolling metrics, and its `SessionAnimalRun` record.
@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-#: The clean-end reason string, matching the real sample file exactly (`ARCHITECTURE.md#stop-reasons`).
+#: The clean-end reason string, matching the real sample file exactly.
 CLEAN_STOP_REASON = "BF_END_SESSION received"
 
 
@@ -57,12 +57,12 @@ class BoxConfig:
     profile: TaskProfile | None
     #: `ChannelSet.content_hash()` of the channel set this box's sketch was
     #: generated against, read at mapping inside the rig definition's read
-    #: hold (`DATA.md#the-tsv-log`). None when nobody read one (a test).
+    #: hold. None when nobody read one (a test).
     channel_set_hash: str | None = None
     #: The rule that made it (`registry.CHANNEL_SET_HASH_VERSION`), recorded
     #: beside it so a reader never mistakes one rule's hash for the other's.
     channel_set_hash_version: int | None = None
-    #: The animal's implant as it is stored (`DATA.md#implants`), None for
+    #: The animal's implant as it is stored, None for
     #: none. A recorded run copies it as it stood on the session's date.
     implant: dict[str, Any] | None = None
 
@@ -93,20 +93,19 @@ class ActiveRun:
     #: different number, and that difference is the only signal a box is still
     #: carrying an old sketch.
     host_seed: int | None = None
-    #: Which of this animal's runs of the session's date this is, from 1
-    #: (`DATA.md#the-json-document`); None when the runner was not told.
+    #: Which of this animal's runs of the session's date this is, from 1; None when the runner was not told.
     run_of_day: int | None = None
     #: What the board announced as `INTERP=<n>` before `READY`, recorded on the
-    #: run record at finalization (`DATA.md#run-records`). `None` when it
+    #: run record at finalization. `None` when it
     #: announced none.
     interp: int | None = None
     #: What the board announced as `STREAM=<n>` before `READY`: the strobe-stream
-    #: grammar it emits (`TASKS.md#stream-grammar`). None when it announced none.
+    #: grammar it emits. None when it announced none.
     stream: int | None = None
     #: Why the board refused this run's start, once it has. Read by the port's
     #: loss, which then finalizes the run for that reason rather than as a drop.
     refusal: StartRefused | None = None
-    #: The scheduled auto-STOP when the session has a time limit (`ARCHITECTURE.md#configuration`);
+    #: The scheduled auto-STOP when the session has a time limit;
     #: cancelled on finalize so a box stopped early never gets a ghost STOP.
     deadline: asyncio.TimerHandle | None = None
     #: Guards writer.record against finalize running concurrently.
@@ -117,7 +116,7 @@ class ActiveRun:
 
     @property
     def file_json(self) -> str | None:
-        """The finalized `.json` path recorded on `SessionAnimalRun` (`DATA.md#run-records`)."""
+        """The finalized `.json` path recorded on `SessionAnimalRun`."""
         return str(self.files.json) if self.files is not None else None
 
 
@@ -142,7 +141,7 @@ class SessionRunner:
         self._active: dict[int, ActiveRun] = {}
         # Boxes whose run in this round has finished and not been restarted —
         # the `ended` a reloaded client reads, since `session.animalEnded` is
-        # never replayed (`ARCHITECTURE.md#replay-on-connect`).
+        # never replayed.
         self._ended: set[int] = set()
         # In-flight fire-and-forget finalizations (end strobes, board drops).
         # `end_all` drains this so a caller that clears session state right
@@ -188,8 +187,7 @@ class SessionRunner:
         session_date: str | None = None,
         earlier_runs: Callable[[str], int] | None = None,
     ) -> None:
-        """Store the confirmed mapping for the round about to run
-        (`ARCHITECTURE.md#mapping-and-the-placement-walk`).
+        """Store the confirmed mapping for the round about to run.
 
         `duration_s` is the optional per-box time limit: each box gets an
         auto-STOP scheduled from *its own* start, not from Start All — boxes
@@ -198,7 +196,7 @@ class SessionRunner:
 
         `cohort_name` and `session_date` go into each run's document, and
         `earlier_runs(animal_id)` says how many runs that animal has already
-        recorded on that date, for its `run_of_day` (`DATA.md#the-json-document`).
+        recorded on that date, for its `run_of_day`.
         """
         self._cohort_name = cohort_name
         self._session_date = session_date
@@ -250,7 +248,7 @@ class SessionRunner:
 
     def writing_boxes(self) -> list[int]:
         """Boxes whose files are still being written: running, or finalizing
-        until their run is recorded (`ARCHITECTURE.md#session-lifecycle`)."""
+        until their run is recorded."""
         return sorted({*self.running_boxes(), *self._finalizing})
 
     def configured_boxes(self) -> list[int]:
@@ -264,8 +262,7 @@ class SessionRunner:
     def _implant_and_channels(
         self, run: ActiveRun, recording: dict[str, Any], when: datetime
     ) -> dict[str, Any]:
-        """A recorded run's `implant` and `channels` blocks
-        (`RECORDING.md#what-is-written`): the animal's implant as it stood on
+        """A recorded run's `implant` and `channels` blocks: the animal's implant as it stood on
         the session's date, and one row per channel RHX records for the box."""
         on = self._session_date or when.date().isoformat()
         copy = implants.on_date(run.config.implant, on)
@@ -285,7 +282,7 @@ class SessionRunner:
             return None
 
     def start_box(self, box: int) -> None:
-        """Begin one box's `IN_SESSION` run (`ARCHITECTURE.md#entering-in_session`). Idempotent per box."""
+        """Begin one box's `IN_SESSION` run. Idempotent per box."""
         if box in self._active:
             return
         config = self._configs.get(box)
@@ -325,7 +322,7 @@ class SessionRunner:
         )
         self._active[box] = run
         self._ended.discard(box)
-        # The time limit counts from this box's own start (`ARCHITECTURE.md#configuration`). STOP is
+        # The time limit counts from this box's own start. STOP is
         # still only a request the firmware honours at a trial boundary, so
         # the deadline sends it and the board's end strobe does the ending.
         if self._duration_s is not None:
@@ -336,14 +333,13 @@ class SessionRunner:
     # --- session-thread callbacks (off the event loop) --------------------
 
     def _on_refused(self, run: ActiveRun, refused: StartRefused) -> None:
-        """The board's answer to the parameter block refused the start
-        (`TASKS.md#the-start-line`). Nothing was started, so there is no file; the
+        """The board's answer to the parameter block refused the start. Nothing was started, so there is no file; the
         operator is told why, by box, and the port's loss finalizes the run."""
         run.refusal = refused
         self._schedule(self._emit_start_refused(run.box, refused))
 
     def _on_ready(self, run: ActiveRun, seed: int | None, announced: Announced) -> None:
-        """Handshake resolved — open the file and write its header (`DATA.md#the-tsv-log`)."""
+        """Handshake resolved — open the file and write its header."""
         if run.resolved or self._session_folder is None:
             return
         box = run.box
@@ -356,7 +352,7 @@ class SessionRunner:
             # no CORRECT and the live P(correct) will never move. The file is
             # still written whole, and Analytics scores it by its pokes.
             log.warning("box %d: the task's profile reads stream grammar 2 but the board announced none; "
-                        "reflash it, or live metrics stay empty (TASKS.md#stream-grammar)", box)
+                        "reflash it, or live metrics stay empty", box)
 
         when = datetime.now()
         files = resolve_animal_files(
@@ -367,7 +363,7 @@ class SessionRunner:
         )
         run.files = files
 
-        # The run's fields by name (`DATA.md#the-json-document`); the writer has
+        # The run's fields by name; the writer has
         # `run_document` put each in its block. `started_at` is the moment the
         # files are named for, with this machine's UTC offset.
         core: dict[str, Any] = {
@@ -383,34 +379,33 @@ class SessionRunner:
         }
         if announced.interp is not None:
             # Which firmware interpreter ran this session, announced before
-            # `READY` (`TASKS.md#the-start-line`). Core, not config: it describes
+            # `READY`. Core, not config: it describes
             # the build, not the tuning, so it stays out of `params_hash`.
             core["interp"] = announced.interp
         if announced.free_ram is not None:
             # The board's free RAM with its tables loaded, measured before
-            # `READY` (`TASKS.md#confirming-the-parameters`). Core for the same
+            # `READY`. Core for the same
             # reason: a fact about the build on this board.
             core["free_ram"] = announced.free_ram
         if announced.stream is not None:
             # Which strobe-stream grammar the board emits, announced as
-            # `STREAM=<n>` (`TASKS.md#stream-grammar`): what picks the decoder
-            # (`ANALYTICS.md#stream-grammar-2`). A fact about the build, never hashed.
+            # `STREAM=<n>`: what picks the decoder. A fact about the build, never hashed.
             core["stream"] = announced.stream
         if announced.sync is not None:
             # How the sync line pulsed: once per tick that strobed, announced
-            # as `SYNC=TICK` (`RECORDING.md#firmware-pulse`). Absent, once per
+            # as `SYNC=TICK`. Absent, once per
             # strobe. Offline alignment against RHX's files reads it here.
             core["sync"] = announced.sync
         if run.config.channel_set_hash is not None:
             # Which channel set the sketch was generated against: the codes
-            # each edge strobes and what each channel is (ADR 0003). Core, not
+            # each edge strobes and what each channel is. Core, not
             # config: it describes the rig, not the tuning.
             core["channel_set_hash"] = run.config.channel_set_hash
             if run.config.channel_set_hash_version is not None:
                 core["channel_set_hash_version"] = run.config.channel_set_hash_version
         if self.recording_fields is not None:
             # Which recording this run is inside, and which digital input and
-            # headstage port carry it (`RECORDING.md#what-is-written`). Core rather than
+            # headstage port carry it. Core rather than
             # config: they describe the rig, not the task, and must stay out of
             # `params_hash` -- two runs of one tuning are comparable whether or
             # not one of them was recorded.
@@ -423,7 +418,7 @@ class SessionRunner:
                 log.exception("box %d: couldn't describe its recording", box)
         config_meta = dict(run.config.config_metadata)
         if seed is not None:
-            # `TASKS.md#seed`: what the firmware reports it is *running on*. Recorded
+            # What the firmware reports it is *running on*. Recorded
             # unchanged even when it disagrees with what we sent — the point of
             # this field is to describe the session that happened.
             core["trial_seed"] = seed
@@ -450,7 +445,7 @@ class SessionRunner:
             core,
             config_meta,
             # The declaration this run was configured from, travelling with the
-            # data (`DATA.md#the-embedded-task-profile`). The database snapshot records the same
+            # data. The database snapshot records the same
             # thing, but it stays on this machine — and cross-machine analysis
             # is the normal case here, not the exception.
             profile_snapshot=(
@@ -463,7 +458,7 @@ class SessionRunner:
             # Carry the real cause into both the operator-facing error and the
             # recorded stop reason. A bare "sidecar error" would leave someone
             # staring at a box that refused to start with nothing to act on —
-            # and the most likely cause here (the exclusive open, `DATA.md#written-live`) names the
+            # and the most likely cause here (the exclusive open) names the
             # exact file standing in the way.
             log.error("box %d: couldn't open session files: %s", box, exc)
             self._schedule(self._emit_write_error(box, str(exc)))
@@ -472,7 +467,7 @@ class SessionRunner:
         run.writer = writer
         run.metrics = MetricSet(run.config.profile)
         # From here the `.tsv` grows on every strobe; the mirror picks it up on
-        # its own cadence and never on this thread (`DATA.md#backup-mirroring`).
+        # its own cadence and never on this thread.
         if self._backup is not None:
             self._backup.track(files.tsv)
         if self.on_box_started is not None:
@@ -512,13 +507,13 @@ class SessionRunner:
             self._schedule(self._push_telemetry(payload))
 
         if run.end_code is not None and code == run.end_code:
-            # Clean firmware-reported end (`ARCHITECTURE.md#clean-exit`).
+            # Clean firmware-reported end.
             self._schedule_finalize(box, CLEAN_STOP_REASON)
 
     # --- stop / end -------------------------------------------------------
 
     def stop_box(self, box: int) -> bool:
-        """Send `STOP`; the board's own end strobe ends the run (`ARCHITECTURE.md#clean-exit`).
+        """Send `STOP`; the board's own end strobe ends the run.
 
         Never raises. False when the box isn't running or its port couldn't
         take the line: a board lost meanwhile is finalized by `_on_lost`, and
@@ -550,7 +545,7 @@ class SessionRunner:
         Releases the run's claim, which moves the port `IN_SESSION → IDLE` only
         if it is still in the session: a board lost at any point up to here,
         the writer's finalize included, leaves the port in `ERROR` for the
-        operator to acknowledge (`ARCHITECTURE.md#board-drop`).
+        operator to acknowledge.
         """
         run = self._active.get(box)
         if run is None or run.resolved:
@@ -574,7 +569,7 @@ class SessionRunner:
             await asyncio.to_thread(run.writer.finalize, reason)
         # Hand the finished trio to the mirror and stop tracking the .tsv. This
         # only *queues* the copy — ending a session must never wait on a slow
-        # or dead backup target (`DATA.md#backup-mirroring`).
+        # or dead backup target.
         if self._backup is not None and run.files is not None:
             self._backup.untrack(run.files.tsv)
             self._backup.enqueue(run.files.tsv, run.files.json, run.files.mat)
@@ -588,7 +583,7 @@ class SessionRunner:
         await self._on_animal_ended(run, reason)
 
     def _on_lost(self, run: ActiveRun, reason: str) -> None:
-        """The port left `IN_SESSION` for `ERROR` under this run (`ARCHITECTURE.md#board-drop`).
+        """The port left `IN_SESSION` for `ERROR` under this run.
         Runs on the loop. Finalizes whatever the write-ahead log durably captured."""
         log.warning("box %d: session lost: %s", run.box, reason)
         if self._active.get(run.box) is run:
@@ -614,7 +609,7 @@ class SessionRunner:
         100 ms is the behavior-only contract and is unchanged: the operator
         pressed End, and the trial in flight is cut.
 
-        A RECORDING passes a real timeout (`RECORDING.md#graceful-end`). Cutting a trial
+        A RECORDING passes a real timeout. Cutting a trial
         there leaves electrophysiology with no behavioral outcome to align to,
         so the session waits for each box to finish the trial it is in. `force`
         lets the operator stop waiting; `on_waiting` reports who is still out.
@@ -641,8 +636,7 @@ class SessionRunner:
         # this runner and releases the rig as soon as this returns, and every
         # file and `session_animal_runs` row must be written by then. (Each
         # run carries its own `session_id`, so a late one would still be
-        # recorded against the right session, but after the round had closed
-        # -- `DATA.md#orphan-adoption`.)
+        # recorded against the right session, but after the round had closed.)
         #
         # Only the unfinished ones: a task that just finished stays in the set
         # until its `discard` callback runs on the loop, and a gather over

@@ -51,8 +51,7 @@ const ARRIVAL_DISTANCE = 3.6;
  * Ceiling on the framing bias, as a fraction of a half-frame. The views publish
  * where the star should sit in px (`SceneIntent.frameShift`); on a window
  * narrow enough that the panel covers most of it, the px request would push the
- * star under the sidebar's glass — the clamp keeps it on screen instead
- * (`ARCHITECTURE.md#one-sky`).
+ * star under the sidebar's glass — the clamp keeps it on screen instead.
  */
 const STAR_FRAME_BIAS_MAX = 0.6;
 /** The fly takes this long; short enough not to feel like waiting. */

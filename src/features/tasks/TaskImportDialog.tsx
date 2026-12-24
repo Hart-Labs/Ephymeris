@@ -10,8 +10,7 @@ import { useSidecar } from "@/lib/ws/context";
 import type { TaskImportPlan } from "@/lib/ws/protocol";
 
 /**
- * Import a task exported on the lab's other machine
- * (`TASKS.md#moving-a-task-between-machines`).
+ * Import a task exported on the lab's other machine.
  *
  * THE SIDECAR PLANS, THIS RENDERS, as `ChannelSetImportDialog` does. Every
  * conflict, the task it replaces and the diagnostics are in `tasks.import`'s

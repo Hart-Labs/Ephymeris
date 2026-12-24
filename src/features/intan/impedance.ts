@@ -1,5 +1,5 @@
 /**
- * Judging electrode impedances (`RECORDING.md#impedance-tracking`). Pure.
+ * Judging electrode impedances. Pure.
  *
  * The sidecar measures and keeps each animal's history; what counts as a bad
  * site is the lab's call, so the bounds are a recording default

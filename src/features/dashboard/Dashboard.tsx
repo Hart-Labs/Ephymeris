@@ -20,12 +20,11 @@ import { useSettings } from "@/features/settings/context";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Dashboard / landing view (`USER-GUIDE.md#a-tour-of-the-app`).
+ * Dashboard / landing view.
  *
  * The rig's constellation is the page — the same 3D sky Debug flies, same
  * shared camera and selection (`viewMemory.ts`), so moving between the two
- * reads as one continuous sky. Over it, a telemetry display
- * (`ARCHITECTURE.md#telemetry-panels`) in two columns: **command** on the left
+ * reads as one continuous sky. Over it, a telemetry display in two columns: **command** on the left
  * (the hero, the recording door, sessions in flight, then the doors to the
  * rig's wiring and its tasks) and **readouts** on the right (the box roster
  * and the observatory).
@@ -232,7 +231,7 @@ export function Dashboard() {
  * The booster plume: exhaust particles thrown down-left, opposite the
  * Rocket glyph's 45° heading, from just behind its nozzle. Void-on-Pulsar
  * like the icon itself — the palette is matte, so the fire is drawn with
- * motion, not colour or glow (`ARCHITECTURE.md#theme`).
+ * motion, not colour or glow.
  */
 const EXHAUST: ReadonlyArray<{
   x: number;

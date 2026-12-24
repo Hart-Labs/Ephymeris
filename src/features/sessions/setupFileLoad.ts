@@ -1,5 +1,5 @@
 /**
- * Picking and reading a setup file (`TASKS.md#loading-a-setup-file`): the side
+ * Picking and reading a setup file: the side
  * effects around the pure `setupFile.ts`. The shell shows the picker and reads
  * the picked file; every offered sketch's profile is read so a task can be
  * found by its `taskName`.

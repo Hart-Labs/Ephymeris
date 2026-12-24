@@ -1,4 +1,4 @@
-"""Settings payload parsing — `ARCHITECTURE.md#settings-keys`."""
+"""Settings payload parsing."""
 
 from __future__ import annotations
 
@@ -20,8 +20,7 @@ def test_reads_the_keys_the_sidecar_needs() -> None:
 
 
 def test_the_retired_utility_sketch_keys_are_ignored() -> None:
-    """The box utility is generated and found, not chosen
-    (`TASKS.md#the-box-utility`). A stale store still pushing either spelling
+    """The box utility is generated and found, not chosen. A stale store still pushing either spelling
     of the old setting must change nothing."""
     settings = SidecarSettings.from_payload(
         {"utilitySketchName": "GRGL", "utilitySketchPath": "/tmp/a/GRGL"}

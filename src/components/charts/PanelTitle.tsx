@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * A telemetry panel's name (`ARCHITECTURE.md#telemetry-panels`): the subject in
+ * A telemetry panel's name: the subject in
  * tracked mono capitals, the way an instrument labels a readout, and the
  * plain-language note beside it in the UI face so it still reads as a
  * sentence. One component, so every panel on the display names itself the

@@ -1,5 +1,4 @@
-"""The channel set, the pin map, and the edge codes a save allocates
-(TASKS.md#the-channel-set-and-the-pin-map, TASKS.md#edge-codes).
+"""The channel set, the pin map, and the edge codes a save allocates.
 
 The channel set says what each channel IS (type, role, its edges and their code
 names) and is meant to be shared by the lab; the pin map says where each one is
@@ -165,7 +164,7 @@ def test_the_channel_set_carries_a_content_hash_over_what_channels_are():
 
 
 def test_declaration_order_is_in_the_channel_set_hash():
-    """Declaration order is the odor index (TASKS.md#order-is-meaning), so two
+    """Declaration order is the odor index, so two
     channel sets that list the same lines in another order are not identical."""
     doc = store.default_document()
     swapped = copy.deepcopy(doc)

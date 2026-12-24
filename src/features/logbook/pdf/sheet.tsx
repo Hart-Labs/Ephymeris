@@ -1,5 +1,5 @@
 /**
- * The lab's black-and-white log sheet, filled in (`DATA.md#the-log-sheet`).
+ * The lab's black-and-white log sheet, filled in.
  * Pure layout over `SheetPage`: the template's geometry, in points, with its
  * rules drawn as one SVG and its text set in boxes over it.
  *

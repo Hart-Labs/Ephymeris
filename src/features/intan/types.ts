@@ -1,5 +1,5 @@
 /**
- * The recording domain's shapes (`docs/RECORDING.md`).
+ * The recording domain's shapes.
  *
  * Wire shapes are re-exported from the generated mirror, never re-declared. The
  * probe map is declared here because the wire carries it as `any` (it is
@@ -77,8 +77,7 @@ export function defaultRecordingConfig(saveDirectory: string): RecordingConfig {
     fileFormat: "OneFilePerSignalType",
     saveWideband: true,
     saveSpikes: false,
-    // On, so turning Save spikes on saves something Offline Sorter can sort
-    // (`RECORDING.md#record-step`); 1 ms each side of the crossing.
+    // On, so turning Save spikes on saves something Offline Sorter can sort; 1 ms each side of the crossing.
     saveSpikeSnapshots: true,
     snapshotPreMs: 1,
     snapshotPostMs: 1,

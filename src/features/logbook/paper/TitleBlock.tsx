@@ -16,8 +16,7 @@ import { useAutoHeight } from "./parts";
 
 /**
  * The head of a session's left page: the day as the title, then who ran it,
- * when, and what they made of it, set as a paper's title, byline and abstract
- * (`DATA.md#the-session-clock`, `DATA.md#notes`).
+ * when, and what they made of it, set as a paper's title, byline and abstract.
  *
  * The times are the session clock's: start and elapsed count from the first
  * round, and a session recovered from files ends where its last stream did,

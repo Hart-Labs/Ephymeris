@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { PanelTitle } from "@/components/charts/PanelTitle";
 
 /**
- * One of the editor's telemetry panels (`ARCHITECTURE.md#telemetry-panels`):
+ * One of the editor's telemetry panels:
  * the subject in mono capitals, a note beside it, an optional control at the
  * right, then the body. A `layoutId` lets the page move it between its split
  * and stacked homes on a spring rather than jumping.

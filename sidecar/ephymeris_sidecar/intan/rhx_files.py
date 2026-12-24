@@ -1,4 +1,4 @@
-"""RHX's saved recording, read back (`RECORDING.md#event-psth`).
+"""RHX's saved recording, read back.
 
 Only the "One File Per Signal Type" format, Ephymeris' default: the
 Traditional `.rhd` saves no spike file at all. RHX's own writer,

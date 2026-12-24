@@ -47,7 +47,7 @@ SHAPES = (
             f("holdMs", INT, optional=True, doc="About how long it can hold a poke."),
             f("reactionMs", INT, optional=True, doc="About how long it takes to act."),
         ),
-        doc="The animal a simulation runs against (`TASKS.md#the-simulated-animal`). It senses "
+        doc="The animal a simulation runs against. It senses "
         "only the light, the odor and water, and never a task parameter. A field left out "
         "takes a trained animal's value.",
     ),
@@ -106,7 +106,7 @@ SHAPES = (
             f("trialTable", nullable(Ref("TrialTable"))),
             f("water", Ref("SimulatedWater")),
         ),
-        doc="One simulated session (`TASKS.md#simulating-a-task`).",
+        doc="One simulated session.",
     ),
     Shape(
         "StressSession",
@@ -144,7 +144,7 @@ SHAPES = (
             f("limitMs", INT),
             f("animals", ListOf(Ref("StressAnimal"))),
         ),
-        doc="Several animals over the same sessions of one task (`TASKS.md#the-stress-test`).",
+        doc="Several animals over the same sessions of one task.",
     ),
 )
 
@@ -159,7 +159,7 @@ COMMANDS = (
         ),
         result=Ref("TaskSimulation"),
         doc="Run an unsaved definition's firmware on this computer against a simulated "
-        "animal and score it as Analytics scores a run (`TASKS.md#simulating-a-task`). "
+        "animal and score it as Analytics scores a run. "
         "The task runs at its own parameter values. Nothing is flashed, recorded or "
         "written. `SIMULATION_REFUSED` for a task with no presentable trial, an animal, "
         "seed or limit out of range, or while a box is running; `SIMULATOR_UNAVAILABLE` "
@@ -177,8 +177,7 @@ COMMANDS = (
             f("limitMs", INT, optional=True, doc="Each session's time limit. Default 60 min."),
         ),
         result=Ref("TaskStressTest"),
-        doc="Simulate the task against several animals over the same seeds "
-        "(`TASKS.md#the-stress-test`). Refused as `tasks.simulate` is.",
+        doc="Simulate the task against several animals over the same seeds. Refused as `tasks.simulate` is.",
     ),
 )
 
@@ -187,7 +186,7 @@ ERRORS = (
         "SIMULATION_REFUSED",
         "`tasks.simulate` or `tasks.stressTest` that cannot run as asked: a task with no "
         "presentable trial, an animal, seed or limit out of range, parameters the firmware "
-        "would not take, or a box running (`TASKS.md#simulating-a-task`).",
+        "would not take, or a box running.",
     ),
     ErrorCode(
         "SIMULATOR_UNAVAILABLE",

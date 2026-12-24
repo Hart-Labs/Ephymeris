@@ -1,6 +1,6 @@
-"""The spike export for Plexon Offline Sorter — `RECORDING.md#the-sort-export`.
+"""The spike export for Plexon Offline Sorter.
 
-Sorting stays in Offline Sorter (ADR 0009). Each recorded animal gets
+Sorting stays in Offline Sorter. Each recorded animal gets
 `sort/<run>.spikes.mat`, holding the three variables the lab's own
 `save_extracted_spikes.m` writes per port, so the sorter's import is set up as
 it is now:
@@ -28,12 +28,11 @@ each variable two or three times over while it compresses it, so the peak is
 about four times the arrays: 2.4 GB for the 2.36 million spikes of one
 animal in the lab's 2.8-hour recording of April 2026, in 20 s.
 
-**The same pass measures each site's signal** (`site_quality`,
-`RECORDING.md#unit-like-sites`): its noise, and its spikes by amplitude over
+**The same pass measures each site's signal** (`site_quality`): its noise, and its spikes by amplitude over
 that noise. It rides on the records the export already reads and adds 9
 bytes a spike; a measurement that fails costs only itself, never the file.
 
-numpy and scipy are imported on use only (`DATA.md#the-mat-mirror`).
+numpy and scipy are imported on use only.
 """
 
 from __future__ import annotations
@@ -77,8 +76,7 @@ class SortExport:
     #: Channels with at least one spike, and spikes written.
     channels: int = 0
     spikes: int = 0
-    #: Each site's signal, measured in the same pass
-    #: (`RECORDING.md#unit-like-sites`). None when nothing was written, or the
+    #: Each site's signal, measured in the same pass. None when nothing was written, or the
     #: snapshots keep too short a lead-in to measure noise from.
     quality: site_quality.RunQuality | None = None
     #: The run's `.json` this export was made from (`export_run`), so a caller

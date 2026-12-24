@@ -1,4 +1,4 @@
-"""A recorded run read back after the session (`RECORDING.md#event-psth`).
+"""A recorded run read back after the session.
 
 One animal's run document says where its recording is (`intan_path`,
 `intan_recording`), which digital input its sync line reached and which

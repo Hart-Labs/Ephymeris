@@ -4,10 +4,10 @@ import { springSnappy } from "@/lib/motion";
 import type { PortStateName } from "@/features/rig/store";
 
 /**
- * Per-box state badge (`ARCHITECTURE.md#states`).
+ * Per-box state badge.
  *
  * Driven by two independent inputs: the port's own state-machine state and the
- * out-of-band presence check (`ARCHITECTURE.md#board-discovery`) — hence
+ * out-of-band presence check — hence
  * `detected` arriving separately, so the same badge can express "connected,
  * idle" vs "not detected". Colours are the theme's semantic set: Ion strictly
  * for connected/nominal, matte amber for transitional work, matte red for
@@ -32,8 +32,7 @@ export function StateBadge({
   detected: boolean;
 }) {
   // A box whose board isn't present and isn't mid-anything reads as absent,
-  // not "idle" — presence and port state are separate facts
-  // (`ARCHITECTURE.md#board-discovery`).
+  // not "idle" — presence and port state are separate facts.
   const absent = !detected && state === "IDLE";
   const meta = META[state];
   const color = absent ? "var(--color-halo)" : meta.color;

@@ -1,4 +1,4 @@
-"""The box utility, generated from the rig — `TASKS.md#the-box-utility`.
+"""The box utility, generated from the rig.
 
 Wrong here is quiet: a row whose token names one channel and whose label names
 another primes the wrong line under the right name. So the table and the
@@ -168,7 +168,7 @@ def test_a_generated_table_compiles_against_the_engine(tmp_path):
 # A channel of each type, added to the rig, is in the utility and responds
 # --------------------------------------------------------------------------- #
 
-#: One new channel of each type and mode (`TASKS.md#the-box-utility`), on free
+#: One new channel of each type and mode, on free
 #: pins: (entry, pin). The lever is active HIGH, unlike every shipped beam, and
 #: the laser is a stimulus by role though a cue by kind, as RIG107 requires.
 EVERY_TYPE = {

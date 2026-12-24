@@ -1,4 +1,4 @@
-"""RHX's native channel names — `RECORDING.md#record-step`.
+"""RHX's native channel names.
 
 A headstage channel is named by its port and its number on that port
 (`A-016`), and a box's range is written first to last (`A-016:A-031`).
@@ -24,5 +24,5 @@ def channel_names(spec: Any) -> list[str]:
 
 def recording_folder_name(base_filename: str, file_timestamp: str | None) -> str:
     """The folder RHX saves one recording into: the base filename, then the
-    timestamp RHX stamped it with once it started (`RECORDING.md#what-is-written`)."""
+    timestamp RHX stamped it with once it started."""
     return f"{base_filename}_{file_timestamp}" if file_timestamp else base_filename

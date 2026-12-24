@@ -1,7 +1,7 @@
-"""The session log — `DATA.md#the-session-log`.
+"""The session log.
 
 Pins the note lifecycle (add, edit, soft delete, carry-forward), the refusals,
-the T+ offset's window (`DATA.md#the-session-clock`), and that every payload the
+the T+ offset's window, and that every payload the
 service emits matches the wire schema.
 """
 

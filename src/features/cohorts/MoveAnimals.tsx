@@ -9,8 +9,7 @@ import type { AnimalMovePlan } from "@/lib/ws/protocol";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * The preview-and-confirm for `cohorts.moveAnimals`
- * (`DATA.md#moving-animals-between-cohorts`).
+ * The preview-and-confirm for `cohorts.moveAnimals`.
  *
  * Opens on a preview the sidecar computed and changed nothing to produce, and
  * re-previews whenever the destination changes. It says what will

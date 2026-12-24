@@ -1,7 +1,7 @@
 """The shipped rig after its first wiring save.
 
 The shipped channel set names no edge codes: a machine's first wiring save
-issues them (`TASKS.md#edge-codes`). So the rig here is the shipped one after
+issues them. So the rig here is the shipped one after
 that save, planned by the real allocator against the shipped vocabulary, and
 every code number is read back from that vocabulary, never written here.
 """
@@ -14,7 +14,7 @@ from ephymeris_sidecar.rig.wiring_store import default_document
 from ephymeris_sidecar.rig import allocation, registry
 
 
-#: Driven outputs a rig can add (`TASKS.md#driven-outputs`): (entry, pin). Pins
+#: Driven outputs a rig can add: (entry, pin). Pins
 #: 45 and 12 are PWM pins clear of Timer2, so a tone beside them is legal.
 DRIVEN_CHANNELS = {
     "light": ({"kind": "cue", "type": "pwm_out", "role": "stimulus"}, 45),

@@ -1,7 +1,6 @@
-"""Moving the channel set between machines
-(TASKS.md#moving-the-channel-set-between-machines).
+"""Moving the channel set between machines.
 
-ADR 0003 makes the channel set lab-wide: both machines must hold one document
+The channel set is lab-wide: both machines must hold one document
 and emit identical codes. One machine edits it; the other imports it. The
 vocabulary travels in the same file, because the channel set names its edge
 codes and the numbers behind those names live only in the vocabulary.
@@ -11,9 +10,8 @@ write -- one rig definition write, vocabulary then wiring, then one rebuild --
 is `RigDefinition.import_channel_set`'s.
 
 REFUSED WHOLE. Any conflict refuses the import, and the plan lists every one
-rather than the first, so the operator sees the whole difference at once. The
-kinds, and when each applies, are TASKS.md's table; `plan_import` is where each
-is judged.
+rather than the first, so the operator sees the whole difference at once. `plan_import`
+judges which kind each difference is.
 
 THE PIN MAP NEVER TRAVELS. An import replaces this machine's channel set with
 the file's, entries verbatim and in the file's declaration order, and keeps
@@ -319,8 +317,7 @@ def plan_import(
 
 def _order_conflicts(here: list[str], there: list[str]) -> list[dict[str, Any]]:
     """An `order` conflict for every channel both sides have whose place among
-    them differs. Declaration order is the odor index
-    (TASKS.md#order-is-meaning): adopting another order would put another line
+    them differs. Declaration order is the odor index: adopting another order would put another line
     behind each odor position, with every trial still looking correct."""
     shared_here = [n for n in here if n in there]
     shared_there = [n for n in there if n in here]

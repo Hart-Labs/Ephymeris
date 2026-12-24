@@ -28,8 +28,7 @@ export function shareOfBaseline(row: StressAnimal, baseline: StressAnimal | unde
 const fixed = (value: number | null, digits: number) => (value === null ? "—" : value.toFixed(digits));
 
 /**
- * Every preset animal through the same sessions of this task
- * (`TASKS.md#the-stress-test`): what each earns, and whether one that never
+ * Every preset animal through the same sessions of this task: what each earns, and whether one that never
  * uses the odor earns enough to make the task worth gaming.
  */
 export function StressTest({ definition, limitMs }: { definition: TaskDefinition; limitMs: number }) {

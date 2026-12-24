@@ -1,5 +1,5 @@
 /**
- * The simulated animals the Simulate view offers (`TASKS.md#the-simulated-animal`).
+ * The simulated animals the Simulate view offers.
  *
  * The sidecar owns what an animal *does*; this file only names starting points
  * and says how each setting is shown. A preset is a whole animal, so picking

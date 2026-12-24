@@ -1,5 +1,4 @@
-"""Named events on the recording's clock, and PSTHs around them
-(`RECORDING.md#event-psth`). Pure: inputs in, numbers out.
+"""Named events on the recording's clock, and PSTHs around them. Pure: inputs in, numbers out.
 
 A run's strobes say WHAT happened on the Arduino's clock; its sync edges, in
 RHX's digital input, say WHEN on the recording's. `align` pairs them with the

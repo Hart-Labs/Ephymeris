@@ -1,5 +1,5 @@
 /**
- * Pure helpers for the session summary panel (`DATA.md#pooling-across-tasks`).
+ * Pure helpers for the session summary panel.
  *
  * Kept free of React and of the store, like `view.ts`, and kept separate from
  * it because these answer a different question: `view.ts` serves the
@@ -52,7 +52,7 @@ export function sessionRunsOf(
 }
 
 /**
- * The session's runs set aside as false starts (`ANALYTICS.md#false-starts`), in
+ * The session's runs set aside as false starts, in
  * the same order as `sessionRunsOf`. Never mixed into that list: every panel
  * that reads it would otherwise have to remember to skip them.
  */
@@ -257,8 +257,7 @@ export interface RunClock {
  * When this animal's run ended.
  *
  * An adopted archive run carries no `endedAt` — the folder name records when
- * a session started and nothing records when it stopped
- * (`DATA.md#orphan-adoption`). But the file itself does: `durationMs` is the
+ * a session started and nothing records when it stopped. But the file itself does: `durationMs` is the
  * span of the recorded stream, so start plus span *is* the end of recording.
  * Derived rather than dashed, and marked `~` with the reason on hover, because
  * "the archive predates end times" is a fact about the record and an empty
@@ -280,8 +279,7 @@ export function runEnd(run: RunSummary): RunClock {
   return { text: "—", derived: false, title: "no end time recorded" };
 }
 
-/** One stacked-bar segment, in the fixed order of
- *  `ANALYTICS.md#rewarded-and-response-accuracy`. */
+/** One stacked-bar segment, in fixed order. */
 export interface OutcomePart {
   key: OutcomeKey;
   value: number;
@@ -333,7 +331,7 @@ export function conditionFor(
 export { programOf } from "./view";
 
 /**
- * The session table's columns (`DATA.md#analytics-views`), as one CSS grid
+ * The session table's columns, as one CSS grid
  * template shared by the header and every row.
  *
  * **One column per condition**, its cell stacking the rewarded share over the

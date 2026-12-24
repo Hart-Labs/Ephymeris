@@ -1,4 +1,4 @@
-"""The `.mat` mirror — `DATA.md#the-mat-mirror`.
+"""The `.mat` mirror.
 
 Round-trips through `scipy.io.loadmat`/`whosmat`, pinning the MATLAB class and
 shape of every value shape a session document carries: the parts `savemat`
@@ -65,7 +65,7 @@ def test_strings_round_trip(tmp_path: Path) -> None:
 
 
 def test_a_nested_field_is_ascii_json_text(tmp_path: Path) -> None:
-    """The task profile snapshot (`DATA.md#the-embedded-task-profile`) is the
+    """The task profile snapshot is the
     one nested value. `jsondecode` in MATLAB has to give it straight back, and
     an operator-written label outside the BMP must survive it: escaped, the
     text is ASCII, so its char dimensions can't disagree with its data."""
@@ -93,7 +93,7 @@ def test_a_name_savemat_would_drop_refuses_rather_than_vanishing(tmp_path: Path)
         _write(tmp_path, {"_private": 1})
 
 
-# --- a version-2 document (`DATA.md#the-mat-mirror`) ---------------------------
+# --- a version-2 document ---------------------------
 
 V2 = {
     "schema_version": 2,

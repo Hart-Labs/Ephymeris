@@ -1,4 +1,4 @@
-"""The session folder's `notes.md` — `DATA.md#the-notesmd-mirror`.
+"""The session folder's `notes.md`.
 
 Derived from the database, written atomically, never raised from, and
 invisible to everything that reads the archive.
@@ -156,13 +156,13 @@ async def test_a_note_writes_the_mirror_and_queues_it_for_backup(rig: Rig) -> No
     await logbook.drain()
     target = Path(rig.sessions.get_session(sid).folder_path) / "notes.md"
     assert "Quiet session" in target.read_text(encoding="utf-8")
-    # The log file a machine reads back goes with it (`DATA.md#the-log-file`).
+    # The log file a machine reads back goes with it.
     assert queued == [target.with_name("log.json"), target]
 
 
 async def test_an_unannotated_session_gets_no_notes_md(rig: Rig) -> None:
     """Nobody wrote anything, so there is nothing for a person to read. Its
-    record still goes into the folder that is there (`DATA.md#the-log-file`),
+    record still goes into the folder that is there,
     and a session with no folder gets no folder made for it."""
     queued: list = []
     logbook = _service(rig, queued)

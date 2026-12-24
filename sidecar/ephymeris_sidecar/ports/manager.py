@@ -2,10 +2,10 @@
 
 Two loops run here:
 
-* **Presence poll** (`ARCHITECTURE.md#board-discovery`) — out-of-band, never opens a
+* **Presence poll** — out-of-band, never opens a
   port, so it takes no part in the per-port state machine and can run
   regardless of what any port is doing.
-* **Output flush** (`ARCHITECTURE.md#passthrough-read`) — batches accumulated lines and pushes them at a
+* **Output flush** — batches accumulated lines and pushes them at a
   fixed 20Hz rather than one message per line, which six chatty boxes would
   otherwise turn into a flood.
 
@@ -35,15 +35,15 @@ from .states import IDLE_ONLY, IDLE_OR_CONSOLE, IllegalTransition, PortState
 
 log = logging.getLogger(__name__)
 
-#: All six boxes are Mega2560 R3s (`ARCHITECTURE.md#flashing`).
+#: All six boxes are Mega2560 R3s.
 FQBN = "arduino:avr:mega"
 
 #: Progress callback for flash/reset: (phase, stream, text).
 PhaseProgress = Callable[[str, str, str], None]
 
-#: A short continuous interval of roughly 1–2s (`ARCHITECTURE.md#board-discovery`).
+#: A short continuous interval of roughly 1–2s.
 POLL_INTERVAL_S = 1.5
-#: Batch and flush on a fixed tick (`ARCHITECTURE.md#passthrough-read`).
+#: Batch and flush on a fixed tick.
 FLUSH_INTERVAL_S = 0.05
 #: Don't re-log an unreachable arduino-cli on every single poll.
 FAILURE_LOG_EVERY = 40
@@ -71,8 +71,7 @@ PresenceCallback = Callable[[list[dict[str, object]]], Awaitable[None]]
 
 @dataclass(frozen=True)
 class CarriedSketch:
-    """What the app last flashed to the board bound to a box
-    (`ARCHITECTURE.md#what-a-board-carries`).
+    """What the app last flashed to the board bound to a box.
 
     `fingerprint` is the folder's content as it was compiled. A folder rebuilt
     since (a wiring save, a vocabulary edit, a task save) still has the same
@@ -190,7 +189,7 @@ class PortManager:
         """box → hardware_id → current port address.
 
         The indirection is the point: box number is the stable key, the address
-        is whatever the OS happens to be calling that board right now (`ARCHITECTURE.md#box-bindings`).
+        is whatever the OS happens to be calling that board right now.
         """
         hardware_id = self._settings.hardware_id_for(box)
         if not hardware_id:
@@ -207,7 +206,7 @@ class PortManager:
 
     def carried(self, box: int) -> CarriedSketch | None:
         """The sketch this process last flashed to the board now bound to `box`,
-        or None when that is not known (`ARCHITECTURE.md#what-a-board-carries`)."""
+        or None when that is not known."""
         return self._carried.get(box)
 
     def forget(self, box: int) -> None:
@@ -240,7 +239,7 @@ class PortManager:
 
     def send_start(self, box: int, command: StartCommand, start_line: str = "START") -> int:
         """Debug Mode's start on an open console: `command`'s `SET` lines, each
-        confirmed by the board, then `start_line` (`TASKS.md#the-start-line`).
+        confirmed by the board, then `start_line`.
         Blocks, so call it from a worker thread. `StartRefused` when the board
         does not confirm the block; nothing is started."""
         return self.handler(box).send_start(command, start_line)
@@ -260,7 +259,7 @@ class PortManager:
         from_: frozenset[PortState] = IDLE_ONLY,
         build: BuildGate = compile_first,
     ) -> tuple[PortState, bool]:
-        """Compile + upload (`ARCHITECTURE.md#flashing`). Called only by the
+        """Compile + upload. Called only by the
         flash queue (`ports/flashing.py`), which decides what runs beside what
         and passes `build` so that one compile serves every upload of it.
 
@@ -269,12 +268,11 @@ class PortManager:
         An `IllegalTransition` raised later means the port left `FLASHING`
         during the upload and could not be landed: a failed flash. Taking `PASSTHROUGH` force-releases it first, and on success
         the prior passthrough is auto-resumed at its old baud so the user sees
-        the new sketch's output without an extra click (`ARCHITECTURE.md#exclusivity`). Failures land in
+        the new sketch's output without an extra click. Failures land in
         ERROR with the parsed message — never a silent fall back to IDLE.
 
         `suppress_passthrough_resume` forces the port to IDLE afterward instead,
-        so the session flash sequence can claim it for `IN_SESSION`
-        (`ARCHITECTURE.md#flash-sequence`).
+        so the session flash sequence can claim it for `IN_SESSION`.
         """
         address = self.resolve_address(box)
         handler = self.handler(box)
@@ -324,11 +322,11 @@ class PortManager:
         return landed
 
     async def reset(self, box: int) -> tuple[PortState, bool]:
-        """DTR-toggle reset (`ARCHITECTURE.md#reset`).
+        """DTR-toggle reset.
 
         A serial-layer operation, deliberately not routed through arduino-cli.
         Only ever asked for by a person, so it may take a console, and resumes
-        it afterward (`ARCHITECTURE.md#exclusivity`).
+        it afterward.
         """
         address = self.resolve_address(box)
         handler = self.handler(box)
@@ -357,8 +355,7 @@ class PortManager:
         on_lost: Callable[[str], None],
         on_refused: Callable[[StartRefused], None],
     ) -> SessionClaim:
-        """Enter `IN_SESSION` on one box and hand back the run's hold on it
-        (`ARCHITECTURE.md#entering-in_session`).
+        """Enter `IN_SESSION` on one box and hand back the run's hold on it.
 
         Raises `PortNotBound`, `BoardNotDetected` or `IllegalTransition` before
         anything starts: the box must be bound, present and `IDLE` (a session
@@ -462,7 +459,7 @@ class PortManager:
 
 
 def _dtr_pulse(address: str, open_serial: OpenSerial) -> None:
-    """The reset sequence (`ARCHITECTURE.md#reset`): dtr low → ~100ms → dtr high.
+    """The reset sequence: dtr low → ~100ms → dtr high.
 
     The Mega2560 R3's auto-reset circuit fires on the DTR edge. Runs in a
     worker thread; the port is opened fresh and closed again, the state

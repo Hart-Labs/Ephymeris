@@ -1,9 +1,8 @@
 """What a legacy run's strobe names say: which trial each outcome strobe settles,
-where each presentation starts, and which answer a condition rewards
-(`ANALYTICS.md#rewarded-and-response-accuracy`, `ANALYTICS.md#engagement-ladder`).
+where each presentation starts, and which answer a condition rewards.
 
 Recognised by **name** out of the profile's `strobes` map, never by code number:
-`TASKS.md#strobes` makes that map the sketch's own declaration of its vocabulary,
+that map is the sketch's own declaration of its vocabulary,
 and a code number means nothing without it. A task that doesn't declare these
 names reports no outcomes, which is why every pattern below is anchored rather
 than a loose substring.
@@ -30,7 +29,7 @@ _WRONG_WELL = re.compile(r"^WATER_POKE_ERROR(_|$)", re.IGNORECASE)
 _SAMPLED = re.compile(r"^ODOR_UNPOKE$", re.IGNORECASE)
 
 #: The trial light going on: the top of a presentation, before the animal has
-#: had any chance to act (`ANALYTICS.md#engagement-ladder`). Exact, so `LIGHTS_OFF`
+#: had any chance to act. Exact, so `LIGHTS_OFF`
 #: — the same word, the opposite edge — can never open a presentation window.
 _PRESENTED = re.compile(r"^LIGHTS_ON$", re.IGNORECASE)
 #: The animal poked the odor port. Exact for the same reason `_SAMPLED` is:
@@ -130,8 +129,7 @@ def presentation_codes(profile: TaskProfile) -> tuple[frozenset[int], frozenset[
 def presentations(
     codes: list[int], boundaries: frozenset[int], lights: frozenset[int], pokes: frozenset[int]
 ) -> Iterator[tuple[int, bool, int | None]]:
-    """`(light index, poked, first onset index)` per presentation
-    (`ANALYTICS.md#engagement-ladder`): one window per trial light, up to the next.
+    """`(light index, poked, first onset index)` per presentation: one window per trial light, up to the next.
 
     Each stage is latched rather than counted per occurrence, so a presentation
     reaches each rung at most once whatever the animal did inside it: a repeated

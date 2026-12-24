@@ -19,7 +19,7 @@ import {
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Settings' Updates tile (`ARCHITECTURE.md#updates`): this copy's version,
+ * Settings' Updates tile: this copy's version,
  * whether a newer one is published, and the button that installs it.
  *
  * Installing closes the app, so the button waits for whatever the sidecar

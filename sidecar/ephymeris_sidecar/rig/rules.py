@@ -1,4 +1,4 @@
-"""The wiring rules, RIG101-RIG107 and RIG109 (TASKS.md#wiring-rules).
+"""The wiring rules, RIG101-RIG107 and RIG109.
 
 They judge a COMPOSED `ChannelMap`, never the file, so a problem is reported
 once whichever half of the wiring caused it. Two callers: `rig/wiring_service.py`

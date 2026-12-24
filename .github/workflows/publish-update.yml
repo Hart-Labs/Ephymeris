@@ -5,7 +5,7 @@
 # "latest release" link skips pre-releases, and every Ephymeris release is one.
 #
 # The branch also holds latest.json, the Tauri shell's feed, frozen at v2.0.0-beta: it hands
-# any copy still on Tauri that release's Electron installer (ADR 0006's crossover), and that
+# any copy still on Tauri that release's Electron installer, and that
 # copy then updates itself from latest.yml. Nothing writes latest.json any more; never delete it.
 #
 # Runs when YOU publish a draft. A release created already-published by a workflow's own
