@@ -11,10 +11,10 @@ import json
 import logging
 import sqlite3
 import uuid
-from datetime import datetime, timezone
 from typing import Any
 
 from . import implants
+from ..clock import utc_now
 from ..database.db import Database, Query, Tx
 from .members import former_members, referenced_animal_ids
 from .models import (
@@ -33,10 +33,6 @@ from .models import (
 log = logging.getLogger(__name__)
 
 VALID_SEX = {"M", "F", "unknown"}
-
-
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def _new_id() -> str:
@@ -90,7 +86,7 @@ class CohortRepository:
         parsed_animals = _parse_animals(animals)
         _validate(parsed_animals)
 
-        now = _now()
+        now = utc_now()
         cohort_id = _new_id()
         try:
             with self._db.write(tx) as conn:
@@ -156,7 +152,7 @@ class CohortRepository:
                     (
                         name,
                         json.dumps(appearance.to_json()) if appearance else None,
-                        _now(),
+                        utc_now(),
                         cohort_id,
                     ),
                 )
@@ -180,14 +176,14 @@ class CohortRepository:
                 raise CohortNotFound(cohort_id)
             conn.execute(
                 "UPDATE cohorts SET data_folder = ?, updated_at = ? WHERE id = ?",
-                (path, _now(), cohort_id),
+                (path, utc_now(), cohort_id),
             )
             cohort = self._load_one(conn, cohort_id)
         assert cohort is not None
         return cohort
 
     def archive(self, cohort_id: str, *, tx: Tx | None = None) -> Cohort:
-        return self._set_archived(cohort_id, _now(), tx=tx)
+        return self._set_archived(cohort_id, utc_now(), tx=tx)
 
     def restore(self, cohort_id: str, *, tx: Tx | None = None) -> Cohort:
         with self._db.write(tx) as conn:
@@ -232,7 +228,7 @@ class CohortRepository:
                 raise CohortNotFound(cohort_id)
             conn.execute(
                 "UPDATE cohorts SET archived_at = ?, updated_at = ? WHERE id = ?",
-                (value, _now(), cohort_id),
+                (value, utc_now(), cohort_id),
             )
             cohort = self._load_one(conn, cohort_id)
         assert cohort is not None
@@ -334,7 +330,7 @@ def _keep_former(
     """
     posted_ids = {a.id for a in posted}
     history = referenced_animal_ids(conn, cohort_id)
-    now = _now()
+    now = utc_now()
     for animal in existing.animals:
         if animal.id in posted_ids:
             continue

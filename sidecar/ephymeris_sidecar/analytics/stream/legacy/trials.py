@@ -117,11 +117,6 @@ class MetricAccumulator:
             self._pending = True
             self._triggered += 1
 
-    @property
-    def triggered_total(self) -> int:
-        """Trials offered so far, the open one included."""
-        return self._triggered
-
     def value(self) -> MetricValue:
         n = len(self._window)
         totals = {"triggered": self._triggered, "counted": self._counted, "hits": self._hits}

@@ -18,10 +18,10 @@ import json
 import logging
 import os
 import uuid
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from ..clock import utc_now
 from ..sessions.models import Round
 from ..sessions.repository import SessionRepository
 from ..sessions.tidy import Merge, merged_fields
@@ -46,10 +46,6 @@ class MoveRefused(Exception):
         reasons = "; ".join(r["message"] for r in plan.refused)
         super().__init__(message or reasons or "the move was refused")
         self.plan = plan
-
-
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def preview(db: Database, request: MoveRequest, *, busy: str | None = None) -> MovePlan:
@@ -108,8 +104,8 @@ def apply(
                 request.source_id,
                 request.dest_id,
                 json.dumps({"request": request.to_json(), "files": json.loads(plan_files_json(plan))}),
-                _now(),
-                _now(),
+                utc_now(),
+                utc_now(),
             ),
         )
 
@@ -134,7 +130,7 @@ def apply(
             _apply_records(tx, again, SessionRepository(db))
             tx.execute(
                 "UPDATE animal_moves SET state = 'committed', updated_at = ? WHERE id = ?",
-                (_now(), journal),
+                (utc_now(), journal),
             )
     except Exception as exc:
         failure = exc
@@ -182,7 +178,7 @@ def _copies(files: list[dict[str, Any]], *actions: str) -> list[transfer.FileCop
 
 def _apply_records(conn: Tx, plan: MovePlan, sessions: SessionRepository) -> None:
     source, dest = plan.source, plan.dest
-    now = _now()
+    now = utc_now()
     mapped = {a.source_id: a.dest_id for a in plan.animals}
 
     # Animals: the destination gains what it doesn't already have, then the
@@ -348,7 +344,7 @@ def _apply_session(
     now: str,
     sessions: SessionRepository,
 ) -> None:
-    source, dest = plan.source, plan.dest
+    dest = plan.dest
     session = entry.source
 
     def remap_animal_notes(session_id: str) -> None:
@@ -490,7 +486,7 @@ def _clean_up(
     _remove_emptied(db, touched, source_folder, source_id)
     with db.write() as unit:
         unit.execute(
-            "UPDATE animal_moves SET state = 'done', updated_at = ? WHERE id = ?", (_now(), journal)
+            "UPDATE animal_moves SET state = 'done', updated_at = ? WHERE id = ?", (utc_now(), journal)
         )
 
 
@@ -551,7 +547,7 @@ def _waiting(db: Database, journal: str, copies: list[transfer.FileCopy]) -> boo
     with db.write() as unit:
         unit.execute(
             "UPDATE animal_moves SET error = ?, updated_at = ? WHERE id = ?",
-            (f"waiting for {unreached}"[:500], _now(), journal),
+            (f"waiting for {unreached}"[:500], utc_now(), journal),
         )
     return True
 
@@ -581,7 +577,7 @@ def _roll_back(db: Database, journal: str, files: list[dict[str, Any]], reason: 
     with db.write() as unit:
         unit.execute(
             "UPDATE animal_moves SET state = 'rolled-back', error = ?, updated_at = ? WHERE id = ?",
-            (reason[:500], _now(), journal),
+            (reason[:500], utc_now(), journal),
         )
     return True
 

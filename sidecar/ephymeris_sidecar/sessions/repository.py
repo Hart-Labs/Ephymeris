@@ -12,9 +12,9 @@ import logging
 import re
 import sqlite3
 import uuid
-from datetime import datetime, timezone
 from typing import Any, Callable
 
+from ..clock import utc_now
 from ..database.db import Database, Tx
 from ..logbook.models import SessionLog, merge_logs
 from .models import (
@@ -78,10 +78,6 @@ def _forget_resolutions_in(conn: sqlite3.Connection, session_ids: list[str]) -> 
     )
 
 
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
-
-
 def _new_id() -> str:
     return str(uuid.uuid4())
 
@@ -93,7 +89,7 @@ def _id_chunks(ids: list[str], size: int = 400) -> list[list[str]]:
 
 
 class SessionRepository:
-    def __init__(self, db: Database, *, now: Callable[[], str] = _now) -> None:
+    def __init__(self, db: Database, *, now: Callable[[], str] = utc_now) -> None:
         self._db = db
         #: Where a record's times come from: when it was set up and when it
         #: ended. A test that cares which of two records came first passes its own.

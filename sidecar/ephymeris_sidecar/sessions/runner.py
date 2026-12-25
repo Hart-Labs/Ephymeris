@@ -18,10 +18,11 @@ import logging
 import threading
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Awaitable, Callable
 
+from ..clock import utc_now
 from ..analytics.stream.grammar2 import scores_grammar_2
 from ..cohorts import implants
 from ..intan.rhx_names import channel_names
@@ -29,7 +30,6 @@ from ..analytics.stream.legacy import MetricSet
 from ..tasks.profile import TaskProfile
 from ..tasks.seed import new_trial_seed
 from ..tasks.start_command import StartCommand, StartRefused
-from .models import SessionAnimalRun
 from .paths import AnimalFilePaths, resolve_animal_files
 from .writer import AnimalWriter
 
@@ -299,7 +299,7 @@ class SessionRunner:
             box=box,
             config=config,
             run_id=str(uuid.uuid4()),
-            started_at=_now(),
+            started_at=utc_now(),
             address=address,
             session_id_label=self._session_id_label,
             session_id=self._session_id,
@@ -698,10 +698,6 @@ class SessionRunner:
             task.add_done_callback(self._finalizations.discard)
 
         self._loop.call_soon_threadsafe(_create)
-
-
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def _split_label(label: str) -> tuple[str, str]:

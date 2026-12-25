@@ -13,6 +13,7 @@ PCs have no runtime for it to find.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import os
 import shutil
@@ -130,18 +131,21 @@ def check(directory: Path) -> None:
         overdue = threading.Timer(30.0, process.kill)
         overdue.start()
         heard: list[str] = []
+
+        def say(text: str) -> None:
+            """A simulator that already exited hears nothing; what it said is still read."""
+            with contextlib.suppress(OSError):
+                process.stdin.write(text)
+                process.stdin.flush()
+
         try:
-            process.stdin.write("".join(f"{line}\n" for line in table))
-            process.stdin.flush()
+            say("".join(f"{line}\n" for line in table))
             for line in process.stdout:
                 heard.append(line.strip())
                 if line.startswith("@END") or line.startswith("@ABORT"):
                     break
                 if line.startswith("@ "):
-                    process.stdin.write(".\n")
-                    process.stdin.flush()
-        except OSError:
-            pass
+                    say(".\n")
         finally:
             overdue.cancel()
             process.kill()

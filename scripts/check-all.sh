@@ -15,7 +15,7 @@ trap 'rm -rf "$logs"' EXIT
 
 frontend() { node scripts/check-install.mjs && npm run check; }
 
-sidecar() { cd sidecar && "$python" -m pytest -q -n 4 --dist worksteal; }
+sidecar() { cd sidecar && "$python" -m pytest -q -n 8 --dist worksteal; }
 
 host() {
   local status=0 test

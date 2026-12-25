@@ -12,9 +12,9 @@ import json
 import logging
 import sqlite3
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from typing import Any
 
+from ..clock import utc_now
 from ..database.db import Database, Tx
 from ..tasks.profile import TaskProfile, TaskProfileError, parse_profile, profile_hash
 
@@ -78,7 +78,7 @@ class AnalyticsRepository:
             profile.task_name,
             profile.kind,
             json.dumps(profile.to_json(), sort_keys=True),
-            _now(),
+            utc_now(),
         )
         sql = (
             "INSERT OR IGNORE INTO task_profiles"
@@ -106,7 +106,7 @@ class AnalyticsRepository:
                 unit.execute(
                     "INSERT OR REPLACE INTO run_flags (run_id, false_start, set_at)"
                     " VALUES (?, ?, ?)",
-                    (run_id, int(value), _now()),
+                    (run_id, int(value), utc_now()),
                 )
 
     def load_profile(self, digest: str) -> TaskProfile | None:
@@ -254,7 +254,7 @@ class AnalyticsRepository:
                         entry.started_at,
                         entry.sketch_name,
                         entry.sketch_path,
-                        _now(),
+                        utc_now(),
                         entry.file_mtime_ns,
                         entry.file_size,
                     )
@@ -399,7 +399,7 @@ class AnalyticsRepository:
                         entry.params_hash,
                         None if entry.config is None else json.dumps(entry.config, sort_keys=True),
                         entry.key.codec_version,
-                        _now(),
+                        utc_now(),
                         entry.status,
                         entry.detail,
                         json.dumps(entry.summary),
@@ -456,10 +456,6 @@ def _hydrate_adopted(row: sqlite3.Row) -> AdoptedRun:
 
 def _chunks(items: list[str], size: int) -> list[list[str]]:
     return [items[i : i + size] for i in range(0, len(items), size)]
-
-
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def _load_config(raw: str | None) -> dict[str, Any] | None:
