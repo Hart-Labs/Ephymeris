@@ -932,15 +932,15 @@ async def test_a_run_record_keeps_the_interpreter_and_channel_set_it_ran_on(rig)
 
 
 async def test_a_run_never_names_a_profile_another_writers_rollback_threw_away(
-    db: Database, tmp_path: Path
+    db: Database, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """B14: a finishing run's profile snapshot and its run record land
     together, whatever another writer does meanwhile.
 
     The other writer here is the operator adding a prefix whose name is
-    taken, which rolls back. It runs at the moment the profile is being
-    snapshotted: the sqlite trace hook sees the `task_profiles` insert and
-    queues the rival on the loop, ahead of the finalization's next step. On
+    taken, which rolls back. It runs between the snapshot and the run record:
+    the finalization is held there until the rival has begun, and long enough
+    for it to finish if nothing makes it wait. On
     one shared connection, a rollback that lands between the snapshot and the
     run record throws the snapshot away, and the run is recorded naming a
     profile hash with no row -- decoded years later by whatever `task.json`
@@ -953,21 +953,26 @@ async def test_a_run_never_names_a_profile_another_writers_rollback_threw_away(
     profile = parse_profile({"taskName": "Snapshot me"})
     loop = asyncio.get_running_loop()
     refused: list[str] = []
+    begun, finished = threading.Event(), threading.Event()
 
     def rival() -> None:
+        begun.set()
         try:
             rig.sessions.create_prefix("Taken")
         except PrefixNameTaken:
             refused.append("Taken")
+        finished.set()
 
-    fired = False
+    snapshot = profiles.remember_profile
 
-    def on_statement(sql: str) -> None:
-        nonlocal fired
-        if not fired and "INSERT" in sql.upper() and "task_profiles" in sql:
-            fired = True
-            loop.call_soon_threadsafe(rival)
+    def snapshot_then_rival(*args: Any, **kwargs: Any) -> str:
+        digest = snapshot(*args, **kwargs)
+        loop.call_soon_threadsafe(rival)
+        begun.wait(5)
+        finished.wait(0.2)
+        return digest
 
+    monkeypatch.setattr(profiles, "remember_profile", snapshot_then_rival)
     config = BoxConfig(
         box=1,
         animal_id="C1-1",
@@ -987,11 +992,7 @@ async def test_a_run_never_names_a_profile_another_writers_rollback_threw_away(
         session_id_label="P1_12",
         session_id=session.id,
     )
-    db._conn.set_trace_callback(on_statement)
-    try:
-        await rig.lifecycle.animal_ended(run, "end")
-    finally:
-        db._conn.set_trace_callback(None)
+    await rig.lifecycle.animal_ended(run, "end")
 
     assert refused == ["Taken"], "the rival write ran, and was refused"
     [recorded] = rig.sessions.runs_for(session.id)
