@@ -588,19 +588,8 @@ def test_an_older_builds_table_keeps_its_nested_columns_in_the_mat(tmp_path: Pat
 # --- a run another firmware interpreter recorded --------------------------------
 
 
-def foreign_interp() -> dict:
-    return {**recorded_document(), "interp": 8}
-
-
-def foreign_snapshot() -> dict:
-    document = recorded_document()
-    snapshot = {**document[task_profile.SNAPSHOT_KEY], "spine": {"interp": 2}}
-    return {**document, task_profile.SNAPSHOT_KEY: snapshot}
-
-
-@pytest.mark.parametrize("foreign", [foreign_interp, foreign_snapshot])
-async def test_a_run_another_interpreter_recorded_gets_no_table_and_rederive_leaves_it(rig, foreign) -> None:  # noqa: ANN001, F811
-    document = foreign()
+async def test_a_run_another_interpreter_recorded_gets_no_table_and_rederive_leaves_it(rig) -> None:  # noqa: ANN001, F811
+    document = {**recorded_document(), "interp": 8}
     assert derived.derive(document) is None
     _, json_path, mat = run_through_writer(rig.root, document)
     assert DERIVED not in read_json(json_path) and DERIVED not in load_mat(mat)

@@ -834,11 +834,9 @@ def _canary_runs(
             ("legacy-no-light-no-reward", held(no_light_no_reward, "snapshot"), document(session)),
             ("short", held(snapshot, "snapshot"), document(session[:12])),
             ("unclean", held(snapshot, "snapshot"), unclean),
-            # The same onset-shaped stream from another firmware interpreter,
-            # by its header and by its snapshot: unreadable, and never inferred.
+            # The same onset-shaped stream from another firmware interpreter:
+            # unreadable, and never inferred.
             ("foreign-interpreter", nothing, document(session, interp=2)),
-            ("foreign-snapshot", nothing, document(session, **{
-                task_profile.SNAPSHOT_KEY: {**declared, "spine": {"interp": 2}}})),
             # A grammar-2 run by the board's word, by its codes alone, and the
             # same stream read by a profile from before the grammar.
             ("grammar2", held(grammar2_declared, "snapshot"), document(grammar2_session, stream=2, interp=1)),

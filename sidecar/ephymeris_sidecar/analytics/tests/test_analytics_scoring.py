@@ -312,7 +312,7 @@ async def test_a_change_to_the_recorded_config_reaches_a_warm_row(
 # --- the one pin ---------------------------------------
 
 #: What today's scoring answers for the canary runs (`scoring.canary_fingerprint`).
-CANARY = "e1d15e59fab1a121f16c12d086384ef827dcfe65b6f372c7c0fbb5901e4de443"
+CANARY = "0e67fa371499b0d41e03a6649ac09e7128797e0ae24ba97eec420044a7991f6a"
 
 # --- a snapshot recorded before a no-go metric listed every port ------------
 

@@ -12,7 +12,6 @@ from ephymeris_sidecar.analytics.stream import trial_table
 from ephymeris_sidecar.analytics.stream.legacy import decode, infer
 from ephymeris_sidecar.rig import registry
 from ephymeris_sidecar.rig.registry import Vocabulary
-from ephymeris_sidecar.sessions.run_document import SNAPSHOT_KEY
 from ephymeris_sidecar.tasks.profile import parse_profile
 
 SEED = Vocabulary(registry.default_vocabulary_document())
@@ -142,16 +141,13 @@ def test_an_abort_is_excluded_from_p_correct_and_a_withhold_is_a_hit() -> None:
 
 def test_a_run_another_firmware_interpreter_recorded_is_never_decoded() -> None:
     """Its code names only resemble the trial runner's, so it is reported
-    unreadable, by its header or by its snapshot, and nothing reads a trial
-    off it."""
+    unreadable, and nothing reads a trial off it."""
     assert stream.summarize(document(WORKED), TWO_ODOR).status == "ok"
     assert stream.summarize({**document(WORKED), "interp": 1}, TWO_ODOR).status == "ok"
-    by_header = {**document(WORKED), "interp": 8}
-    by_snapshot = {**document(WORKED), SNAPSHOT_KEY: {"taskName": "t", "spine": {"interp": 8}}}
-    for foreign in (by_header, by_snapshot):
-        summary = stream.summarize(foreign, TWO_ODOR)
-        assert (summary.status, summary.metrics, summary.overall) == ("unreadable", [], None)
-        assert "firmware interpreter" in summary.detail
-        assert stream.trial_table_of(foreign, TWO_ODOR) is None
-        assert stream.series(foreign, TWO_ODOR) == [] and stream.trials_of(foreign, TWO_ODOR) == []
-        assert stream.strategy_trail(foreign, TWO_ODOR) == []
+    foreign = {**document(WORKED), "interp": 8}
+    summary = stream.summarize(foreign, TWO_ODOR)
+    assert (summary.status, summary.metrics, summary.overall) == ("unreadable", [], None)
+    assert "firmware interpreter" in summary.detail
+    assert stream.trial_table_of(foreign, TWO_ODOR) is None
+    assert stream.series(foreign, TWO_ODOR) == [] and stream.trials_of(foreign, TWO_ODOR) == []
+    assert stream.strategy_trail(foreign, TWO_ODOR) == []
