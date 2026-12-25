@@ -284,13 +284,6 @@ class PortManager:
             # Before the compile reads the folder. Every caller holds the rig
             # definition's read side, so nothing rewrites it in between.
             fingerprint = await asyncio.to_thread(sketch_fingerprint, sketch_dir)
-            # No command echo here. This layer knows neither which backend will
-            # run (daemon or subprocess) nor the arguments it will send, so
-            # anything written here is a guess that drifts — and did: the old
-            # hand-written line omitted `--libraries`, which is exactly the
-            # argument that was malformed when a packaged build stopped finding
-            # its bundled library. Each backend echoes its own real invocation
-            # (`boards/cli_tool.py`, `boards/grpc_tool.py`).
             def compile() -> Awaitable[None]:
                 return self._tool.compile(
                     sketch_dir, FQBN, libraries_path,

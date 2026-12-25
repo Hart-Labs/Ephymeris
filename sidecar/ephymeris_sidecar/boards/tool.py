@@ -1,12 +1,5 @@
-"""Board tooling interface.
-
-Two backends sit behind this interface — the `arduino-cli` gRPC daemon and the
-subprocess fallback — and the callers never know
-which one is running.
-
-Everything above this line works in terms of `DetectedBoard`, never in terms of
-`arduino-cli` output.
-"""
+"""Board tooling interface: what the rest of the sidecar knows of `arduino-cli`, and what a test or
+the simulated rig replaces."""
 
 from __future__ import annotations
 
@@ -48,9 +41,8 @@ class StallWatch:
     """Wraps an upload's `on_line` and counts the timeouts avrdude reports.
 
     Every line still reaches `on_line`. `stalled` turns true once there have
-    been too many to be a hiccup (`STALL_TIMEOUTS`); the backend then ends the
-    upload and raises `failure()`. Only a backend that sees avrdude's lines as
-    they happen can use it.
+    been too many to be a hiccup (`STALL_TIMEOUTS`); the upload is then ended
+    with `failure()`.
     """
 
     def __init__(self, on_line: ProgressLine) -> None:
@@ -110,7 +102,7 @@ class DetectedBoard:
 
 
 class BoardTool(ABC):
-    """Board discovery and (from Phase 7) flashing."""
+    """Board discovery and flashing."""
 
     @abstractmethod
     async def list_boards(self) -> list[DetectedBoard]:
@@ -153,12 +145,5 @@ class BoardTool(ABC):
         """Use the `arduino-cli` at `binary`, or the bundled one for `None`:
         the Settings override, applied on every `settings.push`.
 
-        A no-op by default, for a backend that runs no binary.
-        """
-
-    async def close(self) -> None:
-        """Release whatever the backend holds (a daemon child, a channel).
-
-        A no-op by default — the subprocess backend holds nothing between
-        calls. Called once from `Application.stop()`.
+        A no-op by default, for a tool that runs no binary.
         """

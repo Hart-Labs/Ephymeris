@@ -35,10 +35,8 @@ def sidecar_without(module: str) -> list[str]:
 
 @pytest.fixture(autouse=True)
 def a_sidecar_started_from_its_source(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The child finds this tree's package wherever pytest was started, and
-    starts no arduino-cli daemon on a machine that has one."""
+    """The child finds this tree's package wherever pytest was started."""
     monkeypatch.chdir(SIDECAR_DIR)
-    monkeypatch.setenv("EPHYMERIS_NO_GRPC_DAEMON", "1")
 
 
 def test_a_working_sidecar_passes(tmp_path: Path) -> None:
