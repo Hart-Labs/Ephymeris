@@ -19,12 +19,12 @@ import logging
 import os
 import uuid
 from collections import Counter
-from datetime import datetime, timezone
 from pathlib import Path
 from stat import S_ISDIR
 from typing import Callable
 
 from . import folders, freshness, transfer
+from ..clock import utc_now
 from ..database.db import Database, Query, Tx
 from .folders import DataFolderError, relative_below, resolved
 from .models import CohortNotFound
@@ -46,10 +46,6 @@ _MAX_TAIL = 8
 #: `resume` finishes it. Read and written under the database lock, inside
 #: `db.read()` or `db.write()`.
 _carrying_out: set[str] = set()
-
-
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 # --- rewriting the records ------------------------------------------------------
@@ -214,7 +210,7 @@ def relocate_cohort(db: Database, cohort_id: str, destination: str, move_existin
             "INSERT INTO folder_moves (id, cohort_id, source, target, state, created_at,"
             " updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
             (journal, cohort_id, str(source), str(target),
-             "moving" if same_volume else "copying", _now(), _now()),
+             "moving" if same_volume else "copying", utc_now(), utc_now()),
         )
         _carrying_out.add(journal)
     try:
@@ -262,7 +258,7 @@ def _carry_out(
             _commit_records(db, tx, cohort_id, source, target, before)
             tx.execute(
                 "UPDATE folder_moves SET state = ?, updated_at = ? WHERE id = ?",
-                ("done" if same_volume else "committed", _now(), journal),
+                ("done" if same_volume else "committed", utc_now(), journal),
             )
     except Exception as exc:
         failure = exc
@@ -381,7 +377,7 @@ def _waiting(db: Database, journal: str, source: Path, target: Path) -> bool:
     with db.write() as unit:
         unit.execute(
             "UPDATE folder_moves SET error = ?, updated_at = ? WHERE id = ?",
-            (f"waiting for {unreached}"[:500], _now(), journal),
+            (f"waiting for {unreached}"[:500], utc_now(), journal),
         )
     return True
 
@@ -469,7 +465,7 @@ def _finish(db: Database, journal: str, state: str, error: str | None = None) ->
     with db.write() as unit:
         unit.execute(
             "UPDATE folder_moves SET state = ?, error = ?, updated_at = ? WHERE id = ?",
-            (state, error[:500] if error else None, _now(), journal),
+            (state, error[:500] if error else None, utc_now(), journal),
         )
 
 

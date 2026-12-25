@@ -7,26 +7,6 @@ license = "MIT"
 dependencies = [
     "pyserial>=3.5",
     "websockets>=14",
-    # Every entry below the first two may be missing: only its own feature is
-    # disabled, never the process holding the serial ports.
-    #
-    # The arduino-cli gRPC daemon client: the
-    # subprocess backend remains as a fallback, so a failed grpcio install
-    # degrades flashing to the old path, never breaks it.
-    "grpcio>=1.60",
-    "protobuf>=5",
-    # Validation for the two operator-authored documents: the rig wiring
-    # (rig/wiring_store.py) and a task profile. A weaker fence than grpcio's —
-    # grpcio has the subprocess backend behind it, so a failed wheel degrades
-    # flashing rather than removing it, and there is no second validator to
-    # fall back to. So the
-    # fence is around SCOPE instead: every import of it is inside the function
-    # that needs it, a failure disables the wiring and profile editors, and
-    # flashing, the session flow and everything already saved keep working.
-    # jsonschema drags the native rpds-py, which is the part that can actually
-    # fail to install; a packaged build resolves it once and freezes the result,
-    # so lab machines never run pip for it.
-    "jsonschema>=4.20",
     # The .mat mirror (sessions/matwriter.py), in place
     # of a hand-written MAT-5 writer. Imported only there and preloaded at
     # startup off the session path; a failure costs the .mat, never the .tsv
@@ -40,9 +20,6 @@ dev = [
     "pytest-asyncio>=0.24",
     # CI runs the suite across workers (`-n`); a plain `pytest` stays serial.
     "pytest-xdist>=3",
-    # Codegen for the vendored arduino-cli protos (scripts/gen_grpc.py).
-    # Build-time only: the generated stubs are committed, like the wire mirrors.
-    "grpcio-tools>=1.60",
     # `package` rides along with dev rather than standing apart: a dev venv that
     # can't run `npm run package` looks identical to one that can until the build
     # fails, and rebuilding a venv from the documented `.[dev]` line was silently

@@ -11,7 +11,6 @@ from datetime import datetime
 from typing import Any, Literal
 
 NoteTag = Literal["observation", "intervention", "hardware", "animal-health", "protocol-deviation"]
-ScopeKind = Literal["session", "animal", "box"]
 
 NOTE_TAGS: tuple[str, ...] = (
     "observation",

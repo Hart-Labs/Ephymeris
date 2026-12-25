@@ -21,9 +21,6 @@ one read is a SHADOW: only one recorded as the app's own leftover is ever remove
 
 A RIG DOCUMENT REPLACES THE SHIPPED PAIR. A merge would bring back a channel the operator deleted.
 The shipped files are never written.
-
-`jsonschema` is imported inside the function that needs it: a missing wheel must disable the rig
-editor, not the process that owns six serial ports.
 """
 
 from __future__ import annotations
@@ -38,6 +35,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from . import schema_check
+from .paths import RIG_SCHEMA
 
 log = logging.getLogger(__name__)
 
@@ -735,10 +735,6 @@ def _checked(location: str, doc: dict | None, why: str | None, *, sources: tuple
         return Stored(None, [_unloaded(location, why)], "unrepairable", sources)
     digest, blind = content_digest(doc), order_blind_digest(doc)
     doc = upgrade(doc)
-    try:
-        import jsonschema  # noqa: F401
-    except ImportError:  # pragma: no cover - the dependency fence: compose as before
-        return Stored(doc, [], "loads", sources, digest=digest, order_blind=blind)
     shape = validate(doc) or _unpinned(doc)
     if shape:
         where, what = shape[0]
@@ -857,38 +853,11 @@ def validate(doc: Any) -> list[tuple[str, str]]:
     if not isinstance(doc, dict):
         return [("wiring.json", "the rig document must be a JSON object")]
 
-    try:
-        import jsonschema
-    except ImportError:  # pragma: no cover - the dependency fence
-        return [(
-            "wiring.json",
-            "jsonschema is not installed, so a rig document cannot be validated. "
-            "The shipped pinout is still available.",
-        )]
-
-    from ephymeris_sidecar.rig.paths import RIG_SCHEMA
-
     schema = json.loads(RIG_SCHEMA.read_text(encoding="utf-8"))
-    validator = jsonschema.Draft202012Validator(schema)
-    out: list[tuple[str, str]] = []
-    for error in sorted(validator.iter_errors(doc), key=lambda e: list(e.path)):
-        out.append((_json_path(error.path), error.message))
-    return out
-
-
-def _json_path(path) -> str:
-    """`channels.left_well.kind`, not `channels/left_well/kind`.
-
-    A violation should land on the field the operator is looking at rather than
-    becoming a document-level banner.
-    """
-    parts = list(path)
-    if not parts:
-        return "wiring.json"
-    out = str(parts[0])
-    for part in parts[1:]:
-        out += f"[{part}]" if isinstance(part, int) else f".{part}"
-    return out
+    return [
+        (".".join(path) or "wiring.json", message)
+        for path, message in sorted(schema_check.problems(doc, schema), key=lambda problem: problem[0])
+    ]
 
 
 # --------------------------------------------------------------------------- #

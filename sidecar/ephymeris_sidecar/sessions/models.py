@@ -202,9 +202,3 @@ class PrefixNameTaken(Exception):
 
 class SessionNotFound(Exception):
     pass
-
-
-class SessionInvalid(Exception):
-    def __init__(self, message: str, detail: Any = None) -> None:
-        super().__init__(message)
-        self.detail = detail

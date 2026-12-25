@@ -69,5 +69,4 @@ python3 -m venv sidecar/.venv && sidecar/.venv/bin/pip install -e "sidecar[dev]"
 ## License
 
 Ephymeris is open source under the [MIT License](LICENSE): you may use, change and share it, keeping
-the copyright notice. The Arduino CLI and Google interface definitions in `sidecar/proto/`, and the code
-generated from them, stay under their own Apache 2.0 license.
+the copyright notice.

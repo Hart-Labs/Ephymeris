@@ -162,18 +162,6 @@ class LogbookRepository:
             ).fetchall()
         return [_hydrate(r) for r in rows]
 
-    def notes_for_sessions(self, session_ids: list[str]) -> list[SessionNote]:
-        if not session_ids:
-            return []
-        marks = ",".join("?" * len(session_ids))
-        with self._db.read() as q:
-            rows = q.execute(
-                f"SELECT * FROM session_notes WHERE session_id IN ({marks})"
-                " AND deleted_at IS NULL ORDER BY at, created_at",
-                tuple(session_ids),
-            ).fetchall()
-        return [_hydrate(r) for r in rows]
-
     def every_note_for_sessions(self, session_ids: list[str]) -> list[SessionNote]:
         """These sessions' notes **with the deleted ones**, for the folder's
         log file, which carries a deletion as a tombstone."""

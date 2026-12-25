@@ -85,26 +85,13 @@ if (resolve(dirname(resolved)) !== resolve(join(sidecarDir, "ephymeris_sidecar")
   process.exit(1);
 }
 
-// The vendored arduino-cli gRPC stubs (`boards/rpc/cc`, `boards/rpc/google`)
-// are imported via a sys.path entry that `boards/rpc/__init__.py` appends, so
-// PyInstaller's import analysis cannot see them — ship them as data files;
-// the frozen app's path finder imports plain .py from sys.path just fine.
-const sep = win ? ";" : ":";
-const rpcData = (sub) => {
-  const rel = join("ephymeris_sidecar", "boards", "rpc", sub);
-  // Source must be absolute: PyInstaller resolves a relative source against
-  // `--specpath` (build/), not the cwd the freeze runs in. The destination
-  // stays relative — that half really is app-bundle-relative.
-  return `${join(sidecarDir, rel)}${sep}${rel}`;
-};
-
 run(python, [
   "-m", "PyInstaller",
   "--noconfirm", "--clean", "--onedir", "--console",
   "--name", "ephymeris-sidecar",
   // Every submodule of the sidecar but its tests, which live inside each
-  // feature's package (`packaging/hooks/hook-ephymeris_sidecar.py`). Absolute,
-  // for the reason `rpcData` gives.
+  // feature's package (`packaging/hooks/hook-ephymeris_sidecar.py`). Absolute:
+  // PyInstaller resolves a relative one against `--specpath` (build/), not the cwd.
   "--additional-hooks-dir", join(sidecarDir, "packaging", "hooks"),
   // rig/schema and rig/hardware — package data the import analysis never sees,
   // and without which the sidecar starts and then cannot name a single pin or
@@ -112,22 +99,6 @@ run(python, [
   // what turns a missing one into a startup failure rather than a first-use one
   // on a lab machine.
   "--collect-data", "ephymeris_sidecar",
-  "--add-data", rpcData("cc"),
-  "--add-data", rpcData("google"),
-  // `jsonschema` needs --collect-all rather than plain analysis because
-  // `jsonschema_specifications` ships its metaschemas as package DATA, and the
-  // import analysis brings the code without them.
-  "--collect-all", "jsonschema",
-  "--collect-all", "jsonschema_specifications",
-  // The generated arduino-cli stubs are shipped as data (above), so the one
-  // place `google.protobuf` is imported from is invisible to the analysis —
-  // `boards/rpc/__init__.py` explicitly expects it from the installed wheel and
-  // vendors only `google.rpc`. Without this the frozen sidecar starts, reports
-  // `grpcio unavailable (No module named 'google.protobuf')` and runs the whole
-  // lab on the subprocess backend. The fallback is doing its job there, which is
-  // exactly why the hole was quiet: nothing breaks, flashing just loses live
-  // compiler streaming on every packaged build.
-  "--collect-all", "google.protobuf",
   "--distpath", "dist",
   "--workpath", "build",
   "--specpath", "build",

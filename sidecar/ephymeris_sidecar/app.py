@@ -21,7 +21,7 @@ from .analytics.archive import ArchiveChange
 from .analytics.repository import AnalyticsRepository
 from .backup import commands as backup_commands
 from .backup import BackupManager
-from .boards import create_board_tool
+from .boards.cli_tool import ArduinoCliTool
 from .boards.tool import BoardTool
 from .cohorts import commands as cohort_commands
 from .cohorts import move_apply, relocate
@@ -125,10 +125,8 @@ class Application:
             on_rescan=lambda: self.server.publish(Evt.SKETCHES_UPDATED),
         )
         # data_dir is where the bundled arduino data seed gets its writable
-        # copy in a packaged install (`boards/cli_tool.py`). The factory picks
-        # the gRPC daemon backend when grpcio is importable, the subprocess
-        # backend otherwise (`boards/__init__.py`). Tests pass their own.
-        self.tool = tool if tool is not None else create_board_tool(app_data_dir=data_dir)
+        # copy in a packaged install (`boards/cli_tool.py`). Tests pass their own.
+        self.tool = tool if tool is not None else ArduinoCliTool(app_data_dir=data_dir)
         self.ports: PortManager | None = None
         #: Every flash: one compile at a time, restores side by side (`ports/flashing.py`).
         self.flashes: FlashQueue | None = None
@@ -397,9 +395,6 @@ class Application:
             await self.utility.stop()
         if self.ports is not None:
             await self.ports.stop()
-        # After ports: nothing may be mid-flash once the manager has stopped,
-        # so the daemon child (if the gRPC backend is active) can go too.
-        await self.tool.close()
         # Before backup stops, so the last notes.md it writes is still mirrored.
         if self.logbook is not None:
             await self.logbook.drain()

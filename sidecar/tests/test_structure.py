@@ -11,7 +11,7 @@ GENERATED = {PACKAGE / "wire" / "protocol.py"}
 
 #: `#` comments in the sidecar. It only goes down: put a rule in a test or a name
 #: instead, and lower this when you remove comments.
-COMMENT_CEILING = 3189
+COMMENT_CEILING = 3124
 
 
 def sources() -> list[Path]:

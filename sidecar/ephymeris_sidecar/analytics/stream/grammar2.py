@@ -26,7 +26,6 @@ from .odors import ONSET as _ONSET
 from .odors import odor_table
 from .engagement import TrialEngagement
 from .legacy import infer
-from .legacy import strobes as legacy_strobes
 from .legacy.decode import Condition, conditions_of
 from .legacy.trials import MetricAccumulator, boundaries_for
 from .outcomes import ConditionOutcomes, TrialOutcomes, TrialRecord

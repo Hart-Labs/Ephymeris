@@ -29,6 +29,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Awaitable, Callable
 
+from ..clock import utc_now
 from ..settings import IntanEndpoints, SidecarSettings
 from . import probemap
 from .rhx_names import recording_folder_name
@@ -916,7 +917,7 @@ class IntanService:
         # does, a lost link is not picked back up and RHX is stopped by hand.
         stamp = await client.get("filename.activefiletimestamp")
         self._recording.file_timestamp = None if stamp == "RecordingNotStarted" else stamp
-        self._recording.started_at = _now()
+        self._recording.started_at = utc_now()
         self._force_stop.clear()
         self._run_confirmed = True
         self._set_state("recording", None)
@@ -973,7 +974,7 @@ class IntanService:
                 "RHX is not reachable" if not self._client.connected
                 else "RHX was not seen writing this run"
             )
-        recording.ended_at = _now()
+        recording.ended_at = utc_now()
         self._recording = None
         self._run_confirmed = False
         self._close_streams()
@@ -1430,7 +1431,3 @@ def _why(exc: BaseException) -> str:
     if isinstance(exc, asyncio.TimeoutError):
         return "RHX did not answer in time"
     return str(exc) or type(exc).__name__
-
-
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")

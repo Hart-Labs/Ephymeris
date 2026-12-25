@@ -12,21 +12,6 @@ from __future__ import annotations
 
 from typing import Any
 
-#: Group order on the Task screen, and in the generated profile. It follows the
-#: trial rather than the struct: what happens first is declared first. The
-#: frontend's `GROUP_ORDER` mirrors it — the stage groups are appended there.
-GROUP_ORDER: tuple[str, ...] = (
-    "Session",
-    "Trial pool",
-    "Trial timing",
-    "Holds & windows",
-    "Correction trials",
-    "Abstention penalty",
-    "Reward volume",
-    "Anti-bias selection",
-)
-
-
 def _f(
     metadata_key: str,
     wire_key: str,

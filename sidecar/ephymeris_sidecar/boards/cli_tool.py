@@ -1,8 +1,7 @@
-"""`arduino-cli` subprocess backend.
+"""Board discovery and flashing through `arduino-cli`, one process per command.
 
-Uses `board list --format json`. One call covers all six ports, so the 1–2s
-presence poll costs roughly one process spawn per second rather than six —
-which is what keeps this fallback to the gRPC daemon tolerable.
+pyserial's port listing says *when* the plugged-in set changed; `arduino-cli board list` alone says
+*what* is plugged in, because box bindings are stored as the hardware ids it reports.
 """
 
 from __future__ import annotations
@@ -11,11 +10,15 @@ import asyncio
 import json
 import logging
 import os
+import re
 import shutil
+import signal
 from pathlib import Path
 from typing import Any
 
-from .tool import BoardTool, DetectedBoard, FlashFailed, ProgressLine, failure_line
+from serial.tools import list_ports
+
+from .tool import BoardTool, DetectedBoard, FlashFailed, ProgressLine, StallWatch, failure_line
 
 log = logging.getLogger(__name__)
 
@@ -34,6 +37,11 @@ LIST_TIMEOUT_S = 10.0
 #: First compile on a machine also builds the core; generous on purpose.
 COMPILE_TIMEOUT_S = 300.0
 UPLOAD_TIMEOUT_S = 120.0
+#: The longest line of compiler output taken whole; asyncio's own limit is 64 KiB.
+LINE_LIMIT = 1 << 20
+
+#: arduino-cli's own closing line, which says only that the tool it ran failed.
+_EXIT_STATUS = re.compile(r"exit status \S+$")
 
 
 def _default_binary() -> str:
@@ -54,6 +62,10 @@ class ArduinoCliTool(BoardTool):
         self._app_data_dir = app_data_dir
         self._env: dict[str, str] | None = None
         self._env_lock = asyncio.Lock()
+        #: The boards last listed, and the USB ports they were listed for. None
+        #: when that listing can't be reused.
+        self._boards: list[DetectedBoard] = []
+        self._listed: frozenset[tuple[str, str]] | None = None
 
     def set_binary(self, binary: str | None) -> None:
         """Apply the `arduino-cli` path override from Settings.
@@ -61,16 +73,11 @@ class ArduinoCliTool(BoardTool):
         Settings wins over the bundled binary on purpose: the override exists
         precisely for "use this specific install instead of what shipped".
         """
-        self._binary = binary or _default_binary()
+        binary = binary or _default_binary()
+        if binary != self._binary:
+            self._binary, self._listed = binary, None
 
-    @property
-    def binary(self) -> str:
-        return self._binary
-
-    def is_available(self) -> bool:
-        return shutil.which(self._binary) is not None or "/" in self._binary
-
-    async def invocation_env(self) -> dict[str, str] | None:
+    async def _invocation_env(self) -> dict[str, str]:
         """Environment for arduino-cli subprocesses, seeding data on first use.
 
         The bundled seed ships inside the install directory, which may be
@@ -78,12 +85,13 @@ class ArduinoCliTool(BoardTool):
         a writable data dir (it maintains an inventory there and unpacks tool
         downloads). So the seed is copied once into the app data dir and every
         invocation points ARDUINO_DIRECTORIES_* at the copy. Without a seed
-        (development), returns None: the subprocess inherits our environment
-        untouched and arduino-cli uses its own default directories.
+        (development), arduino-cli uses its own default directories.
         """
+        # A text-format command otherwise ends by asking the network for a newer arduino-cli.
+        env = {**os.environ, "ARDUINO_UPDATER_ENABLE_NOTIFICATION": "false"}
         seed = os.environ.get(BUNDLED_SEED_ENV)
         if not seed or self._app_data_dir is None:
-            return None
+            return env
 
         async with self._env_lock:
             if self._env is not None:
@@ -102,41 +110,47 @@ class ArduinoCliTool(BoardTool):
                 log.info("arduino data seed ready")
 
             self._env = {
-                **os.environ,
+                **env,
                 "ARDUINO_DIRECTORIES_DATA": str(target),
                 "ARDUINO_DIRECTORIES_DOWNLOADS": str(target / "staging"),
             }
             return self._env
 
-    async def _run(self, *args: str, timeout: float) -> dict[str, Any]:
+    # --- discovery --------------------------------------------------------
+
+    async def list_boards(self) -> list[DetectedBoard]:
+        ports = await asyncio.to_thread(_usb_ports)
+        if ports != self._listed:
+            payload = await self._board_list()
+            self._boards = _parse_board_list(payload)
+            # A port arduino-cli did not report yet is still settling: ask again next time.
+            settled = {address for address, _ in ports} <= _addresses(payload)
+            self._listed = ports if settled else None
+        return self._boards
+
+    async def _board_list(self) -> Any:
         proc = await asyncio.create_subprocess_exec(
-            self._binary,
-            *args,
+            self._binary, "board", "list", "--format", "json",
+            stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
-            env=await self.invocation_env(),
+            env=await self._invocation_env(),
+            start_new_session=True,
         )
         try:
-            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=timeout)
+            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=LIST_TIMEOUT_S)
         except TimeoutError:
-            proc.kill()
-            await proc.wait()
-            raise ArduinoCliError(f"`{self._binary} {' '.join(args)}` timed out") from None
-
+            raise ArduinoCliError(f"`{self._binary} board list` timed out") from None
+        finally:
+            await _end(proc)
         if proc.returncode != 0:
             raise ArduinoCliError(
-                stderr.decode(errors="replace").strip()
-                or f"`{self._binary}` exited {proc.returncode}"
+                stderr.decode(errors="replace").strip() or f"`{self._binary}` exited {proc.returncode}"
             )
-
         try:
             return json.loads(stdout.decode(errors="replace") or "{}")
         except ValueError as exc:
             raise ArduinoCliError(f"couldn't parse arduino-cli output: {exc}") from exc
-
-    async def list_boards(self) -> list[DetectedBoard]:
-        payload = await self._run("board", "list", "--format", "json", timeout=LIST_TIMEOUT_S)
-        return _parse_board_list(payload)
 
     # --- flashing ---------------------------------------------------------
 
@@ -147,29 +161,10 @@ class ArduinoCliTool(BoardTool):
         libraries_path: str | None,
         on_line: ProgressLine,
     ) -> None:
-        args = ["compile", "--fqbn", fqbn, "--format", "json"]
-        if libraries_path:
-            # One shared libraries folder for every sketch.
-            args += ["--libraries", libraries_path]
-        args.append(sketch_dir)
-
-        rc, stdout = await self._run_streaming(args, COMPILE_TIMEOUT_S, "compile", on_line)
-        payload = _try_json(stdout)
-
-        # `--format json` buffers the compiler's output into the final object,
-        # so replay it as progress lines once it lands. (True line-by-line
-        # streaming is what the gRPC daemon migration buys later.)
-        for line in str(payload.get("compiler_out", "")).splitlines():
-            on_line("stdout", line)
-        for line in str(payload.get("compiler_err", "")).splitlines():
-            on_line("stderr", line)
-
-        if rc != 0 or payload.get("success") is False:
-            raise FlashFailed(
-                "compile",
-                _failure_message("compile", payload, rc),
-                detail=str(payload.get("compiler_err", ""))[-4000:] or None,
-            )
+        libraries = ["--libraries", libraries_path] if libraries_path else []
+        await self._flash_step(
+            "compile", ["--fqbn", fqbn, *libraries, "--no-color", sketch_dir], COMPILE_TIMEOUT_S, on_line
+        )
 
     async def upload(
         self,
@@ -178,121 +173,110 @@ class ArduinoCliTool(BoardTool):
         address: str,
         on_line: ProgressLine,
     ) -> None:
+        watch = StallWatch(on_line)
+
+        def heard(stream: str, text: str) -> None:
+            watch(stream, text)
+            if watch.stalled:
+                raise watch.failure()
+
         # `--verify` reads the flash back: without it avrdude runs with `-V`, and
         # an upload whose writes never landed exits 0.
-        # No stall watch here: `--format json` holds avrdude's lines until it exits.
-        args = ["upload", "-p", address, "--fqbn", fqbn, "--verify", "--format", "json", sketch_dir]
-        rc, stdout = await self._run_streaming(args, UPLOAD_TIMEOUT_S, "upload", on_line)
-        payload = _try_json(stdout)
+        await self._flash_step(
+            "upload", ["-p", address, "--fqbn", fqbn, "--verify", "--no-color", sketch_dir], UPLOAD_TIMEOUT_S, heard
+        )
 
-        for line in str(payload.get("stdout", "")).splitlines():
-            on_line("stdout", line)
-        for line in str(payload.get("stderr", "")).splitlines():
-            on_line("stderr", line)
-
-        if rc != 0:
-            raise FlashFailed(
-                "upload",
-                _failure_message("upload", payload, rc),
-                detail=str(payload.get("stderr", ""))[-4000:] or None,
-            )
-
-    async def _run_streaming(
-        self,
-        args: list[str],
-        timeout: float,
-        phase: str,
-        on_line: ProgressLine,
-    ) -> tuple[int, str]:
-        """Run arduino-cli, streaming stderr lines live and collecting stdout.
-
-        stdout carries the `--format json` result and is parsed at the end;
-        stderr is whatever the tool says while working, forwarded as it
-        arrives so the frontend shows progress, not a spinner-until-done.
-
-        The command is echoed here, from the argv about to be spawned, because
-        this is the only place that knows it — see `_command_echo`.
-        """
+    async def _flash_step(self, phase: str, options: list[str], timeout: float, on_line: ProgressLine) -> None:
+        """Run `arduino-cli <phase>`, passing each line on as it is printed. However this ends,
+        nothing it started is left running: a compiler or avrdude left behind would hold the port."""
+        args = [phase, *options]
         on_line("stdout", _command_echo(self._binary, args))
         try:
             proc = await asyncio.create_subprocess_exec(
-                self._binary,
-                *args,
+                self._binary, *args,
+                stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
-                env=await self.invocation_env(),
+                env=await self._invocation_env(),
+                limit=LINE_LIMIT,
+                start_new_session=True,
             )
         except OSError as exc:
             raise FlashFailed(phase, f"couldn't run `{self._binary}`: {exc}") from exc
 
-        stdout_chunks: list[bytes] = []
+        errors: list[str] = []
 
-        async def read_stdout() -> None:
-            assert proc.stdout is not None
-            while chunk := await proc.stdout.read(65536):
-                stdout_chunks.append(chunk)
-
-        async def read_stderr() -> None:
-            assert proc.stderr is not None
-            while line := await proc.stderr.readline():
+        async def forward(stream: str, reader: asyncio.StreamReader) -> None:
+            while line := await reader.readline():
                 text = line.decode(errors="replace").rstrip()
                 if text:
-                    on_line("stderr", text)
+                    if stream == "stderr":
+                        errors.append(text)
+                    on_line(stream, text)
 
+        assert proc.stdout is not None and proc.stderr is not None
         try:
             await asyncio.wait_for(
-                asyncio.gather(read_stdout(), read_stderr(), proc.wait()),
+                asyncio.gather(forward("stdout", proc.stdout), forward("stderr", proc.stderr), proc.wait()),
                 timeout=timeout,
             )
         except TimeoutError:
-            proc.kill()
-            await proc.wait()
             raise FlashFailed(phase, f"{phase} timed out after {timeout:.0f}s") from None
+        finally:
+            await _end(proc)
 
-        return proc.returncode or 0, b"".join(stdout_chunks).decode(errors="replace")
+        if proc.returncode != 0:
+            raise FlashFailed(
+                phase,
+                _failure_message(phase, errors, proc.returncode),
+                detail="\n".join(errors)[-4000:] or None,
+            )
+
+
+async def _end(proc: asyncio.subprocess.Process) -> None:
+    """Kill a command still running, with everything it started."""
+    if proc.returncode is not None:
+        return
+    if os.name == "nt":
+        killer = await asyncio.create_subprocess_exec(
+            "taskkill", "/T", "/F", "/PID", str(proc.pid),
+            stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
+        )
+        await killer.wait()
+    else:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    await proc.wait()
+
+
+def _usb_ports() -> frozenset[tuple[str, str]]:
+    """Every USB serial port's address and USB description. Opens nothing."""
+    return frozenset((port.device, port.hwid) for port in list_ports.comports() if port.vid is not None)
+
+
+def _addresses(payload: Any) -> set[str]:
+    """Every port address in a `board list` reply, boards or not."""
+    detected = payload.get("detected_ports") if isinstance(payload, dict) else None
+    return {
+        entry["port"].get("address")
+        for entry in detected or []
+        if isinstance(entry, dict) and isinstance(entry.get("port"), dict)
+    }
 
 
 def _command_echo(binary: str, args: list[str]) -> str:
-    """The command about to run, as one copy-pasteable line.
-
-    **Built from the real argv, never hand-written.** The flash console used to
-    echo a line the port manager composed by hand, which omitted `--libraries`
-    and `--format json` and named `arduino-cli` even when the gRPC daemon was
-    doing the work. That is not a cosmetic problem: when a packaged build
-    stopped finding its bundled library (v1.1.0-rc.2), the console showed a
-    compile with no `--libraries` at all, which pointed the investigation at a
-    missing path rather than at the malformed one that was really being sent.
-    A debugging aid that can disagree with reality is worse than none.
-
-    Quoting is for reading and pasting, not for a shell parser: arguments are
-    passed to `create_subprocess_exec` as a list and are never re-parsed.
-    """
-    parts = [binary, *args]
-    return "$ " + " ".join(f'"{p}"' if " " in p else p for p in parts)
+    """The command about to run, as one pasteable line built from the real argv, so the flash
+    console can never disagree with what ran. Quoted for reading, never re-parsed by a shell."""
+    return "$ " + " ".join(f'"{part}"' if " " in part else part for part in [binary, *args])
 
 
-def _try_json(text: str) -> dict[str, Any]:
-    try:
-        parsed = json.loads(text or "{}")
-    except ValueError:
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
-
-
-def _failure_message(phase: str, payload: dict[str, Any], rc: int) -> str:
-    """Pull the line that actually explains the failure out of the tool output.
-
-    `failure_line` picks it from `compiler_err` or the upload's stderr;
-    anything else ("exit status 1") is noise the user shouldn't have to read
-    a log to get past.
-    """
-    blob = str(payload.get("compiler_err") or payload.get("stderr") or "")
-    line = failure_line(phase, blob.splitlines())
-    if line:
-        return line
-    if isinstance(payload.get("error"), str) and payload["error"]:
-        return payload["error"]
-    return f"{phase} failed (arduino-cli exited {rc})"
+def _failure_message(phase: str, errors: list[str], rc: int) -> str:
+    """The line that explains the failure, never arduino-cli's closing "exit status 1" when the
+    compiler or avrdude said more."""
+    said = [line for line in errors if not _EXIT_STATUS.search(line)]
+    return failure_line(phase, said) or failure_line(phase, errors) or f"{phase} failed (arduino-cli exited {rc})"
 
 
 def _parse_board_list(payload: Any) -> list[DetectedBoard]:

@@ -24,7 +24,6 @@ from pathlib import Path
 SPIKE_FILE_MAGIC = 0x18F8474B
 #: Samples read per chunk: 4 MB of time.dat, 2 MB of digitalin.dat.
 CHUNK_SAMPLES = 1 << 20
-_NAME_BYTES = 5
 _RECORD = struct.Struct("<5siB")
 #: After the header's three strings: the sample rate as a float32 (not a
 #: double), then the snapshot's samples before and after a detection. Checked

@@ -202,7 +202,7 @@ def no_go_alternates(vocab: Vocabulary) -> tuple[int, ...]:
     """Every response port's enter code, in port-slot order: the alternates of
     a no-go metric.
 
-    Needs only what the generator needs (`taskdef/generate.py` `_enter_codes`):
+    Needs only what the generator needs:
     a slot's enter code, however its error, break or reward codes resolve. The
     generator writes the same list in the same order, so a declared and an
     inferred no-go profile are the same document.

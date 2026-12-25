@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, AsyncContextManager, Awaitable, Callable, Iterable
 
+from ..clock import utc_now
 from ..database.db import NestedWrite, TransactionAborted
 from ..intan import sort_export
 from ..intan.quality_store import SiteQualityStore
@@ -931,7 +932,7 @@ class SessionLifecycle:
         if any(r.ended_at is None for r in session.rounds):
             return
         self._sessions.set_rounds(
-            session_id, [*session.rounds, Round(len(session.rounds), _now())]
+            session_id, [*session.rounds, Round(len(session.rounds), utc_now())]
         )
 
     def _close_round(self, session_id: str) -> Session:
@@ -940,13 +941,9 @@ class SessionLifecycle:
         rounds = list(session.rounds)
         for index, round_ in enumerate(rounds):
             if round_.ended_at is None:
-                rounds[index] = replace(round_, ended_at=_now())
+                rounds[index] = replace(round_, ended_at=utc_now())
                 return self._sessions.set_rounds(session_id, rounds)
         return session
-
-
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def _refuse_repeats(entries: list[MappingEntry], names: dict[str, str]) -> None:

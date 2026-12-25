@@ -990,10 +990,6 @@ class ChannelSet:
         #: In DECLARATION order, which the hash covers (see `content_hash`).
         self._channels = tuple(channels)
 
-    def edge_codes(self) -> dict[str, tuple[str, str]]:
-        """Code name -> (channel, edge), for every edge that has its code."""
-        return {code: (c.name, edge) for c in self._channels for edge, code in c.edges}
-
     def content_hash(self, version: int | None = None) -> str:
         """SHA-256 over what every channel is, truncated. Labels, rationale and pins are left out,
         so two machines that share a channel set agree whatever their pin maps say.
