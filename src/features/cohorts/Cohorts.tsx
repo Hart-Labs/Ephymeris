@@ -26,30 +26,10 @@ import { springPanel } from "@/lib/motion";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Cohort browser.
+ * Cohort browser: a sky of worlds (`CohortSky`), which **is this route's constellation**. The
+ * archived list is 2D, so that branch mounts `SkyBackdrop`.
  *
- * **A sky of worlds, not a card grid.** The grid was a fine list and an inert
- * one; this view is for *visually scanning and selecting*, and the app already
- * owned a constellation stage that every route but the rig views mounted as
- * dead wallpaper. Each cohort is a planet whose size is its roster, whose spin
- * and daylight are how recently anyone worked on it, and whose home cages orbit
- * it as ships — with type, hue and ring the operator's own.
- *
- * **The browser IS this route's constellation.** It mounts `CohortSky` instead
- * of `SkyBackdrop`, the way the Dashboard mounts `DebugConstellation`, which
- * keeps the invariant that every route mounts *some* constellation and so keeps
- * the shared canvas from ever being released (`SharedCanvas.tsx`). The archived
- * branch below is the one place `SkyBackdrop` is still needed, because that
- * branch is a 2D list.
- *
- * **Search dims rather than filters.** Spatial memory is the whole return on
- * spending a layout: once you know where a cohort lives, it stays there while
- * you type. Sort is what decides slot order, so changing it genuinely
- * rearranges the sky — a deliberate act, unlike a keystroke.
- *
- * Archived cohorts stay behind a toggle and stay a list: that is a recovery
- * surface rather than a browsing one, and permanent delete is only reachable
- * there (the two-step guard).
+ * **Search dims rather than filters.** Permanent delete is reachable only from the archived list.
  */
 
 type SortKey = "recent" | "name";

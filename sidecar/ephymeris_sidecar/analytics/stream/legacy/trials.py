@@ -1,28 +1,14 @@
-"""The definition of a trial: hit, miss or excluded.
+"""The definition of a trial: hit, miss or excluded. The live runner and every offline figure both
+score with this.
 
-This is the actual scientific output, not a UI detail, so the definition is
-followed to the letter. The live runner scores with it during a session and
-every offline figure replays it, so the two cannot disagree:
+After each `triggerCode`, up to the next trial boundary, whichever comes first:
 
-For each occurrence of `triggerCode`, scan forward for the *next* occurrence of
-`successCode` or any of the `alternateCodes`, stopping at the next trial boundary
-— whichever comes first:
+- `successCode`: **hit**
+- an alternate: **miss** (went to the other side; for a no-go type, a poke at any port)
+- neither: **excluded** from both counts
 
-* `successCode` first  → **hit**  (counts toward numerator and denominator)
-* an alternate first → **miss** (counts toward the denominator — "went to the
-  other side", not "failed to respond"; for a no-go type, a poke at any port)
-* neither before the scan stops → **excluded** from both (a lazy / invalid /
-  no-response trial)
-
-Response-conditional (excludes true non-responses) but reward-unconditional (a
-detected poke counts even if a later hold check would have failed — the firmware
-fires `WATER_POKE_L/R` the instant a poke is detected). The rolling window is the
-last `windowSize` **counted** (hit-or-miss) trials, not the last `windowSize`
-strobe events.
-
-The accumulator is incremental so the live runner feeds it one strobe at a time;
-`compute_series` replays a whole stream for
-testing and for building the final file's metric view.
+Response-conditional but reward-unconditional: a detected poke counts even if the later hold fails.
+The rolling window is the last `windowSize` **counted** trials.
 """
 
 from __future__ import annotations

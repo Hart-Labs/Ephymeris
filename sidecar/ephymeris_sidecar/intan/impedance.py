@@ -1,18 +1,11 @@
-"""RHX's impedance CSV -> per-site readings. Pure.
+"""RHX's impedance CSV -> per-site readings. Pure. RHX has no command that returns impedances; it
+writes this file on `execute SaveImpedance`:
 
-RHX has no TCP command that returns impedances: `execute MeasureImpedance`
-measures every amplifier channel on every connected headstage, and `execute
-SaveImpedance` writes them to `ImpedanceFilename` as CSV. That file is what
-this reads. Its shape, from RHX's `ImpedanceReader::saveImpedances`:
+Channel Number,Channel Name,Port,Enabled,Impedance Magnitude at 1000 Hz (ohms),...
+A-000,A-000,Port A,1,1.00e+05,-70,3.42e+04,...
 
-    Channel Number,Channel Name,Port,Enabled,Impedance Magnitude at 1000 Hz (ohms),
-        Impedance Phase at 1000 Hz (degrees),Series RC equivalent R (Ohms),...
-    A-000,A-000,Port A,1,1.00e+05,-70,3.42e+04,...
-
-"Channel Number" holds the NATIVE name and "Channel Name" the custom one, so
-the native name is read from the first column. The frequency is the one RHX
-actually measured at (`ActualImpedanceFreqHertz`), which can differ from the
-one asked for.
+"Channel Number" holds the NATIVE name and "Channel Name" the custom one. The frequency is the one
+RHX measured at, which can differ from the one asked for.
 """
 
 from __future__ import annotations

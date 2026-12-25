@@ -1,20 +1,8 @@
 """A Debug Mode flash must survive, and must be startable.
 
-The regression this file exists for: flashing a task from an `IDLE` port lands
-the port back in `IDLE`, and the app's idle hook answers every `IDLE` transition
-by asking the utility baseline for a restore. So the baseline re-flashed its
-own sketch over the operator's within seconds, silently, and the box could not
-be started or talked to.
-
-`test_utility.py` could not see it, because its harness wires the port manager
-with a no-op `on_state_change` — the hook that did the damage was never in the
-loop. The harness here hands the port manager the app's REAL
-`_handle_state_change`, and drives a Debug flash through the real
-`flash.enqueue` handler and flash queue over it, so the order of "note what was
-flashed" and "the idle hook fires" is the order production has.
-
-The second half covers what makes a flashed task usable from the console:
-`port.sendStart`, and the live scoring it arms (`ports/debug_run.py`).
+Guards against the utility baseline re-flashing its own sketch over the operator's when the port
+lands in `IDLE`. The harness uses the app's REAL `_handle_state_change`, so events come in
+production's order.
 """
 
 from __future__ import annotations

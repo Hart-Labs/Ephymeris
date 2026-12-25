@@ -6,19 +6,10 @@ import { useIsReport } from "@/features/analytics/report/context";
 import { springSnappy } from "@/lib/motion";
 
 /**
- * The graph-tile disclosure — "how to read this", folded away until asked.
+ * The graph-tile disclosure: "how to read this", folded away until asked, and open in a report
+ * sheet.
  *
- * A chart's reading key is useful exactly once per reader and noise every
- * time after; the strategy plane's used to stand taller than the plane
- * itself. So the prose collapses behind one small labelled chevron
- * (`ConfigFields`' advanced-fields idiom), and the tile keeps its data-ink.
- * **Data disclosures stay outside**: "N runs on other tasks" is a fact about
- * what the reader is looking at, not an explanation of how to look, and
- * folding it away would hide data — this component is for education only.
- *
- * In a report sheet the prose renders open with the toggle hidden: paper
- * cannot be clicked, and a printed figure needs its key
- * (`AnimalCard`'s inert-for-export convention, worn the other way around).
+ * For education only. A fact about the data ("N runs on other tasks") stays outside.
  */
 export function HowToRead({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);

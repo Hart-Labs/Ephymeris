@@ -10,21 +10,9 @@ import { getTask, previewTask, saveTask } from "./commands";
 import type { TaskDiagnostic, TaskDefinition } from "./types";
 
 /**
- * One task-profile editing session.
- *
- * The same shape as `useRig`, because it is the same job: load a document,
- * track dirt, validate continuously, write once. Two things are specific to
- * a task.
- *
- * VALIDATION IS A ROUND TRIP. `tasks.preview` runs the eleven rules against the
- * COMPOSED channel map — the same code the save will run — so the editor cannot
- * drift from what a save accepts. Most of those rules depend on the wiring, and
- * the frontend has no copy of it.
- *
- * THE PREVIEW ALSO CARRIES THE COMPILED PROFILE, which is what the state
- * machine and the parameters panel draw. So one round trip per edit redraws the
- * whole page, and the diagram an operator is looking at is always the one their
- * current document produces rather than the last saved one.
+ * One task-profile editing session, the same shape as `useRig`. `tasks.preview` both validates
+ * against the COMPOSED channel map, with the code a save runs, and returns the compiled profile the
+ * page draws.
  */
 export interface TaskSession {
   definition: TaskDefinition | null;

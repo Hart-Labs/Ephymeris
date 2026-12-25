@@ -1,28 +1,17 @@
-"""RHX's saved recording, read back.
+"""RHX's saved recording, read back. Only the "One File Per Signal Type" format: the Traditional
+`.rhd` saves no spike file. Little-endian throughout; the reference is RHX's
+`FilePerSignalTypeSaveManager`.
 
-Only the "One File Per Signal Type" format, Ephymeris' default: the
-Traditional `.rhd` saves no spike file at all. RHX's own writer,
-`FilePerSignalTypeSaveManager`, is the reference for every layout here:
+- time.dat: int32 timestamp per sample. No header.
+- digitalin.dat: uint16 per sample, bit n = input n+1.
+- spike.dat header: uint32 magic 0x18f8474b, uint16 version, then the folder name, native names and
+  custom names as NUL-terminated strings; float32 sample rate; uint32 samples kept before and after
+  a detection.
+- spike.dat record: 5 chars native name, int32 timestamp on time.dat's clock, uint8 id, then (before
+  + after) uint16 samples.
 
-    time.dat       int32 per sample: the sample's timestamp. No header.
-    digitalin.dat  uint16 per sample: all sixteen digital inputs, bit n = input n+1.
-    spike.dat      a header, then one record per detected crossing:
-                     uint32 magic 0x18f8474b, uint16 version,
-                     the folder name, the native names (comma-separated), the
-                     custom names, each a NUL-terminated string;
-                     float32 sample rate; uint32 samples before and after a
-                     detection kept as a snapshot (0 when none are saved);
-                   record: 5 chars native name, int32 timestamp, uint8 id,
-                     then (before + after) uint16 snapshot samples.
-
-Everything is little-endian. Timestamps in spike.dat are on time.dat's clock,
-so a spike and a digital edge compare directly.
-
-**Speed without dependencies.** A one-hour recording's digitalin.dat is about
-108 million words. Python never touches them one by one: each chunk's byte
-holding the box's bit is sliced out (`bytes[k::2]`), mapped to 0/1 with
-`bytes.translate`, and the rising edges found with `bytes.find` -- all in C.
-Python loops only over the edges, which number in the thousands.
+An hour of digitalin.dat is about 108 million words, so edges are found with `bytes.translate` and
+`bytes.find`, in C.
 """
 
 from __future__ import annotations

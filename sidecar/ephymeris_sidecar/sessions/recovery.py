@@ -1,35 +1,11 @@
-"""Crash-recovery backfill.
+"""Crash-recovery backfill: rebuilds the `.json` and `.mat` a crash prevented from the write-ahead
+`.tsv`, as `finalize` would have written them. Not session resumption.
 
-If the machine loses power mid-session, every strobe up to that moment is
-durably on disk in the write-ahead `.tsv` — but `.json`/`.mat` are built only
-at clean finalization, so they were never produced. This module reads
-an orphaned `.tsv` back and rebuilds both structured formats from it.
+- **A footer wins.** A `.tsv` with `# stop_reason` ended cleanly and only its `.json` write failed.
+  Only a footer-less log is marked recovered after a crash.
+- **`n_events` is counted from the lines read**, never copied from a footer.
 
-This is **not** session resumption (out of scope by decision): nothing
-here talks to a board or reopens a run. It is a pure file transformation, the
-inverse of `writer.AnimalWriter` — parse the `# key: value` header, the
-`<code>\t<timestamp>` lines, and the optional footer; emit the same
-document `finalize` would have.
-
-Two honesty rules:
-
-* **A footer wins.** A `.tsv` that carries `# stop_reason` finalized cleanly
-  and only the best-effort `.json` write failed (disk full — finalization logs and
-  moves on). Its recorded reason is the truth; stamping it "recovered after
-  crash" would erase why the run actually ended. Only a footer-less log —
-  a genuine crash — gets the marker.
-* **Recovered counts are parsed counts.** `n_events` is recomputed from the
-  lines actually read, never copied from a footer, so the document can't
-  claim more events than it holds.
-
-Two dialects, told apart by the first line: this
-app's own log, and the lab's pre-Ephymeris `recovery_tsv/` log, which opens
-with an `event_code\tevent_ms\tevent_name` header, writes `# key\tvalue`
-comments and a third (name) column on every strobe, and never wrote a footer.
-
-Discovery reuses the same archive walker as orphan adoption
-(`reader.walk_orphaned_tsvs`) — both must see every legacy layout a
-real archive has, so they are one traversal by decision.
+Also reads the lab's pre-Ephymeris `recovery_tsv/` log, told apart by its first line.
 """
 
 from __future__ import annotations
@@ -114,18 +90,11 @@ class ParsedTsv:
 def parse_tsv(path: Path) -> ParsedTsv:
     """Read a `.tsv` back into header, events, and optional footer.
 
-    Tolerant exactly where a crash makes tolerance necessary: a torn final
-    line (power died mid-write) contributes
-    nothing, costing at most the one strobe the guarantee already declares at risk.
-    It is told by its missing newline, never by its shape: `AnimalWriter` ends
-    every line it writes with one before its fsync, so a complete line always
-    has it, and a strobe cut mid-timestamp (`127\t2` of `127\t200`) or a header
-    cut mid-value would otherwise read as real. Everything else is strict — a line is a `# key: value` comment or a
-    board-format strobe, and anything unrecognized is skipped, not guessed at.
+    A torn final line is told by its missing newline, never by its shape: `AnimalWriter` ends every
+    line with one before its fsync, and a strobe cut mid-timestamp would otherwise read as real. It
+    contributes nothing. Any other unrecognized line is skipped, not guessed at.
 
-    A file whose first line is `LEGACY_HEADER` is read by the pre-Ephymeris
-    rules instead: `# key\tvalue` comments and `code\tms\tNAME` strobes. Text
-    mode's universal newlines take care of its CRLF.
+    A file whose first line is `LEGACY_HEADER` is read by the pre-Ephymeris rules.
     """
     metadata: dict[str, Any] = {}
     events: list[list[int]] = []

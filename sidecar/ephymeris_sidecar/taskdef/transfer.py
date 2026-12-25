@@ -1,28 +1,13 @@
-"""Moving a task between machines.
+"""Moving a task between machines. PURE; the `tasks.import` handler writes.
 
-The channel set is lab-wide, so a task moves between the two lab
-machines without being rebuilt: exported on one, it compiles on the other
-against that machine's pins and strobes the same codes.
+THE DEFINITION TRAVELS VERBATIM, never re-serialised through `TaskDefinition`, which would drop
+another build's fields.
 
-PURE. Documents in; an export, a plan, or a `TaskTransferRefused` out. The
-write -- the definition file, its regenerated folder, the rescan -- is the
-`tasks.import` handler's, inside one rig definition write.
+THE FILE CARRIES NO PIN. It carries what each channel the task names IS, and the number of each code
+it strobes, so the importer can say where its own disagree. An import never writes the vocabulary;
+only the channel-set import does (`rig/transfer.py`).
 
-THE DEFINITION TRAVELS VERBATIM. It is never re-serialised through
-`TaskDefinition`, which drops what this build's model does not know: another
-build's fields ride through untouched. The model is parsed only to read which
-channels the task names.
-
-THE FILE CARRIES NO PIN. Beside the definition it carries what each channel
-the task names IS on the exporting machine (the fields
-`ChannelSet.content_hash` covers), and the number the exporting machine's
-vocabulary gives each code the task strobes, so the importer can say exactly
-where its channel set or its numbers disagree. An import never writes the
-vocabulary: only the channel-set import brings codes over
-(`rig/transfer.py`).
-
-REFUSED WHOLE. Any conflict refuses the import, and the plan lists every one,
-as the channel-set import does (`rig/transfer.py`).
+REFUSED WHOLE on any conflict, with every conflict listed.
 """
 
 from __future__ import annotations

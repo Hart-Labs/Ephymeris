@@ -3,29 +3,11 @@ import { useSyncExternalStore } from "react";
 import type { SceneNode } from "./Scene";
 
 /**
- * What the active constellation view wants the shared camera to be doing.
+ * What the active constellation view wants the shared camera to be doing. Views only *declare* a
+ * subject and a focus; the camera is permanent, so mount order can't matter. Anything new the
+ * camera needs belongs in this snapshot.
  *
- * **The camera is not something a view owns.** There is one of it, mounted for
- * the app's lifetime beside the backdrop (`SharedCanvas.tsx`), and views only
- * ever *declare* a subject and a focus. This module is that declaration.
- *
- * > [!IMPORTANT]
- * > The design this replaced made the camera a baton passed between views, with
- * > a module-level holder, a banked in-flight move, and a pose saved on unmount
- * > and restored on mount. Its correctness condition was the **ordering of
- * > mounts and unmounts across two React roots** — the DOM tree and r3f's own,
- * > joined by a `useSyncExternalStore` and a portal. Four separate attempts to
- * > fix a camera that snapped on a sidebar round trip each corrected a real
- * > defect and none fixed that one, because every fix was a prediction about
- * > that ordering and the ordering is not something you can read off the source.
- * >
- * > A permanent rig has no ordering to get wrong. Keep it that way: if the
- * > camera ever needs to know something new, it belongs in this snapshot, not in
- * > a mount effect somewhere.
- *
- * Deliberately not React context: the rig lives inside the `Canvas` reconciler
- * and the views live outside it, so there is no shared provider between them —
- * the same reason `viewMemory` and `ConstellationStage` are module state.
+ * Module state, because the rig lives inside the `Canvas` reconciler and the views outside it.
  */
 
 export interface SceneIntent {

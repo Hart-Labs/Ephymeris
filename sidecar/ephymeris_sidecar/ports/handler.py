@@ -124,20 +124,14 @@ class PortBusy(Exception):
 
 
 class SessionClaim:
-    """One run's hold on a port in `IN_SESSION`.
+    """One run's hold on a port, from `IDLE → IN_SESSION` until the port next leaves `IN_SESSION`.
+    At most one per port.
 
-    Exists only once the port has moved `IDLE → IN_SESSION`: `claim_session`
-    raises before anything starts, so a holder records a run only once it has
-    one. A port holds at most one claim, and a claim is current from that
-    transition until the port next leaves `IN_SESSION`:
-
-    * `request_stop()` sends `STOP` and says whether it went out. Never raises.
-    * `release(reason)` ends a clean run, `IN_SESSION → IDLE`. Idempotent, and
-      a no-op once the claim is not current: it never clears an `ERROR`, and
-      never ends a later claim's run.
-    * `on_lost(reason)`, given at claim time, runs on the loop when the port
-      leaves `IN_SESSION` for `ERROR`, at most
-      once, never after `release`.
+    - `request_stop()` sends `STOP` and says whether it went out. Never raises.
+    - `release(reason)` ends a clean run. Idempotent; it never clears an `ERROR` or ends a later
+      claim's run.
+    - `on_lost(reason)` runs on the loop when the port goes to `ERROR`, at most once, never after
+      `release`.
     """
 
     def __init__(self, handler: "PortHandler", address: str, on_lost: Callable[[str], None]) -> None:
@@ -397,24 +391,16 @@ class PortHandler:
         on_lost: Callable[[str], None] = lambda _reason: None,
         on_refused: Callable[[StartRefused], None] = lambda _refused: None,
     ) -> SessionClaim:
-        """Enter `IN_SESSION` and run the entry sequence in a worker thread.
+        """Enter `IN_SESSION` and run the entry sequence in a worker thread. Raises
+        `IllegalTransition` unless the port is `IDLE`.
 
-        Raises `IllegalTransition` unless the port is `IDLE`, before anything
-        starts. The port transition is synchronous (the caller holds the claim
-        when this returns); the handshake — open → DTR auto-reset → await
-        `READY` → send each `SET` line and hold its `PARAMS` against `command` →
-        send `START SEED=<seed>` → optional `SEED` — then runs off the event loop.
+        The sequence: open → DTR auto-reset → await `READY` → send each `SET` line and hold its
+        `PARAMS` against `command` → send `START SEED=<seed>` → optional `SEED`.
 
-        `on_ready(seed, announced)` fires once the handshake resolves, *before* the
-        first strobe, so the caller can open the session file and write its
-        header; `announced` is what the board said
-        before `READY`, or None. `on_strobe(code, ts)` fires for each parsed
-        strobe. Both run on the session thread, so the caller's file I/O stays
-        off the event loop.
-
-        `on_refused(refusal)` fires, on the session thread, when the board's
-        answer to the parameter block refuses the start. `START` has not been
-        sent and the port is on its way to `ERROR`, so `on_lost` follows.
+        These run on the session thread. `on_ready(seed, announced)` fires *before* the first
+        strobe, so the caller can write the file's header. `on_strobe(code, ts)` fires per strobe.
+        `on_refused(refusal)` fires when the board's answer refuses the start: `START` was not sent,
+        and `on_lost` follows.
         """
         with self._lock:
             assert_leaves(self._state, CLAIM_FROM, PortState.IN_SESSION)

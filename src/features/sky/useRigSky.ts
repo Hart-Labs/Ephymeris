@@ -5,36 +5,9 @@ import { buildSky, type Sky, type SkyOccupant } from "@/features/sessions/stars"
 import { useBoundBoxes, useSettings } from "@/features/settings/context";
 
 /**
- * The rig's sky, built the one way.
- *
- * **Every 3D view of the constellation goes through here**, and that is the
- * whole point of the hook rather than three callers assembling the same
- * arguments. The Dashboard, Debug Mode and Mission Control differ only in what
- * is *standing on* the stars — boxes in the rig views, animals in a session —
- * and they must not differ in anything else, because the shared canvas hands one
- * camera between them (`Scene.tsx`). A star that sits at different coordinates
- * in two views turns every navigation between them into a cut, no matter how
- * carefully the camera is eased.
- *
- * > [!CAUTION]
- * > Three inputs decide placement, and **all three have to be identical across
- * > views** — the layout, the seed, and the occupant→box mapping. They drifted
- * > once and each cost something:
- * >
- * > * **The layout.** Mission Control resolved its own, and got `null` when no
- * >   constellation had been chosen — falling back to a per-animal seeded
- * >   scatter while the rig views drew `legacyLayout`. Two different skies.
- * > * **The seed.** It was `constellation?.id ?? ""` in one view and
- * >   `settings.constellation ?? "legacy"` in the other. It seeds per-star depth,
- * >   so on an install with no constellation chosen every star sat at a
- * >   different z.
- * > * **The camera key.** Downstream of the first: a view with no layout keyed
- * >   its camera memory on the cohort instead of the rig's, so the pose never
- * >   crossed over. That one is gone by construction — the camera is a single
- * >   permanent object now and has no key at all (`Scene.tsx`).
- *
- * Resolving the rest in one place is what makes those failures unrepresentable
- * rather than merely fixed.
+ * The rig's sky, built the one way. **Every 3D view of the constellation goes through here**,
+ * because they share one camera and must place every star identically: the same layout, the same
+ * seed (it sets per-star depth) and the same occupant→box mapping.
  */
 export function useRigSky(occupants: SkyOccupant[]): Sky {
   const { settings } = useSettings();

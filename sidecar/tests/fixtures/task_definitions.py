@@ -1,21 +1,7 @@
-"""The five tasks the lab was running, as test data.
+"""Five REAL task definitions the lab ran, transcribed from the sketches they replaced, as test
+data. Not shipped.
 
-**Not shipped, and not reachable from the app.** These were `taskdef/presets.py`
-until the preset path was retired: a task is now built from scratch and the one
-thing a preset seeded that nothing else can — `legacyNames` — is typed by the
-operator on the Task tab (which lists these names verbatim for
-exactly that reason).
-
-They stay here because they are the only five REAL task definitions in
-existence: every value below is transcribed from the sketch it replaced, so a
-generator, validator or profile change that breaks one of them is breaking
-something the lab actually ran. A hand-rolled fixture would only ever exercise
-the shapes whoever wrote it thought of.
-
-> [!CAUTION]
-> **The channel names here are the shipped wiring's.** A test that composes a
-> renamed rig gets `TSK101` on these, which is correct and visible rather than
-> a silent rebind.
+The channel names are the shipped wiring's: on a renamed rig these get `TSK101`.
 """
 
 from __future__ import annotations
@@ -25,22 +11,11 @@ from typing import Any
 
 from ephymeris_sidecar.taskdef.model import StageRow, TaskDefinition, TrialTypeDef
 
-#: The two trial types every shipped task presents: odor line 1 means go-right,
-#: odor line 3 means go-left, both paid from reward line 1 of their own well.
+#: The two trial types every shipped task presents: odor line 1 means go-right, odor line 3 means
+#: go-left, both paid from reward line 1 of their own well.
 #:
-#: NO SUBSTANCE NAMES. These used to read "odor 1 (sandalwood)", which was a
-#: claim about what is in a bottle on ONE bench -- and the whole point of the
-#: trial table is that the next bench along has something else on that line. The
-#: substance belongs to the rig's wiring, where an operator names the channel
-#: and every screen reads it back; a preset that asserted it would be wrong for
-#: everyone but the person who wrote it, and wrong silently.
-#:
-#: `label` NAMES THE CONTINGENCY, never the substance, and that line is the whole
-#: distinction. "Go right" is a restatement of the row directly below it -- this
-#: odor is answered at the right well -- and is true on every bench; "sandalwood"
-#: is true on one. A name is required (TSK110), so leaving it empty would ship a
-#: preset that arrives with an error against every row; these are a starting
-#: point the operator is free to rename, and renaming one is a task edit.
+#: `label` names the contingency, NEVER THE SUBSTANCE: "go right" is true on every bench, and what
+#: is in the bottle is true on one.
 _GO_RIGHT = TrialTypeDef(
     odor_channel="odor_line_1",
     onset_strobe="ODOR_1_ON",

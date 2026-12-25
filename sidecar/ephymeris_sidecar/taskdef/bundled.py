@@ -1,34 +1,11 @@
-"""Rig-pinned copies of the bundled sketches.
+"""Rig-pinned copies of the bundled sketches, under `<data_dir>/rig/sketches/`, which `discovery`
+serves in place of the originals. Without them a sketch on a re-wired rig drives the old pins, while
+its strobe stream still reads perfectly.
 
-A task profile is generated against this rig's wiring, so it drives the right
-pins by construction. The sketches that SHIP were not: they compiled against
-`BoxPins.h`'s defaults, which are the box as built. On a rig that has edited its
-wiring that is silently wrong — `utility.identify` lights whatever is on the old
-trial-light pin, and the simulator opens whatever is on the old odor line. The
-sketch still compiles and the strobe stream still reads perfectly.
+A sketch opts in by its `#include "TaskPins.h"`.
 
-So the app rebuilds them. For every bundled sketch that asks for one, a copy
-lands under
-
-    <data_dir>/rig/sketches/<category>/<name>/
-
-with a generated `TaskPins.h` — this rig's pins and this machine's strobe
-vocabulary — and `discovery` serves that copy IN PLACE OF the bundled original.
-It is the same sketch — same source, same name, same category — compiled against
-the pins and codes this rig actually has, so nothing downstream learns a new
-state.
-
-**A sketch opts in by including the header.** `#include "TaskPins.h"` in its
-`.ino` is the whole signal: a sketch that includes it is saying "override my
-pins from the rig", and one that does not keeps the shipped numbers. Deriving
-the opt-in from the source rather than from a manifest means there is no second
-declaration to fall out of sync — and it is greppable.
-
-**It degrades rather than disappearing.** If a copy cannot be written — a full
-disk, a locked directory — the bundled entry stands and is offered as it ships.
-That original FAILS TO COMPILE, loudly: `BoxStrobes.h` defines no codes and
-`#error`s without this header's vocabulary block. That is the intended trade — a flash refused with
-a reason beats firmware strobing numbers the machine decodes differently.
+If a copy cannot be written, the original stands and FAILS TO COMPILE, loudly, because it has no
+strobe codes. A refused flash beats firmware strobing numbers the machine decodes differently.
 """
 
 from __future__ import annotations

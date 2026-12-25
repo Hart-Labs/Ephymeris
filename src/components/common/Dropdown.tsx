@@ -6,32 +6,13 @@ import { createPortal } from "react-dom";
 import { springSnappy } from "@/lib/motion";
 
 /**
- * A themed listbox — what the native `<select>` could not be.
+ * A themed listbox, in place of the native `<select>`, with a `detail` slot per option.
  *
- * On Windows the native popup is OS chrome: a white panel over a dark app,
- * unstyled options, no way to annotate a row. Every picker on the Task tab
- * went through it, which meant the most-touched control in the editor was the
- * one part of the screen the theme could not reach. This replaces it with an
- * on-theme popover: Nebula surface, Halo hairline, spring entry, and a
- * `detail` slot per option for the second name a row often carries (the wire
- * name behind a rig label, the number behind a strobe code).
+ * THE POPOVER IS A PORTAL so a scrolling column can't clip it; any scroll outside the list closes
+ * it. FOCUS STAYS ON THE TRIGGER (`aria-activedescendant`).
  *
- * THE POPOVER IS A PORTAL, positioned from the trigger's rect. The editors
- * live inside scrolling columns, and an absolutely-positioned list would clip
- * at the column edge exactly when it has options enough to matter. Fixed
- * positioning escapes the clip; the price is that the rect goes stale on
- * scroll, so any scroll outside the list closes it rather than letting it
- * drift.
- *
- * FOCUS STAYS ON THE TRIGGER. The list is browsed with the arrow keys via
- * `aria-activedescendant` rather than by moving focus into the portal — one
- * focusable thing, so Tab and blur behave like a `<select>`'s and nothing has
- * to restore focus afterward.
- *
- * A value the options no longer offer still renders, marked missing, in the
- * trigger and at the top of the list. A broken row must show what it is bound
- * to — the diagnostic says the channel is gone; the control must not disagree
- * by reading as unset.
+ * A value the options no longer offer still renders, marked missing: a broken row must show what it
+ * is bound to.
  */
 export interface DropdownOption {
   value: string;

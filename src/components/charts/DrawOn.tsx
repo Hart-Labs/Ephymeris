@@ -4,33 +4,9 @@ import type { ReactNode } from "react";
 /**
  * Reveals SVG children left to right by wiping a clip rectangle across them.
  *
- * **Use this instead of Framer Motion's `pathLength`**, which is quietly wrong
- * for every chart in this folder. Motion implements `pathLength` by setting
- * `pathLength="1"` and animating `stroke-dasharray`; the browser resolves that
- * dash against the path's length in *user* space, while
- * `vector-effect="non-scaling-stroke"` — which every chart here needs so a
- * stretched viewBox doesn't distort line weight — paints it in *screen* space.
- * Any chart scaled up therefore *finishes* its animation holding a dash far
- * shorter than the line it should cover, and settles as a row of disconnected
- * chunks with gaps that fall in arbitrary places rather than at the data's own
- * discontinuities.
- *
- * It is the upscaling that does it, not the non-uniformity: measured on the
- * real panels, the rewarded-accuracy trend renders at 8.2× horizontally and
- * its finished dash covers 18% of the line, and the strategy plane is broken
- * at a perfectly uniform 3.52×. Only the animal rail escaped, and only because
- * it is the one chart drawn *smaller* than its viewBox.
- *
- * A wipe has no such coupling — and on a time axis it reads better anyway. A
- * `pathLength` draw advances along arc length, so a jagged stretch crawls
- * while a flat one races and the line's progress never tracks x; a wipe
- * advances uniformly in x, which is what "lays its history down in order"
- * actually means when x is time. It is also what makes the marks line up: a
- * dot delayed by `x * duration` now surfaces exactly as the edge reaches it.
- *
- * And unlike `pathLength` it composes with `stroke-dasharray`, so dashed gap
- * bridges reveal on the same clock as the solid runs instead of needing a
- * separate opacity fade.
+ * **Use this instead of Framer Motion's `pathLength`.** Its dash is measured in user space but
+ * painted in screen space under `non-scaling-stroke`, so any chart scaled up settles as
+ * disconnected chunks. A wipe also advances uniformly in x and works with `stroke-dasharray`.
  */
 export function DrawOn({
   viewBox,

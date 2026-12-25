@@ -10,25 +10,8 @@ import { AT_INFINITY, makeFarSpriteMaterial } from "./farMaterials";
 import { makeSpiralTexture } from "./skyTextures";
 
 /**
- * The galaxy we orbit — a spiral disc of a few thousand points, inclined
- * toward us and close enough to fill a third of the default frame.
- *
- * It is the thing the rest of the sky is arranged around and the one piece of
- * scenery with a shape the eye can hold: a bright bulge low in the frame, two
- * arms winding out of it with star-forming knots along them, dust lanes as the
- * gaps between.
- *
- * Part of the sky at infinity (`FarSky.tsx`): it rides with the camera and is
- * drawn at the far plane, so it is the landmark the drifting stars slide
- * across and never itself drifts. Points rather than baked into the dome
- * because the disc turns, and a turning disc is a live draw either way.
- *
- * It turns. Imperceptibly, at a rate that moves the bulge a few degrees over
- * an hour's session, which is the difference between a picture of a galaxy
- * and being somewhere. Held when `still`.
- *
- * One `Points` draw; the only per-frame cost is one rotation and a time
- * uniform for the faint shimmer of the arm knots.
+ * The galaxy we orbit: one `Points` draw, inclined toward us, turning a few degrees an hour. Part
+ * of the sky at infinity (`FarSky.tsx`), so it never drifts. Held when `still`.
  */
 export function HomeGalaxy({ seed, still }: { seed: number; still: boolean }) {
   const dpr = useThree((state) => state.gl.getPixelRatio());

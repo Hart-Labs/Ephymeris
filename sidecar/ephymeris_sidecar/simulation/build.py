@@ -1,21 +1,13 @@
-"""Compiling the task simulator, and finding the one that was compiled.
+"""Compiling the task simulator (`host/tasksim.cpp`), and finding the one that was compiled: one
+executable per selection mode, because the sketch picks its selector with `#if`.
 
-The simulator is `host/tasksim.cpp`, beside this file:
-the bundled `GRGL.ino` and `BehaviorBox.h` on the instrumented host shim, one
-executable per selection mode because the sketch picks its selector with `#if`.
+An installed app names its folder in `EPHYMERIS_BUNDLED_TASK_SIM`. A checkout compiles on first use
+into `sidecar/build/tasksim/<digest of the sources>`.
 
-An installed app ships them (`scripts/package-resources.mjs` runs this module)
-and the shell names their folder in `EPHYMERIS_BUNDLED_TASK_SIM`. A source
-checkout compiles them on first use into `sidecar/build/tasksim/<digest of the
-sources>`, so a changed source builds a new folder and a built one is never
-rewritten.
+python -m ephymeris_sidecar.simulation --out DIR
 
-    python -m ephymeris_sidecar.simulation --out DIR
-
-Run that way it also runs each simulator through one trial (`check`), so an
-installer is never staged with one that compiled and does not run. On Windows
-the compiler is MinGW's `g++`, linked statically: the lab PCs have no runtime
-for it to find.
+also runs each one through a trial (`check`). On Windows, MinGW's `g++` links statically: the lab
+PCs have no runtime for it to find.
 """
 
 from __future__ import annotations

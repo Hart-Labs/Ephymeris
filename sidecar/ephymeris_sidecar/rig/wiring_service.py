@@ -1,26 +1,11 @@
 """Rig wiring → wire shapes.
 
-The central rule: a document that is WELL-FORMED and describes an impossible box
-is not a command error. It is a successful reply carrying located problems.
-`RIG_INVALID` is reserved for a document that is not a document.
+A WELL-FORMED document that describes an impossible box is a successful reply carrying located
+`problems`, from the JSON Schema and the wiring rules (`RIG1xx`) in one list. `RIG_INVALID` is only
+for a document that is not a document.
 
-`problems` comes from two places and reads as one list:
-
-  * the JSON Schema, for shape -- a `kind` that is not a kind, a missing pin;
-  * the wiring rules (`RIG101`-`RIG107`, `RIG109`), for sense -- a pin the board does not
-    have, two channels on one pin, a response port with no strobe slot, an odor
-    line with no onset code of its own, halves that describe different boxes, a
-    channel-set declaration that contradicts itself.
-
-They are merged rather than reported separately because an operator fixing new
-wiring does not care which layer objected, and running one and then the other
-would make it a two-pass job.
-
-WHAT IS IN FORCE, WHAT THE EDITOR SHOWS, AND WHAT IS ON DISK are three things,
-and every reply is built from one decision about how they relate (`_served`):
-the draft the editor opens, whether its pins must be confirmed (RIG108), and
-each notice's sentence about what the editor shows all come from it, so a
-notice can never describe a draft the editor is not showing.
+What is in force, what the editor shows and what is on disk are three things. `_served` decides how
+they relate, and the draft, the need to confirm pins (RIG108) and every notice come from it.
 """
 
 from __future__ import annotations

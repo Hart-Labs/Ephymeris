@@ -3,29 +3,11 @@ import * as THREE from "three";
 import { mulberry32 } from "@/lib/prng";
 
 /**
- * The far sky's painted dome, baked once into a cube map.
+ * The far sky's painted dome, baked once into a cube map, because its noise is too much work per
+ * frame on the lab's integrated GPUs. It paints a galactic band and dim nebulae.
  *
- * Domain-warped fbm is far too much work to run per pixel per frame on the
- * lab's integrated GPUs, and the far sky never changes, so it is rendered once
- * — six faces of a cube camera on the first frame — and afterwards the dome
- * costs one cube lookup per pixel. The program links once per app run: the
- * backdrop is permanent in `SharedCanvas`, so nothing ever bakes it again.
- *
- * What it paints, in direction space:
- *
- * - **A band** — the faint glow of a galactic plane across the sky, clumped
- *   and cut by dark dust rifts, lying in the home galaxy's own plane so the
- *   haze sits where the disc does.
- * - **Nebulae** — warped cloud banks covering about a quarter of the sky, in
- *   the deep desaturated cousins of the palette the painted nebula sprites
- *   used to wear, so the sky's colours carried over.
- *
- * Kept dim on purpose: it colours the darkness and never glows.
- *
- * **The noise lattice is seeded on the CPU**, not hashed in GLSL: a `sin` hash
- * is not the same function on ANGLE/D3D as on Metal, and the backdrop's
- * contract is the same sky on every machine. A 32³ texture of `mulberry32`
- * draws, sampled with a smoothstepped trilinear fetch, is.
+ * **The noise lattice is seeded on the CPU**: a GLSL `sin` hash differs between ANGLE/D3D and
+ * Metal, and the sky must be the same on every machine.
  */
 
 /** Cube face edge, texels. The dome is soft — clouds and haze, no points —

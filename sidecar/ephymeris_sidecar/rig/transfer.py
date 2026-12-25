@@ -1,23 +1,11 @@
-"""Moving the channel set between machines.
+"""Moving the channel set, and the vocabulary its edge codes need, between machines: both must emit
+identical codes. PURE; `RigDefinition.import_channel_set` writes.
 
-The channel set is lab-wide: both machines must hold one document
-and emit identical codes. One machine edits it; the other imports it. The
-vocabulary travels in the same file, because the channel set names its edge
-codes and the numbers behind those names live only in the vocabulary.
+REFUSED WHOLE on any conflict, with every conflict listed.
 
-PURE. Documents in, a plan or new documents out, or a `ChannelSetRefused`. The
-write -- one rig definition write, vocabulary then wiring, then one rebuild --
-is `RigDefinition.import_channel_set`'s.
-
-REFUSED WHOLE. Any conflict refuses the import, and the plan lists every one
-rather than the first, so the operator sees the whole difference at once. `plan_import`
-judges which kind each difference is.
-
-THE PIN MAP NEVER TRAVELS. An import replaces this machine's channel set with
-the file's, entries verbatim and in the file's declaration order, and keeps
-every pin this machine has. A channel the file has and this rig lacks takes the
-pin the operator picks for it here (`pins`), checked by the wiring rules as a
-save checks them; unpicked, it refuses the import.
+THE PIN MAP NEVER TRAVELS. The file's entries replace this machine's, verbatim and in the file's
+order, and every pin stays. A channel this rig lacks takes the pin the operator picks (`pins`);
+unpicked, it refuses the import.
 """
 
 from __future__ import annotations

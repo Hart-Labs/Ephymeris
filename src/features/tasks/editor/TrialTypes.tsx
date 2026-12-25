@@ -20,24 +20,16 @@ const COMFORTABLE_H = 52;
 const COMPACT_H = 30;
 
 /**
- * The trial types — which odor means which answer, and what pays for it.
+ * The trial types: which odor means which answer, and what pays for it.
  *
- * THE SCREEN THIS WHOLE SYSTEM EXISTS FOR, drawn as one row per condition so
- * every condition is on screen beside the machine at once.
+ * THE ODOR LINE IS THE ONE CHOICE. Its onset code is the line's own, declared on the Rig tab, so
+ * picking a line writes both. One line, one code, one condition.
  *
- * THE ODOR LINE IS THE ONE CHOICE. Its onset code is the line's own,
- * declared on the Rig tab, so picking a line writes
- * both and the code is shown, never picked. A line another row already
- * presents is listed but disabled — one line, one code, one condition.
+ * ROW ORDER IS THE CONTRACT. Slot i is weight PW<i+1>, volume RW<i+1> and `kTrials[i]` in the
+ * generated firmware, so there is no reorder.
  *
- * ROW ORDER IS THE CONTRACT. Slot i is pool weight PW<i+1> and reward volume
- * RW<i+1> and `kTrials[i]` in the generated firmware, so there is no reorder,
- * and the weight and reward columns live ON the row: the generator reads them
- * there and nowhere else.
- *
- * TWO KINDS OF NAME. The rig's channel label ("sandalwood") follows the wiring
- * and never enters the profile; the row's own name ("Go right") is the
- * condition, titles every chart, and is required (TSK110).
+ * The row's own name is the condition and titles every chart (TSK110); the rig's channel label
+ * never enters the profile.
  */
 export function TrialTypes({
   trials,

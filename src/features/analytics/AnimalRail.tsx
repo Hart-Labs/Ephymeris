@@ -23,25 +23,13 @@ export function AnimalRail({
   summary: AnalyticsSummary;
   colors: Map<string, string>;
   /**
-   * Whether the rail caps at its row's height and scrolls, and from which
-   * breakpoint — or `false` to grow to fit.
+   * Whether the rail caps at its row's height and scrolls, and from which breakpoint; `false` grows
+   * to fit.
    *
-   * Capped, it is lifted out of flow (`absolute`) inside a stretched wrapper.
-   * That is what makes the cap possible without measuring anything: the
-   * wrapper takes its height from the tiles beside it, `max-h-full` resolves
-   * against that, and a rail contributing **zero** height can never stretch
-   * the row it is trying to match. Under the cap the height stays `auto`, so a
-   * two-animal cohort gets a compact card rather than a tall empty one.
-   *
-   * The breakpoint is the one at which its row stops stacking (`lg` for the
-   * session row, `xl` for the across-session one): below it, an absolute rail
-   * whose wrapper has no sibling to give it height would fall to zero and sit
-   * on top of the panel beneath. The wrapper must be `relative` from the same
-   * breakpoint.
-   *
-   * A report sheet passes `false`: a rasterizer captures a scroll container as
-   * whatever was in view, so a long roster would lose animals off the bottom
-   * of the PNG with nothing to show it had happened.
+   * Capped, it is `absolute` in a stretched wrapper, so it can't stretch the row it matches. The
+   * breakpoint is where its row stops stacking, or the wrapper would have no height; the wrapper
+   * must be `relative` from there. A report sheet passes `false`, because a capture of a scroll
+   * container loses what is out of view.
    */
   scroll?: "lg" | "xl" | false;
 }) {

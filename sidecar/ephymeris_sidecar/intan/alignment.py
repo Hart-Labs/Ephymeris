@@ -1,20 +1,11 @@
-"""Alignment at session end.
+"""Alignment at session end: writes each recorded run's events file, its `recording.sync` counts,
+and its trial table's `*_s` columns (seconds on the recording's clock).
 
-Once RHX has closed a recording's files, each recorded run is aligned without
-anyone opening Analytics: its events file is written, its `recording.sync`
-gets the matched, missed and stray counts, and its trial table's `*_s`
-columns get each event's time in seconds on the recording's clock.
+The alignment is `offline.align_run`, which the first view of a run uses too.
 
-**One alignment.** `offline.align_run` is what the first view of a run uses
-too, so the two can never disagree; this module only writes what it found
-into the run's own `.json` and `.mat`.
-
-**A finished run's files are rewritten, carefully.** The `.json` is read, two
-blocks are replaced (`recording.sync`, `trials`) and every other block is
-written back as it was read, whole or not at all (`write_atomic`). The `.tsv`
-is never opened. A run whose recording cannot be read is left exactly as
-finalization wrote it, and the pass can be run again: it writes nothing for a
-run that already holds this alignment.
+In the `.json` only `recording.sync` and `trials` are replaced, whole or not at all
+(`write_atomic`). The `.tsv` is never opened. An unreadable recording leaves the run as it was, and
+running the pass again changes nothing.
 """
 
 from __future__ import annotations

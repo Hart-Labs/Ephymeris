@@ -15,36 +15,15 @@ from .legacy import decode
 class TrialEngagement:
     """How far each *offered* trial got before the animal dropped out.
 
-    `TrialOutcomes` and every accuracy above it are delimited on **odor onset**,
-    and the firmware only reaches its odor-on strobe after the animal has poked
-    the odor port and held it. So a trial the animal ignored, or poked and
-    immediately abandoned, produces no boundary and is invisible to all of them.
-    Every rate in this module is therefore conditioned on engagement — and
-    without this class, engagement itself was measured nowhere. A rat that
-    skipped two thirds of its trials and answered the rest well read exactly
-    like one that worked steadily.
+    `TrialOutcomes` is delimited on **odor onset**, so a trial the animal ignored is invisible to
+    it. This is delimited on the **trial light**, which every attempt starts with.
 
-    Delimited on the **trial light** instead, which is the first thing that
-    happens in a presentation and happens unconditionally: the firmware writes
-    `trialLight` HIGH and strobes `LIGHTS_ON` at the top of every attempt,
-    before the animal has had any opportunity to do anything at all.
+    A **ladder**, not a partition: `presented >= poked >= odor_delivered`.
 
-    The three counts are a **ladder**, not a partition: each is "how many
-    presentations reached this stage", so `presented >= poked >= odor_delivered`
-    holds by construction and the two gaps can't come out negative or fail to
-    account for a presentation. That is deliberate — a partition would need a
-    residual bucket for the one presentation a board drop can leave dangling,
-    and would invite reading a truncated stream as a behaviour.
-
-    What the gaps mean:
-
-    * `presented - poked` — the animal never engaged the odor port. `LAZY_RAT`
-      in practice; also, for at most one presentation per run, a session that
-      ended mid-window.
-    * `poked - odor_delivered` — engaged, then let go before the pre-odor hold
-      cleared, so no odor was ever delivered. Distinct from
-      `TrialOutcomes.aborted`, which is the animal that *did* receive odor and
-      left during sampling.
+    - `presented - poked`: never engaged the odor port (or, once per run, a session that ended
+      mid-window).
+    - `poked - odor_delivered`: let go before the pre-odor hold cleared. `TrialOutcomes.aborted` is
+      the animal that did receive odor and left.
     """
 
     #: Every trial the box offered — one per `LIGHTS_ON`.

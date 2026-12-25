@@ -1,36 +1,10 @@
 /**
- * Star placement for the 3D constellation views.
+ * Star placement for the 3D constellation views. **A star is a box**, the same `box → star` slot
+ * map everywhere (`legacyLayout` if none was chosen). An **occupant** colours, sizes and names the
+ * star; it never *places* it.
  *
- * **A star is a box. That is the whole model, and there is exactly one of it.**
- * The scene is the rig's asterism, lifted out of the 2D widget's 100×54 frame
- * into world space — the same `box → star` slot map the sidebar widget, Debug
- * Mode and Mission Control all resolve from settings, so box 3 is the same star
- * wherever you look at it. An install that never chose a constellation gets
- * `legacyLayout`, which pins a position per box number; there is no un-slotted
- * case to fall back to.
- *
- * An **occupant** is whatever is standing on that box's star — an animal in
- * Mission Control, the box itself in Debug. The occupant colours and sizes and
- * names the star; it never *places* it. So an animal's position moves when it is
- * mapped to a different box, and two animals that ran in box 1 on different days
- * share a star. That is the arrangement mirroring the rig rather than the
- * roster, which is what makes the shape recognizable at a glance.
- *
- * > [!CAUTION]
- * > **There used to be a second placement mode**, seeded per
- * > `(cohortId, occupantId)`, which Mission Control used whenever no
- * > constellation had been chosen, plus a "field" ring outside the asterism for
- * > occupants with no box. Both are gone, and neither should come back: they
- * > made Mission Control a *different sky* from the Dashboard and Debug, holding
- * > different stars at different coordinates under a different camera-memory
- * > key. Navigating between them could then only cut, and animals with no box in
- * > the running round left stray stars in the field with nothing to explain
- * > them. A rig cannot run more animals than it has boxes, so the roster never
- * > needed places the rig does not have.
- *
- * The consequence to know: **an occupant whose box is null gets no star.** It is
- * not hidden or drawn faintly, it is simply not in the sky — because the sky is
- * the rig, and it is not on the rig.
+ * Never add a second placement mode: two skies would turn every navigation between views into a
+ * cut. **An occupant whose box is null gets no star.**
  */
 
 import type { ConstellationLayout } from "@/features/sky/slots";

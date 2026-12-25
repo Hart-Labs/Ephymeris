@@ -19,20 +19,11 @@ import type {
 /**
  * One rig-wiring editing session.
  *
- * The same shape as `useSpecDocument`, because it is the same job: load a
- * document, track dirt, validate continuously, write once. Two differences,
- * both forced by what a wiring document is.
+ * VALIDATION IS A ROUND TRIP: `hardware.preview` runs the rules a save will run. Debounced at 200
+ * ms, because it also recompiles every stored task to compute `breaks`.
  *
- * VALIDATION IS A ROUND TRIP, not a local check. `hardware.preview` runs the
- * JSON Schema and RIG101–RIG107, RIG109 against the composed channel map — the same rules
- * the compiler runs — so the editor cannot drift from what a save will accept.
- * Debounced at 200 ms, longer than the spec editor's 120 ms because a preview
- * also recompiles every stored task to compute `breaks`.
- *
- * A SAVE CAN BE REFUSED AND STILL BE RIGHT. `confirm: false` comes back as
- * `RIG_WOULD_BREAK_TASKS` when the change would stop a task compiling; that is
- * not a failure to report and retry silently, it is the preflight, and the
- * caller shows it and asks.
+ * A REFUSED SAVE CAN BE THE PREFLIGHT: `RIG_WOULD_BREAK_TASKS` with `confirm: false` is for the
+ * caller to show and ask.
  */
 export interface RigSession {
   doc: RigDocument | null;

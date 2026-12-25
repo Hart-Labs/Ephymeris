@@ -48,25 +48,12 @@ TASKS_IN_USE = (
 def impact_of(
     tasks: Any, *, wiring: dict | None = None, vocabulary: dict | None = None
 ) -> list[dict[str, Any]]:
-    """Which stored task profiles a hypothetical rig definition would newly break.
+    """Which stored task profiles a hypothetical rig definition would newly break, COMPUTED BEFORE
+    THE WRITE: at generation time the document is already written.
 
-    COMPUTED BEFORE THE WRITE, which is the whole point. Full channel authoring
-    means an operator can delete a channel a saved task binds, and retiring a
-    code can strand a task that emits it; catching either at generation time
-    would be too late -- the document is written by then and the task already
-    broken.
-
-    NEWLY is load-bearing. A task already failing for its own reasons is not
-    this change's fault, and listing it would bury the ones that are -- so each
-    profile is validated under BOTH definitions and only the difference is
-    reported.
-
-    The hypothetical is context-local (`registry.hypothetical`), so nothing else
-    reading the rig definition meanwhile can see it.
-
-    `tasks` is the task-profile store: `list_entries()` and `failures(id)`, the
-    latter reading the rig definition in force. It is None until one exists, and
-    an empty answer on a rig with no profiles is the honest answer either way.
+    Each profile is validated under BOTH definitions and only the difference is reported, so a task
+    already failing doesn't bury the ones this breaks. The hypothetical is context-local
+    (`registry.hypothetical`).
     """
     if tasks is None:
         return []
@@ -393,22 +380,16 @@ class RigDefinition:
         confirm: bool = False,
         pins: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """The plan for importing `other`; written too when `apply`. `pins`
-        gives a pin to each channel `other` has and this rig lacks.
+        """The plan for importing `other`; written too when `apply`. `pins` gives a pin to each
+        channel this rig lacks.
 
-        One rig definition write: plan again inside it, then three steps --
-        the vocabulary's new codes, `wiring.json`, then the vocabulary's
-        retirements (`transfer.Planned` says why in that order) -- then one
-        rebuild. Each step is skipped when it changes nothing. A failure at
-        any step leaves a wiring and a vocabulary that load together, so the
-        rig restarts on its own wiring and importing again finishes the rest:
-        what landed stays (append only, and every added code is one the lab
-        holds under the same number), the rebuild owed for it still runs,
-        and the error is raised.
+        Three steps in one write: the vocabulary's new codes, `wiring.json`, then the retirements,
+        then one rebuild. A failure at any step leaves a wiring and vocabulary that load together,
+        and importing again finishes the rest.
 
         Raises `transfer.ChannelSetImportConflict`, `transfer.ChannelSetInvalid`,
-        `WiringWouldBreakTasks` without `confirm`, `WiringNotLoaded`,
-        `WiringSaveBlocked` or `RigInUse`. Nothing is written on any of them.
+        `WiringWouldBreakTasks` without `confirm`, `WiringNotLoaded`, `WiringSaveBlocked` or
+        `RigInUse`, and writes nothing on any of them.
         """
         if not apply:
             planned = await asyncio.to_thread(self._plan_import, other, pins)

@@ -16,33 +16,11 @@ import { seededRandom } from "@/lib/prng";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
 /**
- * A performance-tinted star: granulated surface plus a rim-only chromosphere,
- * both coloured by the temperature its accuracy earns (`starSurface.ts`).
+ * A performance-tinted star, coloured and sized by the temperature its accuracy earns
+ * (`starSurface.ts`), eased toward its target.
  *
- * Shared by the two views that put accuracy on a star — Mission Control (an
- * animal's pooled rolling accuracy, live) and Debug Mode (the mean recorded
- * accuracy of the box's assigned animals) — so the temperature vocabulary
- * stays one vocabulary. The colour is animated toward its target rather than
- * snapped, so a run of good trials warms the star visibly instead of making
- * it flicker between classes trial by trial.
- *
- * `churn` keeps each view's motion grammar intact: Mission Control's lit
- * stars always churn, while Debug stills the surface of a box that isn't
- * detected — stillness is the status, carried into the photosphere itself.
- * Reduced motion stills every surface regardless.
- *
- * `dim` is the *other* half of that status in Debug: an undetected box's star
- * burns down to a fraction of its earned brightness. It is a scale on the ramp
- * colours rather than an opacity or a shader branch, which buys three things —
- * the corona shares the same `Color` instance and dims with the surface for
- * free, the temperature stays legible (a dim K-star is still red, a dim A-star
- * still blue), and the existing colour lerp turns connect/disconnect into a
- * fade-up/fade-down instead of a pop.
- *
- * Temperature is read **three** ways, all from the one ramp position: colour,
- * size (`sizeFor` — hotter is bigger, as on the main sequence), and nothing
- * else. Rotation is not one of them: every star turns at its own seeded rate,
- * because a star that turns is a star, not a status.
+ * `churn` is stilled for a box that isn't detected, and `dim` scales its colours down, so the
+ * temperature stays legible. Rotation means nothing.
  */
 export function StellarSurface({
   radius,
@@ -131,22 +109,11 @@ export function StellarSurface({
   const spin = useRef<THREE.Group>(null);
 
   /*
-   * The temperature's *other* reading, eased on the same curve as the colours so
-   * warming and swelling are one change rather than two.
+   * Size, eased on the same curve as the colours.
    *
-   * **Born at the size this star was last shown at, not at the size its current
-   * accuracy earns.** The two views feed different numbers — Mission Control a
-   * live rolling accuracy, the rig views the recorded mean across every scored
-   * session — so the same box legitimately deserves a different size in each.
-   * Sized from scratch on mount, that difference arrives as a pop at the exact
-   * moment the camera is easing out of a close-up of it, and reads as the star
-   * jumping. Remembered, the star simply keeps its size across the handoff and
-   * grows or shrinks into the new view's answer.
-   *
-   * Placed by a layout effect rather than a `scale` prop, so `useFrame` below is
-   * the group's only writer. As a prop, r3f's diffing would decide when it got
-   * re-applied, and a later edit could silently restate the birth size on every
-   * telemetry render and fight the lerp — in the one view whose accuracy is live.
+   * **Born at the size this star was last shown at**: the views feed different accuracies, so
+   * sizing from scratch would pop just as the camera leaves. Set by a layout effect, not a `scale`
+   * prop, so `useFrame` is the only writer.
    */
   const body = useRef<THREE.Group>(null);
   const targetSize = sizeFor(temperatureFor(accuracy));

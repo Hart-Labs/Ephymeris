@@ -30,19 +30,9 @@ export interface RigStellar {
 }
 
 /**
- * Star temperatures and crews for the Debug constellation.
- *
- * A box's temperature is the **mean accuracy of the animals assigned to it**,
- * each animal's own accuracy pooled across *all* of its scored sessions —
- * hits over counted trials of the run-level `overall` metric, the pooled
- * accuracy that can tell learning from a side bias.
- * Assignment comes from the same summaries, so one fetch per active cohort
- * covers both facts, through the app-level analytics cache the Analytics view
- * shares — browsing the rig after checking a cohort costs nothing extra.
- *
- * Loading is quiet by design: stars render immediately on the cool end and
- * warm to their earned temperature as summaries arrive (`StellarSurface`
- * eases colour, so late data is an animation, not a pop).
+ * Star temperatures and crews for the Debug constellation. A box's temperature is the mean accuracy
+ * of its animals, each pooled over all its scored sessions (the run-level `overall` metric). Stars
+ * start cool and warm as summaries arrive.
  */
 export function useBoxStellar(): RigStellar {
   const { client, status } = useSidecar();

@@ -34,25 +34,12 @@ import {
 } from "./view";
 
 /**
- * Cohort accuracy across sessions — **both strictnesses on one plot**.
+ * Cohort accuracy across sessions, pooled across **every task**. Response accuracy is the correct
+ * well answered first over the trials answered; rewarded accuracy is the earned drop over every
+ * trial administered. **The shaded gap is what the choice did not turn into fluid.**
  *
- * The two figures are the same question asked of the *choice* and of the
- * *drop*: response accuracy is legacy P(hit), the correct well answered
- * first, held or not, over the trials answered at all; rewarded
- * accuracy counts only the earned drop, over every trial administered. The
- * response line is always the higher of the pair, and **the shaded gap
- * between them is what the choice did not turn into fluid**: a broken hold, a
- * reward drawn against, or a trial not answered. It is filled in the colour
- * the session cards give a hold failure.
- *
- * Line colours come from the summary's own vocabulary, not fresh ones:
- * rewarded is `OUTCOME_STYLE.rewarded` and response is Starlight — exactly
- * the pair the session summary header prints those two figures in.
- *
- * Pooled across **every task**; the task strip above shares these x
- * slots and each dashed rule here marks where the dominant task changed.
- * Hovering an animal fades the cohort figure back and overlays that animal's
- * own pair of lines.
+ * A dashed rule marks where the dominant task changed. Hovering an animal overlays its own pair of
+ * lines.
  */
 
 /** Below this many trials a point is drawn hollow: answered ones for the

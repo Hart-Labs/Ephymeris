@@ -30,30 +30,11 @@ import {
 import type { ActiveSessions } from "@/features/sessions/types";
 
 /**
- * Persistent sidebar.
+ * Persistent sidebar, an overlay because the sky runs full-bleed underneath it.
  *
- * Translucent `Nebula` (vibrancy — one of only two places it's allowed;
- * `.vibrancy-sky`, the tint-only variant, since its backdrop is the sky rather
- * than content and a blur only erases a starfield). Positioned as an overlay
- * rather than a flex sibling, because the sky runs full-bleed underneath it
- * (see `AppShell`); the glass has to have something to be glass over.
- * Two groups: the working destinations at the top, and Settings pinned to the
- * bottom just above the constellation widget — the macOS convention of app
- * preferences living at the edge of the list. **Rig sits in the top group,
- * directly under Dashboard**: it is how *this rig* is wired, so it belongs
- * beside the sky it describes rather than filed away with preferences — the
- * Dashboard's Rig tile links straight to it. The
- * Dashboard owns the primary
- * action *and* the way back to a running session — the Launch nav item is
- * retired: its content docks beside the Dashboard's hero CTA, so the
- * Dashboard row's active state deliberately covers the whole /session/*
- * flow, and a matte status-ok dot marks it while a session is running. **A
- * set-up left for another tab is kept** (`features/sessions/setupResume.ts`): the
- * Dashboard row then opens the step it was left on rather than `/`, and says
- * so on a second line — from inside the flow it goes to `/` as ever, which is
- * the way to the Dashboard itself while a set-up is pending. The
- * constellation widget stays at the very bottom so box connectivity is never
- * something the user has to navigate to check.
+ * The Dashboard row covers the whole /session/* flow, with a dot while a session runs. **A set-up
+ * left for another tab is kept** (`features/sessions/setupResume.ts`): the row then opens the step
+ * it was left on. The constellation stays at the bottom so box connectivity is always visible.
  */
 
 interface NavItem {

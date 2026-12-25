@@ -6,40 +6,14 @@ import { ATMOSPHERE_SPHERE, PLANET_LAYERS, PLANET_SPHERE } from "./planetMateria
 import { SHIP_GEOMETRY, createHullMaterial } from "./shipSurface";
 
 /**
- * Compiles the cohort browser's shader programs ahead of time, off the critical
- * path, and **keeps them alive for the life of the canvas**.
+ * Compiles the cohort browser's shader programs ahead of time and **keeps them alive for the life
+ * of the canvas**. Linking `PLANET_FRAGMENT` on first draw froze Windows for 4.4 s.
  *
- * Opening `/cohorts` or Analytics' landing used to freeze the app for seconds.
- * Measured on the Windows development machine: a 4.4 s main-thread stall on the
- * first visit, with every other suspect (the fleet's meshes, the per-belt
- * lights, the geometry) removed and the number unchanged. It is one thing —
- * linking `PLANET_FRAGMENT`. That shader evaluates its height field three
- * times, each across a five-way world-type branch over unrolled four-octave
- * noise, and on Windows it goes through ANGLE to HLSL, whose compiler is slow
- * on exactly that shape. three links a program the first time a material is
- * *drawn* and then asks the driver whether it worked, and that question blocks
- * until the link finishes.
+ * `compileAsync` links without blocking. The materials below are never disposed, so three's
+ * refcount never drops the programs.
  *
- * Two facts make this module the fix rather than a rewrite of the shader:
- *
- *  - **The link does not have to block.** `compileAsync` submits the programs
- *    and polls `KHR_parallel_shader_compile` instead of asking the blocking
- *    question, so the driver works on its own threads while the app stays
- *    live. By the time anyone opens the browser the programs are simply there.
- *  - **Programs are refcounted** (`SharedCanvas.tsx`'s caution describes the
- *    same mechanism for the star). Leaving the route disposed every planet
- *    material, the count hit zero, three destroyed the programs, and the next
- *    visit linked them again. The materials below are never disposed, so the
- *    count never reaches zero and a program compiled once stays compiled.
- *
- * Both depend on the warm material producing the *same program key* as the
- * drawn one, which is why both are built from `PLANET_LAYERS`, on the same
- * kinds of object — and why the scene may contain **no lights**: light counts
- * are part of every program's key (`shipSurface.ts`), so a fleet's point light
- * would have made every program here a near miss.
- *
- * Mounted beside the backdrop in the permanent part of the canvas, so it runs
- * once per GL context and survives every navigation.
+ * The warm material must produce the *same program key* as the drawn one, so both are built from
+ * `PLANET_LAYERS` and the scene may contain **no lights** (`shipSurface.ts`).
  */
 export function ProgramWarmth() {
   const gl = useThree((state) => state.gl);

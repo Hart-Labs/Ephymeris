@@ -41,32 +41,14 @@ import { useSidecar } from "@/lib/ws/context";
 const RIFFLE_MS = 130;
 
 /**
- * The Log: a
- * cohort's lab notebook, open on the desk.
+ * The Log: a cohort's lab notebook, one spread per session, oldest first. What a person wrote is on
+ * the left page, what was measured on the right.
  *
- * The one screen that steps out of the instrument. The desk keeps the app's colours
- * and its controls; the notebook on it is paper, typeset, and read by turning
- * pages: one spread per session, oldest first, behind a title page and a
- * table of contents. What a person wrote is on the left page, what was
- * measured on the right.
+ * Keys: ← and → turn the page, [ and ] jump a week, PgUp / PgDn a month, Home the contents, End the
+ * latest day, `n` the next note, `w` the first weight.
  *
- * The keyboard is first-class because a notebook is used with hands full:
- * ← and → turn the page from anywhere, [ and ] jump a week, PgUp / PgDn a
- * month, Home opens
- * the contents and End the latest day, `n` puts the pen on the next note and
- * `w` on the first weight.
- *
- * Picking a cohort is the same list Analytics opens on (`CohortManifest`):
- * one way to choose a cohort across the app.
- *
- * **Three layers, each with its own way in and out.** The sky holds still and
- * is only ever covered, then paused. The desk is an opaque layer over it, so it fades: an
- * opaque layer with no exit sits over the next screen for the whole of the
- * transition and then vanishes (`AppShell`'s rule that every route owns its
- * exit). What lies on the desk, the cohort list or a notebook, crossfades
- * with the other. And a notebook is laid down already open at its page: it is
- * not mounted until its sessions are known, so it never arrives at the title
- * page and turns to the latest session while it is still fading in.
+ * The sky, the desk over it and what lies on the desk each own their exit. A notebook is not
+ * mounted until its sessions are known, so it opens at its page.
  */
 export function Log() {
   const { client, status } = useSidecar();

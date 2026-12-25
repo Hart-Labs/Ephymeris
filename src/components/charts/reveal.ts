@@ -4,29 +4,11 @@ import { useRef } from "react";
 import { useIsReport } from "@/features/analytics/report/context";
 
 /**
- * Arms a panel's draw-on reveal by visibility.
+ * Arms a panel's draw-on reveal once it is on screen, and plays it once. To replay for new data,
+ * key the component that owns this hook on its `revealKey`.
  *
- * The reveal exists to be watched — a line that draws itself below the fold
- * plays to nobody, and the reader scrolls down to an already-finished chart.
- * So the animation holds at its initial state until the panel is actually on
- * screen, then plays once.
- *
- * The observation is one-shot: scrolling away and back must not replay a
- * reveal, only new data may. Call sites get that by keying the
- * component that owns this hook on their `revealKey` — a cohort swap or a
- * rescan remounts it, and the fresh gate again waits to be seen.
- *
- * **Fails open.** Panels gate their *data* on this, not just their motion, so
- * a gate that can never arm would leave a chart permanently blank — a far
- * worse outcome than a chart that simply appears without drawing itself. With
- * no `IntersectionObserver` to ask, the answer is therefore "shown".
- *
- * That is also why a report sheet forces it. The
- * sheet is laid out off-screen so a capture doesn't depend on where the reader
- * had scrolled to, and an honest `useInView` there answers "no" forever — which
- * would export a page of empty panels rather than an unanimated one. Note this
- * fixes the animation *target* only; the sheet still needs
- * `MotionConfig skipAnimations` to collapse the durations and staggers.
+ * **Fails open**: panels gate their *data* on this, so a gate that never arms would leave a blank
+ * chart. A report sheet, laid out off-screen, forces it for the same reason.
  */
 /**
  * Seconds a **highlight** reveal takes — one animal's line tracing itself in

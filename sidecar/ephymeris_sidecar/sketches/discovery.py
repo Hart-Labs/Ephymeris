@@ -1,51 +1,15 @@
-"""The bundled sketch library, and discovery within it.
+"""The bundled sketch library, and discovery within it. Sketches ship with the app, so a library can
+be missing or damaged but never misconfigured.
 
-Owned by the sidecar because filesystem work and
-`arduino-cli` interaction already live here.
+Two more roots, neither configurable:
 
-SKETCHES SHIP WITH THE APP. There is no configured sketch directory: the
-library is copied into the installer from `firmware/` by `scripts/package-resources.mjs`
-(a checkout reads `firmware/` in place) and located
-here by `library_root()`. That makes the failure modes structural rather than
-user-authored — a library can be missing or partial, but it can no longer be
-*misconfigured*, and "you haven't set this up yet" stopped being a state anyone
-can be in.
+- `<data_dir>/tasks/`: sketches generated from this rig's task profiles. They APPEND (`source:
+  "rig"`); a name that collides with a bundled sketch is reported and dropped.
+- `<data_dir>/rig/sketches/`: bundled sketches rebuilt for this rig's wiring (`taskdef/bundled.py`).
+  They REPLACE the original, because offering both would make flashing a coin flip.
 
-`library_status()` therefore carries the word "damaged" rather than "invalid":
-the remedy is reinstalling, not a directory picker.
-
-TWO MORE ROOTS, AND THEY DO DIFFERENT THINGS.
-
-`<data_dir>/tasks/` holds the sketch folders the app GENERATES from this rig's
-task profiles. They are scanned exactly like bundled ones and marked
-`source: "rig"`, and they APPEND — a name that collides with a bundled sketch is
-reported and dropped. This is a
-hidden additional library that appends to the bundle, never a return of the
-configured root. It is what makes a saved profile an ordinary discovered sketch, so
-flashing, the session flow and Analytics need no special case for one.
-
-`<data_dir>/rig/sketches/` holds rebuilds of the BUNDLED sketches against this
-rig's wiring (`taskdef/bundled.py`). Those REPLACE the entry they were built
-from rather than appending: a rebuild is the same sketch with the right pins,
-not a second one, and offering both would make flashing a coin flip. They keep
-`source: "bundled"` for the same reason — what they are has not changed, only
-which pins they compile against.
-
-Neither is user-configurable and neither can be pointed anywhere: the app writes
-them, the app scans them.
-
-The two rules most worth preserving:
-
-* A folder is a valid sketch only if it contains a `.ino` whose base name
-  matches the folder's own name. This is arduino-cli's own requirement and
-  the single most common reason a sketch silently fails to appear.
-* Folders that fail that rule are **skipped but reported**, never
-  silently dropped — otherwise a misnamed sketch is invisible rather than
-  merely broken.
-
-Category folders may nest: real lab directories group sketches by
-paradigm *and* stage, so the scan descends until it finds sketches rather than
-assuming a fixed two-level shape. A sketch's category is the folder that
+A folder is a sketch only if it holds a `.ino` named after it, arduino-cli's own rule. Folders that
+fail are **skipped but reported**. Category folders may nest; a sketch's category is the folder that
 directly contains it.
 """
 

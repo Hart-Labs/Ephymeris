@@ -1,32 +1,13 @@
 """The RHX command socket: get / set / execute / livenotes.
 
-The protocol is bare text with no framing (`IntanRHX_TCPDocumentation.pdf`,
-"Syntax of commands"): a `get` answers `Return: <Name> <value>`, while a `set`
-or `execute` answers **nothing at all on success** and an error sentence on
-failure. Intan's own example clients paper over that with `time.sleep(0.1)`
-after every command. Two things are wrong with copying them:
+RHX answers a `get`, but a successful `set` or `execute` with **nothing at all**, and two writes
+sharing a TCP segment are read as one command. So every write is ONE transmission ending in a `get`,
+the *sentinel*: anything before its reply is error text, and the reply is the receipt. `_lock` keeps
+one in flight.
 
-  * a sleep confirms nothing -- a refused `set` looks exactly like an accepted
-    one, and a recording configured on refused commands is a recording saved
-    somewhere else, in some other format;
-  * two writes with no reply between them can share one TCP segment, and RHX
-    reads a segment as one command. That, not slowness, is what the sleeps are
-    really for.
-
-So every write here is ONE transmission that ends in a `get` -- the *sentinel*.
-Commands in a transmission are `;`-separated (the documented batching form) and
-RHX answers them in order, so whatever arrives before the sentinel's reply is
-this transmission's error text, and the reply itself is the receipt. No two
-transmissions are ever in flight (`_lock`), so nothing coalesces.
-
-THE SENTINEL IS AN ASSUMPTION ABOUT RHX, AND IT IS FENCED. The documentation
-shows batching with `set` only. If a build of RHX does not answer a `get` that
-rides a batch, the first transmission times out waiting for its receipt; the
-client then drops to the examples' discipline -- one command per transmission,
-a fixed settle after each -- for the rest of the connection, and says so in the
-log. Slower and blind to refusals, but correct, which is the `grpcio` rule:
-degrade, don't disappear. Values that matter are read back either way
-(`set(..., verify=True)`), and that works in both modes.
+THE SENTINEL IS AN ASSUMPTION: Intan documents batching with `set` only. If the first one times out,
+the client drops to one command per transmission with a fixed settle, and logs it. Values that
+matter are read back either way (`set(..., verify=True)`).
 """
 
 from __future__ import annotations

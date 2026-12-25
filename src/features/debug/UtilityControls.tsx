@@ -16,31 +16,12 @@ import { CMD } from "@/lib/ws/protocol";
 import { PrimeControls } from "./PrimeControls";
 
 /**
- * Debug-Mode controls + live status for a **utility** sketch. Driven entirely by the sketch's
- * Task Profile:
+ * Debug Mode controls and live status for a **utility** sketch, driven entirely by its Task
+ * Profile: `controls` send serial commands over `port.send`, and `telemetry` parses its `STATUS`
+ * lines. Nothing is stored.
  *
- *  - `controls` render as buttons / selects / channel grids; each sends its
- *    serial command over the existing `port.send` primitive (no new wire
- *    command). Enabled only in `PASSTHROUGH`, matching the console's send gate.
- *  - `telemetry` parses the sketch's non-persisted `STATUS` lines out of
- *    `port.output` into a labelled strip. Nothing here is stored — it's live
- *    display only.
- *  - **Prime** (`PrimeControls`) is the one composed control: it is built from
- *    the fluid grid's own `pulse` commands and the profile's pulse-width verb,
- *    and is offered whenever a grid of fluid lines is declared.
- *
- * **Colour is the channel's family.** A fluid line is drawn in the reward
- * colour, an odor line in the emitter colour, the vacuum and the light in
- * theirs — `KIND_COLOR`, the same six the board map and every trial table use.
- * The lamp lights in that colour, the switch fills with it, and the group
- * header carries it, so "which of these is a water line" is answered by the
- * colour before the label is read. Status colour stays state-only.
- *
- * **Nothing here truncates a name.** A control's label is the operator's only
- * description of what it will do to the rig, and a profile is free to declare
- * as many as the hardware has — so labels wrap and the layout gives way, never
- * the other way round. `NodeDetail`'s width toggle then decides how many
- * columns that layout gets.
+ * **Colour is the channel's family** (`KIND_COLOR`). **Nothing here truncates a name**: a label is
+ * the operator's only description of what a control does to the rig.
  */
 export function UtilityControls({
   box,
@@ -178,26 +159,11 @@ export function UtilityControls({
 }
 
 /**
- * A `grid` control: one row per piece of hardware, each with a live lamp, a
- * switch that latches it, and a pulse.
+ * A `grid` control: one row per piece of hardware, with a live lamp, a switch and a pulse. A safety
+ * readout: it shows what is energized.
  *
- * A box has 18 controllable outputs; as flat buttons that would be 36 controls
- * in a wrapped row with no indication of which are open. The grid exists so a
- * lab tech priming a line can see, at a glance, exactly what is energized —
- * which for solenoids on a fluid rig is a safety readout, not a convenience.
- *
- * **The switch IS the state.** It used to be an "Open"/"Close" button whose
- * word flipped with the lamp, which is two things saying one fact and a verb
- * that reads as an instruction rather than a position. A switch shows where
- * the valve is and is the thing you move to change it — and it fills with the
- * channel's family colour, so an open water line and an open odor line are
- * told apart across the room.
- *
- * The lamp reads the channel's `state` telemetry key: "1"/"open"/"true" is
- * energized, anything else is closed, and an absent key means the sketch
- * doesn't report that channel — the lamp stays neutral and the switch stays
- * at "off" without claiming it, because not-reported and closed are different
- * facts.
+ * An absent `state` key means the sketch doesn't report that channel. The lamp stays neutral,
+ * because not-reported and closed are different facts.
  */
 function ChannelGrid({
   control,

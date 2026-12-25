@@ -1,21 +1,12 @@
-"""Copying a cohort's files to another place, verified.
+"""Copying a cohort's files to another place, verified, for `relocate` and `move_apply`:
 
-The file half of both transfers that move data between folders: a relocate
-onto another volume (`relocate`) and a move of animals between cohorts
-(`move_apply`). Each runs the same three steps around its own journal and its
-own commit of the records:
+1. `copy`: through `<name>.part`, fsync'd, renamed, re-read and hash-checked.
+2. `undo`, before the records commit: a copy goes only while its original still has the same
+content.
+3. `delete_originals`, after: an original goes only while its content is still the copy's.
 
-1. `copy` — every file through `<name>.part`: copied, fsync'd, renamed into
-   place, then re-read and hash-checked. A crash leaves at most a `.part`,
-   never a partial file under the real name.
-2. `undo`, before the records commit — a copy goes only while its original is
-   still there with the same content, and so does any `.part`.
-3. `delete_originals`, after they commit — an original goes only while its
-   content is still the copy's.
-
-What is never done: delete a file that is the only copy of its content, or
-overwrite a destination that differs. Synchronous; callers run it in a worker
-thread.
+Never deletes the only copy of a file's content, and never overwrites a destination that differs.
+Synchronous.
 """
 
 from __future__ import annotations

@@ -23,27 +23,11 @@ import type { CohortSummary } from "./types";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
 /**
- * The cohort browser — one world per cohort, in a sky you pan across.
+ * The cohort browser: one world per cohort, in a sky you pan across.
  *
- * It replaced two near-identical card grids (`/cohorts` and Analytics' landing)
- * with the stage the app already owned and only the rig views used. Everything
- * that makes a planet behave like the rig's stars — the hover swell and pointer
- * cursor, the sweeping reticle, the nameplate, the arrival rings, the eased
- * flight on click, click-away to deselect — is `ConstellationScene`'s and
- * arrives by passing nodes. Nothing here re-implements any of it, and nothing
- * here touches the camera: views declare a subject, the rig flies it
- * (`sceneIntent.ts`).
- *
- * **This view IS the route's constellation.** `/cohorts` and Analytics' landing
- * mount it *instead of* `SkyBackdrop`, the way the Dashboard mounts
- * `DebugConstellation` — which keeps the invariant that every route mounts some
- * constellation, and so keeps the shared canvas from ever being torn down
- * (`SharedCanvas.tsx`).
- *
- * **Search dims; it does not filter.** A world stays where you learned it was,
- * which is the whole return on spending a spatial layout: `dimmed` drops a
- * planet's interactivity and pushes it back toward the sky rather than removing
- * it and letting its neighbours close the gap on every keystroke.
+ * **This view IS the route's constellation**, mounted *instead of* `SkyBackdrop`: every route
+ * mounts exactly one, so the shared canvas is never torn down (`SharedCanvas.tsx`). **Search dims;
+ * it does not filter**, so a world stays where you learned it was.
  */
 export function CohortSky({
   cohorts,

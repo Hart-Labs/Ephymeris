@@ -29,39 +29,12 @@ import { useSidecar } from "@/lib/ws/context";
 import { EVT } from "@/lib/ws/protocol";
 
 /**
- * Task — the landing. What this rig can run, and the way in to changing it.
+ * Task, the landing: what this rig can run, most recently edited first, and the way in to changing
+ * it.
  *
- * `/task` WAS the editor, with the library as a 300px rail beside it. That
- * worked while a task was born from a preset — the list and the five starting
- * points were one column, and the editor opened whichever you touched.
- * Building from scratch does not fit that shape: there is no longer a menu of
- * things to pick, and the first question became "what have I got", which a text
- * rail answered badly. So the library became the page and the editor moved
- * behind it (`/task/new`, `/task/:taskId`).
- *
- * The layout is the RIG landing's, not the Dashboard's: a centred scrolling
- * column of tiles over the sky. Both pages answer "what is set up here, and
- * where do I go to change it" — and the door at the foot of this one is the
- * one Rig used to carry, since the strobe vocabulary moved with the subject it
- * belongs to.
- *
- * The saved tasks are a LIST, most recently edited first, not a grid of cards:
- * a shelf of near-identical variants is compared column by column, and a grid
- * scatters the one fact that differs across a different spot in each cell
- * (`TaskRow`). Colour still does real work: every dot on a row's glyph is one
- * condition, in the same six-colour ramp that identifies an animal across
- * Analytics (`TaskGlyph`).
- *
- * **Duplicate** opens an unsaved copy in the editor, for the common case of a
- * small variation on a task that already runs. Named clear of every existing
- * task (`uniqueCopyName`) and WITHOUT the source's legacy names: a legacy name
- * resolves to exactly one sketch, so a copy carrying them
- * would silently take over — or lose — the historical runs they decode.
- *
- * **Export** on a row and **Import task** in the header move a task to and
- * from the lab's other machine.
- * The sidecar writes the file's contents and judges every import; the dialog
- * renders its plan.
+ * **Duplicate** opens an unsaved copy under a free name (`uniqueCopyName`), WITHOUT the source's
+ * legacy names: a legacy name resolves to exactly one sketch, so a copy carrying them would take
+ * over the historical runs they decode.
  */
 export function Task() {
   const navigate = useNavigate();

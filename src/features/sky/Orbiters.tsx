@@ -11,37 +11,12 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
 import { SHIP_GEOMETRY, createHullMaterial } from "./shipSurface";
 
 /**
- * Cage-ships: one small craft in orbit around a box's star per *home cage*,
- * carrying every animal housed together as one crew (`ships.ts` decides which
- * star a crew orbits — running member first, most recently ran member second).
- * Each ship carries a mini crew tag and a periodic anti-collision strobe — the
- * way you'd know a satellite was up there at all.
+ * Cage-ships: one craft per *home cage* in orbit around a box's star, carrying its animals as a
+ * crew (`ships.ts` decides which star). **Every ship orbits and keeps its lights, always**; an
+ * undetected box dims its *star* instead. `active` means faster, brighter and with the engine lit.
  *
- * The craft reads as a made thing at annotation scale: a metal hull with a
- * canopy and fins, *lit by its star* — a ship shows a day side and a night side
- * as it orbits. That shading is `shipSurface.ts`'s, computed from the direction
- * of the belt's centre; **the scene contains no lights**, because a light's
- * mere presence is part of every program's cache key and one per belt made the
- * whole scene relink whenever a fleet appeared or left (see that module). The
- * ion engine adds a small green exhaust flicker while under way. None of it
- * lands on Pulsar, whose matte flatness the theme protects.
- *
- * **Every ship orbits, always.** The craft used to park when its crew wasn't
- * running, on the app's "stillness is the status" grammar, but the fleet is not
- * where hardware state belongs: a rig whose boxes are mostly disconnected then
- * read as a frozen picture rather than a sky. An undetected box says so by
- * burning its *star* down instead (`StellarSurface`'s `dim`).
- *
- * **Every ship keeps its lights, too**: a white anti-collision beacon
- * double-flashing on the spine, and port-red / starboard-green navigation
- * lamps swelling slowly on the hull sides (`GL_NAV`). A dark satellite reads as
- * debris, and a crew that is merely waiting its turn is not debris.
- *
- * So `active` — the crew is running — is a matter of *degree* rather than
- * on/off. A running ship travels at full speed, burns its ion engine, and
- * carries its lights at full brightness; a coasting one still travels, still
- * blinks, still swells, just slower and dimmer, with the engine cold. That is
- * what a satellite between manoeuvres actually looks like.
+ * Lit by `shipSurface.ts`: **the scene contains no lights**, because a light count is part of every
+ * program's cache key.
  */
 export interface SceneOrbiter {
   /** Stable identity — seeds this ship's orbit, so it never reshuffles. One per

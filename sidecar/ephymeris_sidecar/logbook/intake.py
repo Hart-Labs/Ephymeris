@@ -1,30 +1,17 @@
-"""Reading a session folder's `log.json` into this machine's log.
+"""Reading a session folder's `log.json` into this machine's log, at a Rescan and before every
+rewrite of the file.
 
-The database is where the log is kept and worked on; the folder's file is how
-it travels. So a
-folder that arrives from another machine carries notes this database has never
-seen, and this is where they are taken in: by a Rescan, which may also record
-the session itself, and before every rewrite of the file, so that nothing a
-file holds is overwritten unread.
+**A merge, never a replace:**
 
-**A merge, never a replace**, and every rule is per item:
+- A note is known by its id, and the **newer** `FileNote.stamp` wins, tombstones included. A note
+  the file does not mention is left alone: absence is not a deletion.
+- Operator and summary go together, the newer `updated_at` winning. A weigh-in is known by animal
+  and day, the newer `recorded_at` winning.
+- **A session record is never changed.** One this database lacks is recorded only by a Rescan, as
+  ended.
 
-- A note is known by its id. One this database lacks is added; one it has
-  takes the file's words only when the file's is **newer** (`FileNote.stamp`).
-  A tombstone deletes a note it is newer than. A note the file does not
-  mention is left alone: absence is not a deletion, or the older of two
-  copies would erase everything written since it was made.
-- Operator and summary go together, the newer `updated_at` winning.
-- A weigh-in is known by animal and day, the newer `recorded_at` winning; a
-  removal takes out a weigh-in it is newer than.
-- **A session record is never changed.** One this database has is this
-  machine's own account of the session. One it lacks is recorded only by a
-  Rescan, as ended: a session is open only on the machine running it.
-
-Animals are matched by name, since ids are each machine's own. A note about an
-animal this cohort does not have is kept, under the id the file gave, and
-named in the result; when the animal is later added, the next read re-points
-the note. A weigh-in for one has nowhere to be kept and is left in the file.
+Animals are matched by name, since ids are each machine's own. A note about an animal this cohort
+lacks is kept and re-pointed when the animal is added; a weigh-in for one stays in the file.
 """
 
 from __future__ import annotations

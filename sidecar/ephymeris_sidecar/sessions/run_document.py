@@ -1,27 +1,12 @@
-"""The one place that knows where a field sits in a run's document.
+"""The one place that knows where a field sits in a run's document; `tests/test_run_document.py`
+fails on a keyed read anywhere else. **Pure**: standard-library typing only.
 
-Every reader asks here instead of indexing the document, so a change to the
-document's shape is a change to this file alone;
-`tests/test_run_document.py` fails on a keyed read anywhere else.
+**Version 2** is nested and has `schema_version`; **version 1** is flat and has none. Every function
+takes either, and `lifted` turns the first shape into the second.
 
-**Pure**: standard-library typing only, no file, database or clock, so
-`analytics/stream/` and `tasks/profile.py` may both import it.
-
-A document has one of two shapes. **Version 2** is nested: `schema_version`,
-then its facts under `run`, `task`, `params`, `odors`, `recording` and `trials`,
-with `ts_data` and `task_profile` beside them; a recorded run also has
-`implant` and `channels`. **Version 1** is flat and has no
-`schema_version`. Every function here takes either; `lifted` turns the first
-into the second, and `analytics/reader.py` does that to every file it opens.
-
-Each `*_of` returns the value exactly as stored, or None when the document has
-none. Nothing is coerced or checked: a hand-edited file can hold anything, and
-what a wrong type means is the caller's call.
-
-Writing goes through here too. A field is named by its version-1 key (`rat`,
-`sketch`, `intan_path`) or, for the run facts version 2 added, by its own
-(`box`, `cohort`, `date`, `run_of_day`, `started_at`); `build` puts each where
-it belongs, and `replaced`, `without_field` and `with_strobes` edit a copy.
+Each `*_of` returns the value exactly as stored, or None: a hand-edited file can hold anything. A
+field is named by its version-1 key (`rat`, `sketch`, `intan_path`) or, if version 2 added it, by
+its own.
 """
 
 from __future__ import annotations

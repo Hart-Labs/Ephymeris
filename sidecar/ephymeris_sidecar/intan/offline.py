@@ -1,19 +1,8 @@
-"""A recorded run read back after the session.
+"""A recorded run read back after the session: its **events on the recording's clock**, written once
+as `events/<run>.events.json` and `.mat` for the lab's own scripts, and PSTHs around any event.
 
-One animal's run document says where its recording is (`intan_path`,
-`intan_recording`), which digital input its sync line reached and which
-channels were its. From those and RHX's own files this builds:
-
-  * the run's **events on the recording's clock** -- every strobe, named,
-    placed by its sync edge, and assigned to its trial -- written once beside
-    the session as `events/<run>.events.json` and `.mat` for the lab's own
-    scripts and spike sorters. The app never reads it back: like every trial,
-    it is re-derived from the files each time;
-  * PSTHs around any named event, split by trial condition or outcome, with
-    each site's responsiveness.
-
-Loading is the expensive part (a recording's whole digital-input file), so a
-loaded run is kept in memory, keyed by its files' sizes and times.
+The app never reads the events files back; it re-derives them. A loaded run is kept in memory, keyed
+by its files' sizes and times.
 """
 
 from __future__ import annotations

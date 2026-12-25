@@ -1,31 +1,14 @@
 """A stream-grammar-2 run as a trial table.
 
-A board flashed with stream grammar 2 frames every
-trial the same way whatever happened in it: a header (`TRIAL_START`, the
-side the row rewards, the row's `TRIAL_TYPE_<n>` code), the timeline
-`runTrial()` strobes, exactly one outcome code, `INVALID_TRIAL` when the same
-trial comes back, and `END_TRIAL`. So a trial is decoded by splitting on the
-header and reading, never by matching a pattern against the names: `table_of`
-reads such a run into the rows a legacy run has (`legacy/decode.py`), and
-`rows_of` into the per-trial table its `.json` and `.mat` carry.
+Every trial is framed the same way: a header, the timeline, exactly one outcome code,
+`INVALID_TRIAL` when it comes back, and `END_TRIAL`. So a trial is read by splitting on the header,
+never by matching a pattern.
 
-Which grammar a run speaks is `grammar_of`: the `stream` the board announced
-before `READY` when the file records one; otherwise the codes themselves, a
-stream closed by grammar 1's terminators being grammar 1 and one carrying both
-the header and the footer being grammar 2.
+`grammar_of` takes the `stream` the board announced, or else reads the codes. Names come from the
+profile's `strobes` map, never from numbers.
 
-Names come out of the profile's `strobes` map, never from numbers; the decoder reads the vocabulary's own names and a
-profile whose map lacks them decodes nothing here.
-
-What differs from a legacy row:
-`outcome` is the trial's one outcome code, as its class (`trial_table.OUTCOME_CLASSES`); `correct` is
-read from it (a hold failure is wrong, an abort is excluded), while `scores`
-still carries the profile's metric verdicts, as Mission Control showed them;
-`latencyMs` is the reaction time, `ODOR_UNPOKE` to the first well poke;
-`correction` says whether the trial re-presented an error; a lazy trial and an
-early release are rows of their own, with their abort class.
-
-**Pure**, like the rest of `stream/`.
+Unlike a legacy row, `correct` is read from the outcome code (a hold failure is wrong, an abort is
+excluded), while `scores` keeps the metric verdicts Mission Control showed. **Pure**.
 """
 
 from __future__ import annotations
@@ -224,20 +207,10 @@ def scores_grammar_2(profile: TaskProfile) -> bool:
 def for_grammar_1(profile: TaskProfile, codes: list[int], vocabulary: Vocabulary) -> TaskProfile:
     """`profile` as a grammar-1 stream can be scored by it.
 
-    A generated profile's metrics score the outcome codes, and a stream
-    recorded before the grammar carries none: scored as declared, every trial
-    would be excluded. So each such condition is re-expressed as the metric
-    the archive always had, the first well poked, with its side read from the
-    stream's own reward and error evidence the way inference reads it
-    (`legacy/infer.py`), and the id, label and window kept. A condition the
-    stream never answered keeps its declared metric, which then scores
-    nothing, as it should. A no-go condition misses at either well's poke,
-    as the grammar-1 generator wrote it. A profile that reads grammar 1
-    already comes back as it is.
-
-    Why here and not in the profile: the profile describes the stream its
-    sketch emits today, and the archive is decoded by the profile's
-    conditions, never by rewriting history into it.
+    A generated profile's metrics score outcome codes, which a grammar-1 stream lacks: every trial
+    would be excluded. So each such condition becomes the metric the archive always had, the first
+    well poked, with its side read from the stream's own evidence (`legacy/infer.py`). A condition
+    never answered keeps its declared metric and scores nothing.
     """
     if not scores_grammar_2(profile):
         return profile

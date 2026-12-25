@@ -1,18 +1,9 @@
-"""Profile snapshots and the derived-metrics cache.
+"""Profile snapshots and the derived-metrics cache. Synchronous; callers wrap in
+`asyncio.to_thread`.
 
-Synchronous, like every other repository here; callers wrap in
-`asyncio.to_thread`. Shares the cohort database; each write is its own unit
-of work, or joins the caller's (`tx`).
-
-Two tables, both new at schema v3:
-
-* `task_profiles` — content-addressed snapshots, so a run stays decodable
-  years later even if its `task.json` is edited or deleted.
-* `run_metrics_cache` — derived summaries. Pure cache: every row is
-  recomputable from the file on disk, so losing it costs time and nothing else.
-  It is persisted rather than held in memory because the sidecar restarts on
-  every app launch (there is deliberately no auto-respawn), and re-replaying a
-  whole archive on each launch is the cost that buys.
+- `task_profiles`: content-addressed snapshots, so a run stays decodable after its `task.json` is
+  edited or deleted.
+- `run_metrics_cache`: pure cache, every row recomputable from its file.
 """
 
 from __future__ import annotations

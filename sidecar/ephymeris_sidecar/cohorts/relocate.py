@@ -1,35 +1,15 @@
-"""Moving a cohort's data folder, records and all.
+"""Moving a cohort's data folder, records and all. Records store **absolute** paths, so moving only
+the files would make the next Rescan prune them.
 
-Run records, recovered runs and session records store **absolute** paths. A
-"move existing contents" relocate that moved the files and only repointed the
-cohort left every one of those paths at the old place — and the next Rescan,
-finding the files gone and the storage reachable, pruned the records, losing the box, stop reason and parameters that only a
-recorded run carries.
+- **Same volume**: journal, one atomic `rename`, then the records in one transaction. A crash
+  between is rolled forward at the next start.
+- **Another volume**: a verified copy (`transfer`), commit the records, then delete the originals. A
+  crash is undone while copying and finished after the commit.
 
-So the paths move with the files, in the order that makes it safe:
+Never while a session of the cohort is open; the copy checks again at commit, and `moving` makes
+`sessions.create` refuse meanwhile. Freshness keys follow the files (`freshness.carry`).
 
-* **Same volume** — one atomic `rename` of the folder, journalled first; the
-  records follow in one transaction. A crash between the two is rolled forward
-  at the next start: the folder is demonstrably at the target, so the records
-  are what's behind.
-* **Another volume** — a verified copy (`transfer`, the animal move's too),
-  commit the records, then delete the originals. A crash while copying is
-  undone, after the commit finished, each by the first start that can reach
-  both folders.
-
-Neither starts while a session of the cohort is open, and the copy checks
-again at commit: a session recorded while it ran has its files at the old
-place, so its records must not move. A rename is over before anyone could set
-one up, and `moving` lets `sessions.create` refuse meanwhile.
-
-Either way the cache and adoption rows carry their freshness keys to the
-moved files (`freshness.carry`): a copy's mtime is rounded on a coarser
-volume, and a key left at the original's would send every recovered run back
-to being matched by name.
-
-And for cohorts relocated before this existed, `rehome` re-points records left
-at an old folder to the files now under the cohort's — run by Rescan before it
-prunes, so the repair happens instead of the loss.
+`rehome` repairs cohorts relocated before this existed. Rescan runs it before it prunes.
 """
 
 from __future__ import annotations

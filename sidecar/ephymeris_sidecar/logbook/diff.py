@@ -1,17 +1,9 @@
-"""What changed since an animal's previous run.
+"""What changed since an animal's previous run. Pure: a cohort's runs in chronological order in, one
+`RunChange` per run out. Never order by session name: "10" sorts before "9".
 
-Pure: handed a cohort's runs in chronological order, recorded and recovered
-alike, returns one `RunChange` per run. The order is the caller's — session
-date, then the run's own start — never session names: "10" sorts before "9" as
-a string.
-
-A **recovered** run (an adopted orphan) is compared
-from what its own file records: the task from the embedded profile's hash (or
-the sketch name when there is none), the parameters from the values the file
-carries. Its **box** is honestly unknown — a file names only the OS port it
-used, and ports renumber — so a box change is reported only between two runs
-that both know theirs. A file too old to carry its parameters says so
-(`paramsKnown: false`), never "changed".
+A **recovered** run is compared from what its own file records. Its **box** is unknown, because a
+file names only the OS port, and ports renumber. A file too old to carry its parameters says
+`paramsKnown: false`, never "changed".
 """
 
 from __future__ import annotations

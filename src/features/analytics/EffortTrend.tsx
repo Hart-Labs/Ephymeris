@@ -17,27 +17,11 @@ import {
 } from "./view";
 
 /**
- * Cohort effort across sessions — how many trials each
- * session offered, and how many the animals actually engaged with.
+ * Cohort effort across sessions: each bar's height is `presented`, its filled span `administered`.
  *
- * Every accuracy above this panel divides by `administered`, so a flat
- * rewarded line over collapsing trial counts is a very different cohort from
- * the same line over steady ones — this is the panel that tells those
- * apart. Each session is one bar: total height is `presented`, the
- * filled span is `administered`, and the outlined remainder is everything in
- * between — drawn as an absence rather than as another solid category that
- * could be misread as an outcome.
- *
- * **The total is the trial light, not the odor onset.** It used to be
- * `trials`, which counts odor onsets — and the firmware only reaches its
- * odor-on strobe once the animal has poked and held, so a session the cohort
- * largely ignored drew a *short* bar rather than a mostly-hollow one. The
- * panel that exists to show collapsing engagement was the one place engagement
- * could hide. A profile with no declared trial light has no ladder and falls
- * back to `trials`, which is the most that can honestly be drawn for it.
- *
- * Counts, not rates, so the y scale is the cohort's own maximum rather than
- * 0–1 — the one across-session panel where that is the honest axis.
+ * **The total is the trial light, not the odor onset**, which comes only after the animal pokes and
+ * holds and would hide an ignored session. A profile with no trial light falls back to `trials`.
+ * Counts, not rates, so y is the cohort's own maximum.
  */
 
 const HEIGHT = 54;

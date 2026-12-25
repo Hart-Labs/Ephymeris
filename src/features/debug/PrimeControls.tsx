@@ -8,35 +8,12 @@ import { springSnappy } from "@/lib/motion";
 import type { ControlChannel } from "@/features/sessions/types";
 
 /**
- * Prime — open a chosen set of fluid lines, each for a chosen time, in turn.
+ * Prime: open a chosen set of fluid lines, each for a chosen time, in turn.
  *
- * The thing a tech does before every session and used to do with the
- * PRIME_Lines sketch: run water through each line until it reaches the well,
- * so the first reward of the day is a reward and not air. It is built entirely
- * on the utility sketch's existing verbs — `SET PULSE=<ms>` then one
- * `PULSE <ch>` per line — sent over `port.send`, so it needs no new wire
- * command and no firmware change.
- *
- * **Sequential, and paced from here.** The sketch's `PULSE` is a blocking
- * `delay()`: the board opens the valve, waits, closes it, and only then reads
- * the next line. Firing every command at once would work — the serial buffer
- * holds them — but the app would have no idea which line was open. So each
- * pulse is sent when the previous one's time is up, plus a little slack, and
- * the board's own `STATUS` lines (`fluid_0=1` … `fluid_0=0`) light the row underneath as
- * the truth of what is happening.
- *
- * **Long primes are chunked.** The sketch caps a pulse at 5 s. A 12 s prime is
- * three 4 s pulses back to back on the same line — the valve closes and reopens
- * within a millisecond between them, which for pushing water down a tube is
- * the same as staying open.
- *
- * **The pulse width goes back when we are done.** `SET PULSE` is the sketch's
- * one global, shared with the grid's Pulse buttons; a prime that left it at
- * 4000 ms would turn the next "Pulse" click into a four-second flood.
- *
- * **Stop is `ALLOFF`.** The pulse in flight cannot be interrupted — the sketch
- * says so — but `ALLOFF` is always safe and always honoured the moment the
- * board is listening again, and the queue behind it is dropped here.
+ * **Sequential, and paced from here**, because the sketch's `PULSE` blocks. **Long primes are
+ * chunked**: the sketch caps a pulse at 5 s. **The pulse width goes back when we are done**: it is
+ * shared with the grid's Pulse buttons, and a prime left at 4000 ms would flood the next click.
+ * **Stop is `ALLOFF`**, honoured once the pulse in flight ends.
  */
 export function PrimeControls({
   channels,

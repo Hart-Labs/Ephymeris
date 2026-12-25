@@ -12,27 +12,11 @@ import { useBoundBoxes, useSettings } from "@/features/settings/context";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Debug.
+ * Debug: the Dashboard's sky with the camera flown in and one box's utilities docked over it. **Not
+ * a destination of its own**: the only way in is to select a box, and leaving goes back to the
+ * Dashboard.
  *
- * One continuous scene, not two views — and **not a destination of its own**:
- * there is no nav entry, and the only way in is to select a box on the
- * Dashboard's sky. This route is that same sky with the camera flown in
- * and the box's utilities docked over it. Escape, Back, or clicking empty space
- * flies the camera back out, which means going back to the Dashboard: an
- * unselected Debug has none of the chrome the Dashboard puts around the sky,
- * and nobody can navigate to it on purpose.
- *
- * Selection lives in the shared rig view-memory, not a URL segment: the
- * Dashboard browses the same sky, so the two views must agree on what is
- * selected. Memory is per-sitting, so a reload arrives with nothing selected —
- * and lands on the Dashboard, which is the right recovery.
- *
- * **The layout is the Dashboard's, deliberately**: full-bleed sky with
- * the chrome floating over it. That is what makes the handoff between the two
- * seamless — see the scaffold note on the returned markup.
- *
- * Mounting triggers a sketch rescan, so newly
- * added sketches show up without an explicit refresh.
+ * Selection lives in the shared rig view-memory, not the URL. Mounting triggers a sketch rescan.
  */
 
 /** The sidebar's width in px — keep in sync with `--spacing-sidebar`. The
@@ -73,25 +57,11 @@ export function DebugMode() {
   }, [selected, boundBoxes]);
 
   /*
-   * **With no box selected, this route is the Dashboard.** Debug has no nav
-   * entry — it is the Dashboard's own sky with the camera flown in, and
-   * the only way in is to select a box. So an unselected Debug is a page nobody
-   * can mean to be on: it has a title and a hint and none of the things the
-   * Dashboard puts around the same sky. Backing out used to land there, which
-   * read as the app losing its chrome.
+   * **With no box selected, this route is the Dashboard.** All four exits funnel through the shared
+   * rig selection.
    *
-   * One rule covers every exit — the panel's Back control, Escape, clicking
-   * empty space, and a box being unbound out from under an open panel — because
-   * all four already funnel through the shared rig selection.
-   *
-   * `replace`, so the emptied `/debug` entry doesn't stay in history for the
-   * browser's own Back button to land on and bounce straight out of again.
-   *
-   * Guarded on still *being* on `/debug`: route transitions overlap mounts, so
-   * this component is still alive while the next route is already showing. The
-   * Dashboard clears the rig selection on arrival, which would otherwise fire
-   * this redirect from an unmounting Debug and replace a history entry the
-   * Dashboard had just taken. The redirect is for exits *from this route*.
+   * Guarded on still *being* on `/debug`: transitions overlap mounts, and the Dashboard clears the
+   * selection on arrival, which would fire this from an unmounting Debug.
    */
   const { pathname } = useLocation();
   useEffect(() => {
@@ -99,19 +69,9 @@ export function DebugMode() {
   }, [selected, pathname, navigate]);
 
   /*
-   * **A sidebar click leaves the same way Back does** (`lib/nav/departure.ts`).
-   *
-   * Clearing the selection in the same commit as the navigation starts the
-   * fly-out while this page is still on screen, so leaving a star reads as
-   * flying out of it. Every exit this route already had does that; the sidebar
-   * was the one door that didn't.
-   *
-   * The redirect above does not race this. Both the clear and the router's own
-   * navigation happen in one click handler, so React batches them into a single
-   * commit — and this component's `useLocation` reads live context even while it
-   * is exiting, so `pathname` is already the destination and the guard is false.
-   * That holds for a sidebar target of `/` too, where the two would otherwise
-   * both try to land on the Dashboard.
+   * **A sidebar click leaves the same way Back does** (`lib/nav/departure.ts`). The redirect above
+   * does not race it: React batches the clear and the navigation, so `pathname` is already the
+   * destination.
    */
   useDeparture(useCallback(() => setRigSelection(null), []));
 

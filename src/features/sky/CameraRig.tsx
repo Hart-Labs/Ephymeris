@@ -74,25 +74,9 @@ interface FlightMove {
 /**
  * The one camera, mounted for the app's lifetime (`SharedCanvas.tsx`).
  *
- * The eased cinematic move, and the one acknowledged exception to the
- * app's spring-physics convention: a camera flythrough reads as cinematic
- * rather than mechanical, and a spring would fight that.
- *
- * > [!IMPORTANT]
- * > **This component never unmounts, and that is the design.** It used to live
- * > inside each view's swapped scene content, which made the camera a baton:
- * > a mounting rig claimed it, saved the outgoing view's pose under a key,
- * > banked any move still in the air, and restored a pose on arrival. All of
- * > that was correct only if mounts and unmounts interleaved in an assumed
- * > order — *across two React roots*, the DOM tree and r3f's own, joined by a
- * > `useSyncExternalStore` and a portal. Four separate attempts to stop the
- * > camera snapping on a sidebar round trip each fixed a real defect and none
- * > fixed that one, because each was a prediction about that interleaving.
- * >
- * > There is no interleaving now. A route change is a prop change on a live
- * > component; views only *declare* what they want (`sceneIntent.ts`). If the
- * > camera ever needs to know something new, add it to that snapshot — do not
- * > reach for a mount effect.
+ * **This component never unmounts, and that is the design.** Views only *declare* what they want
+ * (`sceneIntent.ts`). If the camera needs to know something new, add it to that snapshot, not to a
+ * mount effect: mounts interleave across two React roots in no order you can rely on.
  */
 export function CameraRig() {
   const { attached, focusKey, focusedId, docksPanel, frameShift, frameAll } = useSceneIntent();
@@ -190,23 +174,9 @@ export function CameraRig() {
   );
 
   /*
-   * **The arrival rule, and the only thing that hangs off a view appearing.**
-   *
-   * `attached` going false → true is the one fact the snapshot cannot otherwise
-   * carry: `focusKey` is `""` both before and after an unfocused view arrives,
-   * so nothing else changes when a view opens on the same state the last one
-   * left. Everything the old placement effect did — claim, restore, classify,
-   * suppress — collapses into this:
-   *
-   * > A view that arrives with nothing focused, on a camera that is not at the
-   * > overview, eases it there. Otherwise nothing happens at all.
-   *
-   * The camera is simply wherever the last view left it, because it is the same
-   * object and nothing tore it down. There is no pose to restore and no "was
-   * that a close-up or a pan" to get wrong — a distance answers it outright.
-   *
-   * A focused arrival is not handled here: publishing a focus changes
-   * `focusKey`, which the flight effect below already reacts to.
+   * **The arrival rule**: a view that arrives with nothing focused, on a camera not at the
+   * overview, eases it there. Needs `attached`, because `focusKey` is `""` before and after. A
+   * focused arrival is the flight effect's, below.
    */
   const wasAttached = useRef(false);
   const everAttached = useRef(false);
@@ -242,35 +212,12 @@ export function CameraRig() {
   }, [attached, camera, flyTo]);
 
   /*
-   * Composing the focused frame: slide the rendered window right, which puts
-   * the scene — and the star the camera is aimed at — left of centre.
+   * Composing the focused frame: slide the rendered window right, so the star sits clear of the
+   * docked panel. Eased on the flight's own curve; 0 unless a star is focused **and** the view
+   * docks a panel.
    *
-   * **Eased, not snapped.** This used to be one projection write on the commit
-   * where `focusedId` changed, so the entire scene jumped 10% of the window
-   * width on frame 1 while the camera was still 1.5 s from the star — a hard
-   * cut laid over a smooth move, and the thing that made selecting a star read
-   * as jarring. The bias now runs on the same curve and duration as the flight
-   * (see `useFrame` below), so the framing and the camera arrive together.
-   *
-   * The target is 0 unless a star is focused **and** this view docks a panel:
-   * the bias exists solely to clear that panel, so a view without one is
-   * centred.
-   *
-   * Applied as a **projection shift** (`setViewOffset`), not by aiming the
-   * camera past the star. That distinction is the whole trick: the orbit pivot
-   * stays exactly on the star, so dragging turns the view around it and the
-   * star holds its place in the frame at every angle. Aiming off-target —
-   * which is what the old world-unit `PANEL_OFFSET` did — puts the pivot
-   * beside the star instead, and since that offset is fixed in world space
-   * rather than to the camera, half an orbit swings the star across the frame
-   * and behind the panel.
-   *
-   * The geometry: `setViewOffset`'s x is `(width / 2) · bias`, so a bias of
-   * `2 · frameShift / width` lands the star exactly `frameShift` px left of
-   * centre — the midpoint of the uncovered strip when the view published
-   * `(panelOuter − leftChrome) / 2`. Recomputed on resize because `size` is
-   * reactive; the restatement effect below keeps the *animated* value pinned
-   * to pixels through the resize itself.
+   * A **projection shift** (`setViewOffset`), not an off-target aim, so the orbit pivot stays on
+   * the star. A bias of `2 · frameShift / width` puts the star `frameShift` px left of centre.
    */
   // `frameAll` composes the whole asterism the same way a focused star is
   // composed — and may shift either way, since its panel docks along the
@@ -405,24 +352,8 @@ export function CameraRig() {
 
   useFrame((_state, raw) => {
     /*
-     * > [!CAUTION]
-     * > **Clamp before integrating.** Neither r3f nor three bounds `delta` — it
-     * > is wall-clock time since the last frame, so a single stalled frame
-     * > advances an eased move by however long the stall was. Against a 1.5 s
-     * > cubic ease-out that is not a stutter, it is a teleport: a 300 ms stall
-     * > yields `1 − (1 − 0.2)³ ≈ 49%` of the move in one frame, and an ease-out
-     * > spends its distance early, so the camera visibly lurches half way and
-     * > then glides the rest.
-     * >
-     * > That was the "focused star lingers, then jumps" report. Its cause is
-     * > fixed elsewhere — the shared canvas is no longer torn down and rebuilt
-     * > on routes without a constellation (`SkyBackdrop`), which is what
-     * > produced the stall — but stalls have other sources this cannot fix:
-     * > a backgrounded window, a GC pause, a driver hiccup. So the integration
-     * > is bounded regardless of who stalled it.
-     *
-     * Two frames' worth at 60fps: long enough to absorb ordinary jitter without
-     * slowing the move, short enough that nothing perceptible survives it.
+     * **Clamp before integrating.** `delta` is unbounded wall-clock time, so against a 1.5 s
+     * ease-out a 300 ms stall would cover half the move in one frame.
      */
     const delta = Math.min(raw, MAX_FRAME_SECONDS);
 

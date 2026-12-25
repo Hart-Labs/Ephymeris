@@ -1,20 +1,12 @@
 /**
- * How much there is to sort in a recorded run. Pure.
+ * How much there is to sort in a recorded run: how many sites carried **unit-like** signal. An
+ * estimate for deciding which day to sort first. Pure.
  *
- * Ephymeris never sorts spikes. What it can say, from what RHX saved, is how
- * many of an animal's electrode sites carried **unit-like** signal: spikes that
- * stand well clear of the site's own noise, arriving often enough to be a
- * neuron rather than the odd large transient, with artifacts already set
- * aside by the sidecar. That count is an estimate of how much a sorter will
- * find, good for deciding which day to sort first and nothing finer.
+ * The sidecar sends raw measurements (`RunSignal`) and every threshold is here, so changing one
+ * re-judges every run.
  *
- * The sidecar sends raw measurements (`RunSignal`); every threshold is here,
- * so changing one re-judges every recorded run with nothing to migrate.
- *
- * A run whose waveforms were never measured (no snapshots, or the after-stop
- * pass has not run) falls back to the live crossing counts: its sites are
- * *active* or *quiet* only, and it is given no grade. Crossings alone cannot
- * tell a neuron from a chewing artifact.
+ * A run whose waveforms were never measured has crossing counts only: its sites are *active* or
+ * *quiet*, with no grade, because crossings alone cannot tell a neuron from a chewing artifact.
  */
 
 import type { RunSignal, SiteSignal } from "./types";

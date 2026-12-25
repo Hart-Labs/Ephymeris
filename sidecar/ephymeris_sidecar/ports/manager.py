@@ -259,20 +259,14 @@ class PortManager:
         from_: frozenset[PortState] = IDLE_ONLY,
         build: BuildGate = compile_first,
     ) -> tuple[PortState, bool]:
-        """Compile + upload. Called only by the
-        flash queue (`ports/flashing.py`), which decides what runs beside what
-        and passes `build` so that one compile serves every upload of it.
+        """Compile + upload. Called only by the flash queue (`ports/flashing.py`).
 
-        `from_` is what this flash may take (`PortHandler.release_for`): a
-        port in any other state raises `TakeRefused` before anything starts.
-        An `IllegalTransition` raised later means the port left `FLASHING`
-        during the upload and could not be landed: a failed flash. Taking `PASSTHROUGH` force-releases it first, and on success
-        the prior passthrough is auto-resumed at its old baud so the user sees
-        the new sketch's output without an extra click. Failures land in
-        ERROR with the parsed message — never a silent fall back to IDLE.
+        `from_` is what this flash may take: any other state raises `TakeRefused` before anything
+        starts. A later `IllegalTransition` is a failed flash. Failures land in ERROR with the
+        parsed message, never a silent IDLE.
 
-        `suppress_passthrough_resume` forces the port to IDLE afterward instead,
-        so the session flash sequence can claim it for `IN_SESSION`.
+        A console it took is reopened at its old baud, unless `suppress_passthrough_resume`, which a
+        session needs to claim the port.
         """
         address = self.resolve_address(box)
         handler = self.handler(box)

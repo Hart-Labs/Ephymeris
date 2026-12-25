@@ -1,17 +1,7 @@
 /**
- * The zodiac catalogue — hand-authored, simplified asterisms for the
- * box-status constellation.
- *
- * Data, not code, on purpose: unlike the per-cohort icons (seeded PRNG in
- * `features/cohorts/PlanetDisc.tsx`), these must be *recognizable* — Scorpius
- * has to read as the fishhook, the Teapot as the Teapot. Coordinates are
- * authored directly in the widget's native 100×54 frame (x right, y down);
- * `frameFor()` refits the viewBox anyway, so only proportions matter.
- *
- * Star counts are honest: Aries genuinely has four usable stars and is not
- * padded to six. A rig with more boxes than a constellation has stars simply
- * can't choose that constellation — the picker says so rather than distorting
- * the asterism.
+ * The zodiac catalogue, authored to be *recognizable*, in the widget's 100×54 frame (x right, y
+ * down). Star counts are honest: a rig with more boxes than a constellation has stars can't choose
+ * it.
  */
 
 export interface ZodiacStar {

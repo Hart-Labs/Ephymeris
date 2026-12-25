@@ -5,26 +5,12 @@ import { TextInput } from "@/components/common/controls";
 import type { TaskBase } from "./types";
 
 /**
- * The three things about a task that are not its trials, its ramp or its
- * numbers — and had nowhere to be edited until the presets were retired.
+ * A task's category, notes and `legacyNames`. The body only; the editor shows it in a popover,
+ * opened once on a new task because the category decides where the sketch folder is written.
  *
- * A preset used to arrive with a category, a set of `legacyNames` and a note
- * already filled in, so nothing in the app ever offered a field for them. Built
- * from scratch, a task would otherwise be stuck in the default category forever
- * and could never claim a historical sketch name at all.
- *
- * `legacyNames` IS THE ONE THAT MATTERS, and it is the least obvious. A
- * pre-Ephymeris archive records `sketch` as a human label — `Shape - R`,
- * `GRGL_2-Odor` — and the archive walk
- * resolves that to a task by matching this list. A name typed here is what
- * makes those runs decode against the profile that actually ran them instead of
- * falling through to inference. Declared rather than guessed on purpose:
- * matching "Shape - L" to a task by resemblance is a guess, and a wrong guess
- * decodes real data with the wrong strobe map.
- *
- * The body only: the task editor shows it in its header's Details popover,
- * opened once on a new task because the category decides where the sketch
- * folder is written.
+ * `legacyNames` MATTERS: a pre-Ephymeris archive records `sketch` as a human label, and the archive
+ * walk matches it against this list. Declared, never guessed: a wrong match decodes real data with
+ * the wrong strobe map.
  */
 export function TaskDetailsBody<T extends TaskBase>({
   definition,

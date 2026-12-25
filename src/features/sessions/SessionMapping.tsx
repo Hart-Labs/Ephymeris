@@ -90,42 +90,14 @@ import {
 } from "@/components/chrome/constellationStyle";
 
 /**
- * Step 2 — one round's set-up: which animals run, in which boxes, on which
- * task and parameters; then the guided placement walk and the flash sequence.
+ * Step 2, one round's set-up: choose who runs where on what, then place one animal at a time, then
+ * flash.
  *
- * **Any animal, any box.** The rig is drawn as its six boxes, and each takes
- * any animal of the cohort. It opens on the animals that have not run in this
- * session yet, each on its usual box, and everything from there is the
- * operator's: swap two, leave a box empty, run an animal a second time.
- * Edits here are **session-local**: they never write back to the cohort's
- * usual boxes. Those change in Cohort management.
+ * **Any animal, any box.** Edits here are **session-local** and never write back to the cohort's
+ * usual boxes.
  *
- * **One place to tune.** The boxes are a list down the left and the selected
- * box's parameters fill the panel beside it, so the fields never move and
- * going from one animal to the next is one click, with "copy to the other
- * boxes on this task" for the edit that applies to several. A form inside
- * every box's card, in a two-column grid, made tuning across animals a matter
- * of opening, scrolling and closing six cards that kept pushing each other
- * around.
- *
- * The three phases are one screen rather than three, because they are three
- * views of the same six rows: choose (who, where, what), place (one animal at
- * a time, with that box lit), then flash. Splitting them into routes would
- * mean re-establishing which row you were on twice.
- *
- * **The flash rides the walk**. The mapping is confirmed the moment the
- * walk starts, and each box is flashed the moment its enclosure is closed —
- * while the operator is already carrying the next animal. A six-box round used
- * to be placed and *then* flashed six times in a row, with the operator
- * watching a progress star; now the compile time hides inside the walk and the
- * last confirmation lands on a rig that is nearly ready. Two shortcuts sit
- * beside the walk for the operator who has already done it by hand: "They're
- * already in" from the review, and "All animals are in" from any step of it.
- *
- * **The sidecar flashes; this step asks and shows.** Each closed enclosure is
- * a `sessions.flash` for that box, and the cards read the sidecar's flash
- * queue, so leaving the step mid-walk or
- * reloading loses no flash, and coming back picks the walk up where it was.
+ * **The flash rides the walk**: each box is flashed when its enclosure is closed. The sidecar owns
+ * the flash queue, so leaving mid-walk or reloading loses no flash.
  */
 
 /** What the current box's identify light is doing, as far as we know. */

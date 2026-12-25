@@ -1,18 +1,7 @@
 /**
- * Where the nodes land.
- *
- * The defect these exist to prevent shipped for months and was invisible in
- * review: the abort band sat at constant rows while the condition fan grew from
- * a constant gap, and the two numbers were hand-fitted to a two-odor task. That
- * fit left **two pixels** of clearance at N=2 and overlapping text at N=4. No
- * exception, no missing glyph — just a drawing that looked deliberate.
- *
- * So the band's assertions are about CLEARANCE, expressed against `measureNode`
- * rather than against remembered pixel values: whatever a node occupies, the
- * band must sit below it, at every condition count, in both hosts, and on the
- * fallback path that no shipped profile can reach. `measureNode` and the drawn
- * glyph both read `nodeMetrics`, which is pinned to worked literals, so
- * clearance against the one is clearance against what is on screen.
+ * Where the nodes land. The band's assertions are about CLEARANCE, against `measureNode` rather
+ * than remembered pixel values: the band must sit below whatever a node occupies, at every
+ * condition count, in both hosts and on the fallback path.
  */
 
 import { describe, expect, it } from "vitest";

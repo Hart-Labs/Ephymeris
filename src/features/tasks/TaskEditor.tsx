@@ -32,28 +32,12 @@ import { EVT } from "@/lib/ws/protocol";
 const MARK_MS = 2400;
 
 /**
- * The task editor — one task, open.
+ * The task editor: one task, open. The route loads, saves and names the document; `/task/new` is a
+ * fresh task (`freshTask`).
  *
- * The route loads, saves and names the document, and hands it to
- * `TrialTableEditor`. `/task/new` with nothing handed over
- * is a fresh task (`freshTask`).
- *
- * The body is a telemetry display in one frame: the
- * derived state machine front and centre with every trial type beneath it,
- * and beside them the parameters panel and the trial-generation panel. The
- * machine has a floor and the page bends around it (`editorLayout`): when the
- * aside would squeeze it, the aside's panels move under the trial types and
- * the page scrolls.
- *
- * ONE LINK, READ FROM EVERY END. A planet, the generation panel or a machine
- * chip lights the states it tunes; a state lights its planet; a trial row or a
- * composition segment lights its condition's tick. The drawing is the fastest
- * check that an edit did what was meant, so it is never off screen.
- *
- * EVERY REDRAW COMES FROM `tasks.preview`. The machine is derived from the
- * profile the current definition COMPILES TO, so an added trial type grows an
- * arm before the save — and that round trip is also what validates, because
- * most rules depend on the wiring and the frontend holds no copy of it.
+ * EVERY REDRAW COMES FROM `tasks.preview`: the machine is derived from the profile the definition
+ * COMPILES TO. The same round trip validates, because most rules depend on the wiring and the
+ * frontend holds no copy of it.
  */
 export function TaskEditor() {
   const navigate = useNavigate();

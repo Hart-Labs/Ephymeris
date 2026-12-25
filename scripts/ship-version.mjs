@@ -1,21 +1,13 @@
 /**
- * The version a "Ship main" build calls itself, and the check that it moves
- * the update feed forward (`.github/workflows/ship-main.yml`).
+ * The version a "Ship main" build calls itself: `package.json`'s with main's commit count appended.
  *
- *   node scripts/ship-version.mjs <commit count> [feed version]
+ * node scripts/ship-version.mjs <commit count> [feed version]
  *
- * Prints the version on stdout. Exits 1, saying why on stderr, when the feed
- * already holds that version or a newer one: installed copies only ever take a
- * newer version, so pointing the feed backwards would ship nothing.
+ * 1.1.3-alpha becomes 1.1.3-alpha.214, below 1.1.4-alpha
+ * 1.2.0 becomes 1.2.1-main.214, below 1.2.1
  *
- * The version is `package.json`'s with main's commit count appended, so it
- * needs no commit to bump it and two builds of main never share one:
- *
- *   1.1.3-alpha  ->  1.1.3-alpha.214    above 1.1.3-alpha, below 1.1.4-alpha
- *   1.2.0        ->  1.2.1-main.214     above 1.2.0, below 1.2.1
- *
- * A tagged release (`release.yml`) bumps `package.json`, so the main builds
- * after it count up from that release rather than from below it.
+ * Exits 1 when the feed already holds that version or a newer one: installed copies only ever take
+ * a newer version.
  */
 
 import { readFileSync } from "node:fs";

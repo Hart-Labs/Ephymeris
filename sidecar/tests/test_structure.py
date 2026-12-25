@@ -9,9 +9,9 @@ from pathlib import Path
 PACKAGE = Path(__file__).resolve().parents[1] / "ephymeris_sidecar"
 GENERATED = {PACKAGE / "wire" / "protocol.py"}
 
-#: `#` comments in the sidecar. It only goes down: put a rule in a test, a
-#: name or a doc section instead, and lower this when you remove comments.
-COMMENT_CEILING = 3351
+#: `#` comments in the sidecar. It only goes down: put a rule in a test or a name
+#: instead, and lower this when you remove comments.
+COMMENT_CEILING = 3189
 
 
 def sources() -> list[Path]:

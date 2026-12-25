@@ -1,31 +1,12 @@
 import { mulberry32, hashString } from "@/lib/prng";
 
 /**
- * Where each cohort's world sits — the cohort browser's placement.
+ * Where each cohort's world sits: **a phyllotaxis**, each slot a golden angle on.
  *
- * The counterpart of `useRigSky`/`buildSky`, which places *boxes* and cannot be
- * reused: a rig has exactly six slots in a declared asterism, and a lab has
- * however many cohorts it has.
- *
- * **A phyllotaxis, not a grid.** Successive slots step by the golden angle, the
- * arrangement seeds pack themselves into on a sunflower head — which is the
- * cheapest known way to fill a disc evenly with no two neighbours at the same
- * spacing. A grid would read as a spreadsheet with lighting, and a ring stops
- * working past about eight.
- *
- * Three properties this has to have, each learned from a way the naive version
- * fails:
- *
- * 1. **A slot belongs to a cohort, not to a position in the filtered list.**
- *    Search dims rather than removes precisely so a world stays where you
- *    learned it was; if placement keyed on the visible index instead, every
- *    keystroke would reshuffle the sky.
- * 2. **Everything stays well inside `OrbitControls`' `maxDistance` of 40** and
- *    far inside the backdrop shell at 58–92, or the camera can dolly out past
- *    the field and then through the stars behind it.
- * 3. **The span grows with the count, sub-linearly.** Fixed, three worlds are
- *    lost in an empty sky and twenty overlap. Linear, twenty are so far apart
- *    that the overview shows four of them.
+ * 1. A slot belongs to a cohort, not to a position in the filtered list, or every keystroke would
+ * reshuffle the sky.
+ * 2. Everything stays well inside `OrbitControls`' `maxDistance` of 40.
+ * 3. The span grows with the count, sub-linearly.
  */
 
 export interface PlanetPlacement {

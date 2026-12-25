@@ -73,19 +73,8 @@ export function SessionJourney({
 
   return (
     /*
-     * **One bar that travels, not three that replace each other.**
-     *
-     * `layoutId` makes this a shared element across the route change: the
-     * instance mounting in Mission Control's rail animates *from* the box the
-     * mapping step's instance is vacating, so the bar slides and resizes into
-     * its new home instead of vanishing from the middle of the page and
-     * reappearing at the left edge. It works because `AppShell` transitions with
-     * `popLayout`, which keeps the outgoing page mounted while it leaves — both
-     * instances are alive at the moment of the swap, which is what framer needs
-     * to match them.
-     *
-     * The id is a constant, not per-step: the whole point is that Configure,
-     * Boxes and Run are the *same* bar in three places.
+     * **One bar that travels.** A constant `layoutId` makes it a shared element across Configure,
+     * Boxes and Run. It needs `AppShell`'s `popLayout`, which keeps both pages mounted at the swap.
      */
     <motion.div
       layoutId="session-journey"

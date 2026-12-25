@@ -45,20 +45,9 @@ import {
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Step 1 — Configuration.
- *
- * The cohort is picked from the same list Analytics and Log open on
- * (`CohortManifest`), held to a panel's height here because it is one section
- * of a form; once picked it folds down to a breadcrumb that leads back to the
- * list. Which animals run, and in which boxes, is the next step's question.
- *
- * A cohort with one of TODAY's sessions that already ran a round (the app was
- * closed between rounds, or the session was ended too early) offers to continue
- * that session with another round instead (`sessions.resume`).
- *
- * The form survives a trip to another tab: it is kept as a draft
- * (`setupResume.ts`) and seeds the fields on the way back in, one draft per
- * mode so a behavior set-up never fills in a recording one.
+ * Step 1, Configuration. A cohort with one of TODAY's sessions that already ran a round offers to
+ * continue it (`sessions.resume`). The form survives a trip to another tab as a draft
+ * (`setupResume.ts`), one per mode.
  */
 
 interface ConfigDraft {

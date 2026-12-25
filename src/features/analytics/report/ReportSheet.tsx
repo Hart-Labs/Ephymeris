@@ -15,19 +15,11 @@ import { ReportContext } from "./context";
 import { SessionReport } from "./SessionReport";
 
 /**
- * A composed, printable page of the panels the dashboard is already showing.
+ * A printable page of the panels the dashboard shows, mounting the same components so the two
+ * cannot drift.
  *
- * The sheet never re-implements a chart. It mounts the same components the
- * route mounts, with the same props, and only decides how they sit together —
- * which is what stops an exported figure from drifting away from the screen it
- * claims to be a picture of.
- *
- * **Authored at a fixed width**, because the panels do not all respond to width
- * the same way: the four trend charts pin their plot height in pixels while the
- * learning curves and both strategy planes are aspect-driven. Widen the sheet
- * and the trends flatten while the curves balloon, so the same data reads
- * differently on paper than it did on screen. 1280 is the app window's own
- * default width, which makes the sheet a faithful copy rather than a re-layout.
+ * **Authored at a fixed width**: the trend charts pin their height while the curves and planes
+ * scale, so any other width reads differently. 1280 is the window's default.
  */
 
 /** Everything a sheet needs. Assembled once by the route, which already has it
@@ -124,23 +116,11 @@ export function ReportSheet({
   return (
     <ReportContext.Provider value={true}>
       {/*
-        `skipAnimations` rather than a `transition` default, and this is the
-        whole reason the export isn't a race.
-
-        Every reveal in `components/charts` and `features/analytics` sets its
-        transition *inline* — `ChartDots` staggers each mark and
-        delays each dot by its x position, `DrawOn` runs a 0.9s wipe — and an
-        inline transition wins the merge against `MotionConfig transition`. So
-        that lever cannot make the sheet settle. `skipAnimations` is checked at
-        the animation driver, after transitions resolve, and it zeroes `delay`
-        as well as duration; nothing is left in flight for a capture to catch
-        half-drawn. It also merges with the parent config, so `AppShell`'s
-        `reducedMotion` survives.
-
-        Forcing `useRevealOnView` (see `ReportContext`) is the other half and
-        not a substitute: that picks *what* to animate towards, this collapses
-        how long getting there takes.
-      */}
+       * `skipAnimations`, not a `transition` default: the charts set their transitions inline,
+       * which wins over the config. This zeroes duration and delay at the driver, so a capture
+       * catches nothing half-drawn. `useRevealOnView` picks *what* to animate towards; this
+       * collapses how long it takes.
+       */}
       <MotionConfig skipAnimations>
         <div data-report ref={ref} className="p-8 text-starlight" style={style}>
           <Masthead input={input} />

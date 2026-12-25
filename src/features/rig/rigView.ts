@@ -1,19 +1,12 @@
 import type { RigAllocation, RigImpact, RigProblem, RigStatus } from "./types";
 
 /**
- * What a rig-wiring editing session shows, and how a reply changes it.
+ * What a rig-wiring editing session shows, and how a reply changes it. Two kinds of "wrong", kept
+ * apart:
  *
- * Two kinds of "wrong" with different owners, kept apart on purpose:
- *
- * - `problems` are the DRAFT's (schema and RIG101–RIG107, RIG109). Every preview
- *   replaces them, and any of them blocks Save.
- * - `status.notices` are the RIG's: stored wiring that did not load, or a file
- *   changed on disk since it was installed.
- *   They describe the wiring in force, so no edit can make them go away; only
- *   a save or a reset does, and they never block either.
- *
- * Folding the second into the first made them vanish on the first keystroke,
- * which is the moment the operator is about to act on them.
+ * - `problems` are the DRAFT's. Every preview replaces them, and any of them blocks Save.
+ * - `status.notices` are about the wiring in force. Only a save or a reset clears them, and they
+ *   never block.
  */
 export interface RigView {
   status: RigStatus | null;

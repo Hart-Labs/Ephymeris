@@ -1,25 +1,12 @@
-"""The box utility, generated from the rig.
+"""The box utility, generated from the rig's channel set. The logic is in `BoxUtility.h`. Two halves
+that must agree, so they are written together:
 
-The logic lives once in the firmware library (`BoxUtility.h`, host-tested),
-and everything it knows about THIS box is generated here from the channel set:
-each channel's type, mode, role and active level, with its label and pin. A
-channel's kind is read only for the colour Debug Mode draws its row in, and to
-keep the sync line out. The two halves must agree, so they are written
-together:
+- `UtilityChannels.h`: one row per output and per input.
+- `task.json`: the sketch's own profile, with a Debug Mode row per output, a telemetry field per
+  input and the identify pair merged in.
 
-* `UtilityChannels.h` — one row per output and per input: the channel name
-  (the command token and STATUS key), the Rig page's label, the pin, and an
-  output's role group and drive, or an input's active level.
-* `task.json` — the sketch folder's own rig-independent profile (buttons, the
-  pulse-width select, legacy names) with the rig half merged in: one Debug Mode
-  grid row per output (a driven one with its setting), a telemetry field per
-  input, and the identify pair.
-
-Nothing here names a channel; `test_box_utility.py` fails if anything does.
-
-A sketch opts in by including `UtilityChannels.h`, exactly as one opts into
-rig pins by including `TaskPins.h` (`taskdef/bundled.py`), and is rebuilt on
-the same triggers: every start, every wiring change, every vocabulary edit.
+Nothing here names a channel (`test_box_utility.py`). A sketch opts in by including
+`UtilityChannels.h`.
 """
 
 from __future__ import annotations

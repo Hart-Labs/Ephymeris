@@ -1,31 +1,15 @@
-"""The flash queue: every flash the app performs.
+"""The flash queue: every flash the app performs, and the only caller of `PortManager.flash`.
 
-Three kinds of caller want a box flashed — the utility baseline's restores, the
-session's placement walk, and Debug Mode — and all of them under the same
-rules, once the box's port is free: one compile at a time, rig-wide; a session
-or Debug flash alone on the rig; restores beside one another, sharing one
-compile and uploading to their boxes in turn; and never two jobs on one box.
-This is the only caller of `PortManager.flash`, so the rules hold across
-callers rather than within each.
-It lives here and not in the frontend because a queue in a component dies
-with the component, mid-walk, while the boxes it promised are still unflashed.
+One compile at a time, rig-wide; a session or Debug flash alone on the rig; restores share one
+compile and upload in turn; never two jobs on one box.
 
-A job's origin fixes its policy:
+- **session**: reads the sketch from the held mapping *when the job runs*, so a re-confirmed mapping
+  can never get the old one's sketch. Lands in `IDLE`.
+- **debug**: resumes a console it took. Pinned against automatic restores.
+- **baseline**: never waits. `prepare` decides at the job's turn whether the box is still wanted,
+  and it takes only an `IDLE` port (`IDLE_ONLY`).
 
-* **session** — the sketch is read from the held mapping *when the job runs*,
-  not when it was queued, so a re-confirmed mapping can never get the old
-  one's sketch. Waits for its port; lands in `IDLE` for the runner.
-* **debug** — a sketch the operator chose. Waits for its port; resumes a
-  console it took, or opens one at the requested baud. Pinned against
-  automatic restores (`utility/baseline.py`).
-* **baseline** — never waits: its `prepare` decides, at the job's turn,
-  whether the box is still wanted. Its flash takes only an `IDLE` port
-  (`IDLE_ONLY`, `PortHandler.release_for`), so "only an IDLE port" holds by
-  what the verb accepts, whatever happens between `prepare` and the take.
-
-What the queue is doing is published as `flash.queue` and replayed on connect,
-so a component that unmounts, a window that reloads, or a second window loses
-nothing.
+Published as `flash.queue` and replayed on connect.
 """
 
 from __future__ import annotations
@@ -129,19 +113,11 @@ class _Build:
 class SharedBuilds:
     """The `BuildGate` every queued flash passes to `PortManager.flash`.
 
-    One compile at a time, rig-wide: two `arduino-cli` builds at once are
-    slower than one after the other on the lab machines. A flash that finds
-    its folder's build already live, at the same fingerprint, uploads from it
-    instead of compiling again, so a cold start's six restores compile once.
-    A build is live from its compile until the last upload reading it ends;
-    after that the next flash compiles afresh. The upload reads the folder's
-    build from `arduino-cli`'s build directory, so a compile of a folder whose
-    build is still being uploaded waits for those uploads to end.
+    One compile at a time, rig-wide. A flash that finds its folder's build still live, at the same
+    fingerprint, uploads from it. A compile of a folder waits for uploads still reading its build.
 
-    One upload at a time, rig-wide, too: six `avrdude`s at once loaded a
-    marginal USB path until a box's verify failed.
-    A flash waiting its turn keeps its build live, so the restores still
-    share one compile.
+    One upload at a time, too: six `avrdude`s at once loaded a marginal USB path until a verify
+    failed.
     """
 
     def __init__(self) -> None:

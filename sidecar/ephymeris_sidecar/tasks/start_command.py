@@ -1,17 +1,12 @@
-"""Build the start command from a Task Profile.
+"""Build the start command from a Task Profile:
 
-A run starts in three steps:
+1. `SET <wireKey>=<value> …` lines, each capped at `SET_LINE_MAX`
+2. the board answers `PARAMS <n> <crc32>`, and `CLAMPED <key>` for a value it moved;
+`StartCommand.verify` refuses on any disagreement
+3. only then `START SEED=<n>`
 
-1. the parameters go to the board as `SET <wireKey>=<value> …` lines, each
-   capped at `SET_LINE_MAX`;
-2. the board answers `PARAMS <n> <crc32>` over the tokens it accepted, and
-   `CLAMPED <key>` for any value it had to move; `StartCommand.verify` holds
-   that against what was sent and refuses on any disagreement;
-3. only then `START SEED=<n>`, drawn at the click.
-
-The line grammar matches the firmware's `parseParamTokens()` (unknown keys
-ignored, missing keys keep the sketch's own defaults). A sketch with no profile
-sends a bare `SET`, so even an empty block is confirmed.
+The grammar is the firmware's `parseParamTokens()`. A sketch with no profile sends a bare `SET`, so
+even an empty block is confirmed.
 """
 
 from __future__ import annotations

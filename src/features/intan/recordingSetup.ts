@@ -100,19 +100,11 @@ function seedRow(
 }
 
 /**
- * The form's rows for the boxes mapped now, given the rows it already holds (a
- * restored draft, or what was typed).
+ * The form's rows for the boxes mapped now. The same animal on the same box keeps what was typed
+ * for it; an unmapped box is dropped; a new box or a changed animal gets a fresh row (`seedRow`).
  *
- * Keyed to the CURRENT boxes, never to the rows:
- * - the same animal on the same box keeps what was typed for it (under its
- *   current name, should it have been renamed);
- * - a box no longer mapped is dropped;
- * - a newly mapped box, or one whose animal changed, gets a fresh row
- *   (`seedRow`): the box's wiring, and its animal's implant's probe map.
- *
- * The same array comes back when nothing changed, so a repeated answer from
- * the sidecar neither re-renders nor rewrites the draft. No boxes (not loaded
- * yet, or the rig not held) keeps the rows as they are.
+ * The same array comes back when nothing changed, so a repeated answer never re-renders. No boxes
+ * keeps the rows as they are.
  */
 export function reconcileRows(
   boxes: readonly MappedBox[],

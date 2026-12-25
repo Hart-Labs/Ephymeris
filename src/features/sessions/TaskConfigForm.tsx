@@ -15,42 +15,16 @@ import { offeredKeys } from "@/features/tasks/exposure";
 import { QUICK_TUNE_GROUPS } from "@/features/tasks/topology";
 
 /**
- * Per-box pre-flight config form.
+ * Per-box pre-flight config form, straight from the sketch's Task Profile. A sketch with no profile
+ * renders nothing and gets a bare `START`.
  *
- * Fields, labels and defaults come straight from the sketch's Task Profile
- * `config` array — the app knows nothing
- * task-specific. A sketch with no profile renders nothing at all, and gets a
- * bare `START`.
+ * **It holds the operator's edits, not the values.** What it shows is rebuilt from the defaults
+ * with `overrides` on top: a seeded snapshot would send an old value to the board when a default
+ * changed mid-setup.
  *
- * This is the *override* layer, and the summary
- * line says how many values differ from the rig's defaults for this animal.
- * Two shapes, by where it sits. In a list of boxes it is a disclosure,
- * collapsed by default and capped in height when open: a behaviour sketch
- * declares forty-odd fields, and six of those expanded inline would bury the
- * list. `pinned`, it is the one form on screen (the Boxes step's tuning
- * panel shows the selected box's): always open, as tall as its fields, and
- * its host scrolls.
- *
- * **It holds the operator's edits, not the values.** What it shows is rebuilt
- * on every render from the profile and rig defaults it is given, with
- * `overrides` on top, and `onOverridesChange` reports only the keys the
- * operator touched. A seeded snapshot would hide a default changed mid-setup:
- * the untouched field would keep the old value, read as an override, and go to
- * the board.
- *
- * Opened, the pane leads with **Quick tune** — the `QUICK_TUNE_GROUPS`
- * registry's groups (correction budgets, the lazy-penalty escalation),
- * ordered by how often the lab actually turns them at setup rather than by
- * when they act in a trial. Everything else sits behind them under "all
- * parameters", in the sketch's own order, each group appearing exactly once:
- * the quick strip *removes* its groups from the long list rather than
- * repeating them, because a field shown twice in one form reads as two
- * settings even while shared state keeps them honest.
- *
- * **It offers only what the task exposes**: a
- * generated profile carries `exposed`, and the fields outside it stay at
- * their defaults, unseen, and still ride the `SET` lines. A profile with no
- * such list (a hand-written `task.json`) offers every field, as before.
+ * **Quick tune** (`QUICK_TUNE_GROUPS`) comes first and *removes* its groups from the long list, so
+ * no field shows twice. A profile with an `exposed` list offers only those; the rest still ride the
+ * `SET` lines.
  */
 export function TaskConfigForm({
   profile,

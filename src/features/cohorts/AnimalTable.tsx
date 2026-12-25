@@ -11,22 +11,9 @@ import type { Animal } from "./types";
 import { springSnappy } from "@/lib/motion";
 
 /**
- * The editable animal roster.
- *
- * Name, sex, ID number, notes, the animal's **implant** (`ImplantEditor`) and the **usual box**: the box session set-up
- * offers first for the animal, and nothing more. Which
- * animals run together, and in which boxes, is chosen per round at set-up, so
- * animals may share a usual box and none is required. Only boxes this machine
- * has are offered (`boxAvailability.ts`); a stored box it lacks stays
- * selected and says so.
- *
- * **Bulk entry is the primary way in.** A roster already exists somewhere —
- * a spreadsheet column, a naming scheme — and retyping it one blank row at a
- * time was the slowest part of setting a cohort up. The single-row button
- * stays for the afterthought animal.
- *
- * Validation errors arrive keyed `animal:<id>` from the sidecar and render
- * inline against the offending row, not as a toast after the fact.
+ * The editable animal roster. The **usual box** is only what session set-up offers first, so
+ * animals may share one. Only boxes this machine has are offered; a stored box it lacks stays
+ * selected and says so. Validation errors arrive keyed `animal:<id>`.
  */
 
 const SEX_OPTIONS = [

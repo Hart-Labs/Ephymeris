@@ -10,19 +10,9 @@ import {
 } from "./view";
 
 /**
- * Which task the cohort was on, session by session — the strip that makes the
- * unfiltered trends below readable.
- *
- * The trends pool every run because their measurements are vocabulary-defined
- * and identical across tasks; what
- * changes across tasks is *difficulty*. This strip is that disclosure: an
- * accuracy cliff that lines up with a boundary here is a task change, not a
- * cohort forgetting. It shares the trends' session slots, so a boundary sits
- * exactly above the dashed rule the charts draw at the same x.
- *
- * Segments are the **dominant** task per session (chips borrowed from the
- * session summary); a session that mixed tasks says so on hover, and the
- * session summary's table is where the mix is spelled out per animal.
+ * Which task the cohort was on, session by session, so an accuracy cliff at a task change isn't
+ * read as forgetting. Shares the trends' x slots. Segments are the **dominant** task; a mixed
+ * session says so on hover.
  */
 export function TaskStrip({
   points,

@@ -6,22 +6,11 @@ import { springSnappy } from "@/lib/motion";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
 /**
- * The Dashboard's second way in: a session that is also an Intan recording.
+ * The Dashboard's second way in: a session that is also an Intan recording. The line under the
+ * title is RHX's live state.
  *
- * A telemetry panel, NOT a second solid button. The solid Pulsar tile above it is
- * the primary action and the one opaque thing in the column on purpose
- * (`LaunchButton`); two of them would be two primaries. This one is glass like
- * everything else over the sky, and earns its place with what it knows: the
- * line under the title is RHX's live state, so whether a recording can start
- * is answered before the operator commits to the walkthrough.
- *
- * The footer link to the Recording tab appears only while RHX is NOT
- * connected — exactly when the tile's own click cannot repair the situation,
- * and the Boxes readout's rule for a link. A sibling of
- * the button rather than inside it: a link in a button is invalid HTML.
- *
- * Hidden while a session runs — the tile above has become Resume, and a second
- * door into a flow that is already open would only be a way to get lost.
+ * The footer link to the Recording tab appears only while RHX is NOT connected. Hidden while a
+ * session runs.
  */
 export function RecordingTile({
   disabled,

@@ -54,21 +54,8 @@ import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Create / edit / manage.
- *
- * A full route rather than a modal: the roster and its cages together are
- * more than a dialog can hold comfortably. The cohort's
- * icon shares a `layoutId` with its grid card, so opening one morphs the icon
- * into this header instead of cutting.
- *
- * **Creating and editing share this component but not its shape.** A new
- * cohort is a flow: name, then roster, then cages, each revealing
- * the next as it's satisfied, so there is exactly one thing to do at a time
- * and the order is legible without reading anything. An existing cohort shows
- * everything at once — you came back to change one thing, and being walked
- * past the other three would be an obstacle rather than guidance. Splitting
- * these into two components would duplicate the roster and cage logic
- * to express a difference that is purely presentational.
+ * Create / edit / manage a cohort. **A new cohort is a flow**, each step revealing the next; an
+ * existing one shows everything at once.
  */
 export function CohortEditor() {
   const { id } = useParams<{ id: string }>();

@@ -46,19 +46,8 @@ interface Report {
 }
 
 /**
- * Debug Mode for the whole rig at once.
- *
- * Everything a box's own panel can do — open and close its console, reset,
- * acknowledge an error, the utility sketch's switches and pulses and Prime,
- * flash, return to baseline, start and end a task, type into the console —
- * sent to every TARGETED box. Targets are the boxes the operator has chosen:
- * the chips here, or the stars themselves, ringed when they are in.
- *
- * NO NEW WIRE COMMAND. Each action is the per-box command, once per box, in
- * parallel where the sidecar allows it (every port has its own owner) and one
- * at a time where the app's convention says so (flashing). A command reaches a
- * box only in the state that box's own panel would allow it, and the report
- * under the buttons names any box that refused.
+ * Debug Mode for the whole rig at once: each action is the per-box command, sent once per TARGETED
+ * box, only in the state that box's own panel would allow. The report names any box that refused.
  */
 export function AllBoxesPanel({
   bound,

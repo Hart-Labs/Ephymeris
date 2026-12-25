@@ -20,23 +20,11 @@ import { useSettings } from "@/features/settings/context";
 import { useSidecar } from "@/lib/ws/context";
 
 /**
- * Dashboard / landing view.
+ * Dashboard: the rig's constellation, shared with Debug (`viewMemory.ts`), with command on the left
+ * and readouts on the right.
  *
- * The rig's constellation is the page — the same 3D sky Debug flies, same
- * shared camera and selection (`viewMemory.ts`), so moving between the two
- * reads as one continuous sky. Over it, a telemetry display in two columns: **command** on the left
- * (the hero, the recording door, sessions in flight, then the doors to the
- * rig's wiring and its tasks) and **readouts** on the right (the box roster
- * and the observatory).
- *
- * THE ROSTER AND THE SKY ARE ONE INSTRUMENT. Hovering a box row lights its
- * star; hovering a star lights its row; clicking either opens the box's
- * console in Debug, the camera flying there as the roster hands its place to
- * the panel. The roster's foot is the door to commanding every box at once
- * (`/debug/all`), drawn as the rig's own asterism.
- *
- * Data stays cheap: providers the app already holds, the app-level analytics
- * cache, and `analytics.recentSessions` (folder names only). No spinners.
+ * The roster and the sky are one instrument: hovering or clicking a box row and its star do the
+ * same.
  */
 export function Dashboard() {
   const navigate = useNavigate();

@@ -7,25 +7,9 @@ import { springSnappy } from "@/lib/motion";
 import type { ConfigField, TaskProfile } from "./types";
 
 /**
- * The one renderer for a Task Profile's `config` array, shared by this rig's per-sketch defaults on the
- * Task tab and the per-box override on the mapping step — the middle and outer
- * layers of the three-layer merge, rendered by the same component so they
- * cannot disagree about what a field is.
- *
- * It exists because a profile is no longer three fields. The lab's behaviour
- * sketches declare forty-odd — every timing, hold, window, penalty, reward
- * volume, pool weight and stage threshold — and a flat list of forty unlabelled
- * numbers is not a form anyone can safely use at 8am with six rats waiting.
- *
- * All of the structure comes from optional metadata on the fields themselves,
- * so a profile that declares none renders as a plain list exactly as it did
- * before any of this existed. There is no second code path for "simple"
- * profiles to fall out of sync with.
- *
- * The LEAF lives in `common/FieldRow.tsx`, so any other form over a different
- * document shape can share exactly the behaviour that must never diverge —
- * clamp-never-reject, and the mid-typing "not a number" escape hatch — without
- * this file's grouping/reset/advanced logic growing a second mode.
+ * The one renderer for a Task Profile's `config` array, shared by the rig's per-sketch defaults and
+ * the per-box overrides. All structure comes from optional metadata on the fields. The leaf is
+ * `common/FieldRow.tsx`.
  */
 export function ConfigFields({
   profile,

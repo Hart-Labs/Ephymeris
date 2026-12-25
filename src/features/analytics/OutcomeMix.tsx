@@ -23,21 +23,9 @@ import {
 } from "./view";
 
 /**
- * How each session's administered trials resolved.
- *
- * The rewarded line above answers "how often was fluid earned"; this panel
- * answers "and what happened instead" — whether the misses were hold
- * failures, wrong wells, or silence, in the same outcome colours the session
- * cards use, so the same behaviour is the same colour in both places.
- * A cohort drifting from wrong-well to hold-failure errors is *learning the
- * discrimination* while the rewarded line barely moves, and this is the panel
- * where that shows.
- *
- * Shares its x slots with the panels above. Each bar is normalised to its own
- * administered count — composition, deliberately not effort, because the
- * effort panel beside it already shows the counts and folding both into one
- * bar would hide each behind the other. A session that administered nothing
- * leaves its slot empty rather than inventing a composition.
+ * How each session's administered trials resolved: hold failure, wrong well or silence, in the
+ * session cards' colours. Normalised to its own administered count. A session that administered
+ * nothing leaves its slot empty.
  */
 
 const HEIGHT = 54;

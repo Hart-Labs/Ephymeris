@@ -30,21 +30,12 @@ import { useSidecar } from "@/lib/ws/context";
 import type { StrobeUsage } from "@/lib/ws/protocol";
 
 /**
- * The strobe vocabulary — every code this machine can record, and the one
- * place any of them is defined.
+ * The strobe vocabulary: every code this machine can record.
  *
- * A TASK PAGE, not a Rig one: a pin is compile-time input that belongs to the
- * box, while a code is what a *condition is named by* — the trial table's
- * onset picker is its main consumer, and an operator reaches for this table
- * mid-sentence while typing a trial row.
- *
- * EDITABLE, WITH THE ARCHIVE AS THE JUDGE. Every number here is carried by
- * recorded files, so the edits that are safe are the ones that cannot change
- * what a recorded number means: issuing a FREE number to a NEW name, rewording
- * a meaning, retiring a code (its number stays reserved), reinstating one, and
- * removing a code no recorded session contains. Renumbering and renaming are
- * not offered at all. The sidecar enforces every rule; this page shows its
- * reasons rather than predicting them.
+ * EDITABLE, WITH THE ARCHIVE AS THE JUDGE. Only edits that cannot change what a recorded number
+ * means are allowed: a FREE number for a NEW name, a reworded meaning, retiring or reinstating a
+ * code, and removing one no recorded session contains. Never renumbering or renaming. The sidecar
+ * enforces the rules; this page shows its reasons.
  */
 const FETCHING = "Fetching the vocabulary";
 

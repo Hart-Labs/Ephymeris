@@ -40,19 +40,9 @@ import { AnimalMark, Caption, Footnote, SiteStrip, Sparkline } from "./parts";
 // --- Table: performance ---------------------------------------------------
 
 /**
- * How each animal did: one row per counted
- * run, one column per condition the session's tasks declare, grouped by the
- * well it pays at, each cell the share of sampled trials that paid out over
- * R/A, rewarded over sampled — the lab's paper log sheet, filled in. The same
- * numbers, from the same summary, as Analytics' session table.
- *
- * A rate from fewer trials than the cohort's minimum is printed and daggered,
- * never hidden; a run that could not be scored says why in place of numbers.
- *
- * **It fits its page.** The type is set from the page's width and the number
- * of columns (`.booktabs.fits`, sizes in `em` so the whole table scales as
- * one), so an eight-odor session reads without a sideways scroll on any page
- * down to 11px type, and a two-odor one keeps the page's full size.
+ * How each animal did, laid out as the lab's paper log sheet, from the same summary as Analytics'
+ * session table. A rate from too few trials is daggered, never hidden; a run that could not be
+ * scored says why. The type scales so the table fits its page, down to 11px.
  */
 export function PerformanceTable({
   label,

@@ -1,19 +1,10 @@
-"""An animal's implant.
+"""An animal's implant, kept in the wire's own shape (`Implant`) as JSON, keyed by the animal's id.
 
-Entered once, on the animal: the device, when it went in, an optional probe
-map, its **targets** (a group of the device's channels
-at one place in the brain) and the dated lowerings of its drive. Kept in the
-wire's own shape (`protocol/schema/`'s `Implant`), as JSON, in a table
-keyed by the animal's id.
+**Its own table, with no foreign key.** `cohorts.update` deletes and re-inserts every `animals` row
+on each roster save, so an implant there, or cascading from there, would be wiped by a rename.
 
-**Its own table, with no foreign key.** `cohorts.update` deletes and
-re-inserts every `animals` row on each roster save, so an
-implant stored on that row, or cascading from it, would be wiped by a rename.
-Keyed by id alone, it follows the animal through a rename, a removal to a
-former member and a move between cohorts.
-
-**Channels are numbered on the device**, never by RHX's native name, which
-depends on the port and range the box was given that day.
+**Channels are numbered on the device**, never by RHX's native name, which depends on that day's
+port.
 """
 
 from __future__ import annotations

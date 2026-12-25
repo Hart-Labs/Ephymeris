@@ -202,20 +202,11 @@ export function measureNode(node: TaskNode, chips: number): { up: number; down: 
 export const BAND_GAP = 10;
 
 /**
- * Rows, resolved.
+ * Rows, resolved: the fan is spaced by its measured content, then the floor band is pushed below
+ * everything not in it.
  *
- * Three passes, and the order matters: the fan is spaced against its own
- * measured content, then the floor band is pushed below everything that is not
- * itself in the band. The old code did neither — it multiplied an authored row
- * by a constant — which is why a fan that grew walked into a band that didn't.
- *
- * > [!CAUTION]
- * > **The floor is a LOWER BOUND, never a replacement.** `Math.max` against the
- * > authored depth, so a task with fewer chips keeps the drawing it has rather
- * > than having the band creep up to meet it. Deriving in both directions would
- * > make the diagram's proportions a function of how many parameter groups a
- * > profile happens to declare, which is a change nobody asked for and would
- * > silently alter every screenshot ever taken of it.
+ * **The floor is a LOWER BOUND** (`Math.max` against the authored depth), so a task with fewer
+ * chips keeps its drawing.
  */
 export function rowsFor(
   model: TaskGraphModel,

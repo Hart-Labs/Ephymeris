@@ -1,38 +1,17 @@
-"""The spike export for Plexon Offline Sorter.
+"""The spike export for Plexon Offline Sorter: `sort/<run>.spikes.mat`, with the variables the lab's
+own `save_extracted_spikes.m` writes.
 
-Sorting stays in Offline Sorter. Each recorded animal gets
-`sort/<run>.spikes.mat`, holding the three variables the lab's own
-`save_extracted_spikes.m` writes per port, so the sorter's import is set up as
-it is now:
+- spiketimes: K×1 cell, each n×1 double, seconds
+- spikewaves: K×1 cell, each n×30 double, µV, rows are spikes
+- unique_ch: K×1 cell, each one whole native channel name (`A-016`)
 
-    spiketimes   K×1 cell, each n×1 double: spike times, seconds
-    spikewaves   K×1 cell, each n×30 double: waveforms, µV, rows are spikes
-    unique_ch    K×1 cell, each one whole native channel name (`A-016`)
+K is the channels that fired, in RHX's order: an empty cell breaks the sorter's import. **The window
+is counted from the crossing**, 6 samples before to 24 after. Spikes RHX flagged as artifacts (id
+128) are kept, as the lab's scripts keep them.
 
-K is the animal's channels that fired at least once, in RHX's own channel
-order; a channel with no spikes is left out, since an empty cell breaks the
-sorter's import. The lab's readers are the reference for every detail
-(`Hart-Lab Vault/Python/Intan/ExtractIntanSpikes.py`), and a test compares
-this file with theirs, value for value, on a real recording.
-
-**The window is counted from the crossing**: the 30 samples from 6 before it
-to 24 after, which are samples 25:54 of a snapshot that keeps 30 samples
-before a detection, the part of the spike the lab has always sorted on. A
-spike RHX flagged as an artifact (id 128) is kept, as the lab's scripts keep
-it.
-
-**Memory is bounded by the animal's own spikes.** `spike.dat` is read twice
-in chunks, never whole: once to count each channel's spikes, once to fill
-arrays of exactly that size (about 250 bytes a spike). `savemat` then holds
-each variable two or three times over while it compresses it, so the peak is
-about four times the arrays: 2.4 GB for the 2.36 million spikes of one
-animal in the lab's 2.8-hour recording of April 2026, in 20 s.
-
-**The same pass measures each site's signal** (`site_quality`): its noise, and its spikes by amplitude over
-that noise. It rides on the records the export already reads and adds 9
-bytes a spike; a measurement that fails costs only itself, never the file.
-
-numpy and scipy are imported on use only.
+`spike.dat` is read twice in chunks, never whole. `savemat` peaks at about four times the arrays:
+2.4 GB for 2.36 million spikes. The same pass measures each site's signal (`site_quality`), and a
+failure there costs only itself.
 """
 
 from __future__ import annotations

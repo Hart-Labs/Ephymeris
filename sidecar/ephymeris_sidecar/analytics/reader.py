@@ -309,29 +309,13 @@ def read_run(path: str | Path) -> ReadResult:
 
 
 def walk_session_files(cohort_folder: str | Path) -> list[Path]:
-    """Every per-animal `.json` under one cohort's data folder.
+    """Every per-animal `.json` under one cohort's data folder, for the explicit rescan.
 
-    Only used by the explicit rescan — the normal path reads what run records
-    point at. Two rules do all the work here, and both are stated positively so
-    that neither needs a list of exceptions to grow over time:
+    **A format folder is recognized by its name, at any depth**, because other lab software nests
+    sessions differently. **Its data is exactly its direct children**, so a plots folder inside it
+    contributes nothing.
 
-    **A format folder is recognized by its name, at any depth.** This app files
-    sessions under a prefix folder (`<cohort>/<prefix>/<session>/`), but other
-    software in this lab put them straight under the cohort root, and nothing
-    stops someone adding a per-year level next. Matching on the name instead of
-    on a fixed depth reads every one of those from a single pass, which is why
-    the depth never has to be known in advance.
-
-    **A format folder's data is exactly its direct children.** The walk stops
-    at one, so a plots or notes folder *inside* it (real archives carry
-    `behavior_json/analytics/`) contributes nothing, and neither do the
-    per-session report folders sitting beside it. Scoping to format folders at
-    all is what keeps an unrelated file someone dropped in the cohort folder
-    from being mistaken for a session.
-
-    A directory that can't be read costs a warning and its own contents, never
-    the cohort: **a bad directory is data too**, the same call
-    made for a bad file. That is why this returns a list and not an error.
+    A directory that can't be read costs a warning and its own contents, never the cohort.
     """
     found: list[Path] = []
     for here, filenames in _walk_format_dirs(cohort_folder):
@@ -345,24 +329,14 @@ def walk_session_files(cohort_folder: str | Path) -> list[Path]:
 
 
 def walk_orphaned_tsvs(cohort_folder: str | Path, *, parse_json: bool = False) -> list[Path]:
-    """Every `.tsv` under one cohort's data folder with no `.json` sibling
-    (or, with `parse_json`, one that does not parse).
+    """Every `.tsv` under one cohort's data folder with no `.json` sibling: a run that ended in a
+    crash or a failed `.json` write.
 
-    The crash-recovery backfill's discovery pass
-    — the same traversal as `walk_session_files`, looking at the *other*
-    format folders. A `.tsv` whose structured copy never got written is
-    precisely a run that ended in a crash (no finalization at all) or in a
-    failed best-effort `.json` write — either
-    way, the write-ahead log
-    is the surviving authority and the file is worth offering for recovery.
+    `parse_json` also counts a `.json` that does not parse, a write the power cut short. It opens
+    every run's `.json`, so only the explicit Recover asks for it.
 
-    `parse_json` is the recovery's: a `.json` that does not parse is a write
-    the power cut short, so it counts as missing and
-    the run is offered again. It opens every finalized run's `.json`, so only
-    the explicit Recover asks for it; the strobe usage scan, which walks
-    every archive whenever the vocabulary editor asks, keeps to a stat. A
-    sibling that can't be `stat`ed or read is treated as present: recovery
-    writes files, and "I couldn't check" must fail toward writing nothing.
+    A sibling that can't be read is treated as present: "I couldn't check" must fail toward writing
+    nothing.
     """
     orphans: list[Path] = []
     for here, filenames in _walk_format_dirs(cohort_folder):

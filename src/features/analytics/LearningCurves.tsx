@@ -13,25 +13,12 @@ import { conditionName } from "./session";
 import type { RunSeries, RunSummary } from "./types";
 
 /**
- * Rolling P(correct) within one session: the
- * value per counted trial for each condition any of the session's runs
- * declares, from the `analytics.series` reply the route fetches once.
- * Conditions are the union across the session's runs — a mixed-task session
- * offers more choices rather than hiding runs.
+ * Rolling P(correct) within one session, per condition any of its runs declares.
  *
- * Session scope only. Across sessions, the accuracy trend and the strategy
- * plane answer "how is each animal doing"; a third
- * per-animal accuracy chart only repeated them at a lower resolution.
+ * The x axis is **trial index, never time**: animals start minutes apart, and stream t=0 trails the
+ * recorded start by the handshake.
  *
- * The x axis is **trial index, never time**. Timestamps are elapsed since each
- * animal's own start, animals in one session begin minutes apart, and stream
- * t=0 trails the recorded start by the handshake — so a shared time axis would
- * be quietly wrong.
- *
- * Each animal's curve draws in a per-animal `<CurveLayer>` inside the chart
- * rather than through `UnitChart`'s `series` prop, because the layer is where
- * the shared highlight lands: the highlighted animal gains stroke weight, the
- * rest drop to a dim opacity, and only these small layers re-render on hover.
+ * Each curve is its own `<CurveLayer>`, so a hover re-renders only the small layers.
  */
 export function LearningCurves({
   sessionRuns,

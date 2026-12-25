@@ -147,18 +147,10 @@ class LegacyRig:
     ) -> Path:
         """One per-animal file in the lab's real on-disk shape.
 
-        `group` is the hand-made top-level folder, which is **not** always the
-        prefix: the real archive files the same sessions under `01_2O-Bdisc/`
-        and again under a consolidated `ALL/`, with identical session-folder
-        and file names underneath. `sketch=None` omits the key entirely, as the
-        older per-prefix copies do.
-
-        `nest=False` is the *other* real archive shape: session folders sitting
-        straight under the cohort root with no grouping level, and the session
-        number written before the prefix rather than after it.
-
-        `rat` overrides the document's animal name, which is how a real archive
-        carries a typo in one file while its filename stays correct.
+        `group` is the hand-made top folder, **not** always the prefix: the archive holds the same
+        sessions twice. `nest=False` puts session folders straight under the cohort root, the number
+        before the prefix. `sketch=None` omits the key, as older files do. `rat` overrides the
+        document's animal name, as a typo does.
         """
         if nest:
             folder = f"{prefix}_{number}_{folder_date}"

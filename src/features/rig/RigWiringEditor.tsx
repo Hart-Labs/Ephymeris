@@ -30,28 +30,11 @@ import { onsetOptions } from "@/features/tasks/lines";
 import type { RigSession } from "./useRig";
 
 /**
- * The channel→pin editor — the working half of the wiring page.
+ * The channel→pin editor. A wrong pin is compiled in and wrong silently, hence the preview round
+ * trip, the problems list and the would-break-tasks gate (`useRig`).
  *
- * The centrepiece of `/config/wiring` (`features/rig/RigWiring.tsx`), behind the
- * Wiring door on the Rig landing. It binds a CHANNEL to a PIN: compiler input,
- * baked into every table, and wrong silently — which is why the preview round
- * trip, the problems list, and the would-break-tasks gate exist (`useRig`).
- *
- * THE SESSION AND THE SELECTION ARE THE PAGE'S, NOT THIS COMPONENT'S. The
- * wiring page also renders the pin table, and the two surfaces must read one
- * document and share one selection — a table row and a board cell that
- * disagreed about "the selected channel" would be the two-surfaces bug this
- * editor's own rail rule exists to prevent, one level up.
- *
- * THE MAP SELECTS, THE RAIL EDITS — `SpecCanvas`'s division, for the same
- * reason: two surfaces for one field eventually disagree. The rail is a fixed
- * right column rather than the resizable `InspectorRail` (that one exists for
- * strobe pickers twenty characters wide; a channel's fields are short).
- *
- * Saving stays the editor's own gesture, not the page's: everything else on
- * the Rig screen writes through `useSettings` per change, but a wiring edit
- * can break saved tasks, so it keeps its explicit Save with the preflight
- * (`RIG_WOULD_BREAK_TASKS`) in front of it.
+ * The session and the selection are the page's. THE MAP SELECTS, THE RAIL EDITS. Saving is
+ * explicit, with the preflight (`RIG_WOULD_BREAK_TASKS`) in front of it.
  */
 export function RigWiringEditor({
   rig,

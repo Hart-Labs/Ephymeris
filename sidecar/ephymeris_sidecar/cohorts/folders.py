@@ -108,21 +108,10 @@ def _is_empty(path: Path) -> bool:
 def relocate(current: str | Path, destination: str | Path, move_existing: bool) -> Path:
     """The explicit "Change data folder…" action.
 
-    Two different intents share this one command, and they have opposite
-    requirements for the destination:
-
-    * **Move my data there** (`move_existing=True`) — the destination must be
-      empty, because merging two archives into one folder can silently collide
-      filenames and there is no safe way to reconcile that automatically.
-    * **Point this cohort at data that is already there** (`move_existing=False`)
-      — the destination is *expected* to be full. This is how a cohort attaches
-      to an archive written before this app existed, which is the entire reason
-      orphan adoption exists.
-
-    Refusing a non-empty destination in both cases made the second intent
-    impossible to express: the only control for it rejected exactly the folders
-    it was meant to accept. Nothing is written to the destination when not
-    moving, so there is nothing there to protect.
+    - `move_existing=True`: the destination must be empty, because merging two archives can silently
+      collide filenames.
+    - `move_existing=False`: the destination is *expected* to be full. This is how a cohort attaches
+      to an existing archive.
     """
     source = Path(current).expanduser()
     target = Path(destination).expanduser()

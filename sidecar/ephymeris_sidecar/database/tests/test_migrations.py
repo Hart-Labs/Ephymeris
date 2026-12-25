@@ -1,21 +1,8 @@
-"""Schema migration.
+"""Schema migration. Guards against a new **column** being skipped on an existing database while its
+version is bumped anyway, which would fail mid-session at finalization.
 
-The bug this file exists to prevent: `connect()` used to stamp
-`PRAGMA user_version` without ever reading it, and `SCHEMA` is entirely
-`CREATE TABLE IF NOT EXISTS`. So a new **column** was silently skipped on any
-database that already existed, while the version was bumped anyway — leaving a
-file that *claimed* the new version and lacked the column. The next query
-against it would raise `OperationalError` on a lab machine, mid-session, at
-finalization.
-
-New tables were always fine, which is why this never bit: every schema change
-so far has added tables. That makes this branch permanently under-exercised by
-normal use, so the tests below drive it directly.
-
-`SCHEMA_V1` is pinned as a literal on purpose. Importing the current schema and
-mutating it would test today's code against itself and drift the moment someone
-edits `db.py`; a frozen copy of what v1 actually looked like is the only thing
-that keeps proving the upgrade path works.
+`SCHEMA_V1` is a literal on purpose: a shape derived from today's code would only test the code
+against itself.
 """
 
 from __future__ import annotations

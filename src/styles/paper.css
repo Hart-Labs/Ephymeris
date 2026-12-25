@@ -1,21 +1,14 @@
-/* ---------------------------------------------------------------------------
-   Paper — the Logbook's notebook.
-
-   Everything here is scoped under `.paper`, the open notebook; the desk it
-   lies on (`.desk`) stays dark and keeps the app's own controls. The rules a
-   page follows are a typesetter's, not the instrument's:
-
-   - one serif face (`--font-paper`) for everything a person reads, digits
-     included; JetBrains Mono only for a literal a machine wrote (a parameter
-     key, a channel name);
-   - tables ruled like `booktabs`: a heavy rule above and below, a light one
-     under the head, never a vertical rule and never a box;
-   - colour is ink: it marks a number, a section, a kind of note. Text that
-     carries a value stays in Ink.
-
-   Shadows are allowed here and only here: a page has a gutter and a leaf
-   casts one as it turns. They are what says "paper"; nothing glows.
-   --------------------------------------------------------------------------- */
+/*
+ * Paper: the Logbook's notebook. Everything is scoped under `.paper`; the desk it lies on (`.desk`)
+ * stays dark.
+ *
+ * - one serif face (`--font-paper`) for everything a person reads; JetBrains Mono only for a
+ *   literal a machine wrote;
+ * - tables ruled like `booktabs`: never a vertical rule, never a box;
+ * - colour is ink: it marks a number, a section, a kind of note.
+ *
+ * Shadows are allowed here and only here.
+ */
 
 @layer components {
   .desk {

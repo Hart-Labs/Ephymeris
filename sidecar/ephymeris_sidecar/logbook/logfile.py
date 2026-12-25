@@ -1,27 +1,13 @@
-"""The session folder's `log.json`.
+"""The session folder's `log.json`: the session's record, operator, notes and weigh-ins, so they
+travel with the folder. `notes.md` is the same log for a person.
 
-What a machine knows about a session beyond its run files, written beside
-them so it travels with the folder: the session's record (which session this
-is, when it ran, its rounds), who ran it and what they made of it, every note,
-and the day's weigh-ins. `notes.md` is the same log for a person; this is the
-one a machine reads back (`logbook/intake.py`).
+- **Animals are named**, because ids are each machine's own.
+- **A deleted note stays, as a tombstone**, or the other machine's copy would bring it back.
+- **Nothing in it changes unless the log did**: no "written at", so an unchanged session costs no
+  write.
 
-Three things about the format do the work:
-
-- **Animals are named.** An animal's id is this machine's own, and the same
-  animal has another on the next machine. A note or a weigh-in says who it is
-  about by name, with the id beside it for the machine that wrote it.
-- **A deleted note stays, as a tombstone**: its id and when it went, never its
-  words. Without one, a note deleted here would come back from the copy on the
-  other machine at the next read. A removed weigh-in stays the same way.
-- **Nothing in it changes unless the log did.** No "written at", no counter:
-  the file is compared with what is on disk and left alone when equal, so an
-  unchanged session costs no write and no backup copy.
-
-`build` and `parse` are pure. `read` and `write` touch disk and never raise: a
-file that cannot be read is no file, and one that cannot be written costs only
-itself. A file from a newer build (`log_version` above `VERSION`) is not read
-at all, since guessing at a format is how a log gets misfiled.
+`read` and `write` never raise. A file from a newer build (`log_version` above `VERSION`) is not
+read at all.
 """
 
 from __future__ import annotations

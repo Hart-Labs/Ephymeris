@@ -504,21 +504,12 @@ int main() {
     assert(!lineIsCommand("SETUP", "SET") && !lineIsCommand("START", "SET"));
     assert(lineIsCommand("START SEED=1", "START") && !lineIsCommand("STARTED", "START")); }
 
-  // --- THE CROSS-REPO CHECK: the exact SET lines Ephymeris builds for the
-  //     shipped GRGL profile, taken by the parser that will receive them, and
-  //     the PARAMS reply the host will hold against its own count and CRC.
+  // --- THE CROSS-REPO CHECK: the exact SET lines the app builds for the shipped GRGL profile, read
+  // by the parser that will receive them. The app takes wire keys from task.json and this parser
+  // from TASK_PARAM_LIST, and nothing else ties the two.
   //
-  //     These two sides agree by convention and nothing else enforces it: the
-  //     app reads wire keys out of task.json, this parser reads them out of
-  //     TASK_PARAM_LIST, and SET_LINE_MAX is written down twice. A key the app
-  //     sends and the firmware does not know is not counted, so the host would
-  //     refuse every start -- which is the right outcome, and this is the
-  //     cheapest thing that notices it before a rig does.
-  //
-  //     Regenerate after editing GRGL/task.json, which the sidecar's
-  //     test_the_firmware_confirms_the_set_lines_the_app_builds_for_grgl fails
-  //     until you do:
-  //       build_start_command(load_profile(<GRGL>), {})   -> .set_lines, .count, .crc32
+  // After editing GRGL/task.json, regenerate from build_start_command(load_profile(<GRGL>), {}):
+  // .set_lines, .count, .crc32.
   { static const char *const kGrglSetLines[] = {
       "SET ERR=20000 ITI=4000 NPH=10000 NWP=2000 PRM=1000 POL=5 LZD=6000 LAZY=1 LZS=6000 LZM=30000 LZG=0 RW1=100 RW2=100 NT=1000 PW1=1",
       "SET PW2=1 BS=30 CL=0 CR=0 BW=20 MCS=10 DBS=0.5 PMN=0.02 PMX=0.98 S0P=500 S0H=200 S0W=2000 S0O=4000",

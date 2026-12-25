@@ -1,24 +1,9 @@
 import { kindColor, type RigDocument } from "./types";
 
 /**
- * Every configured pin, as a listing — the wiring page's reference half.
- *
- * The board map is the editor's picture of the rig; this is the same document
- * as a table an operator can read down while standing at the box with a
- * multimeter: pin, channel, kind, label, and whatever else the channel
- * declares. It EDITS NOTHING — the map selects and moves, the rail edits, and
- * a third editing surface is exactly what that rule forbids. A row click
- * selects, which is the map's own gesture performed from the listing.
- *
- * Rows follow the document as it stands, unsaved edits included, because the
- * table and the map must never disagree about where a channel is — both read
- * the page's one `RigSession` document.
- *
- * SORTED BY PIN NUMBER, not document order. The map's reading order is the
- * document's (a rename must not shuffle the board), but a listing is what you
- * scan to answer "what is on pin 31", and that question is asked in board
- * order. Two channels on one pin (TG228) simply produce two adjacent rows —
- * the diagnostic names the collision; the table doesn't hide it.
+ * Every configured pin, as a listing SORTED BY PIN NUMBER. It EDITS NOTHING; a row click selects.
+ * It shows the page's one `RigSession` document, unsaved edits included, so it and the map never
+ * disagree.
  */
 export function PinTable({
   doc,

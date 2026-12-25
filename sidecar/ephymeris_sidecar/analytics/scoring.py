@@ -1,20 +1,10 @@
 """Scoring a run, and the cache in front of it.
 
-`RunScorer` owns the profile ladder, the derived-metrics cache and its key. The
-service asks it to score a pass of runs (`score`) or to decode one run for a
-chart (`decode`), and holds no part of either.
+The cache key's version (`current_version`) covers every input a row depends on: `SCORE_VERSION`, a
+fingerprint of what this code answers for the canary runs, and this machine's strobe vocabulary.
 
-**The key's version covers every input a cached row depends on**
-(`current_version`): `SCORE_VERSION`, a fingerprint of what this code answers
-for a fixed set of canary runs, and this machine's strobe vocabulary. A
-change to the maths, the payload's shape, inference, the recorded config or
-the parsing of an embedded profile moves the canary's answers, so the
-version, so every warm row is recomputed — without anyone remembering to bump
-anything. What the canary cannot reach is listed at `SCORE_VERSION`.
-
-> **No analytics operation may slow, stall, or fail a session**
->. Reads are sequential in one
-> worker thread, in chunks, and a pass writes in one transaction.
+**No analytics operation may slow, stall, or fail a session.** Reads are sequential in one worker
+thread, in chunks, and a pass writes in one transaction.
 """
 
 from __future__ import annotations
@@ -53,41 +43,14 @@ PROGRESS_EVERY = 10
 #: a chunk of cache misses can't stall a live `port.output` batch.
 INDEX_CHUNK = 32
 
-#: The part of the cache version a person sets. The rest
-#: of it is computed (`current_version`): the canary's answers move by
-#: themselves whenever scoring does, for every input the canary reaches.
+#: The hand-set part of the cache version. The canary moves the rest by itself (`current_version`).
 #:
-#: **Bump this for a change the canary cannot see.** It scores documents
-#: already in memory against resolutions it builds itself, so it never reaches:
+#: **Bump this for a change the canary cannot see**: how `reader.stat_run` / `reader.parse_run` read
+#: a file, the `missing` and `unreadable` rows of `RunScorer._score_one`, and resolution's `reason`
+#: texts. For anything else, add a canary case (`_canary_runs`).
 #:
-#: * reading a file — `reader.stat_run` / `reader.parse_run`, which decide
-#:   what a file reads as, and which files are cached as `missing` or
-#:   `unreadable` (with their `detail`) under their stat key;
-#: * the `missing` and `unreadable` rows `RunScorer._score_one` builds;
-#: * resolution's `reason` texts (`RunScorer._resolve_profile_uncached`).
-#:
-#: For anything else, prefer adding a canary case that shows the change
-#: (`_canary_runs`): it keeps the next such change honest too.
-#:
-#: Version 10: a no-go metric is scored at every response port, under any
-#: vocabulary. The canary's seed vocabulary cannot reach a retired
-#: `WATER_POKE_NONE` or a slot with an unresolved code, and rows cached at 9
-#: under such a vocabulary kept the inflated P(withhold); the canary now has
-#: a case for each, and the bump re-reads those rows.
-#:
-#: Version 11: this became the hand-set half of the cache's `codec_version`
-#: column. Adding an outcome class moves the version by itself: the canary
-#: hashes `OUTCOME_CLASSES`.
-#:
-#: Version 12: the reader hands every document on in the version-2 shape and
-#: refuses one from a newer build.
-#:
-#: Version 13: the reader gives a file with no odors table the one its
-#: snapshot and parameters give.
-#:
-#: **"The numbers didn't move" is not an exemption.** A cached row is served
-#: verbatim, so a field added to the payload without a version change goes
-#: missing from every warm row.
+#: **"The numbers didn't move" is not an exemption.** A cached row is served verbatim, so a field
+#: added to the payload would be missing from every warm row.
 SCORE_VERSION = 13
 
 
@@ -385,23 +348,10 @@ class RunScorer:
     # --- the ladder --------------------------------------------------------
 
     def _resolve_profile(self, run: SessionAnimalRun, pass_: _Pass) -> _Resolved:
-        """Snapshot, then today's `task.json`, then nothing.
+        """Snapshot, then today's `task.json`, then nothing: the recorded `sketch_path` may be gone.
 
-        Three states, not two: the fallback itself can fail, because the
-        recorded `sketch_path` may have been renamed, moved, or dropped from
-        the sketch library since the run.
-
-        The pass's memo collapses its repeated work — a whole archive is
-        usually one or two sketches, and without it every run pays its own
-        `task.json` read and sha256.
-
-        **It is scoped to the pass and must stay that way.** Resolution happens
-        at read time on purpose: a
-        newly saved task,
-        or an edited `task.json`, takes effect on the very next summary. A memo that
-        outlived the pass would freeze exactly what that rule exists to keep
-        thawed. Promoting this to a field would look like an obvious win and
-        would be a regression.
+        **The memo is scoped to the pass and must stay that way.** An edited `task.json` has to take
+        effect on the very next summary.
         """
         key = (
             run.profile_hash or "",
@@ -490,40 +440,19 @@ class RunScorer:
 def _settle(
 resolved: _Resolved, document: dict[str, Any], pass_: _Pass
 ) -> tuple[TaskProfile | None, str, str | None]:
-    """The profile a run is actually scored with — the ladder's last rungs.
+    """The profile a run is scored with. In order:
 
-    Two of the four rungs need the document and therefore live here rather
-    than in `RunScorer._resolve_profile`, which deliberately runs before any
-    file is opened:
+    1. the database snapshot of the profile the run was recorded with
+    2. **the file's own snapshot**, so a run from another rig decodes as it does at home
+    3. today's `task.json` at the recorded sketch path
+    4. a profile **inferred from the stream** (`infer.py`)
 
-    1. the database snapshot, resolved already — the profile this rig
-       recorded the run with;
-    2. **the file's own snapshot**,
-       which is the same claim made by
-       the file instead of by this machine's database, and is what lets a
-       session recorded on another rig decode exactly as it does at home;
-    3. today's `task.json` at the recorded sketch path — resolved already,
-       and only as trustworthy as that sounds;
-    4. the profile **inferred from the stream itself** (`infer.py`), which
-       every run of this firmware lineage supports because the strobe
-       registry is append-only.
+    **The file's snapshot outranks the live `task.json`**: it is the declaration the run actually
+    used. The other way round, a rig with a same-named task would silently score a visiting file
+    against its own edit.
 
-    **The file's snapshot outranks the live `task.json`, and that ordering
-    is the point.** Both are "a declaration for this sketch"; only one of
-    them is the declaration this run actually used. Ranking them the other
-    way would mean a rig that happens to have a same-named task scores a
-    visiting file against its own edit of it — silently, and with a
-    `profileHash` that says the two runs are comparable.
-
-    Both the embedded and the inferred profile are remembered
-    content-addressed like any other, so profile *groups* work unchanged —
-    by the pass, at its end, and never by a read-only one.
-
-    The cache key deliberately keeps the *resolution* digest (None when
-    nothing resolved), not the digest reached here: both of these rungs are
-    functions of the file's content, which the key already covers via
-    mtime/size, and of the code and vocabulary that read it, which the key's
-    version covers (`score_version`).
+    The cache key keeps the *resolution* digest, not the one reached here: these rungs depend only
+    on the file and the code, which the key already covers.
     """
     if not ran_by_the_trial_runner(document):
         # A run another firmware interpreter recorded is decoded by nothing:
@@ -678,23 +607,12 @@ def score_version(canary: str, vocabulary: Vocabulary) -> int:
 
 
 def canary_fingerprint() -> str:
-    """What this code answers for a fixed set of runs, hashed.
+    """What this code answers for a fixed set of runs, hashed: one run for every rung of the profile
+    ladder, each through `_scored` as a real pass is. Any change to what a cached row would hold
+    moves this, and with it the version.
 
-    The runs cover every rung of the ladder
-    — a database snapshot, the file's own snapshot with recorded parameters,
-    a damaged one, today's `task.json`, inference with a withheld and an
-    unanswered condition, a stream with no condition at all, a utility profile,
-    a short run and an unclean stop — and each goes through `_scored`, the
-    function a real pass scores with. Every field a cache row keeps is hashed:
-    status, detail, both digests' profile, source, recorded parameters and the
-    full payload, keys included. So any change to what a row would hold moves
-    this, and with it the version.
-
-    The codes come from the **shipped seed** vocabulary, by name, so this
-    measures the code and not this machine's vocabulary, which `score_version`
-    hashes separately. A case that raises is answered by its exception's
-    name, and a canary that cannot even be built answers as one case: either
-    way the version stays deterministic and analytics stays up.
+    The codes come from the **shipped seed** vocabulary, so this measures the code and not this
+    machine. A case that raises answers with its exception's name, so analytics stays up.
     """
     seed = _seed_vocabulary()
     try:

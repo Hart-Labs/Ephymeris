@@ -1,24 +1,11 @@
-/*
-  TaskPins.h -- the TASK SIMULATOR's stand-in for the header Ephymeris generates
-  beside every sketch.
+/*  TaskPins.h -- the TASK SIMULATOR's stand-in for the generated header. The simulator is built
+    once and must run any task, so the counts are ceilings, every BF_* code is read from a table
+    the host fills by name before the session, and the pins are arbitrary.
 
-  A generated TaskPins.h fixes one task's sizes, pins and strobe codes at compile
-  time. The simulator is built once and must run any task, so here:
+    A row the host never sends stays at STAGE_UNREACHABLE and a weight at 0, so a smaller task
+    runs exactly as its own build would.
 
-    * the counts are ceilings. The ramp and the two per-type key lists are as
-      long as the simulator will accept; a ramp row the host never sends stays
-      at STAGE_UNREACHABLE and a weight it never sends stays 0, which is how
-      BehaviorBox.h already treats an unsent slot, so a smaller task runs
-      exactly as its own build would;
-    * every BF_* code is read from a table the host fills before the session
-      (tasksim.cpp), from the machine's own vocabulary, by name. The trial
-      runner only ever passes a code to emitStrobe(), so a variable serves;
-    * the pins are arbitrary. Nothing outside the simulator sees a pin: the
-      host speaks of the light, the vacuum, an odor line and a fluid line.
-
-  Pure preprocessor plus one array, as the generated header is: it is read
-  before BehaviorBox.h has defined anything.
-*/
+    Read before BehaviorBox.h, so it may not name a type. */
 
 #ifndef TASK_PINS_H
 #define TASK_PINS_H

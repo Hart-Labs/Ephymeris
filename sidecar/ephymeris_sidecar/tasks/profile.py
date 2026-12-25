@@ -1,19 +1,9 @@
-"""Parse and validate a sketch's `task.json`.
+"""Parse and validate a sketch's `task.json`. A **missing** one is not an error; a **malformed** one
+is, and the sketch is then treated as profile-less.
 
-Kept lenient in one specific way: a **missing** `task.json` is not an error —
-it's the fully-supported profile-less case. A **malformed** one is an
-error, surfaced so the operator can fix it, with the sketch otherwise treated as
-profile-less.
-
-Two sketch *kinds* share this file:
-
-* ``behavior`` (the default) — a scored ``IN_SESSION`` task, described by
-  ``config`` / ``liveMetrics``, decoded through the strobe vocabulary.
-* ``utility`` — a ``PASSTHROUGH`` tool (priming, box self-test) the app drives
-  with ``controls`` (each maps to a serial command sent over ``port.send``) and
-  reads back through ``telemetry`` (how to parse the sketch's non-persisted
-  ``STATUS`` lines out of ``port.output``). No new wire commands: utility control
-  and status ride the existing passthrough primitives.
+- ``behavior`` (the default): a scored ``IN_SESSION`` task (``config``, ``liveMetrics``).
+- ``utility``: a ``PASSTHROUGH`` tool driven by ``controls`` (serial commands) and read back through
+  ``telemetry`` (its ``STATUS`` lines).
 """
 
 from __future__ import annotations
@@ -349,25 +339,14 @@ class TaskProfile:
 
 
 def profile_hash(profile: TaskProfile) -> str:
-    """A stable content address for a profile.
+    """A stable content address for a profile: the canonical JSON with sorted keys, hashed. Says
+    which profile decoded a run and whether two runs are comparable.
 
-    Hashes the canonical JSON with sorted keys, so two profiles that mean the
-    same thing hash the same regardless of authoring order. Used to snapshot
-    which profile decoded a run, and to test whether two runs are comparable
-    at all — an equality check on this string rather than a blob comparison.
+    **`strobes` is left out.** That map is the machine's whole vocabulary, so one added code would
+    split every task's history.
 
-    Hashing the *serialized* form is deliberate: `TaskProfile` is `frozen` but
-    holds a `dict` and lists, so the object itself is unhashable.
-
-    **`strobes` is left out.** A loaded profile's map is the machine's whole
-    vocabulary, so hashing it would split every
-    task's history the first time anyone added a code. Codes are never
-    renumbered or repurposed, so the map says nothing about whether two runs
-    are comparable. Stored hashes were re-keyed once when this changed
-    (`database/db.py` `_to_v13`).
-
-    **The hash covers a profile's words too** (its labels and help text), and
-    must: its stored hashes cannot be recomputed.
+    **The hash covers a profile's words too** (its labels and help text), and must: its stored
+    hashes cannot be recomputed.
     """
     declaration = profile.to_json()
     declaration.pop("strobes", None)
@@ -405,20 +384,10 @@ def params_hash(config: dict[str, Any] | None) -> str | None:
 
 
 def embedded_profile(document: dict[str, Any]) -> TaskProfile | None:
-    """The profile a session file carries with it, or None.
+    """The profile a session file carries with it, or None. It makes a copied file decode on another
+    rig exactly as at home.
 
-    **This is what makes a session file self-describing.** A `task.json` lives
-    beside its sketch on one machine; the database snapshot that used to be the
-    only record of what decoded a run lives on that machine too. Neither
-    travels with the data, so a session copied to another rig — the normal case
-    in this lab — could previously only be scored against whatever sketch of
-    the same name happened to exist there, or inferred from its own strobes.
-    Carrying the declaration inside the file makes the copy decode exactly as
-    the original does.
-
-    Returns None rather than raising for anything malformed: a file with a
-    damaged snapshot is still a file full of real strobes, and the ladder below
-    it still scores it.
+    A malformed one is None, never an error: the file is still full of real strobes.
     """
     raw = run_document.snapshot_of(document)
     if not isinstance(raw, dict):
@@ -433,20 +402,11 @@ def embedded_profile(document: dict[str, Any]) -> TaskProfile | None:
 def recorded_config(
     document: dict[str, Any], profile: TaskProfile | None
 ) -> dict[str, Any] | None:
-    """The parameter values this run actually ran on, out of its own file.
+    """The parameter values this run ran on, out of its own file, so a copied run gets the same
+    `params_hash` its own rig computed.
 
-    The document already carries every one of them,
-    and a version-1 one has them flat beside its core fields — so *which* of its keys are parameters
-    is a question only the profile answers. With the snapshot beside them, a
-    copied run can be given the same `params_hash` its own rig computed, which
-    is what completes the comparability pair for data this machine never
-    recorded. Without it those runs carry a profile hash and no parameters, and
-    two differently-tuned runs of one task pool silently.
-
-    Keyed exactly as `config_metadata` was, so the hash matches: the declared
-    fields and nothing else. `trial_seed` and `host_seed` sit beside them in
-    the document and are deliberately not declared fields — they describe the
-    run, not its tuning, and the recording side never hashed them either.
+    Exactly the profile's declared fields. `trial_seed` and `host_seed` describe the run, not its
+    tuning, and were never hashed.
     """
     if profile is None:
         return None

@@ -1,21 +1,8 @@
-"""What a task profile IS, as data.
+"""What a task profile IS, as data: which trials (`trials`), how the next is chosen
+(`selection_mode`), how the task eases in (`stages`) and the numbers (`params`).
 
-A profile is the operator's answer to four questions, and nothing else:
-
-    which trials does the animal see      -> trials[]
-    how does the next one get chosen      -> selection_mode
-    does the task ease in, and over how   -> stages[]
-    what are the numbers                  -> params{}
-
-Everything else is derived. The pins come from the rig's wiring, the strobe
-codes from the vocabulary, the field labels from `fields.py`, and the firmware
-from `generate.py`. A profile stores no pin number and no strobe code — it names
-CHANNELS and CODE NAMES, which is what makes "odor line 3 means go-left on this
-rig" an edit to one document rather than to the firmware.
-
-A `TrialTypeDef` names an `odor_channel` rather than an odor *index* for the same
-reason the pinout does: the pin order is not monotonic past line 6, so anything
-computing one from the other is wrong. The generator resolves the name.
+It stores no pin number and no strobe code: it names CHANNELS and CODE NAMES. Nor an odor *index*,
+because the pin order is not monotonic.
 """
 
 from __future__ import annotations

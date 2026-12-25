@@ -1,29 +1,9 @@
-/*
-  BoxPins.h
-  =========
-  WHERE EVERY CHANNEL IS ON THIS BOX.
+/*  BoxPins.h -- where every channel is on the box as built.
 
-  The values below are the Hart-lab behavior box as built: three IR sensors, a
-  trial light, a normally-open vacuum, twelve odor solenoids and four fluid
-  solenoids. They were `const int` in BehaviorBox.h until the wiring became
-  something an operator could change.
+    Every definition is guarded: a generated TaskPins.h included BEFORE <BehaviorBox.h> overrides
+    it.
 
-  EVERY DEFINITION IS GUARDED. A sketch that includes a generated `TaskPins.h`
-  BEFORE <BehaviorBox.h> overrides whichever of these it declares, and inherits
-  the rest. That is the whole mechanism by which Ephymeris compiles a task
-  profile against this rig's own wiring:
-
-      #include "TaskPins.h"     // generated -- pins, stage count, baud
-      #include <BehaviorBox.h>  // everything else
-
-  A sketch with no generated header (the utility sketch, the simulator, anything
-  opened straight from the Arduino IDE) compiles against the numbers here and
-  behaves exactly as it always did.
-
-  THE PIN NUMBERS ARE NOT MONOTONIC past odor line 6 -- 22,24,26,28,30,32 then
-  23,25,27,29,31,33. Nothing may compute a pin from an index; every consumer
-  reads the table.
-*/
+    THE PIN NUMBERS ARE NOT MONOTONIC past odor line 6. Never compute a pin from an index. */
 
 #ifndef BOX_PINS_H
 #define BOX_PINS_H

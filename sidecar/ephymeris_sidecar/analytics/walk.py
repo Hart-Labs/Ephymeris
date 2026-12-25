@@ -19,32 +19,14 @@ log = logging.getLogger(__name__)
 
 
 def _is_gone(path: str | None, *, kind: str = "run-file") -> bool:
-    """Is this path **reachable and absent** — as opposed to just unreachable?
+    """Is this path **reachable and absent**, as opposed to just unreachable?
 
-    This is the whole safety of the prune, and the distinction is not
-    cosmetic. `exists() is False` answers two completely different questions
-    with one word: *the operator deleted this* and *this volume isn't mounted
-    right now*. Acting on the second would let one rescan with a drive
-    unplugged erase a cohort's history, which is the exact failure the
-    keep-the-last-good-summary rule exists to prevent — so
-    it must not be
-    reintroduced by the mechanism that finally clears genuinely dead records.
+    `exists() is False` covers both *deleted* and *not mounted*, and acting on the second would let
+    a rescan with a drive unplugged erase a cohort's history. So absence counts only when some
+    ancestor is readable.
 
-    So absence only counts when the storage is demonstrably there: some
-    ancestor of the path must be readable. A deleted tree always leaves one
-    (the drive root at worst); an unmounted volume leaves none, not even
-    `E:\\` or `//server/share`.
-
-    Three further refusals, each an honest "can't tell" rather than a guess:
-
-    * **No recorded path** — nothing to observe. Reported as `missing` by the
-      summary already, with its own distinct reason.
-    * **A path that can't be `stat`ed for any reason other than not being
-      there** — a permission error is not a deletion.
-    * **A `.json` whose write-ahead `.tsv` is still on disk** — that run's data
-      is intact and `sessions.recover` will rebuild the document from it. Pruning it would throw away the `animal_id`,
-      `profile_hash` and `config_json` that make the recovered file worth more
-      than the orphan adoption could ever reconstruct from a filename.
+    Also not absent: no recorded path; a path that can't be `stat`ed for any other reason; and a
+    `.json` whose `.tsv` is still there, because `sessions.recover` will rebuild it.
     """
     if not path:
         return False
@@ -179,22 +161,11 @@ def _adoptable_animals(cohort: Any) -> list[Any]:
 def _animal_from_filename(
     path: Path, session_folder: Path, animals: list[Any]
 ) -> str | None:
-    """The animal a file *names*, when the document it holds got it wrong.
+    """The animal a file *names*, when its document got it wrong (real archives carry typos in
+    `rat`, and the run would vanish from the animal's history).
 
-    Real archives carry typos. One file in this lab's Squeekstreet archive
-    records `rat: "HmM103"` while its filename says `HM103_…` — and without a
-    second opinion that run vanishes from HM103's history, which reads like the
-    animal didn't run that day rather than like a mistyped field. A hole that
-    looks like data is the worst of the available failures.
-
-    This is not guessing. The filename and the `rat` field
-    are two independent recordings of the same fact by the same program at the
-    same moment, and the stem has to be *exactly* what the
-    writer names it — `<animal>_<the session folder this file is actually sitting
-    in>_<HHMMSS>` — checked against the folder on disk rather than assumed. A
-    file that doesn't follow the convention contributes nothing. The token that
-    survives all that must still match a roster name exactly, case-folded, the
-    same test the document's field had to pass.
+    The stem must be *exactly* `<animal>_<the session folder it sits in>_<HHMMSS>`, checked against
+    the folder on disk, and the name must match the roster, case-folded.
     """
     token = reader.animal_token(path, session_folder)
     if token is None:
@@ -204,20 +175,12 @@ def _animal_from_filename(
 
 
 def _orphan_run_id(cohort_id: str, path: Path) -> str:
-    """The id a new adoption is stored under.
+    """The id a new adoption is stored under: the **cohort and the run identity**, never the path.
+    Which copy of a duplicated run wins can change between scans, and a path-keyed id would then
+    count the run twice.
 
-    Keyed on the **cohort and the run identity** (the file stem), never the
-    path. A duplicated run has two paths, and which copy `_prefer` picks can
-    legitimately change between scans — when a sketch reappears in the
-    library, say, and one copy suddenly resolves a profile. A path-keyed id
-    would then mint a *second* row for a run that already had one, leaving
-    both in place: precisely the double-counting the deduplication exists to
-    prevent. And two cohorts whose folders overlap find the *same* path, so
-    only the cohort in the key keeps their rows apart.
-
-    Only for a run the cohort does not hold yet. A held row keeps the id it
-    was stored under, whatever this returns for it now: a person's ruling
-    (`run_flags`) and the cached scores are keyed by that id.
+    Only for a run the cohort does not hold yet: rulings (`run_flags`) and cached scores are keyed
+    by the id a held row already has.
     """
     key = f"{cohort_id}\0{reader.run_identity(path)}"
     return f"adopted:{hashlib.sha1(key.encode('utf-8')).hexdigest()[:16]}"

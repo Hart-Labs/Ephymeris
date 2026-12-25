@@ -6,31 +6,8 @@ import type { ReactNode } from "react";
 import { springSnappy } from "@/lib/motion";
 
 /**
- * A door, in the Dashboard's HUD vocabulary.
- *
- * The overview column is three `SummaryCard` readouts — *how is the rig, how
- * are the cohorts, how is the learning going*. Two of the app's tabs answer a
- * different kind of question — *how is this rig wired*, *what is the animal
- * asked to do* — and had no presence here at all: the only way to either was
- * the sidebar. These are that presence, and they are deliberately **not**
- * `SummaryCard`s: a card whose body is a list of rows promises a readout, and
- * these have nothing to read out. They are the entrance.
- *
- * So the shape is different on purpose — squarer, paired, a motif instead of
- * rows — while the material is the same telemetry glass every panel on this page
- * floats in, because they sit in the same column over the same sky.
- *
- * Three things happen on hover, on one spring: the tile lifts, its rule
- * brightens, and the **motif animates**. The motif is where the visual interest
- * lives and it earns its place by being about the destination — the rig's is a
- * pin header with a trace being run, the task's is a trial advancing through a
- * four-node flow. Nothing glows and nothing gradients: the palette is matte and
- * Pulsar in particular is protected from both, so
- * movement and a single accent stroke are the whole vocabulary.
- *
- * `footer` is a sibling of the main button rather than a child, and that is
- * structural rather than stylistic: a button inside a button is invalid, and
- * the Task tile's shortcut to the sketch library has to be its own control.
+ * A door to another tab, in the Dashboard's HUD style: not a `SummaryCard`, because it has nothing
+ * to read out. `footer` is a sibling of the main button, since a button inside a button is invalid.
  */
 export function EntranceTile({
   icon: Icon,

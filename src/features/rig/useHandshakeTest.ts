@@ -6,21 +6,13 @@ import { useSidecar } from "@/lib/ws/context";
 import { CMD, EVT, SidecarCommandError } from "@/lib/ws/protocol";
 
 /**
- * The Rig tab's serial handshake test.
+ * The Rig tab's serial handshake test: open a passthrough port, which resets the Mega, listen,
+ * close. `port.reset` won't do: its boot output is unobservable.
  *
- * Composed entirely from existing wire primitives — no handshake command
- * exists on the sidecar, deliberately. Opening a passthrough port asserts DTR,
- * which resets the Mega, and the boot output is captured into `port.output`. So the test is: open, listen, close.
- * `port.reset` is unsuitable: its DTR pulse uses a throwaway unread handle, so
- * its own boot output is unobservable — and it would reset the board twice.
- *
- * Tiers, best to worst:
- *   ready  — the board printed `READY`: it speaks the Ephymeris protocol.
- *   output — the board printed *something*: wiring and port are good; the
- *            sketch just isn't an Ephymeris task (or booted past READY).
- *   silent — the port opened but nothing arrived: wrong baud, or a blank or
- *            mute sketch. A warning, not a failure — the wiring may be fine.
- *   failed — the port never opened (unbound box, missing/busy port).
+ * ready: the board printed `READY`
+ * output: it printed something else; the wiring and port are good
+ * silent: nothing arrived; wrong baud, or a blank or mute sketch. A warning
+ * failed: the port never opened
  */
 
 export type HandshakeTier = "ready" | "output" | "silent" | "failed";

@@ -1,24 +1,11 @@
-"""The parameter surface a task profile can tune, declared once.
+"""The parameter surface a task profile can tune: `TASK_PARAM_LIST`'s wire keys plus the label,
+unit, range and prose a form needs. `test_fields.py` holds the two together.
 
-This is the presentation half of `BehaviorBox.h`'s `TASK_PARAM_LIST`: the same
-wire keys, plus the label, unit, range and prose a form needs to render them.
-The firmware owns which keys the `SET` grammar accepts; this owns what an
-operator is shown when setting one.
+A field's words and `group` are in the generated profile, so in its `profile_hash`: editing one
+splits every task's history at that edit.
 
-WHY IT LIVES HERE AND NOT IN SEVEN `task.json` FILES. It used to be
-hand-mirrored into every sketch's profile — forty-odd rows, copied, so retuning
-one sketch's help text left six others saying something else. Generating every
-profile from one catalogue is the whole point of the task-profile system: two
-profiles differ in their VALUES and their trial table, never in what a parameter
-means.
-
-`test_fields.py` holds every key and type here to `TASK_PARAM_LIST`. A field's
-words and `group` are in the generated profile, so in its `profile_hash`:
-editing one splits every task's history at that edit.
-
-The three count-dependent families — the ramp rows, the pool weights, and the
-per-condition reward volumes — are NOT here. A profile's stage count and
-trial-type count decide how many of each exist, so `generate.py` emits them.
+The ramp rows, pool weights and per-condition rewards depend on a profile's counts, so `generate.py`
+emits them.
 """
 
 from __future__ import annotations

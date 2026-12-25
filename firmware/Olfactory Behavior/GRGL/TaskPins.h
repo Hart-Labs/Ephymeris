@@ -1,23 +1,10 @@
-/*
-  TaskPins.h -- GENERATED, or the shipped default when nothing generated it.
+/*  TaskPins.h -- the shipped default. Ephymeris generates the real one: this rig's pins, this
+    machine's strobe codes, the stage and trial-type counts.
 
-  Ephymeris writes this file when it materialises a task profile: the operator's
-  channel->pin map from the Rig tab, the machine's strobe vocabulary, the
-  profile's stage count and its trial-type count, all as plain preprocessor
-  definitions. It is included BEFORE <BehaviorBox.h>: BoxPins.h guards every pin,
-  so whatever is set here wins, and BoxStrobes.h defines no codes at all -- the
-  generated vocabulary block is the only place a sketch gets them.
+    This copy does not compile, on purpose: it holds no strobe codes, because a second copy of
+    them could drift. Build from the folder Ephymeris generates.
 
-  THIS COPY IS THE DEFAULT, and on its own it does not compile: it declares the
-  two counts and no strobe codes, so BoxStrobes.h stops the build. That is
-  deliberate. A transcription of the vocabulary here would be a second copy of
-  the numbers four years of sessions depend on -- exactly the mirroring this
-  arrangement exists to end. Build from the folder Ephymeris generates.
-
-  Pure preprocessor. No types, no includes -- it is read before BehaviorBox.h has
-  defined anything, and a `TrialType` here would not compile. The trial table
-  lives in TaskTrials.h, which is included after.
-*/
+    Included BEFORE <BehaviorBox.h>, so it may not name a type. */
 
 #ifndef TASK_PINS_H
 #define TASK_PINS_H

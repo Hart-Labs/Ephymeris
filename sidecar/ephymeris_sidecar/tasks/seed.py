@@ -1,37 +1,12 @@
-"""The per-run trial seed.
+"""The per-run trial seed. A repeated trial order is a confound that looks like data: the sequence
+becomes a cue the animal can learn.
 
-A behaviour session's trial sequence must not be reproducible between runs. Two
-animals drawing the same odor order, or one animal drawing the same order on
-Monday and Tuesday, is a confound that looks like data: the sequence itself
-becomes a cue the animal can learn, and any effect it produces is
-indistinguishable from the effect the experiment is testing for.
+**The board can't draw it.** Opening the serial port also resets the Mega, so ``micros()`` at
+``START`` measures the fixed reset-to-START interval: a few hundred reachable seeds. An AVR has no
+entropy source either. So the host draws it from a CSPRNG at the operator's click.
 
-**Why the board can't do this itself.** The obvious firmware answer is
-``micros()`` at ``START``, and it is wrong in a way that reads as right. Opening
-the serial port is what starts the run *and* what pulls DTR, which resets the
-Mega — so ``micros()`` is not measuring the operator's click, it is measuring
-the fixed interval from the board's own reset to the host's ``START``, and the
-click cancels out of it exactly. What is left is boot time plus one serial
-round-trip: a few milliseconds, quantised to the 4 µs ``micros()`` actually
-resolves, clustered tightly around the same value every single time. That is a
-few hundred reachable seeds in practice, so two sessions colliding outright is a
-birthday problem over a very small space — likely within a few dozen runs, not
-unlikely-in-principle. An AVR also has no entropy source to fall back on: no RNG
-peripheral, and a floating-ADC read is a folk remedy, not a guarantee.
-
-So the seed is drawn **here** and handed to the board on the ``START`` line. The
-host has a real CSPRNG, and the draw happens at the instant the operator starts
-the box, which is what makes it a fresh draw per run rather than per flash.
-
-The range is `[1, 2**31 - 2]` for two firmware-side reasons, both load-bearing:
-
-* Arduino's ``randomSeed(0)`` is a **no-op** — it explicitly skips ``srandom``
-  for a zero seed, leaving the generator at its default state. A seed of 0
-  would therefore be the single most reproducible value we could send.
-* avr-libc's ``random()`` is the Park–Miller minimal-standard generator, whose
-  state space is `[1, 2**31 - 2]`. Anything at or above the modulus is folded,
-  so staying inside the range keeps the value we log identical to the state the
-  board is actually running on.
+The range is `[1, 2**31 - 2]`: ``randomSeed(0)`` is a **no-op**, and avr-libc's ``random()`` folds
+anything above its state space, which would make the value logged differ from the state in use.
 """
 
 from __future__ import annotations

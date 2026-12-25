@@ -1,71 +1,29 @@
 """The rig wiring: the operator's, validated on the way in.
 
-Layout, under the sidecar's own data dir (beside `ephymeris.db` — these are
-sidecar-side writes, no shell file access involved):
+<data_dir>/hardware/wiring.json: the channel set (lab-wide) and the pin map (this box)
+<data_dir>/wiring-confirmed.json: the digests of wiring saved here
 
-    <data_dir>/hardware/wiring.json
-    <data_dir>/wiring-confirmed.json      the digests of wiring saved here
+ONE FILE BECAUSE A SAVE MUST BE WHOLE OR ABSENT. A new channel set read against old pins would
+record every poke on a swapped port under the wrong family with no error. `_write_atomic` cannot
+tear.
 
-TWO DOCUMENTS, ONE FILE. The channel
-set (what each channel IS, lab-wide) and the pin map (where each one is on THIS
-box) are separate documents in code -- `split` and `join` -- and the file holds
-both, as the wire's `{rig_version, channels, pins, …}`:
+STORED WIRING NOBODY SAVED OR CONFIRMED HERE IS HELD, at every start, until it is saved (`_Record`,
+`settle_record`).
 
-    {"rig_version": 1, "derived_from", "board", "pin_range", "edited_at",
-     "channels": {"<name>": {"kind", "type", "role", "edges?", ...}},   the channel set
-     "pins":     {"<name>": {"index", "watch_bit?", "note?"}}}          the pin map
+STORED WIRING THAT IS NOT IN FORCE IS NEVER SILENTLY REPLACED BY THE SHIPPED ONE. The process must
+start, so the registry composes the shipped pinout, but no box is started, flashed or identified
+until the wiring is saved or reset (`RigDefinition.wiring_problem`), and the editor opens the stored
+document itself.
 
-ONE FILE BECAUSE A SAVE MUST BE WHOLE OR ABSENT. A channel set and a pin map
-written as two files can be torn by a failure between them, and a new channel
-set read against old pins records every poke on a swapped port under the wrong
-family with no error anywhere. One file written to `wiring.json.part`, fsync'd
-and renamed over the old one (`_write_atomic`) cannot tear: a reader sees the
-old wiring or the new, never a mix. Once the rename lands the save is
-committed; the folder fsync after it is best effort, logged if it fails.
+TWO OLDER LAYOUTS ARE READ IN PLACE until the next save: `channel_set.json` + `pin_map.json` (a pair
+whose digests disagree is a load problem), then `rig.json`. `wiring.json` wins. A layout beside the
+one read is a SHADOW: only one recorded as the app's own leftover is ever removed.
 
-STORED WIRING NOBODY SAVED OR CONFIRMED HERE IS HELD. `wiring-confirmed.json`
-(`_Record`) holds the content digest of the last wiring saved on this machine;
-stored wiring that passes every check but is not that wiring is `held`, at
-every start, until it is saved. How the record is kept -- outside `hardware/`,
-written around each save, seeded only at the machine's first start
-(`settle_record`).
+A RIG DOCUMENT REPLACES THE SHIPPED PAIR. A merge would bring back a channel the operator deleted.
+The shipped files are never written.
 
-STORED WIRING THAT IS NOT IN FORCE IS NEVER REPLACED BY THE SHIPPED ONE SILENTLY.
-The registry composes the shipped pinout meanwhile, because the process owns six
-serial ports and must start; but `inspect` says why, and no box is started,
-flashed or identified until the wiring is saved again or reset
-(`RigDefinition.wiring_problem`, which follows the wiring IN FORCE).
-Meanwhile `hardware.get` serves the stored document itself as the editor's
-draft, broken or held, so the operator repairs or checks their own wiring and
-saves it, rather than retyping it over the shipped pins.
-
-TWO OLDER LAYOUTS ARE READ IN PLACE until the next save writes `wiring.json`
-and removes them:
-
-  * `rig.json` -- the same document under another name;
-  * `channel_set.json` + `pin_map.json` -- the two documents in two files, the
-    pin map naming its channel set by `channel_set_digest`. A pair whose digests
-    disagree is a load problem, never a guess.
-
-`wiring.json` wins over both, and the pair over `rig.json`. A layout beside
-the one read is a SHADOW: the record lists it as the app's own leftover, which
-the next save removes, or `inspect` names it and no save deletes it. A stray
-temporary file (`*.part`, `*.json.tmp`) on its own is no wiring at all.
-
-A RIG DOCUMENT REPLACES THE SHIPPED PAIR, it does not merge with it. A merge
-would mean an operator who deleted a channel got it back, and there would be no
-way to express "this box does not have a vacuum line". `default_document()`
-seeds a copy of the shipped pair so the first edit starts from something real
-rather than from nothing.
-
-THE SHIPPED FILES ARE NEVER WRITTEN. They live inside the package (`paths.py`
-resolves them package-relative) and are read-only in a PyInstaller build, which
-is exactly why the user document lives here instead.
-
-NOTE `jsonschema` is imported inside the function that needs it, never at module
-scope: it is the one sidecar dependency allowed to be
-missing, and a failed wheel must disable the rig editor rather than take down the
-process that owns six serial ports.
+`jsonschema` is imported inside the function that needs it: a missing wheel must disable the rig
+editor, not the process that owns six serial ports.
 """
 
 from __future__ import annotations
@@ -343,23 +301,15 @@ class HardwareStore:
     def settle_record(self, *, first_start: bool) -> None:
         """Once per start, before the first install (`RigDefinition`).
 
-        THE MACHINE'S FIRST START is the database's word (`first_start`: its
-        mark is absent) AND the data dir's (`STARTED_FILENAME` is absent), so
-        neither a lost record nor a database restored from before the upgrade
-        fakes one. Only then, and only over no record at all or one in an
-        earlier build's shape, is the stored wiring recorded without a save:
-        if it passes every check, and, under an earlier record, only if that
-        record named it. Older layouts beside `wiring.json`, which the build
-        before left mid-migration and would have removed, become leftovers.
-        The record is written even when empty, so wiring copied in later is
-        held. A record that will not parse holds, first start or not.
+        THE MACHINE'S FIRST START is the database's word (`first_start`) AND the data dir's (no
+        `STARTED_FILENAME`), so neither a lost record nor a restored database fakes one. Only then
+        is stored wiring that passes every check recorded without a save. The record is written even
+        when empty, so wiring copied in later is held. A record that will not parse holds.
 
-        A SAVE CUT OFF BEFORE ITS LAST STEP is finished here only if
-        `wiring.json` holds exactly the wiring it was saving: that becomes the
-        one recorded, and what it replaced a leftover. Anything else stays held.
+        A SAVE CUT OFF BEFORE ITS LAST STEP is finished only if `wiring.json` holds exactly the
+        wiring it was saving. Anything else stays held.
 
-        AN ORDER-BLIND RECORD is read here, at the first start, and nowhere
-        else (`_carried_over`); at any other start `_record` drops it unread.
+        An order-blind record is read only here, at the first start (`_carried_over`).
         """
         first = first_start and not self.started_path.exists()
         record = self._record(keep_order_blind=True)
@@ -396,22 +346,16 @@ class HardwareStore:
             log.warning("could not finish recording the last wiring save (%s)", exc)
 
     def _carried_over(self, record: "_Record") -> "_Record":
-        """A record whose digests are blind to declaration order (written by a
-        build before they covered it) is carried over ONCE, and only at the
-        machine's first start (`settle_record`); every other start drops
-        them unread (`_record`), so a machine that ran #134 (its database
-        marked, no `STARTED_FILENAME`) is held once. Each digest becomes today's form of exactly
-        the file it still matches, and is otherwise dropped -- a digest left
-        order-blind would confirm that wiring with its odor lines swapped. A
-        carry that cannot be written is trusted this run only (`_unwritten`):
-        the next start is not a first start, so the order-blind record still
-        on disk confirms nothing.
+        """Carry over a record whose digests are blind to declaration order, ONCE, at the machine's
+        first start; every other start drops them unread. A digest left order-blind would confirm
+        the wiring with its odor lines swapped.
 
-          * `digest` carries to the stored wiring it matches; or, while a save
-            it was replaced by carries, to the older layout that save replaced,
-            so `settle_record` makes it a leftover; else None.
-          * `pending` carries to the stored wiring it matches; else to
-            `_UNFINISHED`: that save did not finish, so nothing is trusted.
+        - `digest` carries to the stored wiring it matches, or to the older layout a carried save
+          replaced; else None.
+        - `pending` carries to the stored wiring it matches, else to `_UNFINISHED`: nothing is
+          trusted.
+
+        A carry that cannot be written is trusted for this run only (`_unwritten`).
         """
         if record.problem or not _order_blind_in(record):
             return record
@@ -592,28 +536,18 @@ class HardwareStore:
     # -- writing ----------------------------------------------------------- #
 
     def save(self, doc: dict) -> dict:
-        """Validate, stamp, record and write. Returns the document as stored.
+        """Validate, stamp, record and write. Returns the document as stored. A document that fails
+        is not written, and every problem is reported.
 
-        Validation is the whole point of this method and it happens BEFORE the
-        write, not after: a rig document that fails is not written at all, so
-        there is no state in which the file on disk is one the compiler refuses.
-        Every problem is reported, not just the first — fixing new wiring should
-        be one pass rather than a game of whack-a-mole, which is the same
-        argument `ChannelMap.disagreements()` makes.
+        In an order no crash can turn into trusting wiring nobody saved:
 
-        A save records the wiring as the last saved here, in an order no crash
-        can turn into trusting wiring nobody saved, or a wiring it replaced:
+        1. record the new digest as PENDING beside the last one
+        2. write `wiring.json` (the commit)
+        3. remove the older layouts it replaces, never a shadow
+        4. record the new digest alone, with any file step 3 left as a leftover
 
-          1. record the new digest as PENDING beside the last one;
-          2. write `wiring.json` (the commit);
-          3. remove the older layouts it replaces -- never a shadow;
-          4. record the new digest alone, and as leftovers any file of step 3
-             that would not go, so the next save removes it. A leftover is
-             never trusted: with `wiring.json` gone it is held.
-
-        A failure at 1 writes nothing; at 2, the previous wiring is still the
-        one recorded; after 2 the save has landed, step 4 is logged if it fails,
-        and `settle_record` finishes it at the next start.
+        A failure at 1 or 2 leaves the previous wiring recorded. After 2 the save has landed, and
+        `settle_record` finishes step 4 at the next start.
         """
         problems = save_problems(doc)
         if problems:

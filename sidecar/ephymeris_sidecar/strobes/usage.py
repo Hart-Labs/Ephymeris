@@ -1,21 +1,11 @@
-"""Where a code is used: firmware that names it, sessions that contain it.
+"""Where a code is used: firmware that names it, sessions that contain it. The evidence `store.py`'s
+rules are judged against.
 
-The evidence `store.py`'s rules are judged against, gathered here so those
-rules stay pure. Two very different costs:
+The archive scan decides whether a code may ever be deleted, so it is complete: every `.json`, plus
+every `.tsv` with no `.json` beside it. It is cached per file on (path, mtime, size).
 
-* **Firmware references** are a regex over a few dozen source files, cheap
-  enough to answer on every row the Strobes page selects.
-* **The archive scan** reads every recorded session this machine can reach.
-  It is the check that decides whether a code may ever be deleted, so it is
-  complete rather than sampled — every `.json`, plus every `.tsv` with no
-  `.json` beside it (a crashed or still-running session is a recorded session
-  too). A per-file cache keyed on (path, mtime, size) makes every scan after
-  the first a few thousand `stat`s.
-
-THE SCAN CAN ONLY SEE THIS MACHINE. Another rig's archive, a drive that is not
-mounted, a cohort folder deleted from the app but not from disk: none of those
-is checked, and the reply says what WAS, so the operator's confirm is made
-against the scan's real coverage rather than an implied "nowhere".
+THE SCAN CAN ONLY SEE THIS MACHINE. Another rig's archive or an unmounted drive is not checked, so
+the reply says what WAS.
 """
 
 from __future__ import annotations

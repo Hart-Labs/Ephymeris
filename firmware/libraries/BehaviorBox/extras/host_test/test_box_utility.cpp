@@ -1,18 +1,10 @@
-/*
-  Host test for BoxUtility.h, through Utility/BOX_Utility/BOX_Utility.ino.
+/*  Host test for BoxUtility.h, through Utility/BOX_Utility/BOX_Utility.ino, on the instrumented
+    shim in box_shim/.
 
-  The utility's command dispatch, channel lookup, STATUS formatting and
-  self-test are pure logic over digitalWrite/Serial, so they can be driven
-  off-target through the instrumented shim in box_shim/Arduino.h. This does NOT
-  replace flashing to the rig (only arduino-cli does the full AVR compile, and
-  only a real box proves a solenoid fires), but it proves the part most likely
-  to be wrong: that "TOGGLE fluid_1" opens pin 44 and nothing else.
+    The box is utility_fixture.h, smaller than the lab's on purpose: the engine must read its
+    table, not know a box by heart.
 
-  The box is utility_fixture.h -- smaller than the lab's on purpose, so passing
-  here means the engine reads its table rather than knowing a box by heart.
-
-  Usage:  sh run_box.sh
-*/
+    Usage:  sh run_box.sh */
 
 #include <Arduino.h> // the instrumented shim (box_shim/ is first on the include path)
 

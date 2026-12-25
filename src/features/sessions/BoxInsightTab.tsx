@@ -19,25 +19,11 @@ const WRONG = "var(--color-status-error)";
 const UNANSWERED = "var(--color-halo)";
 
 /**
- * The tab beside a box's tile on Mission Control: the run in counts, readable
- * from across the room.
+ * The tab beside a box's tile on Mission Control: trials offered, completed and correct, as figures
+ * and as a cumulative record. Every figure is the sidecar's running total (`boxProgress.ts`).
  *
- * The tile says what state the box is in and how the animal is doing lately
- * (its rolling metrics). This says how far the run has got: trials offered,
- * completed and correct as three figures, the same three as a cumulative
- * record, and how the offered trials divide. Every figure is the sidecar's
- * running total (`boxProgress.ts`), so a tab and Analytics cannot disagree
- * about a finished run.
- *
- * **Reading the record.** x is trials offered and both lines share its scale,
- * so the dashed diagonal is a run where every trial is completed and correct.
- * The grey line falling away from it is trials going unanswered; the green
- * line falling away from the grey is wrong answers. A flat stretch is an
- * animal that has stopped working, visible before any rolling figure moves.
- *
- * Matte: two 1.5px lines, a segmented bar with
- * surface gaps, text in text tokens. Outcome colours are the ones the live
- * outcome panel uses, and each sits beside its count, never alone.
+ * x is trials offered and both lines share its scale, so the diagonal is a perfect run. The grey
+ * line falling away is trials unanswered; the green falling from the grey is wrong answers.
  */
 export function BoxInsightTab({
   box,

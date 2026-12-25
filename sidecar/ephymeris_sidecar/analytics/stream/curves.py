@@ -125,23 +125,14 @@ def series(
 
 @dataclass(frozen=True)
 class StrategyAxes:
-    """How this profile's conditions fold onto the plane's two axes.
+    """How this profile's conditions fold onto the strategy plane's two axes.
 
-    The plane's whole meaning is that **an animal answering the same way
-    regardless of stimulus sits on `x + y = 1`**, so its two axes have to be
-    opposing answers. With two conditions that was automatic — one per side —
-    and the code simply took `live_metrics[0]` and `[1]`. A four-odor task broke
-    that silently: it has four metrics, so there was no pair to take and both
-    strategy panels went blank on exactly the task that most needs reading.
+    **An animal answering the same way whatever the stimulus sits on `x + y = 1`**, so the axes are
+    **sides**: every condition answered at one well against every condition answered at the other,
+    pooled over trial counts.
 
-    So the axes are **sides**, not metrics, and any number of conditions folds
-    onto them: x is every condition answered at one well, y every condition
-    answered at the other. Pooled over integers (see `MetricSummary.hits`), so a
-    condition with 200 trials counts for ten of a condition with 20.
-
-    x takes the side of the FIRST declared metric, deliberately: on the
-    two-condition tasks this lab has always run that is exactly the orientation
-    the plane had before, so no familiar plot silently transposes.
+    x takes the side of the FIRST declared metric, which keeps the two-condition plots in their old
+    orientation.
     """
 
     x_side: str
@@ -201,34 +192,14 @@ def strategy_trail(
     *,
     min_window: int = DEFAULT_MIN_COUNTED,
 ) -> list[StrategyPoint]:
-    """The within-session walk through the strategy space.
+    """The within-session walk through the strategy space, one point after each scored trial.
 
-    The cross-session strategy space plots one point per session, so a
-    session is an endpoint there and its shape is invisible: an animal that
-    spent the first eighty trials answering one port and then started
-    discriminating lands in exactly the same place as one that was steady
-    throughout. This is that same plane, walked at trial resolution.
+    Not assembled from `series`, whose index counts each metric's **own** trials: index *k* of two
+    conditions is not the same moment. Each point is the rolling figure at the condition's own
+    `windowSize`.
 
-    Why it cannot be assembled on the frontend from `series`: those are indexed
-    by each metric's **own** counted trials, and the conditions interleave, so
-    index *k* of one is not the same moment as index *k* of the other. Pairing
-    them needs the verdicts in the order the strobes gave them, which the
-    legacy table keeps (`LegacyTable.settled`): one point after each strobe
-    that counted a trial on either side, as the live accumulators would.
-
-    Sampled at each condition's own authored `windowSize`: the point is "what
-    strategy is this animal running *right now*", which is the rolling figure,
-    never the whole-session one. **Any number of conditions, folded onto two
-    axes by `strategy_axes`.**
-
-    **The walk starts once both windows hold `min_window` trials**, not at the
-    first scored trial. A rolling proportion over one trial is exactly 0.0 or
-    1.0, so an unfiltered walk begins pinned to a corner of the plane and
-    thrashes between the edges for its first few trials — an artefact of the
-    estimator that reads as a behaviour, which is the worst kind of wrong here.
-    `DEFAULT_MIN_COUNTED` is reused rather than a fresh constant invented: it is
-    already the app's answer to "too few trials to read firmly". A window authored shorter than that caps the
-    requirement at its own size, so a small-window profile still gets a walk.
+    **Starts once both windows hold `min_window` trials.** A proportion over one trial is 0 or 1, so
+    an earlier start would thrash between corners and read as a behaviour.
     """
     if profile is None or not ran_by_the_trial_runner(document):
         return []

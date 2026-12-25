@@ -1,33 +1,11 @@
-/*
-  Arduino.h -- the *instrumented* host shim, for testing a whole sketch off-target.
+/*  Arduino.h -- the instrumented host shim, for testing a whole sketch off-target. It records pin
+    writes, analogWrite and tone, feeds Serial.read() from a queue, captures Serial output, and
+    advances millis() on delay(). `../Arduino.h` is the inert one.
 
-  The sibling `../Arduino.h` is deliberately inert: it exists so BehaviorBox.h
-  parses, and the tests there only exercise pure policy classes. Testing a
-  utility sketch needs the opposite — pin writes and serial traffic are exactly
-  what is under test — so this shim records them:
+    bb_onPinRead scripts an input; bb_onPinWrite sees each write with its microsecond.
 
-    * digitalWrite/digitalRead go through an addressable pin table, so a test
-      can assert "F2 is open" or drive an IR beam LOW, and analogWrite and
-      tone/noTone record each pin's duty and pitch;
-    * Serial.read() drains a queued input string, so a test can feed whole
-      command lines through the sketch's real CommandReader;
-    * Serial.print/println append to a capture buffer (println ends a line
-      "\r\n", as on an AVR), so STATUS lines and the
-      self-test's prose confirmations can both be asserted;
-    * millis() advances on every delay(), so timed loops terminate instead of
-      spinning forever, and bb_onPinRead lets a test script an input against
-      that clock (the IR beams the trial runner polls).
-
-  bb_realTiming(baud) makes the time the sketch itself spends real: Serial
-  writes fill a 64-byte TX buffer that drains at the baud rate, and a write
-  into a full one BLOCKS, advancing the clock, as HardwareSerial does on an AVR;
-  delayMicroseconds() advances it; and each availableForWrite() costs a few
-  microseconds, so a sketch that waits for room makes progress. bb_onPinWrite
-  sees every pin write with the microsecond it happened at. Off by default, so
-  a test that steps millis() itself sees the same clock as ever.
-
-  Compiled by run_box.sh. The Arduino build never sees extras/.
-*/
+    bb_realTiming(baud) makes Serial writes, delayMicroseconds() and availableForWrite() cost
+    time, with a 64-byte TX buffer that blocks when full, as on an AVR. Off by default. */
 #ifndef ARDUINO_H_BOX_SHIM
 #define ARDUINO_H_BOX_SHIM
 

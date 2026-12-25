@@ -4,29 +4,11 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
 /**
- * The box-placement instruction as a drawing instead of a paragraph
- * (mapping step): a lab member lifts a rat out of its home cage and places it
- * through the front door of an operant chamber, looping over the boxes
- * actually mapped below. The chamber's number lights Ion once the animal is
- * inside.
+ * The box-placement instruction as a drawing. `mode="return"` plays it backwards when a round is
+ * over.
  *
- * `mode="return"` plays the same scene backwards — the round-over prompt in
- * Mission Control: the animal is lifted back *out* of the chamber and
- * carried home to its cage, because that is literally the operator's next
- * physical act before anything else runs. Same scenery, same performers;
- * only the choreography and which lid opens are mirrored.
- *
- * **Deliberately off-theme in style, not in palette.** The rest of the app is
- * schematic and flat; this one illustration is filled, rounded and drawn in
- * 3/4 perspective on purpose — it's the only moment in the flow about
- * handling an animal rather than reading data, and it should feel warm. Every
- * fill still comes from the six tokens (white rat = Starlight, gloves =
- * Pulsar, equipment = Nebula/Halo, depth = Void, success = Ion) and stays
- * flat and matte — depth comes from face shading and a travelling ground
- * shadow, never from gradients or glow.
- *
- * Under reduced motion the scene is a still of the finished move — placed in
- * the chamber, or home in the cage, by mode.
+ * **Off-theme in style, not in palette**: filled and drawn in perspective, but flat, in the six
+ * tokens. Under reduced motion it is a still of the finished move.
  */
 
 /** One beat of the loop, with how long it holds before the next. */
@@ -561,23 +543,11 @@ function ChamberFront({ doorOpen }: { doorOpen: boolean }) {
 const CURL = 0.7;
 
 /**
- * One articulated digit: two capsules — a proximal and a distal phalanx —
- * each swinging about its own joint. The proximal rotates at the knuckle
- * (MCP); the distal rotates further at the mid-finger joint (PIP) *and*
- * translates so its base stays seated on the proximal tip.
+ * One articulated digit: two capsules, each swinging about its own joint. The seat offsets are
+ * precomputed per pose, because a rotation group's `fill-box` would shift as its children swing.
  *
- * The seat offsets are precomputed per pose instead of nesting rotation
- * groups, because a group's `fill-box` shifts as its children swing, which
- * would drag the rotation origin around with it. Framer interpolates the two
- * transforms independently between poses; the deep overlap of the round caps
- * absorbs that slack, so the joint never visibly separates.
- *
- * Angles are signed for SVG's y-down space: a digit hangs *below* its
- * knuckle, so a positive rotation carries its tip to the **left**. Splaying
- * a digit outward therefore means rotating away from the side it sits on —
- * getting this backwards opens the hand on the grab instead of closing it.
- * Each digit gets its own delay so the grasp rolls across the hand, and the
- * PIP lags the MCP by a further beat so each finger unrolls tip-last.
+ * SVG is y-down and a digit hangs *below* its knuckle, so a positive rotation carries its tip to
+ * the **left**.
  */
 function Finger({
   kx,

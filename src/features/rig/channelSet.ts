@@ -46,17 +46,12 @@ export function kindDefaults(kind: string): { type: string; role: string } {
 /**
  * Apply an edit to one channel entry, keeping it self-consistent.
  *
- * - A KIND change carries type and role with it, since the kind still decides
- *   the direction the generator drives.
- * - A TYPE or MODE change drops the edge codes: an output's `on`/`off` are not
- *   an input's `enter`/`exit`, nor a train's `train_on`/`train_off`, and a save
- *   issues the new ones. The old codes stay in the vocabulary, as every code
- *   does. Only a `digital_out` keeps a mode, and level is stored as none.
- * - Input-only fields go when the channel stops being an input, and an input
- *   starts with a level and a debounce.
+ * - A KIND change carries type and role with it.
+ * - A TYPE or MODE change drops the edge codes, and a save issues new ones. The old codes stay in
+ *   the vocabulary.
+ * - Input-only fields go when the channel stops being an input.
  *
- * A rename is NOT an edit here: the entry moves to a new key with its `edges`
- * inside it, which is why renaming never renames a code.
+ * A rename is NOT an edit here: the entry moves to a new key with its `edges` inside it.
  */
 export function patchChannel(current: RigChannel, patch: Partial<RigChannel>): RigChannel {
   const next: RigChannel = { ...current, ...patch };

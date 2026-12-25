@@ -2,22 +2,8 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 /**
- * The app's axis idiom — deliberately minimal, because it is the first one.
- *
- * `MetricStrip`s sparklines are axis-less on purpose at that size, but
- * a dashboard-sized chart needs at least its extremes labelled to be readable.
- * So: min/max ticks only, no gridlines beyond the chart's own reference line,
- * and the labels live in **HTML beside the SVG** rather than inside it —
- * anything inside a `preserveAspectRatio="none"` viewBox gets stretched
- * non-uniformly, which is fine for strokes and ruinous for text.
- *
- * The footer row generalises the one the metric sparklines already use for their
- * `n=…` / `window …` line rather than inventing a second convention.
- *
- * `icon` heads the title the way every HUD tile in the app heads its subject —
- * one pulsar glyph, so a page of eight panels scans by shape before it is
- * read. The glyph names the *question* (a target for accuracy, a compass for
- * strategy), never a state: status colour stays reserved for state.
+ * The app's axis idiom: min/max ticks only, with labels in **HTML beside the SVG**, because a
+ * `preserveAspectRatio="none"` viewBox stretches text. `icon` names the question, never a state.
  */
 export function ChartFrame({
   icon: Icon,

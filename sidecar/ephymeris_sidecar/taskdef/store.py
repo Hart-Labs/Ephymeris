@@ -1,28 +1,10 @@
-"""Where a rig's task profiles live, and how they become flashable sketches.
+"""Where a rig's task profiles live, under `<data_dir>/tasks/`:
 
-Layout, under the sidecar's own data dir (beside `ephymeris.db` and
-`hardware/` — sidecar-side writes, no shell file access involved):
+<id>.json: the DEFINITION, the operator's document and the only thing worth preserving
+<category>/<name>/: the GENERATED sketch folder, rewritten on every save and wiring change
 
-    <data_dir>/tasks/
-        <id>.json                 the DEFINITION -- the operator's document
-        <category>/<name>/        the GENERATED sketch folder
-            <name>.ino
-            TaskPins.h
-            TaskTrials.h
-            task.json
-
-THE TWO HALVES ARE KEPT APART ON PURPOSE. The definition is authored and is the
-only thing worth preserving; the sketch folder is a build output, rewritten
-whole on every save and again on every wiring change. Storing them together
-would make "regenerate everything" indistinguishable from "delete the user's
-work".
-
-WHY THE SKETCH FOLDER IS SHAPED LIKE THE BUNDLE'S. Because `sketches/discovery.py` scans
-this root as a second library, a saved profile *is* a discovered sketch — so
-flashing, the session flow, `tasks.getProfile`, `settings.taskDefaults` and
-Analytics all work on it with no special case anywhere. It is a hidden
-additional library that APPENDS to the bundle, never a return of the configured
-root.
+Kept apart so "regenerate everything" can never delete the user's work. `sketches/discovery.py`
+scans this root as a second library, so a saved profile is an ordinary sketch everywhere.
 """
 
 from __future__ import annotations

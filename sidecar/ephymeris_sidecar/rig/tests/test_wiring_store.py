@@ -1,21 +1,12 @@
-"""The rig wiring document: the store, the composition, and RIG101-106.
+"""The rig wiring document: the store, the composition, and RIG101-106, each of which would
+otherwise fail QUIETLY. RIG107 is in `test_channel_set.py`.
 
-RIG107 and the channel set's own rules are `test_channel_set.py`'s.
-
-Everything here was unreachable until the pinout became editable. The shipped
-pair is a transcription of BehaviorBox.h that lives inside the package and is
-read-only in a frozen build, so "what if the operator types pin 300" was not a
-question anyone could ask. Each of these tests is a way of asking it.
-
-The four rules all fail QUIETLY in the absence of a check, which is why they are
-errors rather than warnings:
-
-  RIG101  two halves describing different boxes, or a non-dense watch_bit
-  RIG102  a pin the board does not have compiles fine and never fires
-  RIG103  two channels on one pin makes every reverse lookup arbitrary
-  RIG104  a response port with no slot has no strobes, and generates anyway
-  RIG105  a second sync line is a wire believed to carry events that carries none
-  RIG106  an odor line with no onset code of its own records its odor as another
+RIG101  two halves describing different boxes, or a non-dense watch_bit
+RIG102  a pin the board does not have compiles fine and never fires
+RIG103  two channels on one pin makes every reverse lookup arbitrary
+RIG104  a response port with no slot has no strobes, and generates anyway
+RIG105  a second sync line is a wire believed to carry events that carries none
+RIG106  an odor line with no onset code of its own records its odor as another
 """
 
 from __future__ import annotations

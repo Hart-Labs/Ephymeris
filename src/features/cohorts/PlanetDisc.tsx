@@ -9,24 +9,8 @@ import { mulberry32, hashString } from "@/lib/prng";
 import type { CohortAppearance } from "@/lib/ws/protocol";
 
 /**
- * A cohort's world at icon scale.
- *
- * It replaced `CohortIcon`, the seeded constellation, when the browser became a
- * sky of planets. The reason is continuity and nothing else: a cohort that is a
- * banded amber world in the browser and an unrelated star cluster in the
- * session picker has two identities, and neither reminds you of the other.
- * Same appearance record, same seeding contract, same five sizes.
- *
- * **Flat, and deliberately.** The 3D planet is a bounded exception to the
- * theme's no-gradients rule, earned by
- * carrying readings at full size. A 32px disc carries none of them, so it gets
- * no exception: this is banded fills, a hard terminator and a hairline ring.
- * What survives the shrink is the thing the icon exists for — hue, banding and
- * silhouette, enough to recognise a world you have seen at full size.
- *
- * No canvas and no WebGL. A second GL context per list row would be absurd, and
- * this has to render in the archived list, the session picker and the analytics
- * rail — three places that draw dozens at once.
+ * A cohort's world at icon scale, from the same appearance record as its planet. Flat, with no
+ * canvas: lists draw dozens at once.
  */
 export function PlanetDisc({
   cohortId,

@@ -1,24 +1,8 @@
-"""The two registries: strobes and channels.
+"""The two registries: strobes and channels. Each reads one document, the machine's own or else the
+shipped seed, and nothing here invents a value.
 
-Loaded once, cached, and shared by the rig wiring editor and the task-profile
-code generator. Each reads one document -- the machine's own when it has one
-(`set_rig_source`, `set_vocabulary_source`), the shipped seed under `schema/`
-otherwise -- and nothing here invents a value: if a number is not in that
-document, it does not exist. A preview asks about a document that is not in
-force through `hypothetical`, which no other reader can see.
-
-That discipline is the whole point. `baudRate` is mirrored across nine files,
-and `SET_LINE_MAX` across two that only a test keeps equal; both are documented
-hazards. The moment this module hard-codes a pin or a code
-"just for now", it becomes the next instance.
-
-Resolution is BY NAME, always -- for both registries. Strobe codes are
-non-contiguous and non-patterned (101-109 and 114-116, then 221-226, 233-234,
-242-258, 262, 357, 369), and pins are whatever the box was wired to, so anything
-that COMPUTES either rather than looking it up is wrong by construction. The odor
-onsets are the sharpest case: odor 9 is 109 and odor 10 is 114, because 110-113
-held the dummy solenoid clicks when the onsets were issued, and a code is never
-renumbered, not even after the numbers it stepped over were freed.
+Resolution is BY NAME, always. Neither strobe codes nor pins follow a pattern, so anything that
+COMPUTES one is wrong: the odor onsets have a gap, and a code is never renumbered.
 """
 
 from __future__ import annotations
@@ -496,23 +480,13 @@ class Channel:
 
 
 class ChannelMap:
-    """Name -> pin index, direction and kind, composed from two files.
+    """Name -> pin index, direction and kind. WHAT a channel is comes from
+    `schema/channels.v1.json`; WHERE it is, from the active pinout under `hardware/`.
 
-    WHAT a channel is (`kind`, `well`, the prose) comes from
-    `schema/channels.v1.json`; WHERE it is (`index`, `watch_bit`, provenance)
-    comes from the active pinout under `hardware/`. Composing them here rather
-    than downstream is what lets the split cost nothing -- a box generation is a
-    one-file swap, and every consumer is unchanged, provided the channel NAMES
-    are the same. That is exactly what resolving by name buys.
+    The engagement port, trial cue and vacuum are resolved BY KIND: they are facts of the box, not
+    per-task choices.
 
-    The engagement port, the trial cue and the vacuum are resolved BY KIND, not
-    by name: they are structural facts of the box rather than per-task choices,
-    so a caller asks for "the engagement channel" and this is what answers.
-
-    A channel present in one file and not the other is NOT resolved here. It is
-    reported by `disagreements()`, because two files describing different boxes
-    is a configuration error the operator has to see, not a KeyError from
-    whatever asked next.
+    A channel in one file and not the other is reported by `disagreements()`, not resolved.
     """
 
     def __init__(self, raw: dict, pinout: dict) -> None:
@@ -855,29 +829,12 @@ class ChannelMap:
                 for name, message in board.drive_problems(self._by_name.values())]
 
     def content_hash(self) -> str:
-        """SHA-256 over the wiring that can change a compiled byte, truncated.
+        """SHA-256 over the wiring that can change a compiled byte, truncated. Recorded with a run
+        because re-wiring moves no `profile_hash`: a profile names channels, never pins.
 
-        THE POINT: a task profile names channels and never numbers, so re-wiring
-        a box changes what every task compiles to and moves no `profile_hash`.
-        Correct, and a provenance hole the moment a rig can be re-wired -- two
-        sessions recorded as the same task would have driven different valves
-        with nothing in the record to tell them apart.
-
-        BEHAVIOURAL FIELDS ONLY. Prose, pin notes and provenance strings are
-        excluded, and that is a decision rather than an oversight: this hash
-        answers "could these two produce different bytes?", so a rationale
-        someone reworded must not move it. A hash that changed on a typo fix
-        would train people to ignore it.
-
-        `direction` rides along because it comes from the kind, and a kind change
-        moves it -- a reward line that became an input is a real difference even
-        though no pin moved.
-
-        `onset_strobe` is LEFT OUT. It changes no compiled byte: the generator
-        emits the code a trial row stores, and the declaration only decides what
-        the editor writes there. Including it would move every rig's pinout hash
-        for a change no box can observe. The channel-set fields are left out for
-        the same reason, and hashed by `ChannelSet.content_hash()` instead.
+        BEHAVIOURAL FIELDS ONLY. A reworded rationale must not move it. `onset_strobe` and the
+        channel-set fields change no compiled byte, so they are left out;
+        `ChannelSet.content_hash()` covers the latter.
         """
         payload = [
             [c.name, c.kind, c.direction, c.index, c.watch_bit, c.well, c.port_slot]
@@ -1038,22 +995,12 @@ class ChannelSet:
         return {code: (c.name, edge) for c in self._channels for edge, code in c.edges}
 
     def content_hash(self, version: int | None = None) -> str:
-        """SHA-256 over what every channel is, truncated.
+        """SHA-256 over what every channel is, truncated. Labels, rationale and pins are left out,
+        so two machines that share a channel set agree whatever their pin maps say.
 
-        Labels and rationale are left out (a reworded label must not split two
-        machines' channel sets), and so is every pin: two machines that share a
-        channel set agree on this whatever their pin maps say. Today's `kind`,
-        `well`, `port_slot` and `onset_strobe` ride along while they exist,
-        because a task still generates from them.
-
-        TWO RULES, AND THE VERSION SAYS WHICH (`CHANNEL_SET_HASH_VERSIONS`).
-        Version 2, the current one, hashes the channels in DECLARATION order:
-        it is the odor index, so two channel sets
-        listing the same lines in another order are not identical. Version 1
-        sorted them by name, ignoring order. Run files and exports carry the
-        version beside the hash, and one that names none was made by version
-        1 -- so an old hash is checked by its own rule, never misread as a
-        file changed after it was written.
+        TWO RULES (`CHANNEL_SET_HASH_VERSIONS`). Version 2 hashes the channels in DECLARATION order,
+        which is the odor index. Version 1 sorted them by name. A file that names no version was
+        made by version 1 and is checked by it.
         """
         version = CHANNEL_SET_HASH_VERSION if version is None else version
         if version not in CHANNEL_SET_HASH_VERSIONS:

@@ -1,46 +1,18 @@
-"""A scoring profile inferred from the stream itself — the last rung
-of choosing which profile decodes a run.
+"""A scoring profile inferred from the stream itself, the fallback when no profile resolves. It
+works because strobe codes are never renumbered: a code means the same in every file.
 
-Every behaviour task this rig has ever run shares one firmware lineage and one
-**append-only strobe registry**: a code has meant the same thing in every file
-since the day it was issued, which is precisely what the registry's
-never-renumber rule bought. So a run that resolves no profile — a legacy
-archive from before `task.json` existed, a sketch folder long deleted, a
-sketch dropped from the bundle — is not undecodable. The stream itself says which
-conditions ran and how each was answered, in a vocabulary this module can read
-without any per-task declaration.
+- **the conditions**: the onset codes (`ODOR_n_ON`) that appear.
+- **the correct answer**: from what the firmware judged. `FLUID_x` and `WATER_UNPOKE_EARLY_x` come
+  only from the correct well, `WATER_POKE_ERROR_x` only from the wrong one. Majority over the
+  trials.
+- **the outcome names**: the registry, retired names included.
 
-What a profile normally supplies, and where inference gets it instead:
+It cannot know a condition the session never presented, the operator's labels or the authored
+window.
 
-* **the conditions** — the stimulus onset codes (`ODOR_n_ON` shapes) that
-  actually appear in the stream. A declared code the session never presented
-  contributes nothing here, exactly as it contributes no boundary live.
-* **the correct answer per condition** — read from the outcomes the firmware
-  already judged. `checkResponse()` reaches `FLUID_x` and
-  `WATER_UNPOKE_EARLY_x` only at the *correct* well, and `WATER_POKE_ERROR_x`
-  only at the wrong one, so any settled trial names the side. Majority across
-  the session's trials, because a hand-edited file can hold anything.
-* **the outcome vocabulary** — the registry itself, in-use and retired names
-  alike, so the outcome tallies and
-  the engagement ladder read the same names a
-  declared profile would have carried.
-
-THE DECLARED PATH ALWAYS WINS. A configured task's `task.json` carries its
-TrialTypes' own declaration — including which conditions exist that the animal
-never met — and inference is only ever the fallback beneath it (`scoring.py`'s
-ladder). What inference cannot know: conditions the session never presented,
-the operator's labels, and the authored rolling window; it uses the same
-window the generator writes.
-
-ONE HONEST LIMIT: a condition whose trials were *never answered* — no poke, no
-error, no fluid, all session — has no evidence to name its side. It still
-becomes a metric (its onset must stay a trial boundary, or trials of *other*
-conditions abandoned before it would be mis-scored — the exact trap
-`boundaries_for` documents), oriented deterministically toward the
-higher-numbered slot. Provably inert in the one case it arises: no answered
-trials means no enter codes inside those trials, so the metric counts nothing
-whichever way it points. The exception is a stream truncated mid-poke on the
-final trial, which can mis-count at most that one trial.
+ONE HONEST LIMIT: a condition never answered all session has no side. It still becomes a metric,
+because its onset must stay a trial boundary, and takes the higher-numbered slot. With no answers it
+counts nothing, except at most one trial in a stream cut mid-poke.
 """
 
 from __future__ import annotations
@@ -154,32 +126,17 @@ def _infer_sides(
     slots: list[_Slot],
     withhold: int | None,
 ) -> dict[int, _Slot | str | None]:
-    """The correct answer per condition, by majority of settled trials.
+    """The correct answer per condition, by majority of settled trials, each delimited as scoring
+    delimits it.
 
-    One pass, delimited exactly as scoring is — on the union of every present
-    onset — so the evidence window for a trial is the same span of codes the
-    scorer will attribute to it. Evidence, per `checkResponse()`'s emission
-    rules:
+    - `FLUID_x` / `WATER_UNPOKE_EARLY_x`: a vote **for** slot x.
+    - `WATER_POKE_ERROR_x`: a vote for the *other* slot, only when exactly two exist.
+    - `WATER_POKE_NONE`: a vote for a withhold condition, weighed against rewards and early releases
+      only. A no-go false alarm emits the well's error code, so counting errors would read a mostly
+      failed no-go as a go.
 
-    * `FLUID_x` / `WATER_UNPOKE_EARLY_x` — reached only at the correct well,
-      so each is a vote **for** slot x.
-    * `WATER_POKE_ERROR_x` — emitted only at the wrong well, so a vote for
-      the *other* slot. Only countable when exactly two slots exist; the
-      registry declares exactly two, and a third would make "the other" a
-      guess.
-    * `WATER_POKE_NONE` — the withheld answer on a no-go trial; a vote that
-      the condition is a withhold condition. Only a no-go trial ever emits it,
-      so it is weighed against the go-only evidence (a reward or an early
-      release, which only a correct well produces) and never against the
-      error votes: a grammar-2 board answers a no-go false alarm with the
-      well's error code, and counting those
-      against the withholds read every no-go an animal mostly failed as a go
-      condition.
-
-    Majority wins; a reward-vote tie breaks toward the reward evidence, then
-    deterministically toward the higher slot — an arbitrary orientation must at
-    least be the *same* arbitrary orientation on every rescan, or one animal's
-    unanswered condition would flip its run between profile groups per pass.
+    A tie breaks toward the reward evidence, then the higher slot: the *same* way on every rescan,
+    or a run would flip between profile groups.
     """
     for_slot: dict[int, dict[int, int]] = {}
     reward_votes: dict[int, dict[int, int]] = {}
@@ -273,20 +230,12 @@ def _withhold_code(vocab: Vocabulary) -> int | None:
 
 
 def widen_no_go(profile: TaskProfile, vocabulary: Vocabulary) -> TaskProfile:
-    """The profile as it is SCORED: a no-go metric that lists one alternate
-    misses at every response port.
+    """The profile as it is SCORED: a no-go metric (success code `WATER_POKE_NONE`) that lists one
+    alternate misses at every response port. Without this a poke at another port drops out of
+    P(withhold).
 
-    Applied wherever a profile is settled for scoring (`MetricSet` for a live
-    session, `scoring._settle` for the archive), so Mission Control and
-    Analytics score the same metric. A snapshot recorded before a no-go metric
-    listed every port, and a hand-written `task.json`, hold one alternate, so a
-    poke at another port matched neither code and the trial dropped out of
-    P(withhold). The stored profile is the record of what decoded the run and
-    must stay byte for byte as recorded, and its `profile_hash` must not move,
-    so the widening is applied to the copy that is scored and never to it.
-
-    A no-go metric is one whose success code is `WATER_POKE_NONE` in
-    `vocabulary`; a metric that already lists several alternates is left alone.
+    Applied to the scored copy, live and offline, never to the stored profile: its bytes and
+    `profile_hash` must not move.
     """
     withhold = _withhold_code(vocabulary)
     every = no_go_alternates(vocabulary)

@@ -1,27 +1,15 @@
-"""Carrying out a move of animals between cohorts.
+"""Carrying out a move of animals between cohorts. Every step is idempotent, and the order makes it
+safe:
 
-The order is what makes it safe, and every step is idempotent:
+1. **Journal** the file list in `animal_moves` (`copying`) before anything is touched.
+2. **Copy** every file, verified (`transfer`). The database is unchanged, so a crash leaves the
+source as it was and the next start deletes the copies (`rolled-back`).
+3. **Commit** in one transaction: re-plan against the database as it is *now*, abandon if it no
+longer matches what was copied, else move every record (`committed`).
+4. **Clean up**: delete each original whose hash still matches, and emptied folders with `rmdir`,
+never `rmtree` (`done`). A crash here is finished at the next start.
 
-1. **Journal.** The plan's file list goes into `animal_moves` (`copying`)
-   before anything is touched.
-2. **Copy.** Every file to its destination, verified (`transfer`, the
-   relocate's too): through `<name>.part`, fsync'd, renamed into place,
-   re-read and hash-checked. Nothing in the database
-   changes here, so a crash leaves the source exactly as it was — the first
-   start that can reach both folders deletes the copies this move made and
-   marks it `rolled-back`.
-3. **Commit.** One transaction: the record half is re-planned against the
-   database as it is *now*, and abandoned if it no longer matches what was
-   copied; otherwise every record moves and the journal says `committed`.
-   From here each run belongs to exactly one cohort, and every record points
-   at a file that exists.
-4. **Clean up.** Each original whose hash still matches is deleted, emptied
-   folders are removed bottom-up with `rmdir` (never `rmtree`), and the
-   journal says `done`. A crash here is finished at the next start that can
-   reach both folders.
-
-Synchronous throughout; the analytics service runs it in a worker thread under
-its lock, so no rescan, tidy or summary index sees a move half-done.
+Synchronous; run in a worker thread under the archive lock.
 """
 
 from __future__ import annotations

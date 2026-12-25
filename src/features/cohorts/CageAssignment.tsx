@@ -6,33 +6,13 @@ import type { Animal } from "./types";
 import { springSnappy } from "@/lib/motion";
 
 /**
- * Cage assignment as a boarding scene.
+ * Cage assignment as a boarding scene: every animal is a crew chip, every cage a ship. Optional; an
+ * unassigned animal flies solo in the sky.
  *
- * Every animal is a crew chip; every cage is a spaceship. Drag a chip aboard
- * the ship its animal is housed in (or click the chip, then the ship — a
- * trackpad-friendly fallback for the same move), and add ships as the rack
- * grows. The metaphor is the 3D constellation's, on purpose: cagemates
- * boarded together here ride one craft in orbit there, so this panel is
- * literally crewing the fleet the sky will draw.
+ * **If drag silently stops, check the shell's drop handling first.** An OS-level file-drop handler
+ * swallows `drop` while `dragstart` and `dragover` still fire. Click-to-board keeps working.
  *
- * Assignment is optional and never gates anything. An animal left on the dock
- * simply flies solo, exactly as every animal did before cages existed.
- *
- * > [!IMPORTANT]
- * > **The drag half of this is HTML5 drag-and-drop, which only works while the
- * > shell leaves drops to the page.** Electron does; a shell that hands drops
- * > to an OS-level file-drop handler swallows them. The failure is quiet and
- * > *partial*: `dragstart` and `dragover` still fire, so the chip looks
- * > draggable and the ship even highlights, but `drop` never arrives and the
- * > animal springs back. It reads as a CSS or React bug and is neither. The
- * > click-to-board path below is unaffected, which is exactly why it keeps
- * > working when this doesn't. If drag ever silently stops, check the shell's
- * > drop handling first.
- *
- * Ships are identified by their cage *number*, which is the stored fact; an
- * empty ship (just added, or just emptied) exists only in this component's
- * state, because a cage with no animals in it isn't a fact the roster can
- * carry — `cage` lives on the animal.
+ * An empty ship exists only in this component's state, because `cage` lives on the animal.
  */
 export function CageAssignment({
   animals,

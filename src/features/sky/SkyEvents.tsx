@@ -11,21 +11,11 @@ import { MAX_FRAME_SECONDS } from "./CameraRig";
 import { makeFlashTexture, makeStreakTexture } from "./skyTextures";
 
 /**
- * The things that happen. A supernova now and then, meteors more often, a
- * comet rarely — one at a time, on a seeded schedule, so the sky is *active*
- * without ever being a light show, and the same sky shows the same events in
- * the same order on every machine. Only the clock is live.
+ * Supernovae, meteors and comets: one scheduler, one event at a time, on a seeded schedule. Nothing
+ * fires under reduced motion.
  *
- * One scheduler owns all of them, which is what keeps them from overlapping:
- * a meteor cannot fire under a supernova, and the lull after each is drawn
- * from the same stream as the site. Under reduced motion nothing here fires;
- * the field stays, the theatre goes (`Backdrop.tsx`).
- *
- * **Local time, not `clock.elapsedTime`.** Every event compares `now` against
- * a `startedAt` and a `nextAt` recorded on earlier frames, and r3f zeroes
- * `elapsedTime` on every `frameloop` transition — which stranded the original
- * supernova permanently (the note that used to live on it is now the note on
- * this scheduler).
+ * **Local time, not `clock.elapsedTime`**, which r3f zeroes on every `frameloop` transition,
+ * stranding any event under way.
  */
 export function SkyEvents({
   seed,

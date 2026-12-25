@@ -1,48 +1,21 @@
-/*
-  BoxStrobes.h
-  ============
-  THE STROBE VOCABULARY IS NOT HERE, and that is the point of this file.
+/*  BoxStrobes.h -- a guard. The strobe codes are generated into TaskPins.h from the app's one
+    vocabulary, so a sketch must include that BEFORE <BehaviorBox.h>, and a bare checkout stops
+    here.
 
-  Every BF_* code is defined in the generated `TaskPins.h` that Ephymeris writes
-  beside each sketch it builds, from the ONE vocabulary document the app keeps
-  per machine. This file used to
-  hold a hand-written copy of those numbers, held in step with the app's copy
-  and each sketch's task.json by a test -- three copies of facts that four
-  years of recorded sessions depend on. Codes are added, retired and removed in
-  the app now, and the firmware gets them the only way it can no longer get
-  them wrong: generated.
+    Never compute a code from an index: the odor onsets have a gap, and a code is never
+    renumbered.
 
-  So a sketch must `#include "TaskPins.h"` BEFORE <BehaviorBox.h>, and compile
-  from the folder Ephymeris generated. A bare checkout, or a sketch that skips
-  the include, stops here with an error rather than strobing numbers the app
-  would decode under different names.
+    WHAT A TRIAL EMITS (stream grammar 2; a board announces it as STREAM=<n> before READY):
+    - header: TRIAL_START, then TRIAL_GO_LEFT / TRIAL_GO_RIGHT / TRIAL_NO_GO, then
+      TRIAL_TYPE_<row>
+    - timeline, each only if reached, in time order: LIGHTS_ON, ODOR_POKE, ODOR_<n>_ON, ODOR_OFF,
+      ODOR_UNPOKE, LIGHTS_OFF, WATER_POKE_L/R, FLUID_L/R, STOP_FLUID_G_L/R, WATER_UNPOKE_L/R
+    - outcome, exactly one: CORRECT, WATER_POKE_ERROR_L/R, WATER_UNPOKE_EARLY_L/R, RESP_OMIT,
+      WATER_POKE_NONE, LAZY_RAT, ODOR_UNPOKE_EARLY, ODOR_UNPOKE_EARLY_SAMPLING
+    - footer: INVALID_TRIAL only when this trial comes back, then END_TRIAL
 
-  Never compute a code from an index: the odor onsets run 101-109 and then
-  114-116, because 110-113 were taken when the onsets were issued and a code
-  is never renumbered, not even after the gap was freed. The
-  same goes for a row's header code: TRIAL_TYPE_<n> sits at 400 + n, and the
-  generated TaskTrials.h writes BF_TRIAL_TYPE_<n> into each row by name.
-
-  WHAT THE TRIAL RUNNER EMITS (stream grammar 2),
-  by vocabulary name; emitTrialHeader(), runTrial() and emitTrialFooter() in
-  BehaviorBox.h are the emitters:
-
-    header    TRIAL_START, then TRIAL_GO_LEFT / TRIAL_GO_RIGHT / TRIAL_NO_GO,
-              then TRIAL_TYPE_<row>
-    timeline  LIGHTS_ON, ODOR_POKE, ODOR_<n>_ON, ODOR_OFF, ODOR_UNPOKE, LIGHTS_OFF,
-              WATER_POKE_L/R, FLUID_L/R, STOP_FLUID_G_L/R, WATER_UNPOKE_L/R --
-              each present only if reached, in time order
-    outcome   exactly one of CORRECT, WATER_POKE_ERROR_L/R, WATER_UNPOKE_EARLY_L/R,
-              RESP_OMIT, WATER_POKE_NONE, LAZY_RAT, ODOR_UNPOKE_EARLY,
-              ODOR_UNPOKE_EARLY_SAMPLING, stamped when the trial was scored
-    footer    INVALID_TRIAL only when the next trial re-presents this one, then
-              END_TRIAL always
-
-  RETIRED, emitted by nothing: END_CORRECT_ITI (242) and END_INCORRECT_ITI
-  (243), grammar 1's terminators. They stay reserved -- recorded sessions
-  contain them -- and the app still decodes a stream that ends its trials with
-  them. A board announces the grammar it speaks as STREAM=<n> before READY.
-*/
+    RETIRED but reserved, because recorded sessions contain them: END_CORRECT_ITI,
+    END_INCORRECT_ITI. */
 
 #ifndef BOX_STROBES_H
 #define BOX_STROBES_H

@@ -1,17 +1,8 @@
 /**
- * Checking for and installing app updates, on
- * `electron-updater`.
+ * Checks for and installs app updates from the feed `electron-builder.yml` names.
  *
- * The feed is the `generic` provider `electron-builder.yml` names, baked into
- * the installed copy as `resources/app-update.yml`: a `latest.yml` naming the
- * installer and its sha512. The download is refused unless its hash matches
- * (hash only, over HTTPS from the repository). The installer is not
- * code-signed, so `app-update.yml` turns the Authenticode check off
- * (`win.verifyUpdateCodeSignature: false` in `electron-builder.yml`).
- *
- * The webview asks; this does the work, because only the shell can stop the
- * sidecar first. Whether it is safe to install is the webview's call
- * (`features/updates/blocker.ts`), from what the sidecar reports.
+ * The installer is not code-signed: a download is trusted by the sha512 in `latest.yml`, over
+ * HTTPS. Whether it is safe to install now is the webview's call (`features/updates/blocker.ts`).
  */
 
 import { app } from "electron";

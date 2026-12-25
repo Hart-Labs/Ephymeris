@@ -8,36 +8,14 @@ import { diagnosticsAt, nextStage } from "../types";
 import type { StageRow, TaskDiagnostic } from "../types";
 
 /**
- * The shaping ramp — how strictness arrives, and over how many trials. The
- * parameters panel's "Holds & shaping" section, drawn
- * as a compact row per stage to fit the panel's column.
+ * The shaping ramp: how strictness arrives, and over how many trials.
  *
- * FOUR VALUES, DECLARED PER ROW, NEVER ONCE. The firmware rewrites all four
- * from `stage[]` on every completed trial, so a single field per value would
- * appear to work and then be silently overwritten around trial 15–20. That is
- * the trap this table exists to make visible: the whole schedule is on screen
- * at once, and a row that engages is a row you can see.
+ * FOUR VALUES, DECLARED PER ROW, NEVER ONCE. The firmware rewrites all four from `stage[]` on every
+ * completed trial, so a single field would be silently overwritten mid-session.
  *
- * THE TIMELINE ABOVE THE TABLE is the session as the animal will meet it: one
- * segment per stage, width proportional to how long it holds, deepening in
- * tint as the ramp tightens. It is the same data as the rows — a ramp is only
- * legible as a sequence, and the strip is the sequence read at a glance while
- * the table is where it is edited. Hovering either lights the other. On an
- * out-of-order schedule the strip falls back to equal widths: a duration that
- * is not ascending has no honest proportional drawing, and TSK106 is already
- * saying so in words.
- *
- * ROW 0 HAS NO "ENGAGES AT". It is live from trial 0 by construction —
- * `liveStage()` scans down and falls through to it — so offering a count there
- * would be a field with no effect. A one-row ramp is a task that does not ramp,
- * which is the common case and the reason "Add stage" rather than a fixed five.
- *
- * A NEW ROW IS SEEDED FROM THE ONE BEFORE IT, never from a defaults table, and
- * focus lands in its "engages at" cell with the seeded count selected — the
- * one value every new stage certainly changes, ready to be typed over. A stage
- * that appeared carrying numbers nobody chose reads as deliberate, and the
- * operator's job is then to spot which of four values is wrong rather than to
- * change the one they meant to.
+ * Row 0 has no "engages at": it is live from trial 0 (`liveStage()`). A new row is seeded from the
+ * one before it, with focus in its "engages at" cell. An out-of-order schedule (TSK106) draws at
+ * equal widths.
  */
 export function StageList({
   stages,
