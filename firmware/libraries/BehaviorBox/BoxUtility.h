@@ -84,15 +84,12 @@ struct BoxUtilInput
 
 namespace box_utility
 {
-
 const BoxUtilOutput outputs[] = BOX_UTILITY_OUTPUTS;
 const int NUM_OUTPUTS = BOX_UTILITY_NUM_OUTPUTS;
-/* Never empty: a box with no inputs is given one sentinel row (pin -1), so the
-   array is legal C++, and NUM_INPUTS says how many rows are real. */
+/* A box with no inputs is given one sentinel row, so the array is legal; NUM_INPUTS counts real ones. */
 const BoxUtilInput inputs[] = BOX_UTILITY_INPUTS;
 const int NUM_INPUTS = BOX_UTILITY_NUM_INPUTS;
 
-const unsigned long BAUD = 115200;
 const int POLL_MS = 2;
 const unsigned long HEARTBEAT_MS = 1000;
 /* Long enough to hear a solenoid, short enough that a mis-click can't dump a
@@ -133,9 +130,7 @@ int countOf(uint8_t group)
   return n;
 }
 
-/* The row the self-test lights while any input is active, or -1: the first
-   cue-role level line, the one identify lights, as the generator picks it by
-   role (the table carries no role). Never a tone or a train. */
+/* The output the self-test lights while any input is active, or -1. Never a tone or a train. */
 const int LEVEL_CUE = BOX_UTILITY_LEVEL_CUE;
 
 uint16_t defaultSetting(uint8_t drive)
@@ -153,8 +148,7 @@ unsigned long trainSince[NUM_OUTPUTS]; // when each open train started
 
 void setOutput(int i, bool open)
 {
-  // A train already running keeps running: restarting it mid-pulse would
-  // hold that pulse HIGH for a second width.
+  // Restarting a running train mid-pulse would hold that pulse HIGH for a second width.
   if (open && isOpen[i] && outputs[i].drive == BOX_UTIL_TRAIN)
     return;
   isOpen[i] = open;
@@ -176,13 +170,9 @@ void setOutput(int i, bool open)
   digitalWrite(outputs[i].pin, open ? HIGH : LOW); // a train starts HIGH
 }
 
-/* A pulse train's level `elapsed` ms after it started. Pulse j of every second
-   rises at floor(j * 1000 / hz) ms into that second, j = 0 .. hz-1, and the
-   line is HIGH while the ms into the second, less the latest rise, is below
-   `width`. So a train starts HIGH, the pattern repeats exactly every 1000 ms,
-   and a rise is within 1 ms of k * 1000 / hz when hz does not divide 1000.
-   With hz in [1, 100] no product passes 10^5, so it is all uint32_t: no
-   64-bit division on the board. hz 0 is never HIGH. */
+/*  A train's level `elapsed` ms after it started HIGH: pulse j of each second rises at
+    floor(j * 1000 / hz) ms. With hz <= 100 no product passes 10^5, so the board does no 64-bit
+    division. */
 static inline bool trainHigh(uint32_t elapsed, uint32_t hz, uint32_t width)
 {
   if (hz == 0) return false;
@@ -191,8 +181,7 @@ static inline bool trainHigh(uint32_t elapsed, uint32_t hz, uint32_t width)
   return ms - (j * 1000UL) / hz < width;
 }
 
-/* Every open train's pin, from millis(): called on every poll, so its edges
-   land within a poll interval. */
+/* Called on every poll, so a train's edges land within a poll interval. */
 void stepTrains()
 {
   for (int i = 0; i < NUM_OUTPUTS; i++)
@@ -202,12 +191,9 @@ void stepTrains()
                              BOX_UTIL_TRAIN_WIDTH_MS) ? HIGH : LOW);
 }
 
-/* ---- a timed output ----------------------------------------------------------
- * PULSE, and each line the self-test fires or blinks, is on for an exact time:
- * PULSE is how a reward valve is timed for calibration. It is timed from the
- * moment it turns on, by micros(), and turned off by stepTimed() wherever that
- * runs -- in the middle of printing STATUS too -- never after the print. One at
- * a time: the utility times nothing else while it waits for one. */
+/* ---- a timed output: one at a time, for PULSE and the self-test ----
+   PULSE calibrates reward valves, so the time runs from the moment the output turns on and
+   stepTimed() ends it, in the middle of printing STATUS too. */
 
 int timedOutput = -1;           // the output on for a time, or -1
 unsigned long timedFrom = 0;    // micros() it turned on
@@ -236,14 +222,10 @@ void stepTimed()
     endTimed();
 }
 
-/* ---- serial output that never holds an output on ----------------------------
- * HardwareSerial's TX buffer is 64 bytes, drained at about 11.5 bytes a
- * millisecond, and a print into a full buffer BLOCKS. A STATUS line on a big rig
- * is many buffers long, so a print while a pulse is HIGH would hold a laser on
- * for many periods, and a print during a PULSE would lengthen it by as much.
- * Every byte the utility sends therefore goes through say(): it writes only
- * what fits, and steps the trains and the timed output while it waits for
- * room, so each ends within a millisecond of its time whatever is printed. */
+/* ---- serial output that never holds an output on ----
+   A print into a full 64-byte TX buffer blocks, and STATUS is many buffers long: it would stretch a
+   PULSE or hold a laser on. So every byte goes through say(), which writes only what fits and
+   steps the trains and the timed output while it waits. */
 
 void say(const char *text)
 {
@@ -295,8 +277,7 @@ void allOff()
     setOutput(i, false);
 }
 
-/* An input reads active by its own level: LOW for a pulled-up beam, HIGH for
-   an active-high input such as a lever. */
+/* LOW for a pulled-up beam, HIGH for an active-high input such as a lever. */
 bool active(int input)
 {
   return digitalRead(inputs[input].pin) == (inputs[input].activeHigh ? HIGH : LOW);
@@ -333,14 +314,10 @@ void reportStatus()
   lastStatus = millis();
 }
 
-/* ---- interruptible waiting -------------------------------------------------
- * Every wait inside the self-test goes through here, so STOP is honoured
- * within one polling interval however deep the test is. */
+/* Every wait inside the self-test polls for STOP. */
 bool stopRequested() { return commands.poll() && strcasecmp(commands.line(), "STOP") == 0; }
 
-/* Wait out the timed output, the trains kept pulsing, ending it within a
-   millisecond of its time. With `stoppable`, a STOP ends it at once and this
-   returns false. */
+/* Wait out the timed output. With `stoppable`, a STOP ends it at once and this returns false. */
 bool waitTimed(bool stoppable)
 {
   while (timedOutput >= 0)
@@ -374,10 +351,7 @@ bool waitOrStop(unsigned long ms)
   return true;
 }
 
-/* ---- the self-test -----------------------------------------------------------
- * Drives the hardware, checks what it can check, says plainly what happened.
- * Prose to the console; phase/step/passes on the STATUS strip. Every output is
- * in one group, so every one is driven, each as its drive at its setting. */
+/* ---- the self-test: prose to the console, progress on STATUS ---- */
 
 void note(const char *text) { sayLine(text); }
 
@@ -408,9 +382,8 @@ void record(const char *what, bool ok)
   reportStatus();
 }
 
-/* Fire every output of one group in turn. Stimulus lines fire with every
-   routing line on, so an odor reaches the port to be smelled rather than drawn
-   off. */
+/*  Fire every output of one group in turn; stimulus lines with the routing lines on, so that an odor
+    reaches the port. */
 bool cycle(uint8_t group, const char *phase, unsigned long onMs)
 {
   int steps = countOf(group);
@@ -505,8 +478,7 @@ bool testCues()
   return true;
 }
 
-/* Routing lines (a vacuum) run with every stimulus line; a box with none
-   blinks them here instead, so every output is driven. */
+/* A box with stimulus lines ran its routing lines with them; any other blinks them here. */
 bool testRouting()
 {
   if (countOf(BOX_UTIL_STIMULUS) > 0)
@@ -514,9 +486,8 @@ bool testRouting()
   return blinkGroup(BOX_UTIL_ROUTING, "routing", "Routing line, six blinks: ");
 }
 
-/* The one phase that genuinely passes or fails on its own: every input must
-   read inactive at rest, then each must go active when the operator blocks or
-   presses it. */
+/*  The one phase that passes or fails on its own: every input inactive at rest, then each active when
+    the operator blocks or presses it. */
 bool testSensors()
 {
   if (NUM_INPUTS == 0)
@@ -551,8 +522,7 @@ bool testSensors()
       }
       if (stopRequested())
         return false;
-      // A level cue mirrors any active input, so the operator gets
-      // confirmation at the box as well as on screen.
+      // Confirmation at the box as well as on screen.
       if (light >= 0 && isOpen[light] != anyActive())
       {
         setOutput(light, !isOpen[light]);
@@ -597,8 +567,7 @@ void runSelfTest()
 
 /* ---- commands ------------------------------------------------------------- */
 
-/* On for exactly the pulse width, the STATUS print included: PULSE times a
-   reward valve for calibration. Short by construction; not interruptible. */
+/* Times a reward valve for calibration, so it is not interruptible. */
 void pulse(int i)
 {
   startTimed(i, pulseMs);
@@ -607,8 +576,7 @@ void pulse(int i)
   reportStatus();
 }
 
-/* A whole unsigned decimal, or -1: "64" is 64, "", "6x" and "-1" are -1, so a
-   typo never reads as a duty of 0. */
+/* A whole unsigned decimal, or -1, so a typo never reads as a duty of 0. */
 long parseCount(const char *text)
 {
   if (*text == '\0')
@@ -635,11 +603,8 @@ bool takes(uint8_t drive, bool dutyVerb, long n)
   return false;
 }
 
-/* DUTY <ch> <n> (dutyVerb) or HZ <ch> <n>: set a driven output's one setting,
-   within its drive's limits, and re-drive it at once if it is on. A running
-   train ends its pulse now and goes on at its new rate, as if it had started
-   one width ago: LOW at once, its next pulse at the new rate's next rise. So
-   no pulse runs longer than its width. */
+/*  DUTY <ch> <n> or HZ <ch> <n>, applied at once if the output is on. A running train goes LOW and on
+    at its new rate, as if started one width ago, so no pulse outlasts its width. */
 void setSetting(const char *args, bool dutyVerb)
 {
   const char *space = strrchr(args, ' ');
@@ -729,9 +694,8 @@ void handle(const char *line)
 
 void setup()
 {
-  initBoxHardware(); // the shared pins, including the sync line parked LOW
-  // Then this box's own table, which is the authority here: every output
-  // driven LOW at its default setting, every input as its level asks.
+  initBoxHardware(); // parks the sync line LOW too
+  // Then this box's own table, which has the last word.
   for (int i = 0; i < NUM_OUTPUTS; i++)
   {
     pinMode(outputs[i].pin, OUTPUT);
@@ -740,11 +704,9 @@ void setup()
   }
   for (int i = 0; i < NUM_INPUTS; i++)
     pinMode(inputs[i].pin, inputs[i].activeHigh ? INPUT : INPUT_PULLUP);
-  Serial.begin(BAUD);
+  Serial.begin(BOX_BAUD_RATE);
 
-  /* Same token and shape as every task sketch. The 50 ms lets the post-reset
-     serial settle -- opening the port is what reset us, so the host is
-     already listening and would otherwise catch half a line. */
+  // Opening the port is what reset the board, so the host is already listening.
   delay(50);
   sayLine("READY");
   note("BOX Utility. SELFTEST for the full check, or drive channels directly.");
@@ -755,8 +717,7 @@ void loop()
 {
   if (commands.poll())
     handle(commands.line());
-  /* Heartbeat, so a late-connecting app still learns the state -- and the
-     input readout stays live while idle. */
+  // A heartbeat, so an app that connects late still learns the state.
   if (millis() - lastStatus >= HEARTBEAT_MS)
     reportStatus();
   pause(POLL_MS);

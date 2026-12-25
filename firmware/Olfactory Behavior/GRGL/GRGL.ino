@@ -8,9 +8,7 @@
     Only the session policy objects and setup/loop live here; the trial runner is in
     BehaviorBox.h. */
 
-#include "TaskPins.h"    // GENERATED: pins, strobes, counts, selection mode.
-                         // Must precede BehaviorBox.h -- it overrides that
-                         // header's guarded defaults, and cannot name a type.
+#include "TaskPins.h"    // GENERATED: pins, strobes, counts, selection mode. Must precede BehaviorBox.h.
 #include <BehaviorBox.h> // the trial runner, TaskParams, the policy classes
 #include "TaskTrials.h"  // GENERATED: kTrials[] / kTrialCount. Needs TrialType.
 
@@ -25,13 +23,8 @@ TrialClock clock;  // trial timestamps
 void recordEvent(int eventCode) { emitStrobe(clock, eventCode); }
 
 /* ===== Session policy (BehaviorBox.h) =====
-   The anti-bias ring buffer + selection, the lazy-penalty escalator and the
-   per-side correction budgets each live in their own small class. They are
-   globals, so they are constructed long before START arrives -- each one adopts
-   the run's parameters in configure(), called once after the line is parsed. */
+   Constructed long before START arrives, so each adopts the run's parameters in configure(). */
 #if BOX_SELECTION_MODE == BOX_SELECT_WEIGHTED
-/* Same side draw as anti-bias; the pick WITHIN the side follows poolWeights,
-   so a stimulus still being learned can be shown more often than a known one. */
 WeightedAntiBiasSelector selector(kTrials, kTrialCount);
 #else
 AntiBiasSelector selector(kTrials, kTrialCount);
@@ -43,9 +36,7 @@ TrialPolicy policy; // the three, handed to the shared runner
 const TrialType *currentTrialPtr = nullptr; // re-selected only when we advance
 
 #if BOX_SELECTION_MODE == BOX_SELECT_POOL
-/*  Pool mode: the whole sequence is drawn once, at START, from the profile's
-    weights. `MAX_TRIALS` is the compile-time size of the array; params.numTrials
-    is the runtime cap and is clamped to it in setup(). */
+/* The whole sequence is drawn at START; numTrials is clamped to this array. */
 const int MAX_TRIALS = 1000;
 TrialWeight pool[BOX_MAX_TRIAL_TYPES];
 const TrialType *trials[MAX_TRIALS];
@@ -75,25 +66,14 @@ void setup()
   sessionComplete = true;
   Serial.begin(BOX_BAUD_RATE);
 
-  /* The handshake with the app.
-     1. The host opens the port (which resets the Mega via DTR).
-     2. We land here and announce INTERP=<n> then READY, so the app can arm its
-        start button and knows which interpreter this build is.
-     3. The host sends the run's parameters as capped "SET KEY=value ..." lines,
-        after a "BEGIN" that forgets any earlier attempt.
-        Each is answered with the running "PARAMS <n> <crc32>" (and a "CLAMPED
-        <KEY>" for any value the clamp would move); the host checks that against
-        what it sent and refuses to go on if they differ.
-     4. Block until "START SEED=<n>" arrives. A bare "START" keeps every default
-        in TaskParams -- the full-task values, for a hand-typed console session. */
+  /*  The host opened the port, which reset the board. Announce READY, answer its SET lines, and block
+        until START. A bare START keeps TaskParams' defaults, for a hand-typed console session. */
   digitalWrite(trialLight, HIGH); // Light on == armed, waiting for GO
   delay(50);                      // Let the post-reset serial settle
   announceReady();                // INTERP=<n>, then READY
 
   awaitStart(params); // SET lines answered, then START SEED=<n>: fills params
 
-  /* Each type's reward volume: the value compiled into TaskTrials.h unless the
-     line carried RW<slot+1> for it. Before the first trial, after the parse. */
   applyRewardTimes(params, kTrials, kTrialCount);
 
   selector.configure(params);
@@ -103,19 +83,10 @@ void setup()
   policy.abstention = &abstention;
   policy.correction = &correction;
 
-  /* Seed the RNG before anything draws from it, and echo the seed so the host
-     records the state this session actually ran on. The value comes from the
-     app (SEED=<n>, drawn from an OS CSPRNG at the start click); micros() is
-     only the fallback for an older host, and is weak for the reason spelled
-     out over beginSessionRng() in BehaviorBox.h. */
+  // Before anything draws a random number.
   beginSessionRng(params);
 
 #if BOX_SELECTION_MODE == BOX_SELECT_POOL
-  /* Seed FIRST, then build the sequence -- generateTrials() draws from the
-     already-seeded stream and must never seed itself. Two seeding sites is how
-     a fixed seed creeps back in unnoticed, and it did: every shaping session
-     ever run drew the identical trial order because the sequence was built in
-     setup() from a compile-time constant, before START had even arrived. */
   if (params.numTrials > MAX_TRIALS)
     params.numTrials = MAX_TRIALS; // trials[] is a fixed allocation
   for (int i = 0; i < kTrialCount; i++)
@@ -123,9 +94,7 @@ void setup()
   generateTrials(trials, params.numTrials, params.blockSize, pool, kTrialCount);
 #endif
 
-  // The "armed" indicator going out, not a trial event: the clock is
-  // stamped by beginNewSession() on the next line, so a BF_LIGHTS_OFF here
-  // would carry a pre-session timestamp and precede BF_START_SESSION.
+  // The "armed" light going out. No strobe: the clock is stamped on the next line.
   digitalWrite(trialLight, LOW);
   beginNewSession(); // Start session! (stamps t=0, fires BF_START_SESSION)
 }
@@ -135,23 +104,16 @@ void loop()
   if (sessionComplete)
     return;
 
-  /* Honor a remote STOP from the host. Checked once per trial boundary (not
-     mid-trial), so a stop never truncates a trial -- this keeps the strobe
-     stream's structure intact for downstream analysis. */
+  /* Checked between trials only, so a STOP never truncates one. */
   if (checkForStop())
   {
     endCurrentSession();
     return;
   }
 
-  /* Every trial is framed the same way whatever happens in it (stream grammar
-     2, BehaviorBox.h): the header names the row before the odor is primed, the
-     runner strobes the timeline and one outcome, and the footer says whether
-     the same trial comes back (INVALID_TRIAL) and closes it (END_TRIAL). */
+  /* Header, timeline and one outcome, footer: stream grammar 2 (BoxStrobes.h). */
 #if BOX_SELECTION_MODE == BOX_SELECT_POOL
-  /* The sequence was drawn at START; walk it. No policy: a pool task has no
-     anti-bias estimate, no escalating abstention penalty and no correction
-     budgets, and advances on any COMPLETED trial. */
+  /* No policy: a pool task has no bias estimate, escalation or correction budget. */
   const TrialType &trial = *trials[currentTrial];
   emitTrialHeader(clock, trial);
   bool advanced = runTrial(trial, params, clock, nullptr, currentTrial);
@@ -164,11 +126,7 @@ void loop()
       endCurrentSession();
   }
 #else
-  /* Anti-bias and weighted anti-bias both land here; the two selectors differ
-     only inside selectNext().
-     Pick the next trial live. We only re-select when the previous trial
-     ADVANCED; a trial that returns false (an abort, or an in-block correction
-     error) keeps currentTrialPtr so the SAME side is re-presented. */
+  /* Re-select only after a trial that advanced: an abort or a correction repeats the same row. */
   if (currentTrialPtr == nullptr)
     currentTrialPtr = selector.selectNext();
 
@@ -178,10 +136,8 @@ void loop()
   if (advanced)
   {
     currentTrial++;                   // Advance only on a completed/advancing trial
-    applyStage(params, currentTrial); // Ramp holds/windows for the new count
-    // Consume this side's leading correction budget. A correction REPEAT returns
-    // false above and never reaches here, so it doesn't consume budget. A no-go
-    // row has no side and no budget.
+    applyStage(params, currentTrial); // ramp holds/windows for the new count
+    // A repeat never reaches here, so it consumes no budget; a no-go row has none.
     if (currentTrialPtr->isGo)
       correction.onAdvance(currentTrialPtr->correctWell == rightWell);
     currentTrialPtr = nullptr; // force a fresh selection next loop

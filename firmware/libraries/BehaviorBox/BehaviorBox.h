@@ -1,13 +1,8 @@
-/*  BehaviorBox.h -- the one library every sketch includes: the serial protocol, TaskParams, the
-    trial runner and the selection policies.
+/*  The library every sketch includes: the serial protocol, TaskParams, the trial runner and the
+    selection policies.
     Author: Chase Johnston (2026)
 
-    Pins come from BoxPins.h, overridden by a generated TaskPins.h. Strobe codes come only from
-    that generated header. The trial table is per profile, so it lives in the sketch's
-    TaskTrials.h.
-
-    No dynamic allocation, and no virtual dispatch in a trial loop. extras/host_test/ compiles
-    this off-target; only arduino-cli does the full AVR compile. */
+    No dynamic allocation, and no virtual dispatch in a trial loop. */
 
 #ifndef BEHAVIOR_BOX_H
 #define BEHAVIOR_BOX_H
@@ -19,24 +14,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* ============================================================= *
- *  1. THE BOX ITSELF -- pins and strobe codes
- * ============================================================= *
- *  Pins are guarded definitions in BoxPins.h so a GENERATED header can override
- *  them; strobe codes exist ONLY in that generated header, and BoxStrobes.h
- *  stops the build without them. A sketch that includes `TaskPins.h` before
- *  this file compiles against this rig's own wiring and this machine's
- *  vocabulary. See BoxPins.h and BoxStrobes.h.
- *
- *  Included here rather than left to each sketch so that a sketch cannot get
- *  half of it -- the trial runner below reads `odorPort`, `Fluids[]` and the
- *  BF_* codes directly. */
+/* ==== 1. Pins and strobe codes ==== */
 #include "BoxPins.h"
 #include "BoxStrobes.h"
 
-/* ============================================================= *
- *  2. TRIAL PRIMITIVES
- * ============================================================= */
+/* ==== 2. Trial primitives ==== */
 /* Encapsulates trial timestamps relative to recording start (millis-based). */
 struct TrialClock
 {
@@ -62,9 +44,7 @@ inline float grglFrand()
   return random(0, 10000) / 10000.0;
 }
 
-/* Defines the differences between trial types. The concrete goRight/goLeft
-   instances stay in each sketch (they reference that sketch's odor/strobe
-   choices); this struct + the selectors/pools below are pin-agnostic. */
+/* One row of the trial table. The rows themselves are in the sketch's TaskTrials.h. */
 struct TrialType
 {
   const bool isGo;
@@ -74,19 +54,10 @@ struct TrialType
   const int odorOnCode;     // host code for Odor on (distinct between odors)
   const int fluidEventCode; // host code for fluid delivery
   const int stopFluidCode;  // host code for fluid stop
-  /*  Solenoid open time when this type is answered correctly (ms) -- the open
-      time IS the delivered volume. The one member that is NOT const: the value
-      compiled here is the profile's default, and the SET lines overwrite it
-      per run through applyRewardTimes() (wire key RW<slot+1>). It lives on the
-      type rather than on the fluid line because two conditions that pay from
-      the same line may pay different volumes -- a newly introduced odor is
-      typically paid more than a learned one. */
+  /* Solenoid open time (ms), which IS the delivered volume. The profile's default is compiled in;
+     RW<slot+1> on a SET line overwrites it (applyRewardTimes). */
   int rewardTime;
-  /*  The code that names this row in every trial's header (stream grammar 2,
-      emitTrialHeader() below): BF_TRIAL_TYPE_<slot+1>, which the generated
-      TaskTrials.h writes from the vocabulary by NAME. Never computed from the
-      slot here -- a code is only ever looked up (BoxStrobes.h). 0 means the
-      row was built by hand without one, which the generated table never is. */
+  /* BF_TRIAL_TYPE_<slot+1>, sent in every trial's header. Looked up by name, never computed. */
   const int typeCode;
 
   TrialType(bool isGo, int odorPin, int correctWell, int rewardIndex,
@@ -98,41 +69,24 @@ struct TrialType
         rewardTime(rewardTime), typeCode(typeCode) {}
 };
 
-/*  The trial table can name at most this many rows: TRIAL_TYPE_1..99 are the
-    header codes the vocabulary reserves for them (401..499). The generated
-    TaskTrials.h static_asserts against it. */
+/* TRIAL_TYPE_1..99 are the header codes the vocabulary reserves for table rows. */
 #define BOX_TRIAL_TYPE_LIMIT 99
 
-/* Lets a task manipulate the proportion of each trial type it administers.
-   Used by the block-shuffled generateTrials() below (pool-mode tasks). */
+/* A trial type and its share of a pool. An unfilled slot has weight 0 and is never drawn. */
 struct TrialWeight
 {
   const TrialType *type;
   int weight;
 
-  /*  The default exists so a sketch can declare `TrialWeight pool[N];` at file
-      scope and fill it after START, once the weights have arrived. A zero
-      weight is never drawn, so an unfilled slot is inert rather than wrong --
-      and generateTrials() falls back to equal weights if EVERY slot is zero,
-      because a division by the total is the alternative. */
   TrialWeight() : type(NULL), weight(0) {}
   TrialWeight(const TrialType &type, int weight) : type(&type), weight(weight) {}
 };
 
-/*  void generateTrials(...) ->
-    Populate `trials` with pointers drawn from `pool` in the proportions its
-    weights imply. Generated in blocks of `blockSize`: within each block, exact
-    proportional counts are placed first, any remainder slots are filled by
-    weighted random draw, then the block is Fisher-Yates shuffled. (Moved here
-    verbatim from the shaping sketches so both share one copy.)
+/*  Fill `trials` from `pool` in blocks of `blockSize`: exact proportional counts, any remainder by
+    weighted draw, then a Fisher-Yates shuffle.
 
-    DRAWS FROM THE ALREADY-SEEDED STREAM. This used to take a `seed` and call
-    randomSeed() itself, which is why the shaping sketches ran an identical
-    trial sequence every session forever: the sketches passed a compile-time
-    constant, and the sequence was built in setup() before START had even
-    arrived. Seeding is beginSessionRng()'s job and happens exactly once per
-    run; call it first, then call this. Two seeding sites is how a fixed seed
-    creeps back in unnoticed. */
+    Draws from the stream beginSessionRng() seeded, and must never seed it: a second seeding site
+    is how every session came to run one identical order. */
 inline void generateTrials(const TrialType *trials[], int numTrials, int blockSize,
                            TrialWeight pool[], int poolSize)
 {
@@ -140,10 +94,7 @@ inline void generateTrials(const TrialType *trials[], int numTrials, int blockSi
   for (int i = 0; i < poolSize; i++)
     totalWeight += pool[i].weight;
 
-  /* Pool weights are operator-typed now (PW1..PW4 on the SET lines), and an
-     all-zero pool would divide by zero below -- on AVR that is a silent wrong
-     answer, not a trap. Fall back to equal weights: a uniform pool is a defined
-     session, where a hung box mid-shaping is not. */
+  /* All-zero weights would divide by zero, which on AVR is a silent wrong answer. */
   if (totalWeight <= 0)
   {
     for (int i = 0; i < poolSize; i++)
@@ -191,29 +142,12 @@ inline void generateTrials(const TrialType *trials[], int numTrials, int blockSi
   }
 }
 
-/* ============================================================= *
- *  3. SERIAL PROTOCOL helpers (shared with the Ephymeris app)
- * ============================================================= */
-/*  void emitStrobe(TrialClock&, int) ->
-    Emit one strobe in the canonical "%03d\t<ms>" form the app's IN_SESSION
-    parser accepts (^\d{1,3}\t\d+$). Each sketch keeps a 1-line `recordEvent`
-    wrapper bound to its own clock, so existing call sites stay unchanged. */
-/*  The sync pulse (BoxPins.h, BOX_PIN_SYNC_OUT) brackets the print, in this
-    order and for these reasons:
+/* ==== 3. Serial protocol ==== */
+/*  A strobe is "%03d\t<ms>" with a sync pulse around the print: wait out the LOW gap, stamp, rise,
+    print while HIGH, hold out the width, fall. The rising edge is the event's time on the
+    recording clock, so nothing may sit between the stamp and the rise.
 
-      1. wait out the LOW gap FIRST, so the wait lands before the timestamp and
-         the edge rather than between them;
-      2. stamp, then drive HIGH at once -- the rising edge is what the recording
-         controller timestamps, so nothing may sit between the two;
-      3. print while the line is high, which spends most of the pulse width on
-         work that had to happen anyway;
-      4. hold out the remainder, then LOW.
-
-    delayMicroseconds() on a computed remainder rather than a micros() spin:
-    the host shim's clock only advances when told to, and a spin would hang it. */
-/*  syncGap / syncRise / syncFall are the three moments, split out so a sketch
-    that prints its own strobes (GRGL_Sim) pulses exactly as emitStrobe does
-    rather than restating it. All three compile to nothing without a sync pin. */
+    delayMicroseconds(), not a micros() spin: the host shim's clock moves only when told to. */
 inline unsigned long &syncLastFallMicros()
 {
   static unsigned long lastFall = 0;
@@ -259,21 +193,6 @@ inline void printStrobe(int eventCode, unsigned long timestamp)
   Serial.println(buf);
 }
 
-/*  The bytes printStrobe() puts on the wire, "\r\n" included, so a caller can
-    ask availableForWrite() for room for the whole line before printing it. */
-inline int strobeBytes(int eventCode, unsigned long timestamp)
-{
-  int n = 3 + 3; // the tab and "\r\n", and the code's three digits at least
-  for (int c = eventCode; c >= 1000; c /= 10)
-    n++;
-  do
-  {
-    n++;
-    timestamp /= 10;
-  } while (timestamp);
-  return n;
-}
-
 inline void emitStrobe(TrialClock &clock, int eventCode)
 {
   syncGap();
@@ -283,11 +202,8 @@ inline void emitStrobe(TrialClock &clock, int eventCode)
   syncFall(rose);
 }
 
-/*  bool readLineInto(char* dst, size_t cap) ->
-    BLOCKING single-line read (safe only in setup()): terminate on CR or LF,
-    tolerate a trailing CR+LF, null-terminate, strip the ending. Returns true on
-    a complete non-empty line, false on a lone terminator (caller retries).
-    Overlong lines are truncated and the tail drained. Used to await START. */
+/*  Blocking read of one line; for setup() only. True on a non-empty line, whose ending is stripped.
+    An overlong line is truncated and its tail drained. */
 inline bool readLineInto(char *dst, size_t cap)
 {
   size_t len = 0;
@@ -309,11 +225,8 @@ inline bool readLineInto(char *dst, size_t cap)
   }
 }
 
-/*  bool checkForStop() ->
-    NON-BLOCKING poll for a "STOP" line, called once per trial boundary in
-    loop(). Consumes only bytes already buffered; a partial line is held across
-    calls. Returns true once a full "STOP" line arrives; any other complete line
-    is discarded (we only recognize STOP while a session runs). */
+/*  Non-blocking poll for a "STOP" line, called at each trial boundary. A partial line is kept
+    across calls; any other line is discarded. */
 inline bool checkForStop()
 {
   static char buf[8];
@@ -339,12 +252,7 @@ inline bool checkForStop()
   return false;
 }
 
-/*  CommandReader ->
-    NON-BLOCKING line reader for the utility/cleaning sketches, which run in the
-    app's PASSTHROUGH mode and are driven by whole-line text commands (e.g.
-    "SET GEAR=1", "TOGGLE L"). Drains Serial across loop() passes; poll() returns
-    true exactly once per completed line, whose text is then in line(). Unlike
-    checkForStop() it recognizes any line, not just STOP. */
+/* Non-blocking line reader for the utility sketches: poll() is true once per completed line. */
 class CommandReader
 {
 public:
@@ -379,28 +287,8 @@ private:
   size_t _len = 0;
 };
 
-/*  void emitStatus(const char* body) ->
-    Emit a non-persisted STATUS line for the app to parse and display live
-    (task.json `telemetry`). Deliberately "STATUS "-prefixed and space/key=value
-    shaped so it can never be mistaken for a strobe. Utility sketches run in
-    PASSTHROUGH, where nothing is stored, so this is display-only telemetry.
-    Cadence is the caller's business (emit on state change + a slow heartbeat). */
-inline void emitStatus(const char *body)
-{
-  Serial.print("STATUS ");
-  Serial.println(body);
-}
-
-/* ============================================================= *
- *  4. HARDWARE helpers (keyed off the shared pinout above)
- * ============================================================= */
-/*  Blanket turn-off of all outputs (safe to call at any time).
-
-    Deliberately emits NO strobe, including no BF_LIGHTS_OFF. It is called from
-    initBoxHardware() in setup() -- before the clock has been stamped, so a
-    timestamp here would be meaningless -- and from the utility sketches, which
-    have no session at all. The trial light's own edges are reported from
-    runTrial(), where a trial is actually in progress. */
+/* ==== 4. Hardware ==== */
+/* Every output off. Emits no strobe: it also runs before the clock is stamped. */
 inline void shutdownHardware()
 {
   for (int i = 0; i < NUM_ODORS; i++)
@@ -410,14 +298,11 @@ inline void shutdownHardware()
   digitalWrite(trialLight, LOW);
   digitalWrite(vac, LOW);
 #if BOX_PIN_SYNC_OUT >= 0
-  // Held LOW rather than left alone: a floating line on a recording
-  // controller's digital input reads as noise, i.e. as events.
+  // Driven LOW, not left floating: a recording controller reads noise as events.
   digitalWrite(syncOut, LOW);
 #endif
 }
 
-/* Configure every box pin (IR inputs, solenoid + light + vac outputs) and land
-   all outputs LOW. Replaces the identical pinMode boilerplate in each setup(). */
 inline void initBoxHardware()
 {
   for (int i = 0; i < NUM_ODORS; i++)
@@ -435,10 +320,7 @@ inline void initBoxHardware()
   shutdownHardware();
 }
 
-/*  bool verifySensor(int pin, unsigned long duration, unsigned long pollMs) ->
-    Returns false the moment the IR beam at `pin` reads HIGH (unpoked) within
-    `duration` ms; true if it stayed LOW (held) the whole time. `pollMs` is the
-    per-sketch sensor polling interval. */
+/* False the moment the beam at `pin` breaks HIGH (unpoked) within `duration` ms. */
 inline bool verifySensor(int pin, unsigned long duration, unsigned long pollMs)
 {
   unsigned long start = millis();
@@ -451,68 +333,27 @@ inline bool verifySensor(int pin, unsigned long duration, unsigned long pollMs)
   return true;
 }
 
-/*  void flashLight(unsigned long duration, unsigned long pollMs) ->
-    Blink the trial light at the sketch's polling cadence for `duration` ms.
-    No strobes: one BF_LIGHTS_OFF per blink would bury a session's real light
-    edges under hundreds of decorative ones. */
-inline void flashLight(unsigned long duration, unsigned long pollMs)
-{
-  unsigned long start = millis();
-  while (millis() - start < duration)
-  {
-    digitalWrite(trialLight, HIGH);
-    delay(pollMs);
-    digitalWrite(trialLight, LOW);
-    delay(pollMs);
-  }
-}
-
-/* ============================================================= *
- *  5. TASK PARAMETERS -- the whole START-command surface
- * ============================================================= */
+/* ==== 5. Task parameters ==== */
 /* Largest sliding bias window the anti-bias selector's ring buffer can hold. */
 #define BEHAVIOR_MAX_BIAS_WINDOW 32
 
-/*  Number of rows in the ramp table.
-
-    GUARDED, so a generated `TaskPins.h` sets it -- a profile that ramps over
-    three stages compiles three rows and sends fifteen fewer SET tokens, and
-    one that does not ramp at all compiles one. Five is the lab's historical
-    schedule (a forgiving stage 0 plus four steps toward the full task) and is
-    what a sketch with no generated header still gets.
-
-    IT MUST MOVE WITH BOX_STAGE_KEY_LIST BELOW. The count sizes `stage[]`; the
-    key list decides which rows the SET parser can reach. A count of 5 with a
-    key list of 3 leaves rows 3 and 4 unreachable but allocated -- harmless. The
-    reverse silently writes past the end of the array. */
+/*  Rows in the ramp table. A generated TaskPins.h sets it together with BOX_STAGE_KEY_LIST. */
 #ifndef NUM_STAGES
 #define NUM_STAGES 5
 #endif
 
-/*  How many trial types a profile may declare.
-
-    GUARDED for the same reason as NUM_STAGES: a generated header declares the
-    profile's own count, and it must move with BOX_POOL_KEY_LIST below. Four is
-    the historical shaping pool -- two go-right options and two go-left.
-
-    ONE CAP, TWO READERS. It sizes `poolWeights[]`, so the weighted pool cannot
-    address a type it has no weight for; and it sizes AntiBiasSelector's two
-    side lists, so live selection cannot address one it never indexed. Splitting
-    them into two constants would mean a table legal for one selection mode and
-    silently truncated by the other. */
+/*  Trial types a profile may declare: sizes poolWeights[], rewardTimes[] and the selectors' side
+    lists. A generated TaskPins.h sets it together with the two key lists below. */
 #ifndef BOX_MAX_TRIAL_TYPES
 #define BOX_MAX_TRIAL_TYPES 4
 #endif
 
-/*  Which selector the sketch's loop runs, set by BOX_SELECTION_MODE in TaskPins.h.
+/*  Which selector the sketch runs, set by BOX_SELECTION_MODE in TaskPins.h.
+    ANTIBIAS: a side drawn against recent bias, then a type from it uniformly.
+    POOL: a block-shuffled sequence from poolWeights.
+    WEIGHTED: the anti-bias side draw, then a type from it by poolWeights.
 
-    BOX_SELECT_ANTIBIAS: a side drawn against recent bias, then a type from it uniformly.
-    BOX_SELECT_POOL: a block-shuffled sequence from poolWeights; a completed trial always
-    advances.
-    BOX_SELECT_WEIGHTED: the anti-bias side draw, then a type from it by poolWeights.
-
-    The guards are required: with these undefined, `#if BOX_SELECTION_MODE == BOX_SELECT_POOL` is
-    0 == 0 and silently compiles pool mode. */
+    All must be defined: `#if` reads an undefined name as 0, which would compile the wrong mode. */
 #ifndef BOX_SELECT_ANTIBIAS
 #define BOX_SELECT_ANTIBIAS 0
 #endif
@@ -526,19 +367,11 @@ inline void flashLight(unsigned long duration, unsigned long pollMs)
 #define BOX_SELECTION_MODE BOX_SELECT_ANTIBIAS
 #endif
 
-/*  The trial count no session reaches, so a ramp row carrying it never engages.
-    32767 rather than a rounder large number because `trials` is an int and an
-    int is 16 bits on AVR -- 100000 wraps to -31072, a count every trial
-    satisfies, which is the last row engaging from trial 0. */
+/* A trial count no session reaches: the largest 16-bit int. 100000 would wrap negative. */
 #define STAGE_UNREACHABLE 32767
 
-/*  One row of the ramp: the four holds/windows that a shaping schedule walks,
-    and the completed-trial count at which this row takes over.
-
-    Deliberately a plain aggregate -- no default member initialisers -- so that
-    `StageStep{0, 10, 10, 10000, 8000}` stays legal under C++11, which is what
-    the Arduino AVR core compiles with. TaskParams' constructor fills the array.
-    The four durations are unsigned long for the reason TaskParams' are. */
+/*  One ramp row, in force from `trials` completed trials. A plain aggregate, so that brace
+    initialisation stays legal in the core's C++11. */
 struct StageStep
 {
   int trials;                    // completed trials at which this row engages
@@ -550,11 +383,8 @@ struct StageStep
 
 /*  Every operator-tunable parameter. To add one: a field here and a row in TASK_PARAM_LIST.
 
-    The app sends every field the profile declares; the defaults serve only a bare START typed by
-    hand.
-
-    Durations are unsigned long. An int is 16 bits on AVR, so a 45 s penalty would wrap negative
-    and delay() would wait 49.7 days. rewardTimes is an int because -1 means "not sent". */
+    Durations are unsigned long: an int is 16 bits on AVR, so 45 s would wrap negative and delay()
+    would wait 49.7 days. */
 struct TaskParams
 {
   /* --- timings the ramp never touches --- */
@@ -572,26 +402,15 @@ struct TaskParams
   int correctionLeft = 0;            // CL: leading correction budget, LEFT-correct trials
   int correctionRight = 0;           // CR: leading correction budget, RIGHT-correct trials
   bool lazyEscalationEnabled = true; // LAZY: escalating lazy-rat penalty on/off
-  int lazyEscalationStage = 0;       // escalation arms once this stage row is live.
-                                     // 0 == from trial 0 (the full task); an eased
-                                     // sketch points this at its last row so a rat
-                                     // still being shaped is never escalated against.
+  int lazyEscalationStage = 0;       // the ramp row from which the penalty may escalate; 0 is from trial 0
 
   /* --- trial generation --- */
   int numTrials = 1000;              // session cap
   int blockSize = 30;                // pool proportions enforced within each block
-  int poolWeights[BOX_MAX_TRIAL_TYPES] = {1}; // pool + weighted modes; ignored by anti-bias
-                                              // (the rest zero-fill, which is what
-                                              // "present only the first type" means)
+  int poolWeights[BOX_MAX_TRIAL_TYPES] = {1}; // pool and weighted modes; the rest zero-fill
 
-  /* --- per-type reward volume, keyed RW<slot+1> ---
-     Slot i is kTrials[i], the same contract as poolWeights. -1 means the host
-     sent nothing for that slot and the type keeps the value compiled into its
-     TrialType; applyRewardTimes() copies everything >= 0 onto the table. The
-     sentinel is -1 and not 0 because a 0 ms reward is a dry well that still
-     reports a correct trial -- a sent 0 must stay distinguishable from silence.
-     Filled by the constructor: a brace initialiser `{-1}` would set slot 0 only
-     and zero-fill the rest, which is exactly that dry well on every other type. */
+  /*  Slot i is kTrials[i]. -1 means "not sent" and keeps the compiled value; a sent 0 is a real,
+      dry reward. */
   int rewardTimes[BOX_MAX_TRIAL_TYPES];
 
   /* --- adaptive anti-bias selection (ignored by shaping) --- */
@@ -601,49 +420,31 @@ struct TaskParams
   float pSideMin = 0.02f;      // clamp on P(correct side) -- never fully
   float pSideMax = 0.98f;      // deterministic, which would itself be a cue
 
-  /* --- the ramp ---
-     Filled by the constructor below rather than a brace initialiser, because
-     NUM_STAGES is a generated constant now and a fixed five-row list would not
-     track it. Row 0 is live from trial 0; every later row starts at the
-     unreachable count, so a task that does not ramp never engages one. */
+  /* --- the ramp --- */
   StageStep stage[NUM_STAGES];
 
-  /*  Fills `stage[]`, and exists so that no sketch can forget to.
-
-      A brace initialiser cannot follow a generated NUM_STAGES, and a shorter
-      literal list would leave the tail zero-filled -- `trials == 0` on the last
-      row, which is that row engaging from trial 0 and the ramp appearing never
-      to have advanced. This is the one construction that cannot get it wrong. */
+  /*  A brace initialiser cannot follow NUM_STAGES: a short one zero-fills the last rows, which
+      would then engage from trial 0. */
   TaskParams()
   {
     for (int i = 0; i < BOX_MAX_TRIAL_TYPES; i++)
       rewardTimes[i] = -1; // "not sent" -- see the field
     for (int i = 0; i < NUM_STAGES; i++)
       stage[i] = StageStep{STAGE_UNREACHABLE, 500, 200, 2000, 4000};
-    /*  Row 0's own `trials` is never read -- liveStage() scans down to i > 0 and
-        falls through to 0 -- but it is set anyway so a printed table reads
-        honestly and so nothing downstream has to know that. */
     stage[0].trials = 0;
   }
 
-  /* --- live holds/windows, rewritten by applyStage() ---
-     The trial runner reads ONLY these four; nothing reads stage[] directly. */
+  /* --- the ramp row in force, copied here by applyStage(); the trial runner reads only these --- */
   unsigned long odorPokeHold = 500;
   unsigned long fluidWellHold = 200;
   unsigned long fluidWellPoll = 2000;
   unsigned long odorPortTimeout = 4000;
 
-  /* --- the run's RNG seed ---
-     0 == the host sent none (an older app); beginSessionRng() then falls back to
-     the board's own clock. */
+  /* 0: the host sent none, and beginSessionRng() falls back to the clock. */
   unsigned long trialSeed = 0;
 };
 
-/*  int liveStage(const TaskParams&, int completedTrials) ->
-    Index of the ramp row in force at this trial count. Scans DESCENDING with
-    >=, so it is idempotent: calling it twice, or skipping a count, lands on the
-    same row. The shaping schedule this replaces was a switch on the EXACT trial
-    index, which fired once and only if the counter hit that value precisely. */
+/* The ramp row in force at this trial count. */
 inline int liveStage(const TaskParams &p, int completedTrials)
 {
   for (int i = NUM_STAGES - 1; i > 0; --i)
@@ -652,9 +453,7 @@ inline int liveStage(const TaskParams &p, int completedTrials)
   return 0;
 }
 
-/*  void applyStage(TaskParams&, int completedTrials) ->
-    Copy the live ramp row into the four working holds/windows. Call once per
-    completed trial (and once before the first trial). */
+/* Call before the first trial and after each completed one. */
 inline void applyStage(TaskParams &p, int completedTrials)
 {
   const StageStep &s = p.stage[liveStage(p, completedTrials)];
@@ -664,25 +463,13 @@ inline void applyStage(TaskParams &p, int completedTrials)
   p.odorPortTimeout = s.odorPortTimeout;
 }
 
-/*  bool escalationArmed(const TaskParams&, int completedTrials) ->
-    Whether the lazy penalty is allowed to escalate yet (see lazyEscalationStage). */
 inline bool escalationArmed(const TaskParams &p, int completedTrials)
 {
   return liveStage(p, completedTrials) >= p.lazyEscalationStage;
 }
 
-/*  Which pool slots, which reward slots and which ramp rows the SET grammar
-    can reach.
-
-    GUARDED, and each must agree with its count above -- BOX_MAX_TRIAL_TYPES
-    sizes BOTH per-type lists, NUM_STAGES the ramp. A key list SHORTER than its
-    count leaves the tail unreachable from the wire, which is merely wasteful; a
-    key list LONGER writes past the end of the array, which is not. A generated
-    `TaskPins.h` emits each count together with its list(s), which is the only
-    reason this is safe to make variable.
-
-    The defaults are the historical four-slot pool and five-row ramp, so a
-    sketch with no generated header parses exactly the line it always did. */
+/*  The per-slot keys the SET grammar can reach. A list longer than its count would write past the
+    array, so each is generated together with its count and asserted below. */
 #ifndef BOX_POOL_KEY_LIST
 #define BOX_POOL_KEY_LIST                   \
   P_INT("PW1", poolWeights[0])              \
@@ -713,19 +500,8 @@ static_assert((0 BOX_STAGE_KEY_LIST) <= NUM_STAGES, "BOX_STAGE_KEY_LIST has more
 #undef P_INT
 #undef P_STAGE
 
-/*  TASK_PARAM_LIST -- the single declarative list of wire keys.
-
-    Every key the SET grammar accepts appears here exactly once, and the parser
-    below is generated from it. Adding a parameter means adding one row; there is
-    no second place that can fall out of sync.
-
-    Expand it by defining P_INT / P_FLOAT / P_BOOL / P_ULONG / P_STAGE first.
-    Keys are short to keep the block to a few SET lines: a fully-declared eased
-    task sends close to fifty of them, and the host spreads them over as many
-    lines under SET_LINE_MAX as they take.
-
-    A row's macro must match its field's type: P_INT into an unsigned long would
-    still refuse anything past 32767. */
+/*  Every key the SET grammar accepts, once; the parser and the clamp report expand it. A row's macro
+    must match its field's type. */
 #define TASK_PARAM_LIST                     \
   P_ULONG("ERR", errorDelay)                \
   P_ULONG("NWP", nogoWellPoll)              \
@@ -761,54 +537,26 @@ static_assert((0 BOX_STAGE_KEY_LIST) <= NUM_STAGES, "BOX_STAGE_KEY_LIST has more
   P_ULONG("S" #n "W", stage[n].fluidWellPoll) \
   P_ULONG("S" #n "O", stage[n].odorPortTimeout)
 
-/*  The SET line buffer, terminator included,
-    mirrored by the host's build_start_command
-    (sidecar/ephymeris_sidecar/tasks/start_command.py). Nothing shares it between
-    sketch and sidecar, so the two constants must be changed together; a sidecar
-    test fails when they differ. A sketch declares char cmd[SET_LINE_MAX], so the
-    longest line read whole is SET_LINE_MAX - 1 characters; readLineInto()
-    truncates a longer one SILENTLY. The host never builds one, and if a line were
-    cut anyway the board's PARAMS reply (CRC over the tokens that arrived) would
-    disagree with the host's and the start would be refused.
-
-    The cap is per LINE, not per run: the host spreads the parameter block over as
-    many SET lines as it takes. START carries only SEED=<n> and fits easily. */
+/*  The SET line buffer, terminator included. The host never builds a longer line; it holds the same
+    number in tasks/start_command.py, and a sidecar test compares the two. */
 #define SET_LINE_MAX 128
 
-/*  Which firmware interpreter this build is, announced as `INTERP=<n>` before
-    READY and recorded in the run's file, so a recorded session says what ran it. The trial runner in this header is
-    interpreter 1, and stays 1 for as long as it runs: any other runner takes
-    another number in the same space, so the two can never be confused in a
-    recorded run. */
+/* The trial runner in this file, announced as INTERP=<n>. Any other runner takes another number. */
 #define BOX_INTERP 1
 
-/*  Which strobe-stream grammar this trial runner emits, announced as
-    `STREAM=<n>` beside INTERP so the app can pick its decoder. Grammar 2: every trial is a header
-    (TRIAL_START, its side, its type code), the timeline runTrial() strobes,
-    exactly one outcome code, INVALID_TRIAL when the same trial comes back, and
-    END_TRIAL. Grammar 1 was the stream before this header existed, closed by
-    END_CORRECT_ITI / END_INCORRECT_ITI, which nothing emits any more. */
+/*  The strobe-stream grammar, announced as STREAM=<n>. In grammar 2 every trial is a header, a
+    timeline, exactly one outcome code and a footer (BoxStrobes.h). */
 #define BOX_STREAM 2
 
-/*  The running audit of what the SET lines delivered: how many keys the board
-    accepted, and the CRC-32 of those tokens exactly as received, joined by single
-    spaces, in the order received. The host computes the same two numbers over
-    what it sent (zlib.crc32) and refuses the start when they differ -- which
-    catches a truncated line, a key this firmware does not parse and a garbled
-    byte alike, none of which the board could otherwise report. */
+/*  How many keys the SET lines delivered, and the CRC-32 of their tokens as received, joined by
+    spaces. The host computes both over what it sent and refuses the start if they differ. */
 struct ParamAudit
 {
   uint32_t crc = 0xFFFFFFFFUL; // the running CRC-32, before the final inversion
   int accepted = 0;            // keys parsed; an unknown key is neither counted nor hashed
 
-  /*  Keys whose value the board did not hold as written, which the CRC cannot
-      see: it is over the TEXT, so ITI=40000 hashes the same whether the board
-      holds 40000 or wraps it to -25536, and ITI=4.9, ITI=abc, LAZY=true and
-      DBS=1e40 hash the same however they are read (as 4, 0, 0 and infinity). They
-      are named (by the key's literal) so the reply can say CLAMPED for them. A
-      key set right on a later line leaves the list. More than fit are not named
-      but still counted in `inexactLost`, which makes the reply carry a nameless
-      CLAMPED -- the start is refused either way. */
+  /*  Keys whose value the board does not hold as written (ITI=40000 in an int, ITI=abc). The CRC
+      is over the text and cannot see them, so the reply names each as CLAMPED. */
   static const int INEXACT_MAX = 16;
   const char *inexact[INEXACT_MAX];
   int inexactCount = 0;
@@ -839,23 +587,15 @@ struct ParamAudit
   uint32_t finalCrc() const { return ~crc; } // of nothing: 0, as zlib.crc32(b"")
 };
 
-/*  The range of a TaskParams `int`, as the AVR has it, on every platform. atoi()
-    is a 16-bit parse there and silently wraps; the host test must see the same
-    limit the board has, so it is written down rather than taken from <limits.h>.
-    A value outside it is held at the nearest edge and reported (CLAMPED). */
+/* An AVR int's range, written down so the host tests see the board's limits. */
 #define BOX_INT_MIN (-32768L)
 #define BOX_INT_MAX 32767L
 
-/*  The top of a TaskParams `unsigned long` (a duration or the seed) as the AVR
-    has it: 32 bits, where a 64-bit host's is wider. Written down for the same
-    reason. On the board strtoul() saturates past it and says so only in errno. */
+/* An AVR unsigned long's, likewise. */
 #define BOX_ULONG_MAX 4294967295UL
 
-/*  The three number parsers a SET value goes through. Each returns what the board
-    will hold and sets `exact` only when that is exactly what was written: all of
-    the text is a number, it is in the type's range, and a float is finite. Junk
-    after the digits, a fraction for an int, a word where a number belongs and an
-    infinity all leave `exact` false -- the caller reports them as CLAMPED. */
+/*  Each returns what the board will hold, and sets `exact` when that is exactly what was written:
+    all of the text is a number, in range and finite. */
 inline int parseIntField(const char *v, bool &exact)
 {
   char *end;
@@ -884,10 +624,7 @@ inline unsigned long parseUlongField(const char *v, bool &exact)
   return x;
 }
 
-/*  void crc32Feed(ParamAudit&, const char*, size_t) ->
-    Fold bytes into the audit's CRC. The reflected CRC-32 (polynomial 0xEDB88320),
-    one bit at a time: a table would cost 1 KB of RAM to save time nobody needs
-    during a parameter block of a few hundred bytes. */
+/* The reflected CRC-32 (0xEDB88320), bit by bit: a table would cost 1 KB of RAM. */
 inline void crc32Feed(ParamAudit &a, const char *s, size_t n)
 {
   for (size_t i = 0; i < n; i++)
@@ -909,11 +646,7 @@ inline void auditAccept(ParamAudit &a, const char *key, const char *value)
   a.accepted++;
 }
 
-/*  void clampTaskParams(TaskParams&) ->
-    Hold every field to a range the trial runner can survive. This matters more
-    than it used to: the values are typed by an operator now, not compiled in,
-    and a zero polling rate or a bias window past the ring buffer would be a hang
-    or an overrun rather than a bad session. */
+/* Hold every field to a range the trial runner can survive: an operator typed these. */
 inline void clampTaskParams(TaskParams &p)
 {
   if (p.correctionLeft < 0) p.correctionLeft = 0;
@@ -931,17 +664,14 @@ inline void clampTaskParams(TaskParams &p)
   if (p.pSideMax < p.pSideMin) p.pSideMax = p.pSideMin;
   for (int i = 0; i < BOX_MAX_TRIAL_TYPES; i++)
     if (p.poolWeights[i] < 0) p.poolWeights[i] = 0;
-  // Any negative reads as "not sent": the table's compiled value stands. A 0
-  // is NOT folded in -- a sent 0 ms is a choice, and the row keeps it.
+  // Any negative reads as "not sent". A sent 0 ms is a choice, and stays.
   for (int i = 0; i < BOX_MAX_TRIAL_TYPES; i++)
     if (p.rewardTimes[i] < 0) p.rewardTimes[i] = -1;
 }
 
-/*  Parse `<VERB> <KEY>=<value> ...`, the grammar SET and START share. Order-independent; unknown
-    keys are ignored; a missing key keeps p's value. `audit` counts and hashes each known token.
-
-    PARSES IN PLACE: `line` is modified (strtok). Does not clamp, because the next SET line may
-    change the values a clamp would be judged against. */
+/*  Parse `<VERB> <KEY>=<value> ...`, the grammar SET and START share, modifying `line`. Unknown keys
+    are ignored and missing ones keep p's value. Does not clamp: a later SET line may change what
+    a clamp is judged against. */
 inline void parseParamTokens(char *line, TaskParams &p, ParamAudit *audit)
 {
   for (char *tok = strtok(line, " "); tok != NULL; tok = strtok(NULL, " "))
@@ -953,14 +683,6 @@ inline void parseParamTokens(char *line, TaskParams &p, ParamAudit *audit)
     const char *k = tok;
     const char *v = eq + 1;
 
-// A value is held as the number the board read, and `note()` records whether that
-// is exactly what was written: an int field is a 16-bit int (a value outside
-// BOX_INT_MIN..MAX is held at the edge, not wrapped), and text that is not a
-// whole number, or a float that is not finite, is not exact either. The audit
-// names such a key so the reply says CLAMPED (a hand-typed START is held the
-// same way, silently). An unsigned long field (every duration, and SEED, which
-// spans the full 31-bit Park-Miller range) is 32 bits, and a minus sign is never
-// exact: a negative duration is the 49-day delay it would wrap to.
 #define PARAM_NOTE(key, exact) if (audit) { if (exact) audit->noteExact(key); else audit->noteInexact(key); auditAccept(*audit, k, v); }
 #define P_INT(key, field)   if (strcmp(k, key) == 0) { bool exact; p.field = parseIntField(v, exact); PARAM_NOTE(key, exact) continue; }
 #define P_FLOAT(key, field) if (strcmp(k, key) == 0) { bool exact; p.field = parseFloatField(v, exact); PARAM_NOTE(key, exact) continue; }
@@ -977,21 +699,15 @@ inline void parseParamTokens(char *line, TaskParams &p, ParamAudit *audit)
   }
 }
 
-/*  bool lineIsCommand(const char* line, const char* verb) ->
-    Whether `line` is exactly the verb, or the verb then a space. "SETUP" is not
-    a SET and "STARTED" is not a START. */
+/* The verb alone or before a space: "SETUP" is not a SET. */
 inline bool lineIsCommand(const char *line, const char *verb)
 {
   size_t n = strlen(verb);
   return strncmp(line, verb, n) == 0 && (line[n] == '\0' || line[n] == ' ');
 }
 
-/*  void reportClamped(const TaskParams& p, const ParamAudit& audit) ->
-    Print `CLAMPED <KEY>` for every value the board could not hold as sent: one
-    clampTaskParams() would change in p as it stands, or one it read differently
-    from how it was written (ParamAudit::inexact). Judged on a COPY, so p keeps what the host sent until
-    START -- the verdict is on the whole block so far, and the last SET line's
-    reply is the one that counts. Each key is named once. */
+/*  Print `CLAMPED <KEY>` for every value the board would not hold as sent. Judged on a copy, so p
+    keeps what the host sent until START. */
 inline void reportClamped(const TaskParams &p, const ParamAudit &audit)
 {
   TaskParams c = p;
@@ -1012,16 +728,8 @@ inline void reportClamped(const TaskParams &p, const ParamAudit &audit)
     Serial.println("CLAMPED *"); // too many to name, and still not the values sent
 }
 
-/*  void applySetLine(char* line, TaskParams& p, ParamAudit& audit) ->
-    Take one `SET <KEY>=<value> ...` line into p and answer it:
-
-        CLAMPED <KEY>           once for each value the clamp would change
-        PARAMS <n> <crc32>      keys accepted so far, CRC-32 of their tokens
-
-    The reply is the RUNNING total over every SET line so far, so the host reads
-    the answer to its last line. The host holds `n` and the CRC against what it
-    sent, and treats any CLAMPED line as a refusal. Nothing is clamped in p yet:
-    parseStartCommand() does that once, at START. */
+/*  Take one SET line into p and answer `PARAMS <n> <crc32>`, the running total over every SET line
+    so far, after a CLAMPED line for each value that would not hold. */
 inline void applySetLine(char *line, TaskParams &p, ParamAudit &audit)
 {
   parseParamTokens(line, p, &audit);
@@ -1031,11 +739,7 @@ inline void applySetLine(char *line, TaskParams &p, ParamAudit &audit)
   Serial.println(buf);
 }
 
-/*  void parseStartCommand(char* line, TaskParams& p) ->
-    Take a START line into p, then hold p to ranges the runner can survive and
-    apply ramp row 0. The app's START carries only SEED=<n>: the parameters
-    arrived on SET lines. A hand-typed `START CL=2 ...` still carries its own, and
-    a bare "START" keeps every default, so a console session still works. */
+/* Take a START line (SEED=<n>, or a hand-typed block) into p, clamp it and apply ramp row 0. */
 inline void parseStartCommand(char *line, TaskParams &p)
 {
   parseParamTokens(line, p, NULL);
@@ -1043,23 +747,12 @@ inline void parseStartCommand(char *line, TaskParams &p)
   applyStage(p, 0); // the live holds must reflect row 0 before trial 1 runs
 }
 
-/*  void awaitStart(TaskParams& p) ->
-    The loop every behavior sketch runs between READY and its first trial, in one
-    place: read lines, take each SET into p and answer it, and return once a START
-    line has been parsed. Blocks.
-
-    A block of SET lines opens with BEGIN, which puts p back to what it held on
-    entry (the sketch's own fallbacks) and clears the audit. That is what lets a
-    refused start be corrected and sent again on the same open console -- Debug
-    Mode does exactly that -- instead of the second block being added to the
-    first, which would make every retry a count mismatch. A hand-typed console
-    needs no BEGIN. */
+/*  Between READY and the first trial: answer each SET line, and return once START is parsed. BEGIN
+    puts p back to what it held on entry, so a refused start can be sent again. */
 inline void awaitStart(TaskParams &p)
 {
   const TaskParams entry = p;
-  char cmd[SET_LINE_MAX]; // must hold the WHOLE line: readLineInto() truncates
-                          // at this cap, and the PARAMS reply is how the host
-                          // finds out when it did.
+  char cmd[SET_LINE_MAX];
   ParamAudit audit;
   while (true)
   {
@@ -1080,13 +773,7 @@ inline void awaitStart(TaskParams &p)
   }
 }
 
-/*  int boxFreeRam() ->
-    Bytes of RAM free between the top of the heap and the stack, now. The
-    board's static data -- the trial table, the parameter block, the serial
-    buffers -- is resident from reset, so measured in setup() this is what the
-    task leaves for the stack to grow into. Announced
-    as FREE_RAM=<n> and recorded with the run. Off the board there is no such
-    number: a host build reports BOX_HOST_FREE_RAM, 0 unless a test sets it. */
+/* Free RAM between heap and stack, announced as FREE_RAM=<n>. A host build has no such number. */
 #if defined(__AVR__)
 extern char *__brkval;    // avr-libc: the heap's top once malloc has run, else 0
 extern char __heap_start; // the linker's end of static data
@@ -1096,19 +783,10 @@ inline int boxFreeRam()
   return (int)(&top - (__brkval ? __brkval : &__heap_start));
 }
 #else
-#ifndef BOX_HOST_FREE_RAM
-#define BOX_HOST_FREE_RAM 0
-#endif
-inline int boxFreeRam() { return BOX_HOST_FREE_RAM; }
+inline int boxFreeRam() { return 0; }
 #endif
 
-/*  void announceReady() ->
-    The handshake's opening lines: `INTERP=<n>`, `FREE_RAM=<n>`, `STREAM=<n>`,
-    then `READY`. In this order so the host has them all before it is told it
-    may send anything. BOX_INTERP names the trial runner here, and BOX_STREAM
-    the strobe-stream grammar it emits; a board that says no `STREAM` emits
-    grammar 1, as every board flashed before the header existed does. The sync
-    line pulses once per strobe. */
+/* The host must have the other lines before READY tells it that it may send anything. */
 inline void announceReady()
 {
   char buf[24];
@@ -1121,16 +799,8 @@ inline void announceReady()
   Serial.println("READY");
 }
 
-/*  void applyRewardTimes(const TaskParams&, TrialType*, int) ->
-    Copy every reward volume the host sent (RW<i+1> >= 0) onto slot i of the
-    trial table; a slot the line did not name keeps the value compiled into its
-    TrialType. Call once, after parseStartCommand() and before the first trial.
-
-    The table must be non-const for this -- `static TrialType kTrials[]`, not
-    `static const`. (On AVR a const table without PROGMEM lived in RAM anyway,
-    so nothing is lost.) `count` is capped at BOX_MAX_TRIAL_TYPES, which is what
-    sizes rewardTimes[]; the generated TaskTrials.h static_asserts the table
-    never exceeds it. */
+/*  Copy each reward volume the host sent onto its row of the trial table. Call once, before the first
+    trial. */
 inline void applyRewardTimes(const TaskParams &p, TrialType *table, int count)
 {
   for (int i = 0; i < count && i < BOX_MAX_TRIAL_TYPES; i++)
@@ -1138,23 +808,16 @@ inline void applyRewardTimes(const TaskParams &p, TrialType *table, int count)
       table[i].rewardTime = p.rewardTimes[i];
 }
 
-/*  Seed this run's RNG and announce the seed. Call once, after START is parsed and BEFORE any
-    random draw.
+/*  Seed this run's RNG and announce the seed. Call once, before any random draw.
 
-    THE SEED COMES FROM THE HOST (tasks/seed.py). Opening the port resets the board, so micros()
-    here is nearly the same every run and sessions would repeat trial orders. It is only the
-    fallback for an app that sends no SEED.
-
-    Held to [1, 2^31-2]: randomSeed(0) is a no-op and random()'s state ends there, so the value
-    announced is the state in use. */
+    The seed comes from the host: opening the port resets the board, so micros() here is nearly the
+    same every run and sessions would repeat their trial orders. */
 inline unsigned long beginSessionRng(const TaskParams &p)
 {
   unsigned long seed = p.trialSeed;
   if (seed == 0)
     seed = micros();
-  // Fold into the Park-Miller state space. Modulus 2^31-1, so every value the
-  // host can legally send maps to ITSELF -- the clamp only ever moves an
-  // out-of-range micros() fallback, and never rewrites a seed we then log.
+  // Held to [1, 2^31-2], random()'s own state space, so the seed announced is the state in use.
   seed %= 2147483647UL;
   if (seed == 0)
     seed = 1UL;
@@ -1165,19 +828,14 @@ inline unsigned long beginSessionRng(const TaskParams &p)
   return seed;
 }
 
-/* ============================================================= *
- *  6. SESSION POLICY (anti-bias selection, penalties, correction budgets)
- * ============================================================= */
-/*  Anti-bias trial selection: draws the next side against the animal's recent preference, clamped
-    so it is never predictable, with a cap on same-side runs.
-
-    IT SELECTS A SIDE, then a type from that side UNIFORMLY. A no-go type has no side, so it is
-    NEVER selected; a withhold task uses the weighted pool. */
+/* ==== 6. Session policy ==== */
+/*  Draws the next side against the animal's recent preference, clamped so it is never predictable
+    and capped on same-side runs, then a type from that side uniformly. A no-go row has no side,
+    so it is never selected. */
 class AntiBiasSelector
 {
 public:
-  /*  `types` is the profile's trial table and must outlive the selector; both
-      are file-scope in a sketch, so this is a pointer rather than a copy. */
+  /* `types` must outlive the selector. */
   AntiBiasSelector(const TrialType *types, int count,
                    int biasWindow = 20, float debiasStrength = 0.5f,
                    float pSideMin = 0.02f, float pSideMax = 0.98f,
@@ -1189,14 +847,7 @@ public:
     bind(types, count);
   }
 
-  /*  Split the trial table into the two side lists, once.
-
-      Done here rather than scanned per selection because the table is fixed for
-      the run and `selectNext()` is on the trial path. `_nRight`/`_nLeft` being
-      zero is not an error to trap on a microcontroller -- `selectNext()` falls
-      back to the other side, and to type 0 if the table has no go trials at
-      all, so a mis-declared profile runs one condition rather than hanging or
-      dereferencing nothing. */
+  /* Split the trial table into the two side lists. */
   void bind(const TrialType *types, int count)
   {
     _types = types;
@@ -1212,10 +863,7 @@ public:
     }
   }
 
-  /*  Adopt the run's tuning from the parsed SET lines. Necessary because the
-      selector is a global, constructed long before START arrives; call once,
-      after parseStartCommand(), and before the first selectNext(). Safe to call
-      on a fresh selector only -- it resizes the ring, so it discards history. */
+  /* Adopt the run's tuning, once START is parsed. Discards history. */
   void configure(const TaskParams &p)
   {
     _window = p.biasWindow < BEHAVIOR_MAX_BIAS_WINDOW ? p.biasWindow : BEHAVIOR_MAX_BIAS_WINDOW;
@@ -1228,8 +876,7 @@ public:
     _len = _idx = _rightInWindow = 0;
   }
 
-  /* Push the rat's expressed side choice (correct OR wrong well) into the ring,
-     evicting the oldest once full and keeping the running right-count in sync. */
+  /* The side the animal chose, right or wrong. */
   void recordChoice(bool wentRight)
   {
     if (_len == _window)
@@ -1241,18 +888,12 @@ public:
     _idx = (_idx + 1) % _window;
   }
 
-  /* A lazy/no-poke trial expresses no side but must not be invisible to the
-     estimator -- log a weak vote AGAINST engaging the presented side. */
+  /* No side was chosen: a weak vote against engaging the side presented. */
   void recordAbstention(bool presentedRight) { recordChoice(presentedRight); }
 
-  /* Draw the next trial's correct side, nudged against recent bias and capped,
-     then one type from that side uniformly. */
   const TrialType *selectNext() { return pickFrom(drawSide()); }
 
-  /*  The side draw alone: true for right. Split out of selectNext() so the
-      weighted subclass can reuse it verbatim -- the side is the thing the
-      animal can be biased about, and every selector here must push against it
-      the same way. */
+  /* The side draw alone: true for right. */
   bool drawSide()
   {
     float pRight = 0.5;
@@ -1284,13 +925,8 @@ public:
   }
 
 protected:
-  /*  One type from the chosen side, uniformly.
-
-      Falls through to the other side when the chosen one is empty rather than
-      returning nothing: a table with go-right types only is a legal one-sided
-      task, and it should run rather than fault. The final `&_types[0]` is only
-      reachable if the table declares no go trials at all, which the app refuses
-      to generate -- it exists so this returns a valid pointer on every path. */
+  /*  A type from the chosen side, uniformly. An empty side falls through to the other, and a table
+      with no go rows to its first, so a one-sided task runs. */
   const TrialType *pickFrom(bool wantRight) const
   {
     const int *side = wantRight ? _right : _left;
@@ -1322,23 +958,16 @@ private:
   int _selectedRun = 0;
 };
 
-/*  Anti-bias selection with a WEIGHTED within-side draw, so an animal meets new odors more often
-    without the session drifting to one side.
+/*  Anti-bias, with the type within a side drawn by poolWeights. The side draw does not see the
+    weights, so showing a new odor more often does not move the session to one side.
 
-    The side draw does not see the weights: a type's share is P(its side) x its share within the
-    side. All-zero weights on a side fall back to uniform (TSK109); a type weighted 0 is otherwise
-    never drawn; an empty side falls through to the other.
-
-    NO VIRTUALS: selectNext() and configure() are re-declared, not overridden, and resolve on the
-    concrete object the sketch owns. */
+    selectNext() and configure() are re-declared, not virtual: they resolve on the concrete object. */
 class WeightedAntiBiasSelector : public AntiBiasSelector
 {
 public:
   WeightedAntiBiasSelector(const TrialType *types, int count)
       : AntiBiasSelector(types, count) {}
 
-  /*  Adopt the tuning AND the weights from the parsed SET lines. Copied rather
-      than pointed at so the selector cannot see a later change to params. */
   void configure(const TaskParams &p)
   {
     AntiBiasSelector::configure(p);
@@ -1381,16 +1010,8 @@ private:
   int _weights[BOX_MAX_TRIAL_TYPES] = {0};
 };
 
-/*  The lazy-rat timeout and its escalation. Owns the consecutive-abstention
-    counter and the GUI on/off toggle. nextDelay(stageAllowsEscalation):
-      * enabled AND stageAllowsEscalation -> escalating (base + consecutive*step,
-        clamped to max), and bumps the counter;
-      * otherwise                          -> flat base, counter untouched.
-    reset() zeroes the counter at each sketch's own engage point.
-
-    uint32_t, not unsigned long, so the host test does the board's arithmetic: an
-    unsigned long is 64 bits on the host, and a sum that wraps on the Mega would
-    pass there. The parser holds every duration to 32 bits, so nothing is lost. */
+/*  The lazy-rat timeout: base + consecutive * step, held at max, or the flat base while escalation is
+    off. uint32_t, so the host tests do the board's arithmetic. */
 class AbstentionPenalty
 {
 public:
@@ -1414,9 +1035,7 @@ public:
   {
     if (_enabled && stageAllowsEscalation)
     {
-      // Whether n steps still fit under the cap is asked by division, so the
-      // product is formed only when it cannot pass 2^32. A base at or over the
-      // cap is held at the cap, as it always was.
+      // By division, so the product is formed only when it cannot pass 2^32.
       uint32_t n = (uint32_t)_consecutive;
       uint32_t d = _max;
       if (_base < _max && (_step == 0 || n <= (_max - _base) / _step))
@@ -1434,10 +1053,8 @@ private:
   int _consecutive = 0;
 };
 
-/*  Per-side leading correction trials. Each side has an independent budget,
-    consumed by COMPLETED (advancing) trials on that side; a correction REPEAT
-    (an under-budget error) re-presents the same side without consuming budget.
-    Defaults (0/0) => never repeat => legacy bare-START behavior. */
+/*  Per-side budgets of correction trials, consumed by completed trials on that side. An error under
+    budget repeats the trial without consuming any. */
 class CorrectionPolicy
 {
 public:
@@ -1466,22 +1083,8 @@ private:
   int _advancedLeft = 0, _advancedRight = 0;
 };
 
-/* ============================================================= *
- *  7. TRIAL RUNNER -- one loop, shared by every behavior sketch
- * ============================================================= */
-/*  The shaping sketches and the GRGL sketches ran two copies of what is
-    structurally the same trial: prime odor, light on, await poke, verify the
-    pre-odor hold, present odor, verify the sampling hold, await unpoke, poll the
-    wells, administer an outcome delay. They differed only in POLICY -- GRGL adds
-    anti-bias selection, an escalating abstention penalty, and per-side
-    correction budgets; shaping has none of the three and advances on any
-    completed trial.
-
-    So the policy is passed in and the loop is written once. A sketch with no
-    policy passes nullptr and gets the shaping semantics; GRGL passes its three
-    objects. This is what makes GRGL_2-Odor and GRGL_2-Odor_EZ differ by nothing
-    but their task.json defaults, and it retires the three ways the EZ copy had
-    already drifted from the original (see the repo history for that loop). */
+/* ==== 7. Trial runner ==== */
+/* What a task adds to the shared loop. Pool mode passes none and gets the plain semantics. */
 struct TrialPolicy
 {
   AntiBiasSelector *selector = nullptr;   // nullptr -> fixed pool, no bias estimate
@@ -1489,14 +1092,6 @@ struct TrialPolicy
   CorrectionPolicy *correction = nullptr; // nullptr -> advance on any completed trial
 };
 
-/*  How a trial ended. Returned by checkResponse() instead of the delay itself.
-
-    The delay used to BE the return value, and the caller recovered the outcome
-    by comparing it back against standardITI. That worked only because the three
-    delays were compiled-in and happened to differ. They are operator-typed now:
-    an operator who sets errorDelay to the same value as standardITI would make
-    every error clear the abstention escalator, with nothing anywhere reporting
-    a problem. */
 enum TrialOutcome
 {
   OUTCOME_CORRECT,   // held the correct well, or correctly withheld on a no-go
@@ -1513,14 +1108,9 @@ inline unsigned long outcomeDelay(TrialOutcome outcome, const TaskParams &p)
   return p.errorDelay;
 }
 
-/*  Open this trial's fluid line for THIS TYPE's duration (the reward volume).
-    The duration is the trial type's own -- see TrialType::rewardTime -- so two
-    conditions paying from the same line can pay different volumes. `p` is kept
-    in the signature for symmetry with the other runner steps; nothing in it
-    decides the volume any more. */
-inline void deliverReward(const TrialType &trial, const TaskParams &p, TrialClock &clock)
+/* Open this trial's fluid line for its own type's volume. */
+inline void deliverReward(const TrialType &trial, const TaskParams &, TrialClock &clock)
 {
-  (void)p;
   int fluidPin = Fluids[trial.rewardIndex];
   int fluidDuration = trial.rewardTime;
 
@@ -1531,13 +1121,11 @@ inline void deliverReward(const TrialType &trial, const TaskParams &p, TrialCloc
   emitStrobe(clock, trial.stopFluidCode);  // log fluid stop
 }
 
-/*  Poll the fluid wells after successful odor sampling and classify the outcome.
+/*  Poll the wells and classify the outcome.
 
-    `completedTrials` is the advancing-trial count, which breaks a simultaneous
-    L/R beam break: right first on an even count, left on an odd one. It used
-    to be a coin flip from the session RNG, which made the RNG's state depend
-    on the animal's pokes; now trial selection is the RNG's only consumer, so
-    a seed replays the same trial order whatever the animal did. */
+    A simultaneous L/R break goes right on an even count of completed trials and left on an odd one.
+    Not a coin flip: trial selection must be the RNG's only consumer, so a seed replays the same
+    order whatever the animal does. */
 inline TrialOutcome checkResponse(const TrialType &trial, const TaskParams &p,
                                   TrialClock &clock, TrialPolicy *policy,
                                   int completedTrials)
@@ -1546,11 +1134,8 @@ inline TrialOutcome checkResponse(const TrialType &trial, const TaskParams &p,
   {
     unsigned long pollStart = millis();
     int pokedWell = SENTINEL;
-    /* Alternate the tie-break only where both sides are live. A simultaneous
-       L/R beam break otherwise always resolves right, which on a two-sided task
-       is a systematic bias. On a one-sided shaping pool it is just the original
-       fixed order, and alternating there would turn a correct double-break into
-       an error every other trial -- so shaping (no policy) keeps right-first. */
+    // With no policy the tie is always right: alternating would turn a correct double break on a
+        // one-sided pool into an error every other trial.
     bool rightFirst = (policy != nullptr) ? (completedTrials % 2 == 0) : true;
 
     while (millis() - pollStart < p.fluidWellPoll)
@@ -1575,8 +1160,7 @@ inline TrialOutcome checkResponse(const TrialType &trial, const TaskParams &p,
     }
 
     if (pokedWell == SENTINEL)
-    { /* The trial's outcome code: an omission has no response strobe, so
-         without this it would be the one trial with no outcome at all. */
+    { // An omission has no response strobe, so this is its outcome.
       emitStrobe(clock, BF_RESP_OMIT);
       return OUTCOME_ERROR; // 2. No response within the window
     }
@@ -1597,11 +1181,6 @@ inline TrialOutcome checkResponse(const TrialType &trial, const TaskParams &p,
     deliverReward(trial, p, clock); // 4. Held -- deliver reward
     while (digitalRead(pokedWell) == LOW) // Await well unpoke
       delay(p.pollingRate);
-    /* The consummatory bout's end, and the only place the firmware actually
-       observes the animal leaving a well. The other two exits are already
-       reported by more specific codes -- WATER_UNPOKE_EARLY_* when the hold
-       failed, and nothing at all on a wrong-well answer, where the firmware
-       returns immediately and never waits for the withdrawal. */
     emitStrobe(clock, pokedWell == rightWell ? BF_WATER_UNPOKE_R : BF_WATER_UNPOKE_L);
   }
   else
@@ -1609,9 +1188,7 @@ inline TrialOutcome checkResponse(const TrialType &trial, const TaskParams &p,
     unsigned long pollStart = millis(); // NO-GO -> poll both wells for nogoWellPoll
     while (millis() - pollStart < p.nogoWellPoll)
     {
-      /* A poke is the response, and the false alarm it makes is the outcome:
-         the same two strobes a go trial's wrong well emits, so every answered
-         trial reads response-then-outcome whatever its type. */
+      // The same two strobes as a go trial's wrong well: the response, then the outcome.
       if (digitalRead(rightWell) == LOW)
       {
         emitStrobe(clock, BF_WATER_POKE_R);
@@ -1632,12 +1209,8 @@ inline TrialOutcome checkResponse(const TrialType &trial, const TaskParams &p,
   return OUTCOME_CORRECT;
 }
 
-/*  Run one trial. Returns true when the trial ADVANCES the session, false when the caller should
-    re-present it (an abort, or an under-budget correction error). `completedTrials` decides
-    whether the lazy penalty may escalate and breaks a double beam break.
-
-    Emits the timeline in time order and exactly one outcome code. The header and footer are the
-    caller's, because only the loop knows the row and whether it repeats. */
+/*  Run one trial, emitting its timeline in order and exactly one outcome code. False when the caller
+    should present it again: an abort, or an error under the correction budget. */
 inline bool runTrial(const TrialType &trial, TaskParams &p, TrialClock &clock,
                      TrialPolicy *policy, int completedTrials)
 {
@@ -1655,8 +1228,6 @@ inline bool runTrial(const TrialType &trial, TaskParams &p, TrialClock &clock,
       digitalWrite(trial.odorPin, LOW);
       emitStrobe(clock, BF_LAZY_RAT);
       emitStrobe(clock, BF_LIGHTS_OFF);
-      // Abstention feeds the bias estimate too -- on a go row. A no-go row has
-      // no side, so it never moves the estimate.
       if (policy && policy->selector && trial.isGo)
         policy->selector->recordAbstention(trial.correctWell == rightWell);
       if (policy && policy->abstention)
@@ -1668,10 +1239,7 @@ inline bool runTrial(const TrialType &trial, TaskParams &p, TrialClock &clock,
     delay(p.pollingRate);
   }
   emitStrobe(clock, BF_ODOR_POKE);
-  /* NOTE: the abstention escalator is NOT reset here. A bare odor-poke (or a
-     poke-and-bail) must not defuse the lazy penalty -- only a completed CORRECT
-     trial clears it, in the OUTCOME_CORRECT branch below. This closes the
-     poke-to-reset loophole, which the old EZ copy of this loop had reopened. */
+  // The escalator is not reset here: only a completed correct trial defuses it.
 
   if (!verifySensor(odorPort, p.odorPokeHold, p.pollingRate))
   { // 5. Verify the pre-odor hold
@@ -1693,8 +1261,6 @@ inline bool runTrial(const TrialType &trial, TaskParams &p, TrialClock &clock,
     digitalWrite(trialLight, LOW);
     digitalWrite(trial.odorPin, LOW);
     digitalWrite(vac, LOW);
-    // Its own code: the odor was delivered and left before it was sampled, which
-    // the pre-odor bail above never is.
     emitStrobe(clock, BF_ODOR_UNPOKE_EARLY_SAMPLING);
     emitStrobe(clock, BF_LIGHTS_OFF);
     if (policy && policy->selector && trial.isGo)
@@ -1723,23 +1289,14 @@ inline bool runTrial(const TrialType &trial, TaskParams &p, TrialClock &clock,
     return true;
   }
 
-  /* Per-side correction: while THIS side is still under its leading budget, an
-     incorrect response repeats the same trial (return false -> the caller's
-     footer carries BF_INVALID_TRIAL and re-presents the same side). Past that
-     side's budget, advance regardless of correctness. A sketch with no
-     correction policy (shaping) advances on any completed trial, as it always
-     has, and a no-go row never repeats: it has no side to correct. */
+  /*  An error under this side's correction budget repeats the trial. Without a correction policy any
+      completed trial advances, and a no-go row, having no side, never repeats. */
   if (policy && policy->correction && trial.isGo)
     return !policy->correction->shouldRepeat(trial.correctWell == rightWell);
   return true;
 }
 
-/*  void emitTrialHeader(TrialClock&, const TrialType&) ->
-    The three codes that open every trial (stream grammar 2): TRIAL_START,
-    stamped when the row is chosen and before the odor is primed; which answer
-    the row rewards (TRIAL_GO_LEFT / TRIAL_GO_RIGHT / TRIAL_NO_GO); and the
-    row's own TRIAL_TYPE code. The loop emits it just before runTrial(), so a
-    reader of the stream knows the trial's answer before anything happened. */
+/* Opens every trial, before the odor is primed: TRIAL_START, the side it rewards, and its row. */
 inline void emitTrialHeader(TrialClock &clock, const TrialType &trial)
 {
   emitStrobe(clock, BF_TRIAL_START);
@@ -1750,11 +1307,7 @@ inline void emitTrialHeader(TrialClock &clock, const TrialType &trial)
   emitStrobe(clock, trial.typeCode);
 }
 
-/*  void emitTrialFooter(TrialClock&, bool repeats) ->
-    What closes every trial, after its ITI, timeout or penalty has been served:
-    INVALID_TRIAL when the next trial re-presents this one (an abort, or an
-    error a correction budget repeats), then END_TRIAL always. The loop emits
-    it right after runTrial() returns, with `repeats` = !advanced. */
+/* Closes every trial, after its ITI or penalty: INVALID_TRIAL when it comes back, then END_TRIAL. */
 inline void emitTrialFooter(TrialClock &clock, bool repeats)
 {
   if (repeats)
