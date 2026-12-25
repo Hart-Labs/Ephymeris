@@ -1,10 +1,10 @@
-import { Billboard } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 import { mulberry32 } from "@/lib/prng";
 
+import { Billboard } from "./Billboard";
 import { MAX_FRAME_SECONDS } from "./CameraRig";
 import { makeFarSpriteMaterial } from "./farMaterials";
 import { makeEllipticalTexture, makeSpiralTexture } from "./skyTextures";

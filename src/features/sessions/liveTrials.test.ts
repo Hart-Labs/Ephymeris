@@ -7,7 +7,14 @@ import { describe, expect, it } from "vitest";
 
 import { code, STROBES } from "@/features/tasks/__fixtures__/vocabulary";
 
-import { advance, EMPTY_LIVE_TRIALS, vocabFrom, vocabIsUsable } from "./liveTrials";
+import {
+  advance,
+  EMPTY_LIVE_TRIALS,
+  recentAccuracy,
+  rollingAccuracy,
+  vocabFrom,
+  vocabIsUsable,
+} from "./liveTrials";
 import type { StrobeEvent } from "./store";
 
 const vocab = vocabFrom(STROBES);
@@ -81,5 +88,23 @@ describe("stream grammar 1", () => {
     );
     expect(state.trials).toHaveLength(1);
     expect(state.trials[0]).toMatchObject({ went: "left", outcome: "wrong-well" });
+  });
+});
+
+describe("recentAccuracy", () => {
+  it("reads the same figure off the log's tail as the whole fold does, after every strobe", () => {
+    const trials = [
+      ["TRIAL_START", ...SAMPLED, "WATER_POKE_R", "CORRECT", "FLUID_R", "END_TRIAL"],
+      ["TRIAL_START", ...SAMPLED, "WATER_POKE_L", "WATER_POKE_ERROR_L", "END_TRIAL"],
+      ["TRIAL_START", "LIGHTS_ON", "LAZY_RAT", "INVALID_TRIAL", "END_TRIAL"],
+    ];
+    const whole = log(...Array.from({ length: 40 }, (_, i) => trials[(i * i + (i >> 2)) % 3]!).flat());
+    for (let end = 0; end <= whole.length; end += 1) {
+      const soFar = whole.slice(0, end);
+      const folded = advance(EMPTY_LIVE_TRIALS, soFar, vocab).trials;
+      for (const window of [1, 20]) {
+        expect(recentAccuracy(soFar, vocab, window)).toBe(rollingAccuracy(folded, window));
+      }
+    }
   });
 });

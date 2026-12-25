@@ -100,58 +100,6 @@ function countPhrase(keys: string[], what: string): string | null {
   return `${keys.length} settings ${what}`;
 }
 
-export interface ChangeSummary {
-  /** Runs in the session. */
-  animals: number;
-  /** Runs with anything to show, first runs included. */
-  changed: number;
-  first: number;
-  tasks: number;
-  boxes: number;
-  /** Values that moved, across every animal. */
-  settings: number;
-}
-
-/** The session's changes counted, for the tile header and the PDF. */
-export function changeSummary(changes: readonly RunChange[]): ChangeSummary {
-  const summary: ChangeSummary = { animals: changes.length, changed: 0, first: 0, tasks: 0, boxes: 0, settings: 0 };
-  for (const change of changes) {
-    const facts = changeFacts(change);
-    if (facts.any) summary.changed += 1;
-    if (facts.first) summary.first += 1;
-    if (facts.task) summary.tasks += 1;
-    if (facts.box) summary.boxes += 1;
-    summary.settings += facts.params.length;
-  }
-  return summary;
-}
-
-/** "2 of 6 changed · 1 task · 3 settings", or what there is instead. */
-export function changeSummaryText(summary: ChangeSummary): string {
-  if (summary.animals === 0) return "no runs yet";
-  if (summary.changed === 0) return `all ${summary.animals} unchanged`;
-  // A first session: nothing "changed", every animal simply began.
-  if (summary.first === summary.changed) {
-    return `${summary.first} first run${summary.first === 1 ? "" : "s"}`;
-  }
-  const parts = [
-    plural(summary.tasks, "task"),
-    plural(summary.boxes, "box", "boxes"),
-    plural(summary.settings, "setting"),
-    summary.first > 0 ? `${summary.first} first run${summary.first === 1 ? "" : "s"}` : null,
-  ].filter((text): text is string => text !== null);
-  const head =
-    summary.changed === summary.animals
-      ? `all ${summary.animals} changed`
-      : `${summary.changed} of ${summary.animals} changed`;
-  return [head, ...parts].join(" · ");
-}
-
-function plural(count: number, one: string, many = `${one}s`): string | null {
-  if (count === 0) return null;
-  return `${count} ${count === 1 ? one : many}`;
-}
-
 /**
  * Of these runs, how many could only have their task compared — a file too
  * old to carry its parameters, or a recovered run the analytics index has not

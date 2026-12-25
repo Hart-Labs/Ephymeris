@@ -137,6 +137,13 @@ export function vocabIsUsable(vocab: StrobeVocab): boolean {
 }
 
 /**
+ * Grammar 1 closes a completed trial with one of the two ITI codes; grammar 2
+ * closes every trial, aborted ones included, with END_TRIAL.
+ */
+const closesTrial = (code: string, vocab: StrobeVocab): boolean =>
+  code === vocab.endCorrect || code === vocab.endIncorrect || code === vocab.endTrial;
+
+/**
  * Fold any strobes past `state.cursor` into the trial record.
  *
  * Returns the same object when nothing new arrived, so React consumers can
@@ -163,9 +170,7 @@ export function advance(
     const { code, at } = log[i]!;
 
     // --- trial boundaries ---------------------------------------------
-    // Grammar 1 closes a completed trial with one of the two ITI codes;
-    // grammar 2 closes every trial, aborted ones included, with END_TRIAL.
-    if (code === vocab.endCorrect || code === vocab.endIncorrect || code === vocab.endTrial) {
+    if (closesTrial(code, vocab)) {
       sawAny = true;
       trials.push({
         index: trials.length + 1,
@@ -348,6 +353,22 @@ export function rollingAccuracy(
   const recent = trials.slice(-window);
   const earned = recent.filter((t) => t.outcome === "earned").length;
   return earned / recent.length;
+}
+
+/**
+ * `rollingAccuracy` straight from the log, folding only the trials it averages:
+ * a trial's record depends on nothing before the previous trial's close.
+ */
+export function recentAccuracy(
+  log: readonly StrobeEvent[],
+  vocab: StrobeVocab,
+  window: number,
+): number | null {
+  let start = log.length;
+  for (let closed = 0; start > 0; start -= 1) {
+    if (closesTrial(log[start - 1]!.code, vocab) && ++closed > window) break;
+  }
+  return rollingAccuracy(advance(EMPTY_LIVE_TRIALS, log.slice(start), vocab).trials, window);
 }
 
 export interface HoldPoint {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { changeFacts, changeParts, changeSummary, changeSummaryText } from "./changes";
+import { changeFacts, changeParts } from "./changes";
 import type { RunChange } from "./types";
 
 function change(over: Partial<RunChange> = {}): RunChange {
@@ -80,41 +80,5 @@ describe("changeFacts", () => {
     ]);
     expect(parts.map((p) => p.mono)).toEqual([false, false, true, false]);
     expect(changeParts(change({ first: true })).map((p) => p.text)).toEqual(["first run · GRGL"]);
-  });
-});
-
-describe("changeSummary", () => {
-  it("counts animals, those that changed, and what kind of change each was", () => {
-    const changes = [
-      change({ runId: "1", animalId: "a1" }),
-      change({ runId: "2", animalId: "a2", taskChange: { from: "A", to: "B" } }),
-      change({
-        runId: "3",
-        animalId: "a3",
-        boxChange: { from: 1, to: 2 },
-        params: [
-          { key: "x", from: 1, to: 2 },
-          { key: "y", from: 1, to: 2 },
-          { key: "z", from: null, to: 2 },
-        ],
-      }),
-      change({ runId: "4", animalId: "a4", first: true }),
-    ];
-    const summary = changeSummary(changes);
-    expect(summary).toEqual({ animals: 4, changed: 3, first: 1, tasks: 1, boxes: 1, settings: 2 });
-    expect(changeSummaryText(summary)).toBe("3 of 4 changed · 1 task · 1 box · 2 settings · 1 first run");
-  });
-
-  it("says so when nothing, or everything, changed", () => {
-    expect(changeSummaryText(changeSummary([]))).toBe("no runs yet");
-    expect(changeSummaryText(changeSummary([change(), change({ runId: "2" })]))).toBe(
-      "all 2 unchanged",
-    );
-    expect(changeSummaryText(changeSummary([change({ taskChange: { from: "A", to: "B" } })]))).toBe(
-      "all 1 changed · 1 task",
-    );
-    expect(
-      changeSummaryText(changeSummary([change({ first: true }), change({ runId: "2", first: true })])),
-    ).toBe("2 first runs");
   });
 });

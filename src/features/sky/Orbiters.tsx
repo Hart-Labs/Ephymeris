@@ -1,4 +1,3 @@
-import { Html } from "@react-three/drei";
 import { MAX_FRAME_SECONDS } from "./CameraRig";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -9,6 +8,7 @@ import { seededRandom } from "@/lib/prng";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
 import { SHIP_GEOMETRY, createHullMaterial } from "./shipSurface";
+import { SkyLabel } from "./SkyLabel";
 
 /**
  * Cage-ships: one craft per *home cage* in orbit around a box's star, carrying its animals as a
@@ -381,16 +381,11 @@ function Orbiter({
               never outrank the star's own plate.
 
               Skipped entirely when the crew has nobody left in orbit (a solo
-              animal, running, is at the star): `Html` mounts a real DOM overlay
+              animal, running, is at the star): `SkyLabel` mounts a real DOM overlay
               per instance and keeps it positioned every frame, so an empty one
               is a cost paid for nothing on every star in the rig. */}
           {orbiter.name !== "" && (
-            <Html
-              center
-              position={[0, starRadius * 0.55, 0]}
-              style={{ pointerEvents: "none", userSelect: "none" }}
-              zIndexRange={[10, 0]}
-            >
+            <SkyLabel position={[0, starRadius * 0.55, 0]}>
               <span
                 className="whitespace-nowrap font-mono text-[8px] leading-none"
                 style={{
@@ -402,7 +397,7 @@ function Orbiter({
               >
                 {orbiter.name}
               </span>
-            </Html>
+            </SkyLabel>
           )}
         </group>
       </group>

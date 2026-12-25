@@ -12,6 +12,7 @@
  * port state; it only records what the sidecar reported.
  */
 
+import { KeyedStore } from "@/lib/keyedStore";
 import type { SidecarPort } from "@/lib/ws/port";
 import {
   CMD,
@@ -86,7 +87,7 @@ const NO_FLASHES: FlashQueueStatus = {
   boxes: BOX_IDS.map((box) => ({ box, job: null, carries: null })),
 };
 
-export class HardwareStore {
+export class HardwareStore extends KeyedStore {
   private statuses = new Map<number, PortStatus>(BOX_IDS.map((b) => [b, INITIAL_STATUS]));
   /** Immutable snapshot of all six, replaced on change — for whole-map consumers. */
   private statusesAll: Readonly<Record<number, PortStatus>> = INITIAL_STATUSES;
@@ -100,7 +101,6 @@ export class HardwareStore {
   private flashed = new Map<number, FlashedSketch | null>(BOX_IDS.map((b) => [b, null]));
   /** The hardware utility baseline, as last reported. */
   private utility: UtilityStatus = NO_UTILITY;
-  private subs = new Map<string, Set<() => void>>();
   private seq = 0;
 
   /** Wire up to the client's event stream. Returns a detach function. */
@@ -198,25 +198,5 @@ export class HardwareStore {
     if (!this.lines.has(box)) return;
     this.lines.set(box, NO_LINES);
     this.notify(`output:${box}`);
-  }
-
-  // --- subscriptions ------------------------------------------------------
-
-  subscribe(key: string, callback: () => void): () => void {
-    let set = this.subs.get(key);
-    if (!set) {
-      set = new Set();
-      this.subs.set(key, set);
-    }
-    set.add(callback);
-    return () => {
-      set.delete(callback);
-    };
-  }
-
-  private notify(key: string): void {
-    const set = this.subs.get(key);
-    if (!set) return;
-    for (const callback of set) callback();
   }
 }

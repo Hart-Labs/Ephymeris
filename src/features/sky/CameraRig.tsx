@@ -1,7 +1,7 @@
-import { OrbitControls } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 import {
   getSceneNodes,
@@ -101,9 +101,9 @@ export function CameraRig() {
   const frameAllRef = useRef(frameAll);
   frameAllRef.current = frameAll;
 
-  // The orbit controls, readable from effects that must not re-run when drei
-  // swaps them in — `makeDefault` publishes them from a *passive* effect, so
-  // they are still null through the first commit.
+  // The orbit controls, readable from effects that must not re-run when they
+  // appear: `SceneControls` publishes them from a *passive* effect, so they are
+  // still null through the first commit.
   const controlsRef = useRef(controls);
   controlsRef.current = controls;
 
@@ -253,7 +253,7 @@ export function CameraRig() {
     applyFrameBias(frameBias.current);
   }, [size.width, size.height, applyFrameBias]);
 
-  // drei builds its controls in a passive effect and starts them pivoting on the
+  // The controls appear in a passive effect and start out pivoting on the
   // origin; hand them the camera's real pivot the moment they exist. Once only
   // now — the controls are as permanent as this rig is (`SharedCanvas.tsx`), so
   // there is no fresh instance on every navigation to re-seed.
@@ -404,51 +404,46 @@ export function CameraRig() {
 }
 
 /**
- * The orbit controls, permanent for the same reason the rig is.
- *
- * drei builds a **fresh** `OrbitControls` on every mount, whose `target` starts
- * at the origin, and `update()` ends in an unconditional `lookAt(target)` driven
- * from a `useFrame` at priority −1 — ahead of the rig's own frame. Mounted per
- * view, that meant every arrival got one frame in which the camera was re-aimed
- * at (0, 0, 0): harmless while arrivals were snapped to `OVERVIEW_TARGET`, which
- * *is* the origin, and a visible whip once they were not. Mounted once, there is
- * no fresh instance and no reset pivot, ever.
+ * The orbit controls, permanent for the same reason the rig is: fresh controls pivot on the
+ * origin and re-aim the camera there on their first frame, a visible whip on every arrival.
  */
 export function SceneControls() {
   const { focusedId, docksPanel, interactive } = useSceneIntent();
   const flying = useFlying();
+  const camera = useThree((state) => state.camera);
+  const canvas = useThree((state) => state.gl.domElement);
+  const surface = useThree((state) => state.events.connected as HTMLElement | undefined) ?? canvas;
+  const set = useThree((state) => state.set);
 
-  return (
-    <OrbitControls
-      makeDefault
-      // Pan along the screen plane rather than the ground plane: the scene
-      // is a sky with no floor, so "up" means up the screen.
-      screenSpacePanning
-      minDistance={1.5}
-      maxDistance={40}
-      // Off while an eased move owns the camera — otherwise drei's per-frame
-      // `update()` fights the lerp — and off entirely where the sky is a
-      // backdrop rather than an instrument (the guided session steps).
-      enabled={interactive && !flying}
-      // **Focused is orbit-only — but only where a panel docks.** Arrival
-      // composes a frame: the star biased off-centre at a fixed distance,
-      // panel docked beside it. Orbiting turns the view around that star and
-      // preserves the composition; panning and zooming exist only to break
-      // it — sliding the star back under the sidebar, or pushing it out of
-      // the frame the panel was placed against. So the two gestures that
-      // can't help are not offered there.
-      //
-      // A view that docks nothing (`docksPanel={false}` — the Dashboard) has
-      // no composition to protect, so it keeps the full control set even if
-      // a selection is somehow live.
-      enablePan={focusedId === null || !docksPanel}
-      enableZoom={focusedId === null || !docksPanel}
-      mouseButtons={{
-        LEFT: THREE.MOUSE.ROTATE,
-        MIDDLE: THREE.MOUSE.DOLLY,
-        RIGHT: THREE.MOUSE.PAN,
-      }}
-      touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
-    />
+  const controls = useMemo(
+    () => Object.assign(new OrbitControls(camera), { enableDamping: true, minDistance: 1.5, maxDistance: 40 }),
+    [camera],
   );
+  useEffect(() => {
+    controls.connect(surface);
+    set({ controls });
+    return () => {
+      controls.disconnect();
+      set({ controls: null });
+    };
+  }, [controls, surface, set]);
+
+  // **Focused is orbit-only, but only where a panel docks.** Orbiting preserves
+  // the frame arrival composed around the star; panning and zooming only break
+  // it, sliding the star under the sidebar or out of the frame.
+  const composed = focusedId !== null && docksPanel;
+  useLayoutEffect(() => {
+    // Off while an eased move owns the camera, which `update()` would fight, and
+    // off entirely where the sky is a backdrop (the guided session steps).
+    controls.enabled = interactive && !flying;
+    controls.enablePan = !composed;
+    controls.enableZoom = !composed;
+  }, [controls, interactive, flying, composed]);
+
+  // Ahead of the rig's own frame, so the rig has the last word on the camera.
+  useFrame(() => {
+    if (controls.enabled) controls.update();
+  }, -1);
+
+  return null;
 }

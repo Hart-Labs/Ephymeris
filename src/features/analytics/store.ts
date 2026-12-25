@@ -12,6 +12,7 @@
  * should not pay that twice.
  */
 
+import { KeyedStore } from "@/lib/keyedStore";
 import type { SidecarPort } from "@/lib/ws/port";
 import { EVT } from "@/lib/ws/protocol";
 import { getSummary, listSessions } from "./commands";
@@ -29,7 +30,7 @@ export const ALL_SESSIONS = "all";
 
 export type LoadState = "idle" | "loading" | "ready" | "error";
 
-export class AnalyticsStore {
+export class AnalyticsStore extends KeyedStore {
   private sessions = new Map<string, SessionListItem[]>();
   private summaries = new Map<string, AnalyticsSummary>();
   private states = new Map<string, LoadState>();
@@ -55,24 +56,6 @@ export class AnalyticsStore {
   private sessionId: string = ALL_SESSIONS;
   private pinnedAnimal: string | null = null;
   private hoveredAnimal: string | null = null;
-
-  private subscribers = new Map<string, Set<() => void>>();
-
-  // --- subscription ------------------------------------------------------
-
-  subscribe(key: string, callback: () => void): () => void {
-    let set = this.subscribers.get(key);
-    if (!set) {
-      set = new Set();
-      this.subscribers.set(key, set);
-    }
-    set.add(callback);
-    return () => set!.delete(callback);
-  }
-
-  private notify(key: string): void {
-    this.subscribers.get(key)?.forEach((callback) => callback());
-  }
 
   attach(client: SidecarPort): () => void {
     const offProgress = client.on(EVT.ANALYTICS_PROGRESS, (next) => {

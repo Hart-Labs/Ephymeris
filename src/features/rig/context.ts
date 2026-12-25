@@ -1,13 +1,12 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
   useReducer,
-  useSyncExternalStore,
 } from "react";
 
+import { useStoreValue } from "@/lib/keyedStore";
 import type {
   ConsoleLine,
   DetectedBoard,
@@ -29,40 +28,23 @@ export function useHardwareStore(): HardwareStore {
 
 /** The sidecar-reported state of one box's port. */
 export function usePortStatus(box: number): PortStatus {
-  const store = useHardwareStore();
-  const subscribe = useCallback(
-    (cb: () => void) => store.subscribe(`state:${box}`, cb),
-    [store, box],
-  );
-  return useSyncExternalStore(subscribe, () => store.getStatus(box));
+  return useStoreValue(useHardwareStore(), `state:${box}`, (store) => store.getStatus(box));
 }
 
 /** All six boxes' states at once — feeds the constellation widget. */
 export function useAllPortStatuses(): Readonly<Record<number, PortStatus>> {
-  const store = useHardwareStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("state:*", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getAllStatuses());
+  return useStoreValue(useHardwareStore(), "state:*", (store) => store.getAllStatuses());
 }
 
 /** One box's console scrollback (batched by the sidecar at 20Hz). */
 export function useBoxOutput(box: number): ConsoleLine[] {
-  const store = useHardwareStore();
-  const subscribe = useCallback(
-    (cb: () => void) => store.subscribe(`output:${box}`, cb),
-    [store, box],
-  );
-  return useSyncExternalStore(subscribe, () => store.getLines(box));
+  return useStoreValue(useHardwareStore(), `output:${box}`, (store) => store.getLines(box));
 }
 
 /** The sketch the sidecar last flashed to a box's board, or null when that
  *  isn't known. */
 export function useFlashedSketch(box: number): FlashedSketch | null {
-  const store = useHardwareStore();
-  const subscribe = useCallback(
-    (cb: () => void) => store.subscribe(`flashed:${box}`, cb),
-    [store, box],
-  );
-  return useSyncExternalStore(subscribe, () => store.getFlashed(box));
+  return useStoreValue(useHardwareStore(), `flashed:${box}`, (store) => store.getFlashed(box));
 }
 
 /**
@@ -72,9 +54,7 @@ export function useFlashedSketch(box: number): FlashedSketch | null {
  * mounting between polls still sees the current picture.
  */
 export function useBoardPresence(): DetectedBoard[] {
-  const store = useHardwareStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("presence", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getBoards());
+  return useStoreValue(useHardwareStore(), "presence", (store) => store.getBoards());
 }
 
 /**
@@ -83,9 +63,7 @@ export function useBoardPresence(): DetectedBoard[] {
  * itself. Pushed, not polled: restores happen on the sidecar's own schedule.
  */
 export function useUtilityStatus(): UtilityStatus {
-  const store = useHardwareStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("utility", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getUtility());
+  return useStoreValue(useHardwareStore(), "utility", (store) => store.getUtility());
 }
 
 /**
@@ -94,16 +72,12 @@ export function useUtilityStatus(): UtilityStatus {
  * flash keeps reporting after the component that asked for it unmounts.
  */
 export function useFlashQueue(): FlashQueueStatus {
-  const store = useHardwareStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("flashes", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getFlashes());
+  return useStoreValue(useHardwareStore(), "flashes", (store) => store.getFlashes());
 }
 
 /** One box's row of the flash queue. */
 export function useBoxFlash(box: number): FlashBoxStatus | null {
-  const store = useHardwareStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("flashes", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getBoxFlash(box));
+  return useStoreValue(useHardwareStore(), "flashes", (store) => store.getBoxFlash(box));
 }
 
 /**

@@ -14,6 +14,7 @@
 
 import type { SessionListItem } from "@/features/analytics/types";
 import { listSessions } from "@/features/analytics/commands";
+import { KeyedStore } from "@/lib/keyedStore";
 import type { SidecarPort } from "@/lib/ws/port";
 import { EVT } from "@/lib/ws/protocol";
 import { getLogbook } from "./commands";
@@ -108,7 +109,7 @@ export function indexLogbook(
   };
 }
 
-export class LogbookStore {
+export class LogbookStore extends KeyedStore {
   private entries = new Map<string, LogbookEntry>();
   private inflight = new Map<string, Promise<void>>();
   /** A refetch asked for while one was already running — run once more after. */
@@ -116,21 +117,6 @@ export class LogbookStore {
   private client: SidecarPort | null = null;
   private cohortId: string | null = null;
   private sessionId: string | null = null;
-  private subscribers = new Map<string, Set<() => void>>();
-
-  subscribe(key: string, callback: () => void): () => void {
-    let set = this.subscribers.get(key);
-    if (!set) {
-      set = new Set();
-      this.subscribers.set(key, set);
-    }
-    set.add(callback);
-    return () => set!.delete(callback);
-  }
-
-  private notify(key: string): void {
-    this.subscribers.get(key)?.forEach((callback) => callback());
-  }
 
   attach(client: SidecarPort): () => void {
     this.client = client;

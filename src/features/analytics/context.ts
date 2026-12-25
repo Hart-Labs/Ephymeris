@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
+import { createContext, useContext } from "react";
 
+import { useStoreValue } from "@/lib/keyedStore";
 import type { AnalyticsStore } from "./store";
 import type { AnalyticsProgress, AnalyticsSummary, SessionListItem } from "./types";
 
@@ -12,33 +13,23 @@ export function useAnalyticsStore(): AnalyticsStore {
 }
 
 export function useSelectedCohort(): string | null {
-  const store = useAnalyticsStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("cohort", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getCohortId());
+  return useStoreValue(useAnalyticsStore(), "cohort", (store) => store.getCohortId());
 }
 
 export function useSessionList(cohortId: string | null): SessionListItem[] {
-  const store = useAnalyticsStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("data", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getSessions(cohortId));
+  return useStoreValue(useAnalyticsStore(), "data", (store) => store.getSessions(cohortId));
 }
 
 export function useSummary(cohortId: string | null): AnalyticsSummary | null {
-  const store = useAnalyticsStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("data", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getSummary(cohortId));
+  return useStoreValue(useAnalyticsStore(), "data", (store) => store.getSummary(cohortId));
 }
 
 export function useLoadState(cohortId: string | null) {
-  const store = useAnalyticsStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("data", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getState(cohortId));
+  return useStoreValue(useAnalyticsStore(), "data", (store) => store.getState(cohortId));
 }
 
 export function useLoadError(cohortId: string | null): string | null {
-  const store = useAnalyticsStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("data", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getError(cohortId));
+  return useStoreValue(useAnalyticsStore(), "data", (store) => store.getError(cohortId));
 }
 
 /**
@@ -49,28 +40,20 @@ export function useLoadError(cohortId: string | null): string | null {
  * no cache and no reason to go and get one.
  */
 export function useDataVersion(): number {
-  const store = useAnalyticsStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("data", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getVersion());
+  return useStoreValue(useAnalyticsStore(), "data", (store) => store.getVersion());
 }
 
 export function useIndexProgress(): AnalyticsProgress | null {
-  const store = useAnalyticsStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("progress", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getProgress());
+  return useStoreValue(useAnalyticsStore(), "progress", (store) => store.getProgress());
 }
 
 /** The selected session, or `"all"` for the whole-cohort scope. */
 export function useSelectedSession(): string {
-  const store = useAnalyticsStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("selection", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getSessionId());
+  return useStoreValue(useAnalyticsStore(), "selection", (store) => store.getSessionId());
 }
 
 export function usePinnedAnimal(): string | null {
-  const store = useAnalyticsStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("selection", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getPinnedAnimal());
+  return useStoreValue(useAnalyticsStore(), "selection", (store) => store.getPinnedAnimal());
 }
 
 /**
@@ -88,18 +71,10 @@ export function usePinnedAnimal(): string | null {
  * > type error.
  */
 export function useIsHighlighted(animalId: string): boolean {
-  const store = useAnalyticsStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("highlight", cb), [store]);
-  const snapshot = useCallback(
-    () => store.getHighlightedAnimal() === animalId,
-    [store, animalId],
-  );
-  return useSyncExternalStore(subscribe, snapshot);
+  return useStoreValue(useAnalyticsStore(), "highlight", (store) => store.getHighlightedAnimal() === animalId);
 }
 
 /** True when *some* animal is highlighted — for dimming everything else. */
 export function useHasHighlight(): boolean {
-  const store = useAnalyticsStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("highlight", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getHighlightedAnimal() !== null);
+  return useStoreValue(useAnalyticsStore(), "highlight", (store) => store.getHighlightedAnimal() !== null);
 }

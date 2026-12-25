@@ -55,7 +55,7 @@ export function useLiveNode(
   strobes: Record<string, string> | undefined,
 ): LiveState {
   const store = useSessionStore();
-  const version = useStrobeVersion();
+  const version = useStrobeVersion(box);
 
   const arrived = useMemo(() => {
     if (!model.usable || !strobes) return null;

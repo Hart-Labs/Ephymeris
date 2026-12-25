@@ -1,9 +1,5 @@
-import { domToBlob } from "modern-screenshot";
-
 import { SAVE_STEPS, type ExportTracker } from "@/lib/exports/jobs";
 import { shell } from "@/lib/shell";
-
-import { REPORT_FONT_CSS } from "./fonts";
 
 /**
  * Rasterize a report sheet and write it where the user asks.
@@ -35,6 +31,11 @@ export async function captureSheet(
   /** The rasterizer's own progress (resources embedded so far), as a fraction. */
   onProgress?: (fraction: number) => void,
 ): Promise<Blob> {
+  // Loaded on the first export: the inlined faces are a tenth of the app's code.
+  const [{ domToBlob }, { REPORT_FONT_CSS }] = await Promise.all([
+    import("modern-screenshot"),
+    import("./fonts"),
+  ]);
   // The faces have to be resident before the clone measures text, or the
   // layout is taken against a fallback metric.
   await document.fonts.ready;

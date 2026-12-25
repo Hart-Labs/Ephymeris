@@ -19,6 +19,8 @@ fileOptions:
     - dist/**/*
     - dist-electron/**/*
     - "!**/*.map"
+    # Chromium always takes the .woff2 beside each of these.
+    - "!dist/**/*.woff"
 
   # Beside app.asar under resources/, where `electron/launch.ts` finds them through
   # `process.resourcesPath`. Staged by scripts/package-resources.mjs.

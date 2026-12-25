@@ -245,35 +245,14 @@ export function strategyAxes(group: ProfileGroup | null): StrategyAxes | null {
 }
 
 /**
- * One run's position on one axis — pooled over integers, never over rates.
- *
- * Summing hits and counted answers "how often was this animal right on either
- * of these conditions". Averaging the two proportions instead would let a
- * condition the animal barely met pull the axis as hard as one it met
- * constantly — the same mistake `_overall` exists to avoid.
- */
-export function pooledAxis(
-  run: RunSummary,
-  ids: readonly string[],
-): { p: number | null; counted: number } {
-  let hits = 0;
-  let counted = 0;
-  for (const metric of run.metrics) {
-    if (!ids.includes(metric.id)) continue;
-    hits += metric.hits;
-    counted += metric.counted;
-  }
-  return { p: counted > 0 ? hits / counted : null, counted };
-}
-
-/**
  * One run's accuracy at one well, pooled over integers across every condition
  * answered there — read off the run's OWN metrics (`answerSide`), so no profile
  * group is needed and any task lands on the same two axes.
  *
  * Left is left whatever the task: a side is a physical well, which is what
  * makes runs of different tasks comparable on one plane when conditions are
- * not. The same integer pooling as `pooledAxis`, for the same reason.
+ * not. Pooled over integers, never over rates: averaging rates would let a
+ * condition barely met pull the axis as hard as one met constantly.
  */
 export function sideAccuracy(
   run: RunSummary,

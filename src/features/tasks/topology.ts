@@ -249,36 +249,6 @@ export function tabOf(group: string): string {
 }
 
 /**
- * The groups one tab holds, in `GROUP_ORDER`, out of those a profile declares.
- *
- * Order matters for the same reason it does in the panel: a fold renders as
- * stacked sub-sections, in the order the values take effect.
- */
-export function groupsOfTab(tab: string, declared: Iterable<string>): string[] {
-  return orderGroups([...declared].filter((group) => tabOf(group) === tab));
-}
-
-/** Where each tab sits — trial order, the way `GROUP_ORDER` is. */
-const TAB_ORDER: readonly string[] = [
-  "Session",
-  GENERATION_TAB,
-  "Trial timing",
-  HOLDS_TAB,
-  "Abstention penalty",
-  ROWS_TAB,
-];
-
-/** Sort tabs into trial order, unknown ones last and alphabetically. */
-export function orderTabs(tabs: Iterable<string>): string[] {
-  const rank = new Map(TAB_ORDER.map((name, index) => [name, index]));
-  return [...new Set(tabs)].sort((a, b) => {
-    const ra = rank.get(a) ?? Number.MAX_SAFE_INTEGER;
-    const rb = rank.get(b) ?? Number.MAX_SAFE_INTEGER;
-    return ra !== rb ? ra - rb : a.localeCompare(b);
-  });
-}
-
-/**
  * The groups the mapping step promotes to the top of per-box tuning: the values the lab turns
  * session by session.
  *
