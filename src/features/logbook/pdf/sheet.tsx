@@ -12,12 +12,9 @@
  * day nothing ran on keeps its block, dated, to write in or leave blank.
  */
 
-import { Line, Page, Rect, Svg, Text, View } from "@react-pdf/renderer";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { SHEET, type SheetCount, type SheetPage } from "../document";
-
-import { FAMILY } from "./theme";
 
 const INK = "#000000";
 const WHITE = "#ffffff";
@@ -34,6 +31,7 @@ const LEGEND_H = 14;
 
 const LINE = { hair: 0.25, fine: 0.45, major: 0.9, heavy: 1.3 } as const;
 const PAIR_DASH = "1.1 1.3";
+const GAP = "\u00a0".repeat(5);
 
 interface BoxProps {
   x: number;
@@ -49,34 +47,27 @@ interface BoxProps {
   children: ReactNode;
 }
 
+const at = (x: number, y: number, w: number, h: number) => ({
+  left: `${x}pt`,
+  top: `${y}pt`,
+  width: `${w}pt`,
+  height: `${h}pt`,
+});
+
 function Box({ x, y, w, h, size = 7, bold = false, color = INK, align = "center", bottom = false, children }: BoxProps) {
   return (
-    <View
-      style={{
-        position: "absolute",
-        left: x,
-        top: y,
-        width: w,
-        height: h,
-        paddingHorizontal: 2,
-        justifyContent: bottom ? "flex-end" : "center",
-      }}
-    >
-      <Text
-        style={{
-          fontFamily: FAMILY.sans,
-          fontSize: size,
-          fontWeight: bold ? 600 : 400,
-          lineHeight: 1.1,
-          color,
-          textAlign: align,
-          maxLines: 1,
-          textOverflow: "ellipsis",
-        }}
-      >
-        {children}
-      </Text>
-    </View>
+    <div className={bottom ? "box bottom" : "box"} style={at(x, y, w, h)}>
+      <span style={{ fontSize: `${size}pt`, fontWeight: bold ? 600 : 400, color, textAlign: align }}>{children}</span>
+    </div>
+  );
+}
+
+/** Rules drawn over the whole sheet: as an SVG a hairline keeps its width, where a border rounds up to a pixel. */
+function Drawing({ children }: { children: ReactNode }) {
+  return (
+    <svg style={at(0, 0, PW, PH)} viewBox={`0 0 ${PW} ${PH}`}>
+      {children}
+    </svg>
   );
 }
 
@@ -104,7 +95,7 @@ function Rules({ sheet }: { sheet: SheetPage }) {
   const lines: ReactNode[] = [];
   const line = (x1: number, y1: number, x2: number, y2: number, w: number, dash?: string) =>
     lines.push(
-      <Line
+      <line
         key={lines.length}
         x1={x1}
         y1={y1}
@@ -123,10 +114,10 @@ function Rules({ sheet }: { sheet: SheetPage }) {
   line(12 * U, yz + rh, PW, yz + rh, LINE.fine);
   line(4 * U, yz + 2 * rh, 12 * U, yz + 2 * rh, LINE.fine);
   if (sheet.wells) {
-    let at = 0;
+    let column = 0;
     for (const well of sheet.wells) {
-      if (at > 0) line(odorX(at), yz, odorX(at), ye, LINE.major);
-      at += well.span;
+      if (column > 0) line(odorX(column), yz, odorX(column), ye, LINE.major);
+      column += well.span;
     }
     line(4 * U, yz + rh, 12 * U, yz + rh, LINE.major);
   } else {
@@ -157,23 +148,23 @@ function Rules({ sheet }: { sheet: SheetPage }) {
   line(0, PH - LEGEND_H, PW, PH - LEGEND_H, LINE.heavy);
 
   return (
-    <Svg width={PW} height={PH} viewBox={`0 0 ${PW} ${PH}`} style={{ position: "absolute", left: 0, top: 0 }}>
+    <Drawing>
       {/* The session tabs and the right well's head: solid black, words in white. */}
       {sheet.blocks.map((_, b) => (
-        <Rect key={`tab${b}`} x={0} y={yz + SHEET.headerRows * rh + b * (rats + 1) * rh} width={U} height={rh} fill={INK} />
+        <rect key={`tab${b}`} x={0} y={yz + SHEET.headerRows * rh + b * (rats + 1) * rh} width={U} height={rh} fill={INK} />
       ))}
       {(() => {
-        let at = 0;
+        let column = 0;
         return (sheet.wells ?? []).map((well, i) => {
-          const x = odorX(at);
-          at += well.span;
+          const x = odorX(column);
+          column += well.span;
           return well.side === "right" ? (
-            <Rect key={`well${i}`} x={x} y={yz} width={well.span * ow} height={rh} fill={INK} />
+            <rect key={`well${i}`} x={x} y={yz} width={well.span * ow} height={rh} fill={INK} />
           ) : null;
         });
       })()}
       {/* The R/A/% column is boxed in, heavy, top to bottom of the header. */}
-      <Rect
+      <rect
         x={3 * U + 0.65}
         y={yz + rh + 0.65}
         width={U - 1.3}
@@ -184,7 +175,7 @@ function Rules({ sheet }: { sheet: SheetPage }) {
       />
       {thinBoxes(sheet, ow, rh, yz, rats)}
       {lines}
-    </Svg>
+    </Drawing>
   );
 }
 
@@ -193,7 +184,7 @@ function thinBoxes(sheet: SheetPage, ow: number, rh: number, yz: number, rats: n
   const boxes: ReactNode[] = [];
   const box = (x: number, y: number, w: number) =>
     boxes.push(
-      <Rect key={`thin${boxes.length}`} x={x + 1.2} y={y + 1.2} width={w - 2.4} height={rh - 2.4} stroke={INK} strokeWidth={0.6} fill="none" />,
+      <rect key={`thin${boxes.length}`} x={x + 1.2} y={y + 1.2} width={w - 2.4} height={rh - 2.4} stroke={INK} strokeWidth={0.6} fill="none" />,
     );
   sheet.blocks.forEach(({ block }, b) => {
     if (!block) return;
@@ -218,7 +209,7 @@ function Count({ count, x, y, w, h }: { count: SheetCount | null; x: number; y: 
       </Box>
       <Box x={x + w / 2} y={y} w={w / 2} h={h} size={7}>
         {count.administered}
-        {count.thin && <Text style={{ fontWeight: 600 }}>†</Text>}
+        {count.thin && <b>†</b>}
       </Box>
     </>
   );
@@ -260,7 +251,9 @@ function Field({ x, y, w, label, value }: { x: number; y: number; w: number; lab
       <Box x={x + 32} y={y} w={w - 32} h={14} size={fitted(value, w - 32, 8)} bold align="left" bottom>
         {value}
       </Box>
-      <View style={{ position: "absolute", left: x, top: y + 14.5, width: w, borderTopWidth: LINE.fine, borderColor: INK }} />
+      <Drawing>
+        <line x1={x} y1={y + 14.5} x2={x + w} y2={y + 14.5} stroke={INK} strokeWidth={LINE.fine} />
+      </Drawing>
     </>
   );
 }
@@ -279,34 +272,35 @@ function Weights({ sheet }: { sheet: SheetPage }) {
       <Box x={U + 26} y={y} w={3 * U - 34} h={WEIGHT_H - 3} size={7.5} bold align="left" bottom>
         {sheet.weighedOn}
       </Box>
-      <View
-        style={{ position: "absolute", left: U + 8, top: y + WEIGHT_H - 3, width: 3 * U - 16, borderTopWidth: LINE.fine, borderColor: INK }}
-      />
+      <Drawing>
+        <line x1={U + 8} y1={y + WEIGHT_H - 3} x2={4 * U - 8} y2={y + WEIGHT_H - 3} stroke={INK} strokeWidth={LINE.fine} />
+        {sheet.rats.map((rat, i) => (
+          <rect
+            key={rat}
+            x={4 * U + (i + 0.4) * gw}
+            y={y + 3.5}
+            width={0.54 * gw}
+            height={WEIGHT_H - 7}
+            stroke={INK}
+            strokeWidth={LINE.fine}
+            fill="none"
+          />
+        ))}
+      </Drawing>
       {sheet.rats.map((rat, i) => {
         const gx = 4 * U + i * gw;
         return (
-          <View key={rat}>
+          <Fragment key={rat}>
             <Box x={gx} y={y} w={0.38 * gw} h={WEIGHT_H} size={fitted(rat, 0.38 * gw, 8)} bold align="right">
               {rat}
             </Box>
-            <View
-              style={{
-                position: "absolute",
-                left: gx + 0.4 * gw,
-                top: y + 3.5,
-                width: 0.54 * gw,
-                height: WEIGHT_H - 7,
-                borderWidth: LINE.fine,
-                borderColor: INK,
-              }}
-            />
             <Box x={gx + 0.4 * gw} y={y + 3.5} w={0.54 * gw - 9} h={WEIGHT_H - 7} size={7} bold align="right">
               {sheet.weights[i]}
             </Box>
             <Box x={gx + 0.4 * gw} y={y + 3.5} w={0.54 * gw} h={WEIGHT_H - 7} size={5.5} align="right">
               g
             </Box>
-          </View>
+          </Fragment>
         );
       })}
     </>
@@ -315,7 +309,7 @@ function Weights({ sheet }: { sheet: SheetPage }) {
 
 function TableHead({ sheet }: { sheet: SheetPage }) {
   const { ow, rh, yz } = geometry(sheet);
-  let at = 0;
+  let column = 0;
   return (
     <>
       <Box x={0} y={yz + rh} w={U} h={rh} size={8} bold>
@@ -332,8 +326,8 @@ function TableHead({ sheet }: { sheet: SheetPage }) {
       </Box>
       {sheet.wells
         ? sheet.wells.map((well, i) => {
-            const x = 4 * U + at * ow;
-            at += well.span;
+            const x = 4 * U + column * ow;
+            column += well.span;
             return (
               <Box key={i} x={x} y={yz} w={well.span * ow} h={rh} size={8} bold color={well.side === "right" ? WHITE : INK}>
                 {well.label}
@@ -353,7 +347,7 @@ function TableHead({ sheet }: { sheet: SheetPage }) {
       {sheet.odors.map((odor, i) => {
         const x = 4 * U + i * ow;
         return (
-          <View key={i}>
+          <Fragment key={i}>
             <Box x={x} y={yz + rh} w={ow} h={rh * 0.55} size={fitted(odor.name, ow, 5.8, 4)} bold>
               {odor.name}
             </Box>
@@ -366,7 +360,7 @@ function TableHead({ sheet }: { sheet: SheetPage }) {
             <Box x={x + ow / 2} y={yz + 2 * rh} w={ow / 2} h={rh} size={5.8}>
               A
             </Box>
-          </View>
+          </Fragment>
         );
       })}
     </>
@@ -389,12 +383,12 @@ function Blocks({ sheet }: { sheet: SheetPage }) {
       {sheet.blocks.map(({ tab, date, block }, b) => {
         const yb = yz + SHEET.headerRows * rh + b * (rats + 1) * rh;
         return (
-          <View key={b}>
+          <Fragment key={b}>
             <Box x={0} y={yb} w={U} h={rh} size={fitted(tab, U, 8)} bold color={WHITE}>
               {tab}
             </Box>
             {BLOCK_FIELDS.map((field) => (
-              <View key={field.key}>
+              <Fragment key={field.key}>
                 <Box x={field.at * U} y={yb} w={(field.to - field.at) * U} h={6.5} size={5.5} align="left" bottom>
                   {field.label}
                 </Box>
@@ -416,13 +410,13 @@ function Blocks({ sheet }: { sheet: SheetPage }) {
                     {field.key === "boxes" && block.boxes ? `boxes ${block.boxes}` : block[field.key]}
                   </Box>
                 )}
-              </View>
+              </Fragment>
             ))}
             {sheet.rats.map((rat, r) => {
               const y = yb + (r + 1) * rh;
               const row = block?.rows[r];
               return (
-                <View key={rat}>
+                <Fragment key={rat}>
                   <Box x={0} y={y} w={U} h={rh} size={fitted(rat, U, 8)} bold>
                     {rat}
                   </Box>
@@ -442,10 +436,10 @@ function Blocks({ sheet }: { sheet: SheetPage }) {
                       {row.note}
                     </Box>
                   )}
-                </View>
+                </Fragment>
               );
             })}
-          </View>
+          </Fragment>
         );
       })}
     </>
@@ -466,11 +460,11 @@ function Foot({ sheet }: { sheet: SheetPage }) {
         </Box>
       ))}
       <Box x={3} y={PH - LEGEND_H} w={PW - 6} h={LEGEND_H} size={6.5} align="left">
-        <Text style={{ fontWeight: 600 }}>R</Text> rewarded{"     "}
-        <Text style={{ fontWeight: 600 }}>A</Text> administered (sampled){"     "}
-        <Text style={{ fontWeight: 600 }}>%</Text> = R/A over all odors{"     "}
-        black head: right-well odors; outlined: left-well{"     "}
-        <Text style={{ fontWeight: 600 }}>†</Text> boxed: A below the cohort minimum{min}
+        <b>R</b> rewarded{GAP}
+        <b>A</b> administered (sampled){GAP}
+        <b>%</b> = R/A over all odors{GAP}
+        black head: right-well odors; outlined: left-well{GAP}
+        <b>†</b> boxed: A below the cohort minimum{min}
       </Box>
 
     </>
@@ -480,23 +474,15 @@ function Foot({ sheet }: { sheet: SheetPage }) {
 /** One filled-in sheet: a Letter page, portrait, black on white. */
 export function SheetPageView({ sheet, exportedAt }: { sheet: SheetPage; exportedAt: string }) {
   return (
-    <Page
-      size="LETTER"
-      style={{
-        backgroundColor: WHITE,
-        color: INK,
-        fontFamily: FAMILY.sans,
-        fontFeatureSettings: { liga: false, calt: false, clig: false, dlig: false, rlig: false },
-      }}
-    >
-      <View style={{ position: "absolute", left: EDGE, top: EDGE, width: PW, height: PH }}>
+    <div className="sheet">
+      <div style={at(EDGE, EDGE, PW, PH)}>
         <Rules sheet={sheet} />
         <Header sheet={sheet} exportedAt={exportedAt} />
         <Weights sheet={sheet} />
         <TableHead sheet={sheet} />
         <Blocks sheet={sheet} />
         <Foot sheet={sheet} />
-      </View>
-    </Page>
+      </div>
+    </div>
   );
 }

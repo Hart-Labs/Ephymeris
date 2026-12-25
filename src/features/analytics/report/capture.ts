@@ -80,7 +80,7 @@ export async function captureSheet(
  * log's PDF export (`features/logbook/pdf/export.ts`).
  */
 export async function saveFile(
-  blob: Blob,
+  contents: Uint8Array,
   defaultName: string,
   filter: { name: string; extensions: string[] },
   /** Told when the dialog opens and when the write starts (`SAVE_STEPS`). */
@@ -89,12 +89,12 @@ export async function saveFile(
   tracker?.step(SAVE_STEPS[0]);
   return shell.dialog.saveFile(
     { defaultPath: defaultName, filters: [filter], onChosen: () => tracker?.step(SAVE_STEPS[1]) },
-    new Uint8Array(await blob.arrayBuffer()),
+    contents,
   );
 }
 
-export function saveSheet(blob: Blob, defaultName: string, tracker?: ExportTracker): Promise<string | null> {
-  return saveFile(blob, defaultName, { name: "PNG image", extensions: ["png"] }, tracker);
+export async function saveSheet(blob: Blob, defaultName: string, tracker?: ExportTracker): Promise<string | null> {
+  return saveFile(new Uint8Array(await blob.arrayBuffer()), defaultName, { name: "PNG image", extensions: ["png"] }, tracker);
 }
 
 /**

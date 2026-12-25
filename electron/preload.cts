@@ -43,6 +43,7 @@ const bridge: EphymerisBridge = {
     chooseSavePath: (request) => invoke("dialog:choose-save-path", request),
     writeChosen: (contents) => invoke("dialog:write-chosen", contents),
   },
+  printPdf: (html) => invoke("pdf:print", html),
   openPath: (path) => invoke("shell:open-path", path),
   appVersion: () => invoke("app:version"),
   settings: {

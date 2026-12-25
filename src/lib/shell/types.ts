@@ -72,6 +72,9 @@ export interface Shell {
     ): Promise<string | null>;
   };
 
+  /** Print a self-contained HTML document, as a PDF's bytes. */
+  printPdf(html: string): Promise<Uint8Array>;
+
   /** Show a folder the app already knows in the OS file manager. Never a URL. */
   openPath(path: string): Promise<void>;
 

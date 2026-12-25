@@ -65,6 +65,8 @@ export interface InvokeChannels {
   "dialog:choose-save-path": { args: [SaveRequest]; result: string | null };
   /** Writes the path the last save dialog returned, once. There is no channel that names a path to write. */
   "dialog:write-chosen": { args: [string | Uint8Array]; result: void };
+  /** A self-contained HTML document, printed to a PDF's bytes. */
+  "pdf:print": { args: [string]; result: Uint8Array };
   "shell:open-path": { args: [string]; result: void };
   "app:version": { args: []; result: string };
   "settings:load": { args: []; result: unknown };
@@ -109,6 +111,7 @@ export interface EphymerisBridge {
     chooseSavePath(request: SaveRequest): Promise<string | null>;
     writeChosen(contents: string | Uint8Array): Promise<void>;
   };
+  printPdf(html: string): Promise<Uint8Array>;
   openPath(path: string): Promise<void>;
   appVersion(): Promise<string>;
   settings: {

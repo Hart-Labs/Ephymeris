@@ -15,18 +15,18 @@ import displayMedium from "@fontsource/space-grotesk/files/space-grotesk-latin-5
 import displaySemiBold from "@fontsource/space-grotesk/files/space-grotesk-latin-600-normal.woff2?inline";
 import displayBold from "@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?inline";
 
-function face(family: string, weight: number, src: string): string {
+export function fontFace(family: string, weight: number, src: string): string {
   return `@font-face{font-family:"${family}";font-style:normal;font-weight:${weight};font-display:block;src:url(${src}) format("woff2")}`;
 }
 
 /** The eight faces `styles/fonts.ts` declares, latin subset only. */
 export const REPORT_FONT_CSS = [
-  face("Inter", 400, interRegular),
-  face("Inter", 500, interMedium),
-  face("Inter", 600, interSemiBold),
-  face("JetBrains Mono", 400, monoRegular),
-  face("JetBrains Mono", 500, monoMedium),
-  face("Space Grotesk", 500, displayMedium),
-  face("Space Grotesk", 600, displaySemiBold),
-  face("Space Grotesk", 700, displayBold),
+  fontFace("Inter", 400, interRegular),
+  fontFace("Inter", 500, interMedium),
+  fontFace("Inter", 600, interSemiBold),
+  fontFace("JetBrains Mono", 400, monoRegular),
+  fontFace("JetBrains Mono", 500, monoMedium),
+  fontFace("Space Grotesk", 500, displayMedium),
+  fontFace("Space Grotesk", 600, displaySemiBold),
+  fontFace("Space Grotesk", 700, displayBold),
 ].join("");

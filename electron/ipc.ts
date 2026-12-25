@@ -15,6 +15,7 @@ import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent } f
 
 import type { EventChannels, FileFilter, InvokeChannels } from "./bridge.js";
 import { isAppUrl } from "./origin.js";
+import { printPdf } from "./print.js";
 import type { Sidecar } from "./sidecar.js";
 import type { SettingsFile } from "./settingsFile.js";
 import type { Updater } from "./updater.js";
@@ -103,6 +104,8 @@ export function registerIpc({ windows, sidecar, settings, updater }: Services): 
     }
     await writeFile(path, contents);
   });
+
+  handle("pdf:print", "main", (_window, html) => printPdf(text(html)));
 
   // Folders only. Electron's `openPath` would also launch a file with its
   // default handler, which no caller needs and an executable makes dangerous.
