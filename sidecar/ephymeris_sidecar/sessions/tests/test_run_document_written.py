@@ -7,13 +7,12 @@ so a recovered run is the document finalization would have written.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 
 from ephymeris_sidecar.database.db import Database
-from ephymeris_sidecar.sessions import recovery
+from ephymeris_sidecar.sessions import recovery, run_file
 from ephymeris_sidecar.sessions import run_document as rd
 from ephymeris_sidecar.sessions.runner import CLEAN_STOP_REASON
 from ephymeris_sidecar.sessions.writer import AnimalWriter
@@ -56,6 +55,11 @@ WRITTEN = {
     "ts_data": [[221, 0], [222, 1001]],
     "task_profile": SNAPSHOT,
 }
+
+
+#: What reading its file gives back: the same, by the name of the run.
+STEM = "remy1_8O-Bdisc_09_2026-10-30_112926"
+READ_BACK = {**WRITTEN, "run": {"id": STEM, **WRITTEN["run"]}}
 
 
 def keys(document: dict) -> list:
@@ -119,9 +123,8 @@ def test_the_same_edits_work_on_a_flat_document() -> None:
 
 def files(tmp_path: Path) -> tuple[Path, Path, Path]:
     session = tmp_path / "cohort" / "8O-Bdisc" / "8O-Bdisc_09_2026-10-30"
-    stem = "remy1_8O-Bdisc_09_2026-10-30_112926"
-    return (session / "behavior.tsv" / f"{stem}.tsv", session / "behavior.json" / f"{stem}.json",
-            session / "behavior.mat" / f"{stem}.mat")
+    return (session / "behavior.tsv" / f"{STEM}.tsv", session / "behavior.json" / f"{STEM}.json",
+            session / "behavior.mat" / f"{STEM}.mat")
 
 
 def written(tmp_path: Path, fields: dict = FIELDS, params: dict = PARAMS, *,
@@ -136,11 +139,11 @@ def written(tmp_path: Path, fields: dict = FIELDS, params: dict = PARAMS, *,
     return tsv, json_path, mat
 
 
-def test_a_finalized_run_is_the_version_2_document(tmp_path: Path) -> None:
+def test_a_finalized_run_reads_back_as_the_document_it_was_written_from(tmp_path: Path) -> None:
     _, json_path, _ = written(tmp_path)
-    document = json.loads(json_path.read_text(encoding="utf-8"))
-    assert document == WRITTEN
-    assert keys(document) == keys(WRITTEN)
+    document = run_file.loads(json_path.read_text(encoding="utf-8"))
+    assert document == READ_BACK
+    assert keys(document) == keys(READ_BACK)
 
 
 def test_the_tsv_header_carries_the_run_facts_and_the_parameters(tmp_path: Path) -> None:
@@ -158,13 +161,13 @@ def test_the_tsv_header_carries_the_run_facts_and_the_parameters(tmp_path: Path)
 
 def test_recover_rebuilds_the_identical_document_from_the_tsv_alone(tmp_path: Path) -> None:
     tsv, json_path, mat = written(tmp_path)
-    finalized = json.loads(json_path.read_text(encoding="utf-8"))
+    finalized = run_file.loads(json_path.read_text(encoding="utf-8"))
     json_path.unlink()
     mat.unlink()
 
     entry = recovery.recover_file(tsv)
     assert entry["status"] == "recovered", entry
-    recovered = json.loads(json_path.read_text(encoding="utf-8"))
+    recovered = run_file.loads(json_path.read_text(encoding="utf-8"))
     assert recovered == finalized
     assert keys(recovered) == keys(finalized)
     assert mat.is_file()
@@ -173,18 +176,18 @@ def test_recover_rebuilds_the_identical_document_from_the_tsv_alone(tmp_path: Pa
 def test_a_crashed_run_recovers_with_its_facts_and_its_own_stop_reason(tmp_path: Path) -> None:
     tsv, json_path, _ = written(tmp_path, finalize=False)
     assert recovery.recover_file(tsv)["status"] == "recovered"
-    recovered = json.loads(json_path.read_text(encoding="utf-8"))
-    assert recovered == rd.replaced(WRITTEN, stop_reason=recovery.RECOVERED_STOP_REASON)
+    recovered = run_file.loads(json_path.read_text(encoding="utf-8"))
+    assert recovered == rd.replaced(READ_BACK, stop_reason=recovery.RECOVERED_STOP_REASON)
 
 
 def test_a_parameter_named_like_a_core_field_survives_recovery(tmp_path: Path) -> None:
     params = {"rat": 300, "box": 9, "label": "007", "ratio": 0.5}
     tsv, json_path, _ = written(tmp_path, params=params)
-    finalized = json.loads(json_path.read_text(encoding="utf-8"))
+    finalized = run_file.loads(json_path.read_text(encoding="utf-8"))
     assert finalized["params"] == params and finalized["run"]["animal"] == "remy1"
     json_path.unlink()
     recovery.recover_file(tsv)
-    assert json.loads(json_path.read_text(encoding="utf-8")) == finalized
+    assert run_file.loads(json_path.read_text(encoding="utf-8")) == finalized
 
 
 OLD_TSV = """# rat: remy1
@@ -208,10 +211,10 @@ def test_a_tsv_from_before_version_2_recovers_with_the_missing_facts_null(tmp_pa
     tsv.parent.mkdir(parents=True)
     tsv.write_text(OLD_TSV, encoding="utf-8")
     assert recovery.recover_file(tsv)["status"] == "recovered"
-    recovered = json.loads(json_path.read_text(encoding="utf-8"))
+    recovered = run_file.loads(json_path.read_text(encoding="utf-8"))
     assert recovered == {
         "schema_version": 2,
-        "run": {"animal": "remy1", "cohort": None, "box": None, "session_id": "8O-Bdisc_09",
+        "run": {"id": STEM, "animal": "remy1", "cohort": None, "box": None, "session_id": "8O-Bdisc_09",
                 "date": None, "run_of_day": None, "started_at": None, "serial_port": "COM5",
                 "stop_reason": "BF_END_SESSION received", "n_events": 2},
         "task": {"sketch": "GRGL 8-Odor EZ", "interp": 1, "trial_seed": 77},
@@ -225,7 +228,7 @@ def test_a_tsv_from_before_version_2_recovers_with_the_missing_facts_null(tmp_pa
 
 def test_a_written_runs_hashes_are_those_of_its_parameters_and_profile(tmp_path: Path) -> None:
     _, json_path, _ = written(tmp_path)
-    document = json.loads(json_path.read_text(encoding="utf-8"))
+    document = run_file.loads(json_path.read_text(encoding="utf-8"))
     profile = task_profile.embedded_profile(document)
     assert task_profile.profile_hash(profile) == task_profile.profile_hash(parse_profile(SNAPSHOT))
     flat = {**FIELDS, **PARAMS, "task_profile": SNAPSHOT}
@@ -252,16 +255,17 @@ async def test_a_run_on_a_box_writes_the_adrs_blocks(tmp_path: Path, bench: Benc
     await board.said("101\t0", "249\t100", "246\t3523555")
     await wait_until(lambda: bool(ended))
 
-    document = json.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
+    document = run_file.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
     assert list(document) == ["schema_version", "run", "task", "params", "odors", "ts_data", "task_profile"]
     run = document["run"]
-    assert list(run) == ["animal", "cohort", "box", "session_id", "date", "run_of_day", "started_at",
+    assert list(run) == ["id", "animal", "cohort", "box", "session_id", "date", "run_of_day", "started_at",
                          "serial_port", "stop_reason", "n_events"]
     assert (run["animal"], run["cohort"], run["box"], run["date"]) == ("remy1", "The Remy's", 1, "2026-10-30")
     assert run["run_of_day"] == 2 and asked == ["a1"], "one earlier run of the day, so this is the second"
     assert run["stop_reason"] == CLEAN_STOP_REASON and run["n_events"] == 3
     # ISO 8601 with its offset, to the second, and the time the file is named for.
     stem = next((tmp_path / "behavior.json").glob("*.json")).stem
+    assert run["id"] == stem
     assert run["started_at"][10] == "T" and run["started_at"][-6] in "+-"
     assert run["started_at"][11:19].replace(":", "") == stem[-6:]
     assert document["task"]["sketch"] == "GRGL_2-Odor"
@@ -276,7 +280,7 @@ async def test_a_runner_told_no_facts_writes_them_null(tmp_path: Path, bench: Be
     board = await bench.run_handshake(1)
     await board.said("246\t10")
     await wait_until(lambda: bool(ended))
-    run = json.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))["run"]
+    run = run_file.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))["run"]
     assert (run["cohort"], run["date"], run["run_of_day"]) == (None, None, None)
     assert run["box"] == 1 and run["started_at"]
 

@@ -16,7 +16,7 @@ import scipy.io
 
 from ephymeris_sidecar.cohorts import implants
 from ephymeris_sidecar.intan import probemap
-from ephymeris_sidecar.sessions import matwriter, recovery
+from ephymeris_sidecar.sessions import matwriter, recovery, run_file
 from ephymeris_sidecar.sessions import run_document as rd
 from ephymeris_sidecar.sessions.writer import AnimalWriter
 from tests.scripted_board import Bench
@@ -121,7 +121,7 @@ def written(tmp_path: Path, copy: dict | None) -> tuple[Path, Path, Path]:
 def test_the_blocks_sit_after_the_recording_and_never_in_the_parameters(tmp_path: Path) -> None:
     copy = implants.on_date(LOWERED, "2026-12-20")
     _, json_path, _ = written(tmp_path, copy)
-    document = json.loads(json_path.read_text(encoding="utf-8"))
+    document = run_file.loads(json_path.read_text(encoding="utf-8"))
     assert list(document) == ["schema_version", "run", "task", "params", "odors", "recording",
                               "implant", "channels", "ts_data"]
     assert document["implant"] == copy and len(document["channels"]) == 32
@@ -135,22 +135,22 @@ def test_a_recovered_recorded_run_keeps_its_implant_and_channels(tmp_path: Path)
     header = tsv.read_text(encoding="utf-8").splitlines()
     assert any(line.startswith('# implant: {"device":') for line in header)
     assert any(line.startswith('# channels: [{"native":"A-016"') for line in header)
-    finalized = json.loads(json_path.read_text(encoding="utf-8"))
+    finalized = run_file.loads(json_path.read_text(encoding="utf-8"))
     json_path.unlink()
     assert recovery.recover_file(tsv)["status"] == "recovered"
-    recovered = json.loads(json_path.read_text(encoding="utf-8"))
+    recovered = run_file.loads(json_path.read_text(encoding="utf-8"))
     assert recovered["implant"] == finalized["implant"] and recovered["channels"] == finalized["channels"]
     assert list(recovered)[:8] == list(finalized)[:8]
 
 
 def test_an_animal_with_no_implant_records_with_a_null_implant_and_recovers_so(tmp_path: Path) -> None:
     tsv, json_path, _ = written(tmp_path, None)
-    document = json.loads(json_path.read_text(encoding="utf-8"))
+    document = run_file.loads(json_path.read_text(encoding="utf-8"))
     assert "implant" in document and document["implant"] is None
     assert {row["target"] for row in document["channels"]} == {""}
     json_path.unlink()
     recovery.recover_file(tsv)
-    recovered = json.loads(json_path.read_text(encoding="utf-8"))
+    recovered = run_file.loads(json_path.read_text(encoding="utf-8"))
     assert recovered["implant"] is None and recovered["channels"] == document["channels"]
 
 
@@ -160,7 +160,7 @@ def test_a_tsv_whose_header_names_a_parameter_called_channels_is_not_misread(tmp
     tsv.parent.mkdir(parents=True)
     tsv.write_text("# rat: remy1\n# channels: 16\n# implant: none\n221\t0\n", encoding="utf-8")
     recovery.recover_file(tsv)
-    recovered = json.loads(json_path.read_text(encoding="utf-8"))
+    recovered = run_file.loads(json_path.read_text(encoding="utf-8"))
     assert recovered["params"] == {"channels": 16, "implant": "none"}
     assert "implant" not in recovered and "channels" not in recovered
 
@@ -175,11 +175,11 @@ def test_the_mat_holds_the_implant_as_a_struct_and_the_channels_as_a_table(tmp_p
     assert targets.shape == (2, 1), "N×1, so struct2table(S.implant.targets) is one row per target"
     assert str(targets[0, 0]["name"][0]) == "OFC" and float(targets[0, 0]["dv_mm"][0, 0]) == 4.85
     assert str(targets[1, 0]["depth_set_on"][0]) == "2026-12-14"
-    channels = loaded["channels"]
-    assert channels.shape == (32, 1)
-    assert str(channels[16, 0]["native"][0]) == "A-032" and float(channels[16, 0]["device_channel"][0, 0]) == 16.0
-    assert str(channels[16, 0]["target"][0]) == "DMS"
-    assert str(float(channels[0, 0]["x_um"][0, 0])) == "nan", "no probe map: NaN, never []"
+    channels = loaded["channels"][0, 0]
+    assert {channels[name].shape for name in channels.dtype.names} == {(32, 1)}
+    assert str(channels["native"][16, 0][0]) == "A-032" and channels["device_channel"][16, 0] == 16.0
+    assert str(channels["target"][16, 0][0]) == "DMS"
+    assert str(channels["x_um"][0, 0]) == "nan", "no probe map: NaN, never []"
 
 
 def test_a_null_implant_is_an_empty_struct_of_the_same_fields_in_the_mat(tmp_path: Path) -> None:
@@ -206,7 +206,7 @@ async def record_a_run(tmp_path: Path, bench: Bench, date: str, held: dict | Non
     board = await bench.run_handshake(1)
     await board.said("246\t10")
     await wait_until(lambda: bool(ended))
-    return json.loads(next((tmp_path / folder / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
+    return run_file.loads(next((tmp_path / folder / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
 
 
 async def test_a_recorded_run_copies_the_implant_as_it_stood_that_day(tmp_path: Path, bench: Bench) -> None:  # noqa: F811
@@ -220,7 +220,7 @@ async def test_a_recorded_run_copies_the_implant_as_it_stood_that_day(tmp_path: 
 
     # Editing the implant afterwards changes no file already written.
     held["lowerings"].append({"date": "2026-12-11", "mm": 9})
-    again = json.loads(next((tmp_path / "before" / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
+    again = run_file.loads(next((tmp_path / "before" / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
     assert again == document
 
 
@@ -244,5 +244,5 @@ async def test_a_behavior_only_run_has_neither_block(tmp_path: Path, bench: Benc
     board = await bench.run_handshake(1)
     await board.said("246\t10")
     await wait_until(lambda: bool(ended))
-    document = json.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
+    document = run_file.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
     assert "implant" not in document and "channels" not in document and "recording" not in document

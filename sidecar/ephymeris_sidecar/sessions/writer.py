@@ -22,7 +22,7 @@ from typing import Any, Callable, Iterable
 
 from ..tasks.profile import SNAPSHOT_KEY
 from ..analytics.stream import odors
-from . import derived, matwriter, run_document
+from . import derived, matwriter, run_document, run_file
 
 log = logging.getLogger(__name__)
 
@@ -309,7 +309,7 @@ class AnimalWriter:
         # a finished run that is unreadable, where a missing one is a `.tsv`
         # Recover rebuilds.
         try:
-            write_atomic(self._json_path, json.dumps(document, indent=2))
+            write_atomic(self._json_path, run_file.text_of(document))
         except OSError as exc:
             log.error("couldn't write %s: %s", self._json_path, exc)
         try:
@@ -328,7 +328,7 @@ class AnimalWriter:
 
     def _document(self, stop_reason: str) -> dict[str, Any]:
         """The full per-animal document."""
-        fields = {**self._core, "stop_reason": stop_reason, "n_events": len(self._events)}
+        fields = {"run_id": self._json_path.stem, **self._core, "stop_reason": stop_reason, "n_events": len(self._events)}
         return _with_odors(run_document.build(fields, self._config, self._profile,
                                               [list(pair) for pair in self._events]))
 

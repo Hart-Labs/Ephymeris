@@ -17,7 +17,7 @@ import scipy.io
 from ephymeris_sidecar.analytics import reader
 from ephymeris_sidecar.analytics.stream import odors
 from ephymeris_sidecar.rig import registry
-from ephymeris_sidecar.sessions import matwriter, recovery
+from ephymeris_sidecar.sessions import matwriter, recovery, run_file
 from ephymeris_sidecar.sessions import run_document as rd
 from ephymeris_sidecar.sessions.writer import AnimalWriter
 from ephymeris_sidecar.taskdef import generate, store
@@ -223,7 +223,7 @@ def written(tmp_path: Path, profile: TaskProfile | None, params: dict) -> tuple[
 def test_a_written_run_lists_its_odors_after_its_parameters(tmp_path: Path) -> None:
     profile = generate.build_profile(eight_odor_task())
     _, json_path, _ = written(tmp_path, profile, {**defaults(profile), "reward_time_3": 500})
-    document = json.loads(json_path.read_text(encoding="utf-8"))
+    document = run_file.loads(json_path.read_text(encoding="utf-8"))
     assert list(document)[:4] == ["schema_version", "run", "task", "params"] and list(document)[4] == "odors"
     assert document["odors"] == [{**row, "reward_ms": 500} if row["line"] == 3 else row
                                  for row in expected_rows()]
@@ -231,33 +231,33 @@ def test_a_written_run_lists_its_odors_after_its_parameters(tmp_path: Path) -> N
 
 def test_a_run_with_no_odor_conditions_writes_an_empty_table_not_a_missing_key(tmp_path: Path) -> None:
     _, json_path, mat = written(tmp_path, None, {})
-    assert json.loads(json_path.read_text(encoding="utf-8"))["odors"] == []
-    empty = scipy.io.loadmat(str(mat))["odors"]
-    assert empty.shape == (0, 1)
+    assert run_file.loads(json_path.read_text(encoding="utf-8"))["odors"] == []
+    empty = scipy.io.loadmat(str(mat))["odors"][0, 0]
+    assert {empty[name].size for name in empty.dtype.names} == {0}
     assert set(empty.dtype.names) == {"line", "name", "onset_code", "side", "reward_ms", "pool_weight"}
 
 
 def test_recover_rebuilds_the_same_table_from_the_tsv_alone(tmp_path: Path) -> None:
     profile = generate.build_profile(eight_odor_task())
     tsv, json_path, _ = written(tmp_path, profile, defaults(profile))
-    finalized = json.loads(json_path.read_text(encoding="utf-8"))
+    finalized = run_file.loads(json_path.read_text(encoding="utf-8"))
     json_path.unlink()
     assert recovery.recover_file(tsv)["status"] == "recovered"
-    recovered = json.loads(json_path.read_text(encoding="utf-8"))
+    recovered = run_file.loads(json_path.read_text(encoding="utf-8"))
     assert recovered["odors"] == finalized["odors"] == expected_rows()
     assert list(recovered) == list(finalized)
 
 
-def test_the_mat_holds_the_odors_as_a_struct_array(tmp_path: Path) -> None:
+def test_the_mat_holds_the_odors_as_columns(tmp_path: Path) -> None:
     profile = generate.build_profile(eight_odor_task())
     _, _, mat = written(tmp_path, profile, defaults(profile))
-    table = scipy.io.loadmat(str(mat))["odors"]
-    assert table.shape == (8, 1), "N×1, so struct2table(S.odors) is one row per odor"
-    third = table[2, 0]
-    assert float(third["line"][0, 0]) == 3.0 and third["line"].dtype == float
+    table = scipy.io.loadmat(str(mat))["odors"][0, 0]
+    assert {table[name].shape for name in table.dtype.names} == {(8, 1)}, "so struct2table(S.odors) has a row per odor"
+    third = {name: table[name][2, 0] for name in table.dtype.names}
+    assert third["line"] == 3.0 and table["line"].dtype == float
     assert str(third["name"][0]) == "GR-Clove" and str(third["side"][0]) == "right"
-    assert float(third["onset_code"][0, 0]) == float(code("ODOR_3_ON"))
-    assert float(third["reward_ms"][0, 0]) == 250.0 and float(third["pool_weight"][0, 0]) == 2.0
+    assert third["onset_code"] == float(code("ODOR_3_ON"))
+    assert third["reward_ms"] == 250.0 and third["pool_weight"] == 2.0
 
 
 def test_a_null_in_the_mat_is_nan_or_empty_text(tmp_path: Path) -> None:
@@ -292,7 +292,7 @@ def test_a_version_2_file_keeps_the_table_it_was_written_with(tmp_path: Path) ->
     """The reader fills in a table only where the file has none."""
     profile = generate.build_profile(eight_odor_task())
     _, json_path, _ = written(tmp_path, profile, defaults(profile))
-    document = json.loads(json_path.read_text(encoding="utf-8"))
+    document = run_file.loads(json_path.read_text(encoding="utf-8"))
     document["odors"] = document["odors"][:1]
     json_path.write_text(json.dumps(document), encoding="utf-8")
     assert rd.odors_of(reader.read_run(json_path).document) == expected_rows()[:1]

@@ -118,7 +118,7 @@ def test_a_version_2_trial_table_is_stored_as_trials_with_its_rows_under_rows() 
 
 
 @pytest.mark.parametrize(("version", "says"), [
-    (3, "newer"), (99, "newer"), (1, "not a version"), ("2", "not a version"), (True, "not a version"),
+    (4, "newer"), (99, "newer"), (1, "not a version"), ("2", "not a version"), (True, "not a version"),
 ])
 def test_only_this_builds_versions_are_readable(version, says) -> None:
     assert says in rd.unreadable_reason({"schema_version": version})
@@ -184,10 +184,10 @@ async def test_analytics_shows_a_version_2_run_as_it_shows_its_twin(rig) -> None
 
 def test_a_document_from_a_newer_build_is_unreadable_and_says_why(tmp_path: Path) -> None:
     path = tmp_path / "remy1.json"
-    path.write_text(json.dumps({**version_2(recorded_document()), "schema_version": 3}), encoding="utf-8")
+    path.write_text(json.dumps({**version_2(recorded_document()), "schema_version": 4}), encoding="utf-8")
     result = reader.read_run(path)
     assert result.status == "unreadable" and result.document is None
-    assert "remy1.json" in result.detail and "version 3" in result.detail and "newer" in result.detail
+    assert "remy1.json" in result.detail and "version 4" in result.detail and "newer" in result.detail
 
 
 async def test_analytics_reports_a_newer_builds_run_unreadable(rig) -> None:  # noqa: ANN001, F811
@@ -195,7 +195,7 @@ async def test_analytics_reports_a_newer_builds_run_unreadable(rig) -> None:  # 
     write_document(rig, flat)
     row = (await rig.service.summary(rig.cohort.id))["runs"][0]
     path = Path(rig.sessions.runs_for(row["sessionId"])[0].file_path)
-    path.write_text(json.dumps({**version_2(flat), "schema_version": 3}), encoding="utf-8")
+    path.write_text(json.dumps({**version_2(flat), "schema_version": 4}), encoding="utf-8")
     after = (await rig.service.summary(rig.cohort.id))["runs"][0]
     assert after["status"] == "unreadable" and "newer" in after["detail"]
 
@@ -204,7 +204,7 @@ async def test_analytics_reports_a_newer_builds_run_unreadable(rig) -> None:  # 
 
 async def test_rederive_rewrites_a_version_2_runs_trials_block_in_place(rig) -> None:  # noqa: ANN001, F811
     _, json_path, mat = run_through_writer(rig.root, recorded_document())
-    nested = version_2(read_json(json_path))
+    nested = rd.without_field(version_2(read_json(json_path)), "run_id")
     assert nested["trials"]["rows"], "the fixture has a table to lose"
     stale = {**nested, "trials": {**nested["trials"], "rows": [], "replay_version": 0}}
     json_path.write_text(json.dumps(stale, indent=2), encoding="utf-8")
@@ -248,7 +248,7 @@ async def test_rederive_reads_and_rewrites_an_old_files_derived_block_where_it_i
 
 async def test_rederive_leaves_a_newer_builds_document_alone(rig) -> None:  # noqa: ANN001, F811
     _, json_path, mat = run_through_writer(rig.root, recorded_document())
-    newer = json.dumps({**version_2(read_json(json_path)), "schema_version": 3}, indent=2)
+    newer = json.dumps({**version_2(read_json(json_path)), "schema_version": 4}, indent=2)
     json_path.write_text(newer, encoding="utf-8")
     mat_bytes = mat.read_bytes()
 

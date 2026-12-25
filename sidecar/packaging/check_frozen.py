@@ -125,7 +125,8 @@ def strobes_in(mat_path: Path) -> list[list[int]]:
     if not mat_path.is_file():
         raise CheckFailed(f"it recovered the run and wrote no {mat_path.name}")
     try:
-        return scipy.io.loadmat(str(mat_path))["ts_data"].astype(int).tolist()
+        strobes = scipy.io.loadmat(str(mat_path))["strobes"][0, 0]
+        return [[int(code), int(ms)] for (code,), (ms,) in zip(strobes["code"], strobes["board_ms"], strict=True)]
     except Exception as error:  # noqa: BLE001 - whatever makes the file unreadable fails the check
         raise CheckFailed(f"the {mat_path.name} it wrote does not read back: {error!r}") from error
 

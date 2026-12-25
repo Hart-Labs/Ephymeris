@@ -20,7 +20,7 @@ import pytest
 from ephymeris_sidecar.analytics import scoring
 from ephymeris_sidecar.analytics.stream import grammar2
 from ephymeris_sidecar.analytics.stream.trial_table import REPLAY_VERSION
-from ephymeris_sidecar.sessions import derived, recovery, run_document
+from ephymeris_sidecar.sessions import derived, recovery, run_document, run_file
 from ephymeris_sidecar.sessions.writer import AnimalWriter
 from ephymeris_sidecar.tasks import profile as task_profile
 from ephymeris_sidecar.analytics.tests import test_grammar2 as g2
@@ -73,7 +73,7 @@ def table_of(document: dict) -> list[dict]:
 
 
 def read_json(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return run_file.loads(path.read_text(encoding="utf-8"))
 
 
 # --- finalization -------------------------------------------------------------
@@ -108,8 +108,15 @@ def load_mat(path: Path) -> dict:
 
 
 def mat_trials(path: Path):  # noqa: ANN201
-    """`S.derived.trials` as loadmat gives it: an N×1 struct array."""
-    return load_mat(path)[DERIVED][0, 0][ROWS]
+    """`S.trials` with the clock columns of `S.board_ms`, as loadmat gives them: a struct of N×1 columns."""
+    on_disk = load_mat(path)
+    trials, clock = on_disk[DERIVED][0, 0], on_disk["board_ms"][0, 0]
+    return {**{name: trials[name] for name in trials.dtype.names},
+            **{f"{name}_ms": clock[name] for name in clock.dtype.names if name != "trial"}}
+
+
+def mat_version(path: Path) -> float:
+    return float(load_mat(path)["task"][0, 0]["trial_table_version"][0, 0])
 
 
 def mat_value(cell):  # noqa: ANN001, ANN201
@@ -133,16 +140,14 @@ def test_a_finalized_run_carries_its_trial_table_in_the_mat(tmp_path: Path) -> N
     _, _, mat = run_through_writer(tmp_path, document)
     expected = table_of(document)
 
-    block = load_mat(mat)[DERIVED][0, 0]
-    assert str(block["status"][0]) == "ok"
-    assert float(block["replay_version"][0, 0]) == REPLAY_VERSION
-    assert float(block["grammar"][0, 0]) == grammar2.GRAMMAR_2
-    assert set(block.dtype.names) == {"status", "interp", "replay_version", "grammar", ROWS}
-    trials = block[ROWS]
-    assert trials.shape == (len(expected), 1), "one struct per trial, N×1, for struct2table"
+    assert mat_version(mat) == REPLAY_VERSION
+    assert float(load_mat(mat)["task"][0, 0]["trial_table_grammar"][0, 0]) == grammar2.GRAMMAR_2
+    assert "recording_s" not in load_mat(mat), "not aligned: no table, never one full of NaN"
+    trials = mat_trials(mat)
+    assert {column.shape for column in trials.values()} == {(len(expected), 1)}, "N×1 columns, for struct2table"
     for i, row in enumerate(expected):
-        got = trials[i, 0]
-        assert mat_value(got["index"]) == row["index"]
+        got = {name: column[i, 0] if column.dtype == object else column[i] for name, column in trials.items()}
+        assert mat_value(got["trial"]) == row["index"]
         assert mat_value(got["start_ms"]) == row["start_ms"]
         assert mat_value(got["type_slot"]) == row["type_slot"]
         assert mat_value(got["outcome"]) == row["outcome"]
@@ -154,8 +159,6 @@ def test_a_finalized_run_carries_its_trial_table_in_the_mat(tmp_path: Path) -> N
             "a nullable flag is 1, 0 or NaN"
         assert mat_value(got["reward_ms"]) == row["reward_ms"]
         assert mat_value(got["reaction_ms"]) == row["reaction_ms"], "a null number is NaN, never []"
-        assert got["reaction_ms"].shape == (1, 1)
-        assert mat_value(got["odor_on_s"]) is None and got["odor_on_s"].shape == (1, 1)
     assert {row["reaction_ms"] for row in expected} > {None}, "the run has both a reaction time and a null one"
     assert {row["correct"] for row in expected} == {True, False, None}
 
@@ -174,8 +177,8 @@ def test_a_crashed_run_recovers_with_its_trial_table_through_its_last_strobe(tmp
     assert block[ROWS][-2]["end_ms"] is not None and block[ROWS][-1]["end_ms"] is None, "the trial the crash cut off"
     assert block[ROWS][-1]["outcome"] is None
     trials = mat_trials(mat)
-    assert trials.shape == (len(block[ROWS]), 1)
-    assert [(mat_value(t["index"]), mat_value(t["outcome"]), mat_value(t["end_ms"])) for t in trials[:, 0]] \
+    assert [(mat_value(at), mat_value(outcome), mat_value(end)) for at, outcome, end
+            in zip(trials["trial"], trials["outcome"][:, 0], trials["end_ms"], strict=True)] \
         == [(r["index"], r["outcome"] or "", r["end_ms"]) for r in block[ROWS]]
 
 
@@ -352,7 +355,7 @@ def stale_on_disk(json_path: Path, **block_edits) -> dict:  # noqa: ANN003
     newer) build would have left it."""
     stale = read_json(json_path)
     stale[DERIVED] = {**stale[DERIVED], **block_edits}
-    json_path.write_text(json.dumps(stale, indent=2), encoding="utf-8")
+    json_path.write_text(run_file.text_of(stale), encoding="utf-8")
     return stale
 
 
@@ -381,7 +384,7 @@ async def test_rederive_refreshes_the_json_when_the_mat_cannot_be_written(rig, m
     assert again["rewritten"] == 1 and again["entries"][0]["matError"] is None, \
         "the .json is current, but its .mat still holds the old table, so the .mat is written"
     assert rig.changes[-1].files_to_back_up == (str(mat),)
-    assert float(load_mat(mat)[DERIVED][0, 0]["replay_version"][0, 0]) == REPLAY_VERSION
+    assert mat_version(mat) == REPLAY_VERSION
     assert (await rig.archive.rederive(rig.cohort.id))["current"] == 1
 
 
@@ -409,7 +412,7 @@ async def test_a_json_rederive_could_not_write_changes_nothing(rig, monkeypatch)
 async def test_rederive_never_overwrites_a_table_from_a_newer_build(rig) -> None:  # noqa: ANN001, F811
     """Two machines on different builds can share one archive."""
     _, json_path, _ = run_through_writer(rig.root, recorded_document())
-    newer = stale_on_disk(json_path, replay_version=REPLAY_VERSION + 1, trials=[])
+    newer = stale_on_disk(json_path, replay_version=REPLAY_VERSION + 1, rows=[])
     result = await rig.archive.rederive(rig.cohort.id)
     assert (result["skipped"], result["rewritten"]) == (1, 0)
     [entry] = result["entries"]
@@ -475,7 +478,7 @@ async def test_a_stale_mat_with_a_newer_mtime_is_rewritten(rig) -> None:  # noqa
     [entry] = result["entries"]
     assert (result["rewritten"], entry["matError"]) == (1, None)
     assert rig.changes[-1].files_to_back_up == (str(mat),), "the .json was current"
-    assert float(load_mat(mat)[DERIVED][0, 0]["replay_version"][0, 0]) == REPLAY_VERSION
+    assert mat_version(mat) == REPLAY_VERSION
     assert (await rig.archive.rederive(rig.cohort.id))["current"] == 1
 
 
@@ -529,12 +532,11 @@ def test_a_column_added_to_the_trial_row_is_written_with_no_change_here(tmp_path
     @dataclasses.dataclass(frozen=True)
     class Wider(grammar2.TrialRow):
         lick_rate: float | None = None
-        tags: tuple[int | None, ...] = ()
 
     real = grammar2.rows_of
 
     def widened(*args):  # noqa: ANN002, ANN202
-        return tuple(dataclasses.replace(row, lick_rate=2.5 if row.index == 0 else None, tags=(row.index, None))
+        return tuple(dataclasses.replace(row, lick_rate=2.5 if row.index == 0 else None)
                      for row in real(*args))
 
     # The decoder builds the patched class, so each row is a Wider, and the
@@ -544,10 +546,9 @@ def test_a_column_added_to_the_trial_row_is_written_with_no_change_here(tmp_path
     _, json_path, mat = run_through_writer(tmp_path, recorded_document())
 
     rows = read_json(json_path)[DERIVED][ROWS]
-    assert [(r["lick_rate"], r["tags"]) for r in rows[:2]] == [(2.5, [0, None]), (None, [1, None])]
-    trials = mat_trials(mat)
-    assert mat_value(trials[0, 0]["lick_rate"]) == 2.5 and mat_value(trials[1, 0]["lick_rate"]) is None
-    assert trials[1, 0]["tags"].shape == (1, 2)
+    assert [r["lick_rate"] for r in rows[:2]] == [2.5, None]
+    lick_rate = mat_trials(mat)["lick_rate"]
+    assert mat_value(lick_rate[0]) == 2.5 and mat_value(lick_rate[1]) is None
 
 
 # --- the replay version -------------------------------------------------------
@@ -584,7 +585,7 @@ async def test_a_run_another_interpreter_recorded_gets_no_table_and_rederive_lea
 
     # The table the build that recorded it wrote is not this build's to judge.
     theirs = run_document.with_trial_table(read_json(json_path), derived.derive(recorded_document()))
-    json_path.write_text(json.dumps(theirs, indent=2), encoding="utf-8")
+    json_path.write_text(run_file.text_of(theirs), encoding="utf-8")
     before = (json_path.read_bytes(), mat.read_bytes())
     result = await rig.archive.rederive(rig.cohort.id)
     assert (result["scanned"], result["rewritten"], result["current"], result["skipped"], result["failed"]) == \

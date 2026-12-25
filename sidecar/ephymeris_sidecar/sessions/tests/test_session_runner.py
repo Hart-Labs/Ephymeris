@@ -13,7 +13,6 @@ met the way the runner meets it on the rig.
 from __future__ import annotations
 
 import asyncio
-import json
 import threading
 import zlib
 from pathlib import Path
@@ -24,6 +23,7 @@ from ephymeris_sidecar.tasks.start_command import build_start_command
 from ephymeris_sidecar.ports import handler as handler_module
 from ephymeris_sidecar.ports.states import IllegalTransition, PortState
 from ephymeris_sidecar.sessions import run_document as rd
+from ephymeris_sidecar.sessions import run_file
 from ephymeris_sidecar.sessions.runner import CLEAN_STOP_REASON, BoxConfig, SessionRunner
 from ephymeris_sidecar.tasks.profile import parse_profile
 from tests.scripted_board import Bench, ScriptedBoard, until
@@ -244,7 +244,7 @@ async def test_the_channel_set_hash_the_sketch_was_generated_against_is_in_the_h
     assert "# channel_set_hash_version: 2\n" in text
     assert text.index("# channel_set_hash:") < text.index("101\t0")
     await wait_until(lambda: any((tmp_path / "behavior.json").glob("*.json")))
-    document = json.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text())
+    document = run_file.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text())
     assert rd.channel_set_hash_of(document) == "c0ffee0123456789"
     assert rd.channel_set_hash_version_of(document) == 2
 
@@ -261,7 +261,7 @@ async def test_the_stream_grammar_the_board_announced_is_recorded(tmp_path: Path
     text = tsv_text(tmp_path)
     assert "# stream: 2\n" in text and text.index("# stream: 2") < text.index("101\t0")
     await wait_until(lambda: any((tmp_path / "behavior.json").glob("*.json")))
-    document = json.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
+    document = run_file.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
     assert rd.stream_of(document) == 2
     await wait_until(lambda: len(ended) == 1)
     run, _reason = ended[0]
@@ -294,7 +294,7 @@ async def test_the_free_ram_the_board_measured_is_recorded_in_the_header_and_the
     assert "# sync" not in text  # the trial runner announces none: it pulses per strobe
     # The run leaves `running_boxes()` before its `.json` is written: wait for the file.
     await wait_until(lambda: any((tmp_path / "behavior.json").glob("*.json")))
-    document = json.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
+    document = run_file.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
     assert rd.free_ram_of(document) == 4321
 
 
@@ -313,7 +313,7 @@ async def test_a_tick_pulsed_board_is_recorded_and_its_recording_told(tmp_path: 
     assert "# sync: tick\n" in text and text.index("# sync: tick") < text.index("101\t0")
     assert started == [True]
     await wait_until(lambda: any((tmp_path / "behavior.json").glob("*.json")))
-    document = json.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
+    document = run_file.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
     assert rd.sync_of(document) == "tick"
     await wait_until(lambda: len(ended) == 1)
     run, _reason = ended[0]
@@ -401,7 +401,7 @@ async def test_the_end_code_finalizes_the_run_cleanly(tmp_path: Path, bench: Ben
     assert run.session_id == "s1"
 
     # .json and .mat built once at the end, from the same in-memory list.
-    doc = json.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
+    doc = run_file.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
     assert rd.animal_of(doc) == "remy1"
     assert rd.stop_reason_of(doc) == CLEAN_STOP_REASON
     assert rd.n_events_of(doc) == 3
@@ -526,7 +526,7 @@ async def test_a_board_drop_finalizes_with_whatever_was_captured(tmp_path: Path,
     # The ERROR stands until the operator acknowledges it.
     assert bench.state(1) is PortState.ERROR and released(bench, 1) == []
 
-    doc = json.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
+    doc = run_file.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text(encoding="utf-8"))
     assert rd.stop_reason_of(doc) == "board disconnected"
     assert doc["ts_data"] == [[101, 0], [249, 100]]
 
@@ -703,7 +703,7 @@ async def test_a_graceful_end_waits_for_the_board_to_close_its_own_trial(tmp_pat
     assert board.sent().count("STOP") == 1  # STOP was a request...
     assert [reason for _, reason in ended] == [CLEAN_STOP_REASON]  # ...the board did the ending
     assert waiting == [[1], []]
-    document = json.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text())
+    document = run_file.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text())
     assert rd.n_events_of(document) == 3  # the trial's outcome made it in
 
 
@@ -775,7 +775,7 @@ async def test_recording_fields_ride_the_document_and_stay_out_of_the_parameters
     await board.said("101\t40", "246\t90")
     await wait_until(lambda: len(ended) == 1)
 
-    document = json.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text())
+    document = run_file.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text())
     assert rd.recording_name_of(document) == "base_260920_101500"
     assert rd.recording_digital_in_of(document) == 5
     assert not any(key.startswith("intan_") for key in document["params"])
@@ -804,5 +804,5 @@ async def test_a_recording_tap_that_throws_costs_the_run_nothing(tmp_path: Path,
     await board.said("101\t40", "246\t90")
     await wait_until(lambda: len(ended) == 1)
 
-    document = json.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text())
+    document = run_file.loads(next((tmp_path / "behavior.json").glob("*.json")).read_text())
     assert rd.n_events_of(document) == 2 and rd.stop_reason_of(document) == CLEAN_STOP_REASON

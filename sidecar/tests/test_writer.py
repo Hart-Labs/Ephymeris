@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from ephymeris_sidecar.sessions import run_file
 from ephymeris_sidecar.sessions.writer import (
     PART_GRACE_S,
     PART_SUFFIX,
@@ -105,7 +106,7 @@ def test_finalize_writes_the_footer_and_builds_json_and_mat(tmp_path: Path) -> N
 
     # The run, the task, the parameters and the data, each in its block.
     assert document["schema_version"] == 2
-    assert document["run"] == {"animal": "remy1", "session_id": "2O-Bdisc_25", "serial_port": "COM6",
+    assert document["run"] == {"id": "remy1", "animal": "remy1", "session_id": "2O-Bdisc_25", "serial_port": "COM6",
                                "stop_reason": "BF_END_SESSION received", "n_events": 2}
     assert document["task"] == {"sketch": "GRGL_2-Odor"}
     assert document["params"] == CONFIG
@@ -114,9 +115,8 @@ def test_finalize_writes_the_footer_and_builds_json_and_mat(tmp_path: Path) -> N
     assert (tmp_path / "behavior.json" / "remy1.json").is_file()
     assert (tmp_path / "behavior.mat" / "remy1.mat").is_file()
 
-    import json
-
-    on_disk = json.loads((tmp_path / "behavior.json" / "remy1.json").read_text(encoding="utf-8"))
+    
+    on_disk = run_file.loads((tmp_path / "behavior.json" / "remy1.json").read_text(encoding="utf-8"))
     assert on_disk == document
 
 
@@ -142,7 +142,7 @@ def test_the_document_carries_its_task_profile(tmp_path: Path) -> None:
     document = writer.finalize("BF_END_SESSION received")
 
     assert document[SNAPSHOT_KEY] == PROFILE
-    on_disk = json.loads(
+    on_disk = run_file.loads(
         (tmp_path / "behavior.json" / "remy1.json").read_text(encoding="utf-8")
     )
     assert embedded_profile(on_disk) is not None
