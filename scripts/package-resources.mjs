@@ -6,7 +6,7 @@
  * - arduino/: `arduino-cli` from PATH, and a clean `arduino:avr` seeded into an empty directory so
  *   nothing from this machine's own Arduino15 rides along
  * - tasksim/: the trial runner compiled for this machine, one executable per selection mode
- * - sketches/: firmware/, without dotfiles or host-test output
+ * - sketches/: firmware/, without dotfiles
  *
  * The shell passes these locations to the sidecar as EPHYMERIS_BUNDLED_* env vars.
  */
@@ -206,14 +206,8 @@ cpSync(firmwareDir, sketchesOut, {
   // Symlinks resolved, not copied: the lab machines are Windows, where a
   // symlink in an installer payload is a support call.
   dereference: true,
-  filter: (src) => {
-    const parts = src.slice(firmwareDir.length).split(/[\\/]/).filter(Boolean);
-    // Dotfiles (.gitignore, .DS_Store) are repo plumbing, and the host tests'
-    // compiled binaries are this machine's build output.
-    if (parts.some((part) => part.startsWith("."))) return false;
-    const name = parts.at(-1) ?? "";
-    return !(parts.includes("host_test") && /^(test|test_box)(\.exe|\.obj)?$/.test(name));
-  },
+  // Dotfiles (.gitignore, .DS_Store) are repo plumbing.
+  filter: (src) => !src.slice(firmwareDir.length).split(/[\\/]/).some((part) => part.startsWith(".")),
 });
 const inos = readdirSync(sketchesOut, { withFileTypes: true, recursive: true }).filter(
   (e) => e.isFile() && e.name.endsWith(".ino"),

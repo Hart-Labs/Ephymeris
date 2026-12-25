@@ -9,7 +9,6 @@ cd "$(dirname "$0")/.." || exit 1
 
 root=$PWD
 python=$root/sidecar/.venv/bin/python
-host_tests=firmware/libraries/BehaviorBox/extras/host_test
 logs=$(mktemp -d)
 trap 'rm -rf "$logs"' EXIT
 
@@ -17,24 +16,9 @@ frontend() { node scripts/check-install.mjs && npm run check; }
 
 sidecar() { cd sidecar && "$python" -m pytest -q -n 4 --dist worksteal; }
 
-host() {
-  local status=0 test
-  for test in run run_box run_stream; do sh "$host_tests/$test.sh" || status=1; done
-  return "$status"
-}
+host() { sh firmware/libraries/BehaviorBox/extras/host_test/run.sh; }
 
-compile() {
-  local sketches=$logs/sketches status=0 sketch
-  "$python" - "$sketches" <<'PY' || return 1
-import pathlib, sys
-from ephymeris_sidecar.taskdef.bundled import repin_all
-sys.exit(repin_all(pathlib.Path(sys.argv[1])) == 0)
-PY
-  for sketch in "$sketches"/*/*/; do
-    arduino-cli compile --fqbn arduino:avr:mega --warnings all --libraries firmware/libraries "$sketch" || status=1
-  done
-  return "$status"
-}
+compile() { bash scripts/compile-firmware.sh "$python"; }
 
 names=() pids=()
 start() { "$1" >"$logs/$1.log" 2>&1 & names+=("$1"); pids+=("$!"); }

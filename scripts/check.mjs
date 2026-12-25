@@ -2,43 +2,30 @@
 /**
  * `npm run check`: the generated wire mirrors, both typechecks and the unit tests. Read-only.
  *
- * Every step runs even after one fails, so one run shows the whole list.
+ * Every step runs even after one fails, so one run shows the whole list. Each tool is run through Node from its
+ * own entry point: `npx` is a `.cmd` on Windows, which `spawnSync` refuses to launch.
  */
 
 import { spawnSync } from "node:child_process";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname } from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
+const checks = {
+  protocol: ["scripts/gen-protocol.mjs", "--check"],
+  typecheck: ["node_modules/typescript/bin/tsc", "--noEmit"],
+  "electron typecheck": ["node_modules/typescript/bin/tsc", "-p", "electron/tsconfig.json"],
+  unit: ["node_modules/vitest/vitest.mjs", "run"],
+};
 
-// `tsc` is run through Node against the package's own entry point rather than
-// through `npx`. On Windows `npx` is `npx.cmd`, and since Node closed
-// CVE-2024-27980 `spawnSync` refuses to launch a `.cmd` without a shell — it
-// fails `EINVAL` with `status: null`, which this script then reported as a
-// failing typecheck. The check looked like it was running for as long as it
-// happened to agree with reality.
-const tsc = join(repoRoot, "node_modules", "typescript", "bin", "tsc");
-// Same reasoning as `tsc` above — the package's own entry point, never `npx`.
-const vitest = join(repoRoot, "node_modules", "vitest", "vitest.mjs");
-
-const checks = [
-  ["protocol", process.execPath, [join(repoRoot, "scripts", "gen-protocol.mjs"), "--check"]],
-  ["typecheck", process.execPath, [tsc, "--noEmit"]],
-  ["electron typecheck", process.execPath, [tsc, "-p", join(repoRoot, "electron", "tsconfig.json")]],
-  ["unit", process.execPath, [vitest, "run"]],
-];
-
-const failed = [];
-
-for (const [name, cmd, args] of checks) {
+const failed = Object.entries(checks).filter(([name, args]) => {
   console.log(`\n=== ${name} ===`);
-  const result = spawnSync(cmd, args, { stdio: "inherit", cwd: repoRoot });
-  if (result.status !== 0) failed.push(name);
-}
+  return spawnSync(process.execPath, args, { stdio: "inherit", cwd: repoRoot }).status !== 0;
+});
 
 if (failed.length > 0) {
-  console.error(`\n${failed.length} of ${checks.length} failed: ${failed.join(", ")}`);
+  console.error(`\nfailed: ${failed.map(([name]) => name).join(", ")}`);
   process.exit(1);
 }
-console.log(`\nall ${checks.length} checks current`);
+console.log("\nall checks current");
