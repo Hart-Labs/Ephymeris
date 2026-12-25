@@ -251,10 +251,6 @@ class TaskDefinition:
         """
         if not isinstance(raw, dict):
             raise TaskDefinitionError("a task definition must be an object")
-        if "spine" in raw:
-            # Never read as a trial-table task with no trials: it is another
-            # kind of task, which this build cannot generate or run.
-            raise TaskDefinitionError("a phase-spine task, which this build does not run")
 
         task_id = _req_str(raw, "id")
         if not ID_RE.match(task_id):

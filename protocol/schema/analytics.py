@@ -324,13 +324,6 @@ class TrialRecord:
     """Trial open → the code that settled the outcome. Null for no-response/aborted trials, which nothing
     settles."""
 
-class InputCount:
-    """Watched rises of one input channel during one phase of a trial."""
-
-    phase: int
-    channel: str
-    count: int
-
 class ConditionScore:
     """A legacy trial's verdict under one condition its onset opens."""
 
@@ -346,17 +339,11 @@ class ReplayTrial:
     """0-based, in the run's order."""
     atMs: int | None
     """The trial's start: ms from the run's earliest strobe. Null only on a file with no usable clock."""
-    block: str | None
-    """The block's id, when the table can say."""
     row: str | None
     """The row's id, when the table can say."""
     rowName: str | None
-    level: float | None
-    phaseEntries: list[int | None]
-    """Always empty: no table names phases (`TrialTable.gaps`)."""
     response: str | None
     """The strobe that decided the trial's verdict."""
-    responseEdge: Literal["rise", "fall"] | None
     responseMs: int | None
     latencyMs: int | None
     """Response ms minus `atMs`."""
@@ -374,12 +361,8 @@ class ReplayTrial:
     """How long the line was open."""
     correction: bool | None
     """A correction trial; null when the run cannot say."""
-    inputCounts: list[InputCount]
-    """Always empty: no table counts inputs (`TrialTable.gaps`)."""
-    counterN: int | None
-    """Always null: no task has a counter."""
     complete: bool
-    """Always true."""
+    """False when the run stopped before the trial closed."""
     presented: bool
     """The trial opens a presentation on the engagement ladder."""
     scores: list[ConditionScore]
@@ -390,11 +373,9 @@ class TrialTable:
 
     kind: Literal["legacy", "grammar2"]
     """Read by the legacy decoder, or off a stream-grammar-2 run's headers and outcome codes."""
-    phases: list[str]
-    """Always empty: no table names phases."""
     gaps: list[str]
-    """The columns this table cannot fill, so empty means unknown rather than none: `phase-entries`,
-    `input-counts`, `no-go-outcomes`, `outcomes`, `presentations`."""
+    """The columns this table cannot fill, so empty means unknown rather than none: `no-go-outcomes`,
+    `outcomes`, `presentations`."""
     trials: list[ReplayTrial]
 
 class RunSeries:

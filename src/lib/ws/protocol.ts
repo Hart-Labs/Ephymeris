@@ -2249,13 +2249,6 @@ export interface TrialRecord {
   latencyMs: number | null;
 }
 
-/** Watched rises of one input channel during one phase of a trial. */
-export interface InputCount {
-  phase: number;
-  channel: string;
-  count: number;
-}
-
 /** A legacy trial's verdict under one condition its onset opens. */
 export interface ConditionScore {
   /** The legacy condition's id (its `liveMetrics` id). */
@@ -2273,17 +2266,11 @@ export interface ReplayTrial {
    * clock.
    */
   atMs: number | null;
-  /** The block's id, when the table can say. */
-  block: string | null;
   /** The row's id, when the table can say. */
   row: string | null;
   rowName: string | null;
-  level: number | null;
-  /** Always empty: no table names phases (`TrialTable.gaps`). */
-  phaseEntries: Array<number | null>;
   /** The strobe that decided the trial's verdict. */
   response: string | null;
-  responseEdge: "rise" | "fall" | null;
   responseMs: number | null;
   /** Response ms minus `atMs`. */
   latencyMs: number | null;
@@ -2303,11 +2290,7 @@ export interface ReplayTrial {
   rewardMs: number | null;
   /** A correction trial; null when the run cannot say. */
   correction: boolean | null;
-  /** Always empty: no table counts inputs (`TrialTable.gaps`). */
-  inputCounts: InputCount[];
-  /** Always null: no task has a counter. */
-  counterN: number | null;
-  /** Always true. */
+  /** False when the run stopped before the trial closed. */
   complete: boolean;
   /** The trial opens a presentation on the engagement ladder. */
   presented: boolean;
@@ -2319,11 +2302,9 @@ export interface ReplayTrial {
 export interface TrialTable {
   /** Read by the legacy decoder, or off a stream-grammar-2 run's headers and outcome codes. */
   kind: "legacy" | "grammar2";
-  /** Always empty: no table names phases. */
-  phases: string[];
   /**
-   * The columns this table cannot fill, so empty means unknown rather than none: `phase-entries`,
-   * `input-counts`, `no-go-outcomes`, `outcomes`, `presentations`.
+   * The columns this table cannot fill, so empty means unknown rather than none:
+   * `no-go-outcomes`, `outcomes`, `presentations`.
    */
   gaps: string[];
   trials: ReplayTrial[];

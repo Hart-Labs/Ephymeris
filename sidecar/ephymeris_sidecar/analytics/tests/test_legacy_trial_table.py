@@ -12,7 +12,6 @@ from ephymeris_sidecar.analytics.stream import trial_table
 from ephymeris_sidecar.analytics.stream.legacy import decode, infer
 from ephymeris_sidecar.rig import registry
 from ephymeris_sidecar.rig.registry import Vocabulary
-from ephymeris_sidecar.sessions.run_document import SNAPSHOT_KEY
 from ephymeris_sidecar.tasks.profile import parse_profile
 
 SEED = Vocabulary(registry.default_vocabulary_document())
@@ -68,13 +67,9 @@ def test_the_worked_example_is_six_rows_in_the_outcome_classes() -> None:
 def test_what_a_legacy_run_cannot_know_is_empty_not_zero() -> None:
     table = decode.table_of(document(WORKED), TWO_ODOR)
     for t in table.trials:
-        assert t.phase_entries == () and t.input_counts == (), "no phase is in the strobes"
         assert t.correction is None, "the strobes cannot say"
-        assert t.block is None and t.level is None
     wire = table.to_json()
-    assert wire["kind"] == "legacy" and wire["phases"] == []
-    assert wire["gaps"] == ["phase-entries", "input-counts"]
-    assert all(t["phaseEntries"] == [] and t["inputCounts"] == [] for t in wire["trials"])
+    assert wire["kind"] == "legacy" and wire["gaps"] == []
 
 
 def test_a_presentation_poked_and_let_go_before_odor_is_an_abort_before_the_stimulus() -> None:
@@ -142,16 +137,13 @@ def test_an_abort_is_excluded_from_p_correct_and_a_withhold_is_a_hit() -> None:
 
 def test_a_run_another_firmware_interpreter_recorded_is_never_decoded() -> None:
     """Its code names only resemble the trial runner's, so it is reported
-    unreadable, by its header or by its snapshot, and nothing reads a trial
-    off it."""
+    unreadable, and nothing reads a trial off it."""
     assert stream.summarize(document(WORKED), TWO_ODOR).status == "ok"
     assert stream.summarize({**document(WORKED), "interp": 1}, TWO_ODOR).status == "ok"
-    by_header = {**document(WORKED), "interp": 8}
-    by_snapshot = {**document(WORKED), SNAPSHOT_KEY: {"taskName": "t", "spine": {"interp": 8}}}
-    for foreign in (by_header, by_snapshot):
-        summary = stream.summarize(foreign, TWO_ODOR)
-        assert (summary.status, summary.metrics, summary.overall) == ("unreadable", [], None)
-        assert "firmware interpreter" in summary.detail
-        assert stream.trial_table_of(foreign, TWO_ODOR) is None
-        assert stream.series(foreign, TWO_ODOR) == [] and stream.trials_of(foreign, TWO_ODOR) == []
-        assert stream.strategy_trail(foreign, TWO_ODOR) == []
+    foreign = {**document(WORKED), "interp": 8}
+    summary = stream.summarize(foreign, TWO_ODOR)
+    assert (summary.status, summary.metrics, summary.overall) == ("unreadable", [], None)
+    assert "firmware interpreter" in summary.detail
+    assert stream.trial_table_of(foreign, TWO_ODOR) is None
+    assert stream.series(foreign, TWO_ODOR) == [] and stream.trials_of(foreign, TWO_ODOR) == []
+    assert stream.strategy_trail(foreign, TWO_ODOR) == []

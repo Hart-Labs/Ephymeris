@@ -256,7 +256,7 @@ def test_the_trial_table_reads_the_same_rows(profile: TaskProfile) -> None:
     """The wire's table (`ReplayTrial`), with the condition each trial opened,
     its outcome class, the verdict read from it, and the reaction time."""
     table = grammar2.table_of(document(EVERY, stream=2), profile)
-    assert table.to_json()["kind"] == "grammar2" and table.gaps == ("phase-entries", "input-counts")
+    assert table.to_json()["kind"] == "grammar2" and table.gaps == ()
     by_index = {t.index: t for t in table.trials}
     first = by_index[0]
     assert (first.row, first.row_name) == ("p_correct_1", "P(correct | Go right)"), "the condition, as a legacy row names it"
@@ -385,7 +385,7 @@ def test_the_derived_block_is_the_per_trial_table(profile: TaskProfile) -> None:
     doc = document(EVERY, stream=2, interp=1, **{task_profile.SNAPSHOT_KEY: profile.to_json()})
     block = derived.derive(doc)
     assert block is not None and block["status"] == "ok" and block["grammar"] == 2
-    assert block["interp"] == 1 and block["phases"] == []
+    assert list(block) == ["status", "interp", "replay_version", "grammar", "trials"] and block["interp"] == 1
     assert len(block["trials"]) == len(EVERY)
     first = block["trials"][0]
     assert first["type_slot"] == 1 and first["side"] == "right" and first["outcome"] == "CORRECT"

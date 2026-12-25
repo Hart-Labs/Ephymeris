@@ -86,10 +86,11 @@ def test_a_finalized_run_carries_its_trial_table_in_the_json(tmp_path: Path) -> 
 
     block = written[DERIVED]
     assert list(written)[-3:] == [DERIVED, "ts_data", "task_profile"], "the table sits before the strobes it is read from"
-    assert block["status"] == "ok" and block["detail"] is None
+    assert list(block) == ["status", "interp", "replay_version", "grammar", ROWS]
+    assert block["status"] == "ok"
     assert block["interp"] == document["interp"]
     assert block["replay_version"] == REPLAY_VERSION
-    assert block["grammar"] == grammar2.GRAMMAR_2 and block["phases"] == []
+    assert block["grammar"] == grammar2.GRAMMAR_2
     assert block[ROWS] == table_of(document)
     assert len(block[ROWS]) == len(g2.EVERY)
     first = block[ROWS][0]
@@ -136,7 +137,7 @@ def test_a_finalized_run_carries_its_trial_table_in_the_mat(tmp_path: Path) -> N
     assert str(block["status"][0]) == "ok"
     assert float(block["replay_version"][0, 0]) == REPLAY_VERSION
     assert float(block["grammar"][0, 0]) == grammar2.GRAMMAR_2
-    assert block["phases"].shape == (1, 0)
+    assert set(block.dtype.names) == {"status", "interp", "replay_version", "grammar", ROWS}
     trials = block[ROWS]
     assert trials.shape == (len(expected), 1), "one struct per trial, N×1, for struct2table"
     for i, row in enumerate(expected):
@@ -237,6 +238,27 @@ def wrong_block(block: dict) -> dict:
                "correct": not t["correct"], "odor_name": "nonsense"}
               for t in block[rows]]
     return {**block, rows: trials + trials, "phases": ["x"]}
+
+
+async def test_a_file_from_before_the_empty_fields_went_still_reads_and_is_left_alone(rig) -> None:  # noqa: ANN001, F811
+    """Table version 5 also wrote `detail` and `phases`, always empty."""
+    document = recorded_document()
+    honest = write_document(rig, document)
+    before = (await rig.service.summary(rig.cohort.id))["runs"][0]
+    [series_before] = (await rig.service.series([honest]))["series"]
+
+    path = Path(rig.sessions.runs_for(before["sessionId"])[0].file_path)
+    block = {**derived.derive(document), "replay_version": 5, "detail": None, "phases": []}
+    path.write_text(json.dumps(run_document.with_trial_table(document, block)), encoding="utf-8")
+    stored = path.read_bytes()
+    after = (await rig.service.summary(rig.cohort.id))["runs"][0]
+    [series_after] = (await rig.service.series([honest]))["series"]
+
+    assert before["status"] == "ok" and before["metrics"]
+    for key in ("status", "metrics", "overall"):
+        assert after[key] == before[key], key
+    assert series_after["trialTable"] == series_before["trialTable"]
+    assert path.read_bytes() == stored
 
 
 async def test_analytics_decodes_afresh_and_never_reads_the_stored_table(rig) -> None:  # noqa: ANN001, F811
@@ -399,21 +421,19 @@ EMOJI = "\U0001F42D"
 
 
 def test_a_name_outside_the_bmp_is_escaped_never_costing_the_mat(tmp_path: Path) -> None:
-    """An odor or phase name with an emoji: escaped as JSON escapes it, as the
+    """An odor name with an emoji: escaped as JSON escapes it, as the
     embedded profile always was, so the `.mat` is still written."""
     import scipy.io
 
     from ephymeris_sidecar.sessions import matwriter
 
     block = derived.derive(recorded_document())
-    block["phases"] = ["wait", f"present {EMOJI}"]
     block["trials"][0]["odor_name"] = f"Odor 1 {EMOJI}"
     path = tmp_path / "run.mat"
     matwriter.savemat(str(path), run_document.with_trial_table(run_document.build({"rat": "remy1"}, {}), block))
 
     got = scipy.io.loadmat(str(path))[DERIVED][0, 0]
     escaped = json.dumps(EMOJI)[1:-1]  # 🐭
-    assert str(got["phases"][0][1][0]) == f"present {escaped}"
     first = got[ROWS][0, 0]
     assert mat_value(first["odor_name"]) == f"Odor 1 {escaped}"
     assert json.loads(f'"{mat_value(first["odor_name"])}"') == f"Odor 1 {EMOJI}", "jsondecode gives it back"
@@ -518,7 +538,7 @@ def test_a_column_added_to_the_trial_row_is_written_with_no_change_here(tmp_path
                      for row in real(*args))
 
     # The decoder builds the patched class, so each row is a Wider, and the
-    # `.mat`'s columns are read off it (`derived.row_class`).
+    # `.mat`'s columns are read off it.
     monkeypatch.setattr(grammar2, "TrialRow", Wider)
     monkeypatch.setattr(grammar2, "rows_of", widened)
     _, json_path, mat = run_through_writer(tmp_path, recorded_document())
@@ -535,7 +555,7 @@ def test_a_column_added_to_the_trial_row_is_written_with_no_change_here(tmp_path
 #: A fingerprint of the derived blocks of fixed runs. **When this fails, a run's
 #: trial table has changed: bump `trial_table.REPLAY_VERSION`, then update this pin**,
 #: so a file's stamp says which build wrote its table.
-REPLAY_PIN = "dfc131d4db0204a5"
+REPLAY_PIN = "147555264e5c8fc6"
 
 
 def test_the_replay_version_pins_the_trial_table() -> None:
@@ -553,54 +573,11 @@ def test_the_replay_version_pins_the_trial_table() -> None:
     assert hashlib.sha256(canon.encode("utf-8")).hexdigest()[:16] == REPLAY_PIN
 
 
-def test_an_older_builds_table_keeps_its_nested_columns_in_the_mat(tmp_path: Path) -> None:
-    """A block with no `grammar` holds `ReplayTrial` rows, as an older build
-    wrote them: `scores` is a struct array of {condition, correct}, a tuple of
-    numbers a row vector, and a nullable `correct` 1, 0 or NaN, never a null
-    read back as false."""
-    from ephymeris_sidecar.sessions import matwriter
-
-    document = recorded_document()
-    table = grammar2.table_of(document, task_profile.embedded_profile(document))
-    rows = json.loads(json.dumps([dataclasses.asdict(t) for t in table.trials]))
-    rows[0]["scores"] = [{"condition": "r1", "correct": True}, {"condition": "l1", "correct": None}]
-    rows[0]["phase_entries"] = [0, None, 250]
-    rows[1]["correct"], rows[1]["scores"] = None, []
-    block = {"status": "ok", "detail": None, "interp": 1, "replay_version": REPLAY_VERSION,
-             "phases": [], "trials": rows}
-    assert derived.row_class(block) is not grammar2.TrialRow
-    path = tmp_path / "run.mat"
-    matwriter.savemat(str(path), run_document.with_trial_table(run_document.build({"rat": "remy1"}, {}), block))
-
-    trials = mat_trials(path)
-    assert trials.shape == (len(rows), 1) and {"outcome_ms", "presented"} <= set(trials.dtype.names)
-    first = trials[0, 0]["scores"]
-    assert first.shape == (2, 1)
-    assert mat_value(first[0, 0]["condition"]) == "r1" and mat_value(first[0, 0]["correct"]) == 1.0
-    assert mat_value(first[1, 0]["correct"]) is None, "an exclusion stays NaN, not false"
-    entries = trials[0, 0]["phase_entries"]
-    assert entries.shape == (1, 3) and entries[0, 0] == 0.0 and entries[0, 2] == 250.0
-    assert entries[0, 1] != entries[0, 1], "a null in a row vector is NaN"
-    assert mat_value(trials[1, 0]["correct"]) is None
-    assert trials[1, 0]["scores"].shape == (0, 1)
-
-
 # --- a run another firmware interpreter recorded --------------------------------
 
 
-def foreign_interp() -> dict:
-    return {**recorded_document(), "interp": 8}
-
-
-def foreign_snapshot() -> dict:
-    document = recorded_document()
-    snapshot = {**document[task_profile.SNAPSHOT_KEY], "spine": {"interp": 2}}
-    return {**document, task_profile.SNAPSHOT_KEY: snapshot}
-
-
-@pytest.mark.parametrize("foreign", [foreign_interp, foreign_snapshot])
-async def test_a_run_another_interpreter_recorded_gets_no_table_and_rederive_leaves_it(rig, foreign) -> None:  # noqa: ANN001, F811
-    document = foreign()
+async def test_a_run_another_interpreter_recorded_gets_no_table_and_rederive_leaves_it(rig) -> None:  # noqa: ANN001, F811
+    document = {**recorded_document(), "interp": 8}
     assert derived.derive(document) is None
     _, json_path, mat = run_through_writer(rig.root, document)
     assert DERIVED not in read_json(json_path) and DERIVED not in load_mat(mat)
