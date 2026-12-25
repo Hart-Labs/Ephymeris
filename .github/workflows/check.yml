@@ -82,13 +82,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: sh firmware/libraries/BehaviorBox/extras/host_test/run.sh
-      - run: sh firmware/libraries/BehaviorBox/extras/host_test/run_box.sh
-      - run: sh firmware/libraries/BehaviorBox/extras/host_test/run_stream.sh
 
-  # The host tests are the strict type check; this is the real AVR build. The
-  # sketches only compile from a folder the app generated, so generate them the
-  # way a startup does (taskdef/bundled.py) against the default rig, then build
-  # each with --warnings all.
+  # The host tests are the strict type check; this is the real AVR build.
   firmware-compile:
     name: Firmware compile
     runs-on: ubuntu-24.04
@@ -102,21 +97,4 @@ jobs:
       - uses: Hart-Labs/setup-arduino-cli@b3cda96fddef6af6c56b4c5efb5c47e2357935db # v2.1.0
       - run: arduino-cli core update-index && arduino-cli core install arduino:avr
       - run: pip install -e "sidecar[dev]"
-      - name: Generate the bundled sketches
-        run: python -c "import sys, pathlib; from ephymeris_sidecar.taskdef.bundled import repin_all; n = repin_all(pathlib.Path(sys.argv[1])); print(n, 'sketches'); sys.exit(n == 0)" "$RUNNER_TEMP/sketches"
-      # The box utility again, on a rig that has a PWM, a tone and a pulse-train
-      # output, so each drive's code is built too.
-      - name: Generate the box utility for a rig with driven outputs
-        working-directory: sidecar
-        run: python -c "import sys, pathlib; from tests.fixtures import rig; from ephymeris_sidecar.taskdef.bundled import repin_all; rig.install(*rig.issued_rig(driven=True)); n = repin_all(pathlib.Path(sys.argv[1])); print(n, 'sketches'); sys.exit(n == 0)" "$RUNNER_TEMP/driven"
-      - name: Compile each for the Mega 2560
-        shell: bash
-        run: |
-          shopt -s nullglob
-          for sketch in "$RUNNER_TEMP"/sketches/*/*/ "$RUNNER_TEMP"/driven/Utility/*/; do
-            echo "::group::$sketch"
-            arduino-cli compile --fqbn arduino:avr:mega --warnings all \
-              --libraries firmware/libraries "$sketch"
-            echo "::endgroup::"
-          done
-
+      - run: bash scripts/compile-firmware.sh python

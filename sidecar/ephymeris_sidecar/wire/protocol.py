@@ -25,11 +25,11 @@ PROTOCOL_VERSION: Final = 1
 # --- Commands (client -> server) ------------------------------------------
 
 class Cmd:
-    # Connection and settings
+    # connection
     AUTH: Final = "auth"
     SETTINGS_PUSH: Final = "settings.push"
 
-    # Ports
+    # ports
     PORT_PASSTHROUGH_OPEN: Final = "port.passthrough.open"
     PORT_PASSTHROUGH_CLOSE: Final = "port.passthrough.close"
     PORT_SEND: Final = "port.send"
@@ -39,13 +39,15 @@ class Cmd:
     FLASH_CANCEL: Final = "flash.cancel"
     FLASH_STATUS: Final = "flash.status"
     PORT_ERROR_ACK: Final = "port.error.ack"
+
+    # sketches
     SKETCHES_REFRESH: Final = "sketches.refresh"
 
-    # Utility baseline
+    # utility
     UTILITY_ENSURE: Final = "utility.ensure"
     UTILITY_IDENTIFY: Final = "utility.identify"
 
-    # Rig wiring
+    # rig
     HARDWARE_GET: Final = "hardware.get"
     HARDWARE_PREVIEW: Final = "hardware.preview"
     HARDWARE_SAVE: Final = "hardware.save"
@@ -53,7 +55,7 @@ class Cmd:
     HARDWARE_EXPORT_CHANNEL_SET: Final = "hardware.exportChannelSet"
     HARDWARE_IMPORT_CHANNEL_SET: Final = "hardware.importChannelSet"
 
-    # Strobe vocabulary
+    # strobes
     STROBES_GET: Final = "strobes.get"
     STROBES_USAGE: Final = "strobes.usage"
     STROBES_ADD: Final = "strobes.add"
@@ -64,7 +66,7 @@ class Cmd:
     STROBES_EXPORT: Final = "strobes.export"
     STROBES_IMPORT: Final = "strobes.import"
 
-    # Cohorts
+    # cohorts
     COHORTS_LIST: Final = "cohorts.list"
     COHORTS_GET: Final = "cohorts.get"
     COHORTS_CREATE: Final = "cohorts.create"
@@ -74,10 +76,10 @@ class Cmd:
     COHORTS_DELETE: Final = "cohorts.delete"
     COHORTS_SET_DATA_FOLDER: Final = "cohorts.setDataFolder"
     COHORTS_MOVE_ANIMALS: Final = "cohorts.moveAnimals"
+
+    # sessions
     PORT_START_SESSION: Final = "port.startSession"
     PORT_STOP_SESSION: Final = "port.stopSession"
-
-    # Prefixes and sessions
     PREFIXES_LIST: Final = "prefixes.list"
     PREFIXES_CREATE: Final = "prefixes.create"
     PREFIXES_DELETE: Final = "prefixes.delete"
@@ -93,7 +95,7 @@ class Cmd:
     SESSIONS_END: Final = "sessions.end"
     SESSIONS_ACTIVE: Final = "sessions.active"
 
-    # Task profiles
+    # tasks
     TASKS_GET_PROFILE: Final = "tasks.getProfile"
     TASKS_LIST: Final = "tasks.list"
     TASKS_GET: Final = "tasks.get"
@@ -102,13 +104,15 @@ class Cmd:
     TASKS_DELETE: Final = "tasks.delete"
     TASKS_EXPORT: Final = "tasks.export"
     TASKS_IMPORT: Final = "tasks.import"
+
+    # simulation
     TASKS_SIMULATE: Final = "tasks.simulate"
     TASKS_STRESS_TEST: Final = "tasks.stressTest"
 
-    # Backup
+    # backup
     BACKUP_SYNC_NOW: Final = "backup.syncNow"
 
-    # Analytics
+    # analytics
     SESSIONS_LIST: Final = "sessions.list"
     ANALYTICS_SUMMARY: Final = "analytics.summary"
     ANALYTICS_SET_FALSE_START: Final = "analytics.setFalseStart"
@@ -119,7 +123,7 @@ class Cmd:
     SESSIONS_REDERIVE: Final = "sessions.rederive"
     SESSIONS_TIDY: Final = "sessions.tidy"
 
-    # Intan recording
+    # intan
     INTAN_STATUS: Final = "intan.status"
     INTAN_CONNECT: Final = "intan.connect"
     INTAN_DISCONNECT: Final = "intan.disconnect"
@@ -134,7 +138,7 @@ class Cmd:
     INTAN_EVENT_PSTH: Final = "intan.eventPsth"
     INTAN_FORCE_STOP: Final = "intan.forceStop"
 
-    # Session log
+    # logbook
     LOGBOOK_COHORT: Final = "logbook.cohort"
     LOGBOOK_ADD_NOTE: Final = "logbook.addNote"
     LOGBOOK_EDIT_NOTE: Final = "logbook.editNote"

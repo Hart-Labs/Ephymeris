@@ -13,9 +13,7 @@
 #ifndef TASK_TRIALS_H
 #define TASK_TRIALS_H
 
-/*  `kTrials` is read by the selectors and by runTrial(). NOT const: each row's
-    reward volume is the profile's default and the START line overwrites it
-    (applyRewardTimes, RW<slot+1>). Everything else in a row stays const. */
+/* Not const: applyRewardTimes() writes each row's volume. The rest of a row stays const. */
 static TrialType kTrials[] = {
     TrialType(
         true,              // go trial
@@ -43,17 +41,10 @@ static TrialType kTrials[] = {
 
 static const int kTrialCount = (int)(sizeof(kTrials) / sizeof(kTrials[0]));
 
-/*  The table cannot be longer than the arrays that index it -- poolWeights[],
-    rewardTimes[] and the selector's two side lists are all BOX_MAX_TRIAL_TYPES
-    long. Generated
-    together, so this only fires on a hand edit; it fires at build time, which is
-    the point. */
 static_assert(kTrialCount <= BOX_MAX_TRIAL_TYPES,
               "more trial types than BOX_MAX_TRIAL_TYPES -- raise it in "
               "TaskPins.h, or the pool weights, the reward volumes and the "
               "side lists cannot address them all");
-/*  And never more rows than the stream can name: TRIAL_TYPE_1..99 are the
-    header codes the vocabulary keeps for them (BehaviorBox.h). */
 static_assert(kTrialCount <= BOX_TRIAL_TYPE_LIMIT,
               "more trial types than TRIAL_TYPE codes -- the stream cannot name "
               "row 100");

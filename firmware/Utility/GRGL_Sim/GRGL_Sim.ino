@@ -24,32 +24,13 @@
 #include "TaskPins.h"    // GENERATED: this rig's pins. Must precede BehaviorBox.h.
 #include <BehaviorBox.h> // strobe vocabulary, TaskParams, the shared anti-bias selector
 
-// The serial rate comes from BoxPins.h (BOX_BAUD_RATE), so it moves with the
-// rest of the fleet rather than being restated here.
-
-/* ===== Real-time by default =====
-   1 = every gap is the real phase duration, which is the point of the sketch.
-   A larger value divides every delay in ONE place (emit() + beginTrial()),
-   compressing the session to 1/SIM_SPEEDUP wall-clock time with the codes and
-   their order unchanged. Only ever raise it for a throwaway smoke test: the
-   printed timestamps stop being a real session's, so every duration the app
-   derives from them (movement times, hold failures, session length) is wrong by
-   that factor -- silently, because the stream still looks perfectly well-formed. */
+/* 1 runs in real time. More divides every gap, for a smoke test only: the printed times are then wrong. */
 const int SIM_SPEEDUP = 1;
 
 /* Every phase duration comes from here, filled by the START line. */
 TaskParams params;
 
-/* Small rat-controlled beam latencies the firmware spends polling IR sensors.
-   Not firmware parameters -- they fill the phases the rat drives, which are the
-   only gaps in the stream a parameter cannot supply. Everything else comes from
-   params.
-
-   There is deliberately no constant for the wrong-well rejection: checkResponse()
-   strobes WATER_POKE_x and then WATER_POKE_ERROR_x back to back with no delay
-   between them, because the same beam-break that reports the poke is what
-   classifies it. The gap in the real stream is one serial line's transmission
-   time, which the sim inherits for free by printing the same two lines. */
+/* The gaps the animal drives, which no parameter supplies (ms). */
 const int APPROACH_TIME = 300; // lights on -> odor poke (an engaged rat)
 const int WITHDRAW_TIME = 150; // odor off -> odor unpoke; fluid well unpoke
 
@@ -57,17 +38,15 @@ const int WITHDRAW_TIME = 150; // odor off -> odor unpoke; fluid well unpoke
 const float SIM_START_ACC = 0.10; // POLICY_ODOR accuracy at trial 0
 const float SIM_END_ACC = 0.80;   // POLICY_ODOR accuracy by the last trial
 
-/* Engagement model (abstention probability over the session). A U-shape: high
-   early (warm-up), low and steady mid-session, rising late (satiation). */
+/* Engagement over the session, a U: warm-up, steady, satiation. */
 const float WARMUP_FRAC = 0.15;   // engagement warms up over the first ~15%
 const float FATIGUE_FRAC = 0.85;  // satiation: aborts rise over the last ~15%
 const float ABORT_WARMUP = 0.35;  // abstain prob at trial 0
 const float ABORT_STEADY = 0.07;  // steady mid-session abstain prob
 const float ABORT_FATIGUE = 0.22; // late satiation abstain prob (< 1)
 
-/* Hold-fail: on a correct-well trial the rat sometimes releases before the
-   fluidWellHold. Intentional sim artifact: the RIGHT well leaks more than the
-   LEFT, so the lateralized hold-time views have a side asymmetry to show. */
+/* Releasing the correct well early. Right leaks more than left on purpose, so that lateralized views
+   have something to show. */
 const float HOLD_FAIL_PROB_R = 0.18;
 const float HOLD_FAIL_PROB_L = 0.06;
 
@@ -77,13 +56,7 @@ const float HOLD_FAIL_PROB_L = 0.06;
 #define POLICY_ODOR 2         // uses odor: picks correct side with ramping accuracy
 const int SIM_POLICY = POLICY_ODOR;
 
-/* The trial types and the selector are the firmware's own (BehaviorBox.h), not a
-   mirror of them -- the sim's job is to exercise the real logic.
-
-   A TABLE, in the shape a generated TaskTrials.h emits: the selector takes
-   (types, count) and splits it into side lists rather than taking the two
-   pointers it once did. Slot 0 is go-right; `simGoRight` names it so the
-   comparison at the selection site below still reads as a side test. */
+/* The firmware's own trial table, selector and penalty, not a mirror of them. */
 static TrialType simTrials[] = { // not const: START overwrites each row's rewardTime
     TrialType(true, Odors[0], rightWell, RIGHT_WELL_FL_1, BF_ODOR_1_ON, BF_FLUID_R, BF_STOP_FLUID_G_R, 100, BF_TRIAL_TYPE_1),
     TrialType(true, Odors[2], leftWell, LEFT_WELL_FL_1, BF_ODOR_3_ON, BF_FLUID_L, BF_STOP_FLUID_G_L, 100, BF_TRIAL_TYPE_2),
@@ -92,18 +65,11 @@ const int simTrialCount = (int)(sizeof(simTrials) / sizeof(simTrials[0]));
 const TrialType *const simGoRight = &simTrials[0];
 AntiBiasSelector selector(simTrials, simTrialCount);
 
-/* The lazy penalty is the firmware's own escalator, for the same reason the
-   selector is: a flat lazyRatDelay is not what a real abstention costs. GRGL
-   2-Odor hands runTrial() an AbstentionPenalty, so consecutive abstentions are
-   charged base + n*step up to lazyDelayMax -- 6 s, then 12 s, then 18 s on the
-   defaults. The sim's rat abstains in runs (35% early, 22% late), so a flat
-   penalty understated a warm-up by tens of seconds per run of them. */
 AbstentionPenalty abstention;
 
 unsigned long sessionStart = 0;
 
-/* The trial being run, so `actuate()` knows which odor and fluid line to drive.
-   Set once per trial by beginTrial(); never null after the first one. */
+/* The trial whose odor and fluid lines actuate() drives. */
 const TrialType *activeTrial = NULL;
 
 /*  Drive the hardware this strobe reports, as runTrial() does. If the two disagree the strobe is
@@ -128,9 +94,6 @@ void actuate(int code)
   }
   else if (code == BF_LAZY_RAT)
   {
-    // The abstention path drops both before its penalty, exactly as runTrial()
-    // does -- a valve left open through a 30 s escalated penalty would empty an
-    // odor bottle into the manifold.
     digitalWrite(activeTrial->odorPin, LOW);
     digitalWrite(trialLight, LOW);
   }
@@ -140,15 +103,10 @@ void actuate(int code)
     digitalWrite(Fluids[activeTrial->rewardIndex], LOW);
 }
 
-/* Print one event in the rig's standard "CODE<TAB>MS" format, then wait out the
-   phase that follows it. `gap` is the REAL duration of that phase, so at the
-   default SIM_SPEEDUP of 1 the wait is exactly what the firmware would spend
-   there; this division is the one place the whole stream could be compressed. */
+/* Print one strobe as emitStrobe() does, sync pulse included, then wait out the phase it opens. */
 void emit(int code, unsigned long gap)
 {
   actuate(code);
-  // Pulsed exactly as emitStrobe() pulses (BehaviorBox.h), so the sync line and
-  // the recording controller's digital input can be proven with no animal.
   syncGap();
   unsigned long ts = millis() - sessionStart;
   unsigned long rose = syncRise();
@@ -161,14 +119,7 @@ void emit(int code, unsigned long gap)
     delay(d);
 }
 
-/*  Open this trial's odor line and hold it for the priming window.
-
-    THE ORDER IS THE POINT, and it is why this replaced a bare inter-trial
-    delay. runTrial() primes the valve, waits primingDelay, and only then raises
-    the light -- a controlled latency so the odor has reached the port before
-    the animal is invited. Delaying first and priming afterward printed the same
-    strobes and drove the box wrong: at a real rig you would watch the light and
-    the valve come on together. */
+/* Prime the odor BEFORE the light, as runTrial() does, so it has reached the port when the animal is invited. */
 void beginTrial(const TrialType *trial)
 {
   activeTrial = trial;
@@ -176,12 +127,7 @@ void beginTrial(const TrialType *trial)
   delay(params.primingDelay / SIM_SPEEDUP);
 }
 
-/*  Land every line low at the trial boundary.
-
-    Belt and braces over `actuate()`, which already drops each pin on the strobe
-    that reports it. The paths out of a trial are many and one of them ending
-    with a valve open is a failure nothing reports -- the stream would look
-    perfect. */
+/* Every line low at the trial boundary, in case a path out of a trial left a valve open. */
 void endTrial()
 {
   if (activeTrial == NULL)
@@ -192,10 +138,7 @@ void endTrial()
   digitalWrite(vac, LOW);
 }
 
-/* Accuracy "learning curve" for POLICY_ODOR: a cubic smoothstep S-curve from
-   SIM_START_ACC up to SIM_END_ACC across the WHOLE session. Smoothstep stays low
-   early (the rat struggles), accelerates through chance mid-session, and
-   plateaus near SIM_END_ACC by the end. */
+/* Accuracy over the session: a smoothstep from SIM_START_ACC to SIM_END_ACC. */
 float rewardProb(int i)
 {
   if (params.numTrials <= 1)
@@ -207,10 +150,6 @@ float rewardProb(int i)
   return SIM_START_ACC + (SIM_END_ACC - SIM_START_ACC) * s;
 }
 
-/* Abstention probability for trial i -- the engagement curve. A U-shape: high
-   early (warm-up), low and steady mid-session, rising to ABORT_FATIGUE over the
-   last (1 - FATIGUE_FRAC). Always < 1, so administered trials persist at both
-   ends. */
 float abortProbAt(int i)
 {
   int warmEnd = (int)(WARMUP_FRAC * params.numTrials);
@@ -225,8 +164,6 @@ float abortProbAt(int i)
   return ABORT_STEADY;
 }
 
-/* Simulated rat: returns true if the rat pokes the RIGHT well this trial.
-   correctIsRight = the trial's correct side; i = trial index (for the ramp). */
 bool ratGoesRight(bool correctIsRight, int i)
 {
   switch (SIM_POLICY)
@@ -244,10 +181,7 @@ bool ratGoesRight(bool correctIsRight, int i)
   }
 }
 
-/* Draw a plausible movement time (ms): correct choices are faster and tighter,
-   errors slower and more variable; go-left a touch slower so the two directions
-   separate. Clamped inside the run's own response window -- which is now an
-   operator setting, so the old fixed 1950 ms ceiling could sit outside it. */
+/* Correct choices are faster and tighter, and the left a touch slower. Kept inside the response window. */
 int movementTime(bool goRight, bool correct)
 {
   int base = correct ? 400 : 850;
@@ -262,11 +196,7 @@ int movementTime(bool goRight, bool correct)
   return m;
 }
 
-/* Real-scale ms the rat managed to hold the correct well before releasing on a
-   hold-fail -- always below the run's fluidWellHold. Mostly near-misses hugging
-   the threshold, with a tail of earlier releases. Scaled off the parameter
-   rather than the old hard-coded 500, which on an eased profile's 10 ms hold
-   would have asked random() for an empty range. */
+/* How long the well was held before an early release: mostly near misses, always under fluidWellHold. */
 long holdFailDuration()
 {
   long hold = (long)params.fluidWellHold;
@@ -277,8 +207,7 @@ long holdFailDuration()
   return random(hold / 5, hold * 4 / 5);   // earlier releases
 }
 
-/* A partial odor-port hold (ms) for an early-unpoke abort: below the run's
-   odorPokeHold, which the firmware requires. */
+/* An odor-port hold that fails, always under odorPokeHold. */
 long partialOdorHold()
 {
   long hold = (long)params.odorPokeHold;
@@ -292,9 +221,7 @@ long partialOdorHold()
 #define OUT_WRONG_WELL 1 // wrong well                         -> error
 #define OUT_HOLD_FAIL 2  // correct well, released before hold -> hold-fail
 
-/* One administered Go trial: odor sampled to completion, then a well outcome.
-   goRight -> odor 1 / right well is correct; else odor 3 / left well. Each gap
-   is the real phase that follows the strobe; emit() compresses by SIM_SPEEDUP. */
+/* A trial sampled to completion, then a well outcome. goRight: odor 1, right well; else odor 3, left. */
 void goTrial(bool goRight, int outcome)
 {
   emit(BF_LIGHTS_ON, APPROACH_TIME);          // lights on -> rat pokes odor port
@@ -305,8 +232,6 @@ void goTrial(bool goRight, int outcome)
   bool correct = (outcome != OUT_WRONG_WELL); // reward & hold-fail are both correct-well
   emit(BF_ODOR_UNPOKE, 0);   // withdrew from the port; the light drops next
   emit(BF_LIGHTS_OFF, movementTime(goRight, correct)); // then movement to the well
-  /* The outcome and its delay; the loop closes the trial with END_TRIAL once
-     the delay has run, exactly where runTrial() returns to its caller. */
   switch (outcome)
   {
   case OUT_REWARD: // correct well, held to fluid
@@ -317,16 +242,11 @@ void goTrial(bool goRight, int outcome)
     emit(goRight ? BF_STOP_FLUID_G_R : BF_STOP_FLUID_G_L,
          WITHDRAW_TIME); // drinking, then the animal withdraws
     emit(goRight ? BF_WATER_UNPOKE_R : BF_WATER_UNPOKE_L,
-         params.standardITI); // left the well -- the ITI runs from here
-    // Where runTrial() clears it: only a COMPLETED CORRECT trial defuses the
-    // escalator. A hold-fail or a wrong well leaves the counter standing, and
-    // so must the two cases below.
+         params.standardITI); // left the well; the ITI runs from here
+    // Only a completed correct trial defuses the escalator, as in runTrial().
     abstention.reset();
     break;
   case OUT_HOLD_FAIL: // correct well, released early
-    // Mirrors checkResponse(): WATER_POKE(correct side) then, when the hold
-    // fails, WATER_UNPOKE_EARLY(correct side); the firmware then waits
-    // noPokeHoldTimeout before the footer.
     emit(goRight ? BF_WATER_POKE_R : BF_WATER_POKE_L,
          holdFailDuration()); // released before fluidWellHold
     emit(goRight ? BF_WATER_UNPOKE_EARLY_R : BF_WATER_UNPOKE_EARLY_L,
@@ -340,12 +260,7 @@ void goTrial(bool goRight, int outcome)
   }
 }
 
-/* Lazy rat: light on, rat never engages the odor port, board times out after the
-   full odorPortTimeout, then serves the abstention penalty before the trial
-   aborts. `completedTrials` is the advancing-trial count, which is the only thing
-   runTrial() uses it for -- escalationArmed() holds the escalator off until the
-   run has reached lazyEscalationStage, so an animal still being shaped is never
-   escalated against. */
+/* The light comes on and the animal never pokes. */
 void lazyTrial(int completedTrials)
 {
   emit(BF_LIGHTS_ON, params.odorPortTimeout); // whole poke window elapses, no poke
@@ -354,8 +269,7 @@ void lazyTrial(int completedTrials)
        abstention.nextDelay(escalationArmed(params, completedTrials)));
 }
 
-/* Early odor unpoke before the vacuum closed -- odor was never delivered, so NO
-   odor-on code is sent. The firmware waits noPokeHoldTimeout on a failed hold. */
+/* The animal leaves before the odor is delivered, so there is no odor-on strobe. */
 void earlyOdorPreVac()
 {
   emit(BF_LIGHTS_ON, APPROACH_TIME);
@@ -364,9 +278,7 @@ void earlyOdorPreVac()
   emit(BF_LIGHTS_OFF, params.noPokeHoldTimeout);
 }
 
-/* Early odor unpoke during sampling -- odor-on IS sent (the rat cleared the
-   pre-odor hold), but it left before ODOR_OFF, so there's no ODOR_OFF /
-   ODOR_UNPOKE (not administered). Its own code, as runTrial() emits it. */
+/* The animal leaves while sampling: odor-on is sent, ODOR_OFF and ODOR_UNPOKE are not. */
 void earlyOdorSampling(bool goRight)
 {
   emit(BF_LIGHTS_ON, APPROACH_TIME);
@@ -377,19 +289,11 @@ void earlyOdorSampling(bool goRight)
   emit(BF_LIGHTS_OFF, params.noPokeHoldTimeout);
 }
 
-/* Mirror the real handshake: announce INTERP and READY, then the shared loop
-   (BehaviorBox.h) answers each SET line with the running PARAMS and returns on
-   "START SEED=<n>" -- one buffer, one cap, the shared parser. */
 void waitForStart(TaskParams &p)
 {
   announceReady();
   awaitStart(p);
 }
-
-/* Mid-session STOP uses BehaviorBox.h's own checkForStop() -- the exact
-   non-blocking poll the real firmware calls once per trial boundary. The sim
-   spends its whole session inside delay()s, so a STOP sent by the host just
-   accumulates in the RX buffer until the next boundary drains it. */
 
 void setup()
 {
@@ -397,19 +301,12 @@ void setup()
   Serial.begin(BOX_BAUD_RATE);
   delay(50); // let the post-reset serial settle
 
-  /* Bare-START fallback only -- the app always sends NT. Kept well below the real
-     task's 1000 because at real timing that is hours: 200 trials is already
-     ~40 min, which is long enough to watch the ramp move and short enough that a
-     bare START is not an accidental afternoon. */
+  /* For a bare START only; the app always sends NT. 200 trials is about 40 minutes. */
   params.numTrials = 200;
 
   waitForStart(params);
   applyRewardTimes(params, simTrials, simTrialCount); // RW1/RW2 onto the rows
 
-  // Seed and report it, exactly as the firmware does on START -- host-supplied
-  // SEED, clock fallback, same echo (BehaviorBox.h). Sharing the real helper is
-  // the point: a sim that seeded itself would pass while the rig's seeding path
-  // was broken.
   beginSessionRng(params);
   selector.configure(params);
   abstention.configure(params); // base, step, ceiling and the GUI on/off toggle
@@ -420,26 +317,19 @@ void setup()
   int completed = 0; // advancing trials, which is what the stage ramp counts
   for (int i = 0; i < params.numTrials; i++)
   {
-    // 0. Trial boundary: honour a STOP that arrived during the last trial --
-    //    the same once-per-boundary check the real firmware makes.
+    // A STOP that arrived during the last trial.
     if (checkForStop())
       break;
 
-    // 1. The firmware's own selector picks this trial's correct side, and the
-    //    header names it: the row is scheduled before anything is primed.
+    // The row is chosen, and named by the header, before anything is primed.
     const TrialType *trial = selector.selectNext();
     bool goRight = (trial == simGoRight);
     emit(BF_TRIAL_START, 0);
     emit(goRight ? BF_TRIAL_GO_RIGHT : BF_TRIAL_GO_LEFT, 0);
     emit(trial->typeCode, 0);
 
-    // 2. Prime the odor and hold it: the valve opens, primingDelay elapses, and
-    //    only then does the light come on. Selecting BEFORE the gap is what
-    //    makes that possible -- there is no odor to prime until a side is drawn.
     beginTrial(trial);
 
-    // 3. Engagement: abstain more early (warm-up) and late (satiation), steady
-    //    in between. Always < 1, so administered trials persist at both ends.
     if (grglFrand() < abortProbAt(i))
     {
       float a = grglFrand();
@@ -465,8 +355,6 @@ void setup()
     }
     else
     {
-      // Correct side reached -- but the rat sometimes releases before the
-      // fluidWellHold (a hold-fail), more often on the right well (sim artifact).
       float pHoldFail = goRight ? HOLD_FAIL_PROB_R : HOLD_FAIL_PROB_L;
       outcome = (grglFrand() < pHoldFail) ? OUT_HOLD_FAIL : OUT_REWARD;
     }
@@ -480,8 +368,6 @@ void setup()
   }
 
   emit(BF_END_SESSION, 0);
-  // Same last act as the real firmware's endCurrentSession(): nothing is left
-  // energised on a box that may sit powered for hours after a run.
   shutdownHardware();
 }
 
