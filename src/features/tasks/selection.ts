@@ -96,15 +96,6 @@ const ESCALATION = new Set([
 ]);
 
 /**
- * Whether a whole parameter group does nothing under this mode. Outside the
- * pool, "Trial pool" is its block size alone — the weights are row-owned.
- */
-export function groupUnused(mode: SelectionMode, group: string): boolean {
-  if (mode === "pool") return POOL_IGNORES.has(group);
-  return group === "Trial pool";
-}
-
-/**
  * Why a field does nothing under this mode, or null if it is read.
  *
  * The field stays editable — its value survives a switch of mode — and is

@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
+import { createContext, useContext } from "react";
 
+import { useStoreValue } from "@/lib/keyedStore";
 import type { LogbookEntry, LogbookStore } from "./store";
 
 export const LogbookContext = createContext<LogbookStore | null>(null);
@@ -11,19 +12,13 @@ export function useLogbookStore(): LogbookStore {
 }
 
 export function useLogbook(cohortId: string | null): LogbookEntry {
-  const store = useLogbookStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("data", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getEntry(cohortId));
+  return useStoreValue(useLogbookStore(), "data", (store) => store.getEntry(cohortId));
 }
 
 export function useLogCohort(): string | null {
-  const store = useLogbookStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("selection", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getCohortId());
+  return useStoreValue(useLogbookStore(), "selection", (store) => store.getCohortId());
 }
 
 export function useLogSession(): string | null {
-  const store = useLogbookStore();
-  const subscribe = useCallback((cb: () => void) => store.subscribe("selection", cb), [store]);
-  return useSyncExternalStore(subscribe, () => store.getSessionId());
+  return useStoreValue(useLogbookStore(), "selection", (store) => store.getSessionId());
 }

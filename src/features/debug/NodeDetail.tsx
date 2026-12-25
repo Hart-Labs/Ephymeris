@@ -324,7 +324,7 @@ export function NodeDetail({
 
   return (
     <HudPanel
-      // Docked over the scene, above the nameplates (drei renders those as DOM
+      // Docked over the scene, above the nameplates (`SkyLabel` renders those as DOM
       // at z-index <= 10) — a crisp plate drifting over a control would be
       // worse than the star it labels being hidden. `flex flex-col` with fixed
       // insets: the shell no longer scrolls; the columns inside manage their

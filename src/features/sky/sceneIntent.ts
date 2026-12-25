@@ -140,7 +140,7 @@ export function useSceneIntent(): SceneIntent {
 /**
  * The camera's answer back: whether an eased move currently owns it.
  *
- * The orbit controls have to stand down for exactly that window — drei drives
+ * The orbit controls have to stand down for exactly that window — they drive
  * `controls.update()` every frame, which recomputes the camera from the
  * controls' own spherical and would fight the lerp — and they have to come back
  * on arrival, which is what lets a focused star still be orbited.

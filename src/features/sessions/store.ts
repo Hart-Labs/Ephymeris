@@ -6,6 +6,7 @@
  * guess, and would be wrong whenever the START is refused.
  */
 
+import { KeyedStore } from "@/lib/keyedStore";
 import type { SidecarPort } from "@/lib/ws/port";
 import { CMD, EVT, SidecarCommandError } from "@/lib/ws/protocol";
 import { appendProgress, telemetryTally, type Tally } from "./boxProgress";
@@ -42,7 +43,7 @@ export interface StrobeEvent {
   at: number;
 }
 
-export class SessionStore {
+export class SessionStore extends KeyedStore {
   private prefixes: Prefix[] = NO_PREFIXES;
   /** Latest rolling metrics per box. */
   private telemetry = new Map<number, TelemetryMetric[]>();
@@ -113,7 +114,6 @@ export class SessionStore {
   private activeLoaded = false;
   /** The sidecar's count of confirmed mappings in the last active answer. */
   private confirmations: number | null = null;
-  private subs = new Map<string, Set<() => void>>();
 
   attach(client: SidecarPort): () => void {
     let detached = false;
@@ -372,17 +372,7 @@ export class SessionStore {
     this.writeErrors.clear();
     this.strobes.clear();
     this.strobeVersion += 1;
-    this.notify("strobes");
-    for (const key of this.subs.keys()) {
-      if (
-        key.startsWith("telemetry:") ||
-        key.startsWith("progress:") ||
-        key.startsWith("ended") ||
-        key.startsWith("writeError:")
-      ) {
-        this.notify(key);
-      }
-    }
+    this.notifyAll("strobes", "telemetry:", "progress:", "ended", "writeError:");
   }
 
   /**
@@ -415,26 +405,6 @@ export class SessionStore {
     this.notify(`ended:${box}`);
     this.notify(`writeError:${box}`);
     this.notify("ended");
-  }
-
-  // --- subscriptions ----------------------------------------------------
-
-  subscribe(key: string, callback: () => void): () => void {
-    let set = this.subs.get(key);
-    if (!set) {
-      set = new Set();
-      this.subs.set(key, set);
-    }
-    set.add(callback);
-    return () => {
-      set.delete(callback);
-    };
-  }
-
-  private notify(key: string): void {
-    const set = this.subs.get(key);
-    if (!set) return;
-    for (const callback of set) callback();
   }
 }
 

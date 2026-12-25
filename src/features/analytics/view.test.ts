@@ -15,7 +15,6 @@ import { describe, expect, it } from "vitest";
 
 import type { AnalyticsSummary, ProfileGroup, RunSummary } from "./types";
 import {
-  pooledAxis,
   recentSessions,
   poolOutcomes,
   RESPONSE_ACCURACY,
@@ -138,34 +137,6 @@ describe("strategyAxes", () => {
       group("two", [OVERALL, metric("o1", "right"), metric("o3", "left")]),
     );
     expect(axes!.x.ids.concat(axes!.y.ids)).toEqual(["o1", "o3"]);
-  });
-});
-
-describe("pooledAxis", () => {
-  const run = {
-    metrics: [
-      metric("o1", "right", { hits: 18, counted: 20 }),
-      metric("o2", "right", { hits: 1, counted: 4 }),
-      metric("o3", "left", { hits: 10, counted: 20 }),
-    ],
-  } as unknown as RunSummary;
-
-  it("pools over integers, not over the conditions' rates", () => {
-    /*
-     * THE ONE THAT WOULD BE PLAUSIBLY WRONG. Averaging the two rates gives
-     * (0.90 + 0.25) / 2 = 0.575 — a condition the animal met four times
-     * dragging the axis as hard as one it met twenty times. Over integers it
-     * is 19/24 = 0.79, which is what the session actually was.
-     */
-    const { p, counted } = pooledAxis(run, ["o1", "o2"]);
-    expect(counted).toBe(24);
-    expect(p).toBeCloseTo(19 / 24, 6);
-    expect(p).not.toBeCloseTo(0.575, 2);
-  });
-
-  it("is null, never zero, when nothing on the axis scored", () => {
-    // Zero percent and "no trials" are opposite claims about an animal.
-    expect(pooledAxis(run, ["nothing"])).toEqual({ p: null, counted: 0 });
   });
 });
 

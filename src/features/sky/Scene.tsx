@@ -1,5 +1,3 @@
-import { Billboard, Html } from "@react-three/drei";
-import { MAX_FRAME_SECONDS } from "./CameraRig";
 import { useFrame } from "@react-three/fiber";
 import { motion } from "framer-motion";
 import { Crosshair, Move } from "lucide-react";
@@ -15,6 +13,8 @@ import {
 import * as THREE from "three";
 
 import { GL } from "@/components/chrome/constellationStyle";
+import { Billboard } from "./Billboard";
+import { MAX_FRAME_SECONDS } from "./CameraRig";
 import { OrbiterBelt, type SceneOrbiter } from "./Orbiters";
 import {
   clearSceneIntent,
@@ -23,6 +23,7 @@ import {
   setSceneIntent,
 } from "./sceneIntent";
 import { useConstellationView } from "./SharedCanvas";
+import { SkyLabel } from "./SkyLabel";
 import { springSnappy } from "@/lib/motion";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
@@ -528,10 +529,10 @@ function HoverReticle({ radius, active }: { radius: number; active: boolean }) {
  * its star with a short leader.
  *
  * Rendered as DOM rather than in-scene text, so it stays crisp and uses the
- * app's own type (JetBrains Mono — this is an identifier). No
- * `distanceFactor`: a plate that grew as the camera closed in would be
- * enormous on arrival at a star. Constant screen size is also what makes it a
- * HUD annotation rather than a floating object in the scene.
+ * app's own type (JetBrains Mono — this is an identifier). A
+ * plate that grew as the camera closed in would be enormous on arrival at a
+ * star; constant screen size is also what makes it a HUD annotation rather
+ * than a floating object in the scene.
  */
 function Nameplate({
   name,
@@ -545,17 +546,7 @@ function Nameplate({
   hovered: boolean;
 }) {
   return (
-    <Html
-      center
-      position={[0, -(radius * 3.5), 0]}
-      // Never steals the pointer from the star's hit sphere behind it.
-      style={{ pointerEvents: "none", userSelect: "none" }}
-      // Kept below the docked detail panels, which sit at `z-20`. These plates
-      // are crisp opaque DOM, not part of the scene the translucent panel is
-      // meant to show through — one drifting over a button would be a plate
-      // sitting on a control, which is worse than the star being hidden.
-      zIndexRange={[10, 0]}
-    >
+    <SkyLabel position={[0, -(radius * 3.5), 0]}>
       <div className="flex flex-col items-center">
         <span
           className="w-px transition-colors duration-200"
@@ -582,7 +573,7 @@ function Nameplate({
           </span>
         </span>
       </div>
-    </Html>
+    </SkyLabel>
   );
 }
 

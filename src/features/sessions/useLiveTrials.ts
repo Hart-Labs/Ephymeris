@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
+import { useStoreValue } from "@/lib/keyedStore";
 import { useSessionStore } from "./context";
 import {
   EMPTY_LIVE_TRIALS,
@@ -10,14 +11,9 @@ import {
   type StrobeVocab,
 } from "./liveTrials";
 
-/** Bumped whenever any box's strobe log grows — the render trigger. */
-export function useStrobeVersion(): number {
-  const store = useSessionStore();
-  const subscribe = useCallback(
-    (cb: () => void) => store.subscribe("strobes", cb),
-    [store],
-  );
-  return useSyncExternalStore(subscribe, () => store.getStrobeVersion());
+/** The render trigger for one box's strobe log, which is mutated in place. */
+export function useStrobeVersion(box: number): number {
+  return useStoreValue(useSessionStore(), `strobes:${box}`, (store) => store.getStrobeVersion());
 }
 
 /**
@@ -36,7 +32,7 @@ export function useLiveTrials(
   strobes: Record<string, string> | undefined,
 ): { state: LiveTrials; usable: boolean; vocab: StrobeVocab } {
   const store = useSessionStore();
-  const version = useStrobeVersion();
+  const version = useStrobeVersion(box);
   const vocab = useMemo(() => vocabFrom(strobes ?? {}), [strobes]);
   const usable = useMemo(() => vocabIsUsable(vocab), [vocab]);
 

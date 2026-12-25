@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { compositionOf, groupUnused, inactiveNote, presentsNoGo, readsWeights } from "./selection";
+import { compositionOf, inactiveNote, presentsNoGo, readsWeights } from "./selection";
 import { blankTrial, type TrialTypeDef } from "./types";
 
 const row = (patch: Partial<TrialTypeDef>): TrialTypeDef => ({ ...blankTrial(), ...patch });
@@ -23,14 +23,6 @@ describe("what each mode reads", () => {
     expect(presentsNoGo("antibias")).toBe(false);
     expect(readsWeights("antibias")).toBe(false);
     expect(readsWeights("weighted")).toBe(true);
-  });
-
-  it("folds away a group the mode never reads", () => {
-    expect(groupUnused("pool", "Anti-bias selection")).toBe(true);
-    expect(groupUnused("pool", "Correction trials")).toBe(true);
-    expect(groupUnused("pool", "Trial pool")).toBe(false);
-    expect(groupUnused("antibias", "Trial pool")).toBe(true);
-    expect(groupUnused("weighted", "Anti-bias selection")).toBe(false);
   });
 
   it("dims what the pool never consults, and the block size outside it", () => {

@@ -20,12 +20,12 @@ import { BACKUP_TONE_COLOR, backupPill } from "@/features/backup/report";
 import { useBackupStatus } from "@/features/backup/useBackupStatus";
 import { SessionWrapUp } from "./SessionWrapUp";
 import { ElapsedClock, StateChip, clockSpan } from "./BoxStatus";
-import { Constellation3D } from "./Constellation3D";
 import { LiveProbeMap } from "@/features/intan/LiveProbeMap";
 import { TetherAlarm } from "@/features/intan/TetherAlarm";
 import { RecordingRail } from "@/features/intan/RecordingRail";
 import { BoxInsightTab, INSIGHT_TAB_WIDTH } from "./BoxInsightTab";
 import { SessionJourney } from "./SessionJourney";
+import { SessionSky } from "./SessionSky";
 import { MetricStrip } from "./MetricStrip";
 import { StarPanel } from "./StarPanel";
 import { errorMessage } from "@/features/cohorts/commands";
@@ -48,10 +48,8 @@ import {
 } from "./context";
 import { missionControlHint, stepUrl } from "./flow";
 import type { SessionBox } from "./types";
-import { useBoxAccuracies } from "./useBoxAccuracies";
 import { useSessionFlow } from "./useSessionFlow";
 import { metricLabels, useTaskProfiles } from "./useTaskProfiles";
-import { useLastRuns } from "@/features/analytics/useLastRuns";
 import { resolveFlag } from "@/features/logbook/commands";
 import { useLogbook, useLogbookStore } from "@/features/logbook/context";
 import type { NoteScope } from "@/features/logbook/types";
@@ -63,10 +61,6 @@ import { useSidecar } from "@/lib/ws/context";
  * whole. Right, one tile per box, which the focused star's panel replaces. An unlit star is inert,
  * so Start lives on the tiles.
  */
-
-/** Trials the star temperatures average over — matches `StarPanel`'s readout
- *  and the task profiles' own live-metric window, so they never disagree. */
-const ACCURACY_WINDOW = 20;
 
 /** The right rail's resting width — six tiles' worth. Mirrored in the left
  *  rail's literal `w-[392px]` and the centre stage's `left-[392px]`. */
@@ -151,45 +145,16 @@ export function MissionControl() {
     [],
   );
 
-  // Every animal in the cohort gets a star; only those whose box is
-  // actually IN_SESSION are lit and interactive. An animal that is not in
-  // this round is present but inert.
   const portStates = useAllPortStatuses();
-  // A lit star's colour is its temperature, and its temperature is this
-  // animal's pooled rolling accuracy — so the overview answers "who is
-  // doing well" without opening a panel.
   // One fetch per distinct sketch, read by two things that must agree: the
-  // star temperatures below, and the titles on every box's metric strip.
+  // star temperatures, and the titles on every box's metric strip.
   const sketchPaths = useMemo(() => boxes.map((b) => b.sketchPath), [boxes]);
   const profiles = useTaskProfiles(sketchPaths);
-  const accuracies = useBoxAccuracies(boxes, ACCURACY_WINDOW, profiles);
   const labelsFor = useMemo(() => {
     const out: Record<string, Record<string, string>> = {};
     for (const path of new Set(sketchPaths)) out[path] = metricLabels(profiles[path]);
     return out;
   }, [sketchPaths, profiles]);
-  // Recorded history, for the cage-ships' "most recently ran" anchor — reads
-  // through the shared analytics cache, so it costs nothing once Analytics or
-  // the rig view has looked at this cohort.
-  const cohortIds = useMemo(() => (cohortId ? [cohortId] : []), [cohortId]);
-  const lastRuns = useLastRuns(cohortIds);
-  const constellationAnimals = useMemo(() => {
-    const boxOf = new Map(boxes.map((b) => [b.animalId, b.box]));
-    return (cohort?.animals ?? []).map((animal) => {
-      const box = boxOf.get(animal.id);
-      const lastRun = lastRuns.get(animal.id);
-      return {
-        animalId: animal.id,
-        name: animal.name,
-        lit: box !== undefined && portStates[box]?.state === "IN_SESSION",
-        accuracy: accuracies[animal.id] ?? null,
-        box: box ?? null,
-        cage: animal.cage,
-        lastRunAt: lastRun?.at ?? null,
-        lastRunBox: lastRun?.box ?? null,
-      };
-    });
-  }, [cohort, boxes, portStates, accuracies, lastRuns]);
 
   // The progress tabs beside the tiles: on by default, and the operator's to
   // hide when they would rather see more sky.
@@ -377,9 +342,11 @@ export function MissionControl() {
          * previous page's sky is held on screen for two round trips. Safe because the asterism
          * comes from settings; animals arriving later only light up slots.
          */}
-        <Constellation3D
-          cohortId={cohortId ?? ""}
-          animals={constellationAnimals}
+        <SessionSky
+          cohortId={cohortId}
+          cohort={cohort}
+          boxes={boxes}
+          profiles={profiles}
           focusedId={focusedId}
           onFocus={setFocusedId}
           frameShift={PANEL_FRAME_SHIFT}

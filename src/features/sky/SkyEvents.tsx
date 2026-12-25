@@ -1,4 +1,3 @@
-import { Billboard } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -7,6 +6,7 @@ import { GL } from "@/components/chrome/constellationStyle";
 import { mulberry32 } from "@/lib/prng";
 import { useReduceMotion } from "@/lib/useReduceMotion";
 
+import { Billboard } from "./Billboard";
 import { MAX_FRAME_SECONDS } from "./CameraRig";
 import { makeFlashTexture, makeStreakTexture } from "./skyTextures";
 

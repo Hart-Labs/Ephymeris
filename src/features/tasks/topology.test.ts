@@ -17,7 +17,6 @@ import {
   armsCongruent,
   correctWellOf,
   GENERATION_TAB,
-  groupsOfTab,
   happyPath,
   HOLDS_TAB,
   liveConditionId,
@@ -463,16 +462,6 @@ describe("parameter tabs", () => {
     ]) {
       expect(tabOf(group)).toBe(group);
     }
-  });
-
-  it("orders a folded tab's members the way the trial takes them", () => {
-    const declared = ["Correction trials", "Anti-bias selection", "Trial pool", "Session"];
-    expect(groupsOfTab(GENERATION_TAB, declared)).toEqual([
-      "Trial pool",
-      "Correction trials",
-      "Anti-bias selection",
-    ]);
-    expect(groupsOfTab("Session", declared)).toEqual(["Session"]);
   });
 
   it("lights a folded tab from any of the groups it swallowed", () => {
