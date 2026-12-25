@@ -50,6 +50,7 @@ async function saveSettings(settings: unknown): Promise<void> {
 export const noShell: Shell = {
   sidecar: { endpoint: unavailable, onReady: never, onDown: never },
   dialog: { pickDirectory: unavailable, pickFile: unavailable, openTextFile, saveFile: unavailable },
+  printPdf: unavailable,
   openPath: unavailable,
   appVersion: unavailable,
   settings: { load: loadSettings, save: saveSettings },

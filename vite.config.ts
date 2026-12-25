@@ -28,8 +28,7 @@ export default defineConfig({
     sourcemap: true,
     // Vite's 500 kB default is for chunks downloaded over a network. The app loads
     // them from app.asar on the same disk, so the limit only flags real growth: the
-    // main chunk (React, three.js, the app) is ~2.4 MB and the lazily loaded PDF
-    // renderer ~1.2 MB.
+    // main chunk (React, three.js, the app) is ~2.3 MB.
     chunkSizeWarningLimit: 3000,
   },
 });

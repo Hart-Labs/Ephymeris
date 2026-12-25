@@ -45,6 +45,8 @@ export function electronShell(bridge: EphymerisBridge): Shell {
       },
     },
 
+    printPdf: (html) => bridge.printPdf(html),
+
     openPath: (path) => bridge.openPath(path),
 
     appVersion: () => bridge.appVersion(),

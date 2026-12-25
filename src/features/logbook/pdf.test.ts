@@ -1,18 +1,8 @@
-/**
- * The logbook PDF actually renders, at length.
- *
- * The one test here that touches components, and on purpose: react-pdf needs
- * no DOM, and its failures are the kind no pure test sees. The footer once grew
- * with every page until, around page seven, the PDF writer refused a
- * coordinate of -2.6e21 and the whole export failed — invisible on the short
- * documents every other check used. So this renders a long one.
- */
+/** The logbook as the HTML the shell prints: every page's worth is there, and typed text stays text. */
 
-import { renderToBuffer } from "@react-pdf/renderer";
-import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
-import { CohortLogbookDocument, WeekLogDocument } from "./pdf/documents";
+import { cohortHtml, weekHtml } from "./pdf/export";
 
 import { forPrint, SHEET, type DocCohort, type DocSession, type DocWeek, type SheetPage } from "./document";
 
@@ -105,8 +95,10 @@ function sheet(week: number): SheetPage {
   };
 }
 
+const count = (html: string, text: string) => html.split(text).length - 1;
+
 describe("the logbook PDF", () => {
-  it("renders a long cohort, every page", async () => {
+  it("renders a long cohort, every page", () => {
     const cohort: DocCohort = forPrint({
       cohortName: "Batch A",
       exportedAt: "06/10/2026, 22:00:00",
@@ -116,22 +108,28 @@ describe("the logbook PDF", () => {
       openFlags: [{ body: "Box 2 beam", tag: "Hardware", scope: "Box 2", from: "2O-Bdisc_40" }],
       sheets: Array.from({ length: 8 }, (_, i) => sheet(i + 1)),
     });
-    const pdf = await renderToBuffer(createElement(CohortLogbookDocument, { cohort }) as never);
-    const pages = (pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length;
-    expect(pages).toBeGreaterThan(15 + 8);
-  }, 60_000);
+    const html = cohortHtml(cohort);
+    expect(count(html, 'class="sheet"')).toBe(8);
+    expect(count(html, 'class="session"')).toBe(40);
+    expect(count(html, "Beam flickers =&gt; re-seated.")).toBe(40);
+  });
 
-  it("renders a week: its sheet, then each session's full log", async () => {
+  it("renders a week: its sheet, then each session's full log", () => {
     const week: DocWeek = forPrint({
       monday: "2026-09-28",
       span: "28 Sept – 2 Oct 2026",
       sessions: [session(1), session(2), session(3)],
       sheets: [sheet(1)],
     });
-    const pdf = await renderToBuffer(
-      createElement(WeekLogDocument, { week, cohortName: "Batch A", exportedAt: "06/10/2026, 22:00:00" }) as never,
-    );
-    const pages = (pdf.toString("latin1").match(/\/Type \/Page\b/g) ?? []).length;
-    expect(pages).toBeGreaterThan(2);
-  }, 60_000);
+    const html = weekHtml(week, "Batch A", "06/10/2026, 22:00:00");
+    expect(html.indexOf('class="sheet"')).toBeLessThan(html.indexOf('class="session"'));
+    expect(count(html, 'class="session"')).toBe(3);
+  });
+
+  it("keeps a name from breaking out of the page it is printed on", () => {
+    const week: DocWeek = { monday: "2026-09-28", span: "", sessions: [], sheets: [] };
+    const html = weekHtml(week, '"</style><b>', "");
+    expect(html).not.toContain("<b>");
+    expect(html).toContain("\\22 \\3c /style>\\3c b>");
+  });
 });
