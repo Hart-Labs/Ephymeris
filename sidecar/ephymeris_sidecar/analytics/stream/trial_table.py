@@ -34,7 +34,7 @@ CORRECT = "correct"
 #: fails, bump this and update the pin. Not `scoring.SCORE_VERSION`: the cache
 #: never holds a trial table, so a table change need not make every machine
 #: re-read its archive.
-REPLAY_VERSION = 5
+REPLAY_VERSION = 6
 
 #: The outcome classes a trial is right in, for P(correct). A withhold is a no-go
 #: condition's correct answer, so a perfect go/no-go session scores 1.0. Every
@@ -60,18 +60,6 @@ def correct_of(outcome: str | None) -> bool | None:
 
 
 @dataclass(frozen=True)
-class InputCount:
-    """Watched rises of one input channel during one phase of a trial."""
-
-    phase: int
-    channel: str
-    count: int
-
-    def to_json(self) -> dict[str, object]:
-        return {"phase": self.phase, "channel": self.channel, "count": self.count}
-
-
-@dataclass(frozen=True)
 class ConditionScore:
     """A legacy trial's verdict under one condition its onset opens."""
 
@@ -85,23 +73,16 @@ class ConditionScore:
 
 @dataclass(frozen=True)
 class ReplayTrial:
-    """One row of the trial table, a
-    grammar-2 run's and a decoded legacy run's alike. Its columns are
-    written into every derived table, so a column no decoder fills
-    (`phase_entries`, `input_counts`, `counter_n`) stays. Every value is plain
-    (numbers, strings, booleans, None, and lists of them or of flat objects), so a
-    row serialises as is."""
+    """One row of the trial table, a grammar-2 run's and a decoded legacy run's
+    alike. Every value is plain (numbers, strings, booleans, None, and lists of
+    flat objects), so a row serialises as is."""
 
     index: int
     #: None only on a legacy file with no usable clock.
     at_ms: int | None
-    block: str | None = None
     row: str | None = None
     row_name: str | None = None
-    level: float | None = None
-    phase_entries: tuple[int | None, ...] = ()
     response: str | None = None
-    response_edge: str | None = None
     response_ms: int | None = None
     latency_ms: int | None = None
     outcome: str | None = None
@@ -115,9 +96,6 @@ class ReplayTrial:
     reward_ms: int | None = None
     #: None when the run cannot say, as a legacy run cannot.
     correction: bool | None = False
-    input_counts: tuple[InputCount, ...] = ()
-    #: Never filled: no task has a counter.
-    counter_n: int | None = None
     complete: bool = True
     #: The trial opens a presentation on the engagement ladder.
     presented: bool = True
@@ -137,13 +115,9 @@ class ReplayTrial:
         return {
             "index": self.index,
             "atMs": self.at_ms,
-            "block": self.block,
             "row": self.row,
             "rowName": self.row_name,
-            "level": self.level,
-            "phaseEntries": list(self.phase_entries),
             "response": self.response,
-            "responseEdge": self.response_edge,
             "responseMs": self.response_ms,
             "latencyMs": self.latency_ms,
             "outcome": self.outcome,
@@ -153,8 +127,6 @@ class ReplayTrial:
             "rewardLine": self.reward_line,
             "rewardMs": self.reward_ms,
             "correction": self.correction,
-            "inputCounts": [c.to_json() for c in self.input_counts],
-            "counterN": self.counter_n,
             "complete": self.complete,
             "presented": self.presented,
             "scores": [s.to_json() for s in self.scores],

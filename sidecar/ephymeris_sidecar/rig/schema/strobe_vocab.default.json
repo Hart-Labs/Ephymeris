@@ -34,8 +34,7 @@
     "ONE EXCEPTION WAS MADE, ONCE, on 2026-11-06, while the lab had no ephys",
     "recordings and could change its behaviour firmware freely: the dummy-solenoid",
     "clicks (110-113, in 29 sessions from June 2026) were removed from `retired` and",
-    "are free again, and the phase spine's ten codes (TRIAL_START at 270, BLOCK_START",
-    "and the eight OUTCOME_* codes at 271-279, never recorded on a real box) were",
+    "are free again, and ten codes never recorded on a real box (270-279) were",
     "withdrawn so stream grammar 2 could be issued under the names it wanted.",
     "",
     "ORIGIN. 'firmware' codes were numbered by ~4 years of this lab's recorded",
@@ -363,7 +362,7 @@
       "emitted_by": [
         "behaviorbox"
       ],
-      "rationale": "Stream grammar 2: every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. This opens the header, so a reader splits the stream into trials on it and never matches a pattern. The phase spine strobes the same event under the same name, so a spine run opens its trials with this code too. Emitted by emitTrialHeader() in BehaviorBox.h."
+      "rationale": "Stream grammar 2: every trial the trial runner emits is a header (TRIAL_START, its side, its TRIAL_TYPE code), the timeline runTrial() strobes, exactly one outcome code, INVALID_TRIAL when the same trial comes back, and END_TRIAL. This opens the header, so a reader splits the stream into trials on it and never matches a pattern. Emitted by emitTrialHeader() in BehaviorBox.h."
     },
     "ODOR_UNPOKE_EARLY_SAMPLING": {
       "code": 227,
