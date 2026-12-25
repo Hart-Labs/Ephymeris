@@ -12,11 +12,11 @@ export const PROTOCOL_VERSION = 1;
 // --- Commands (client -> server) -------------------------------------------
 
 export const CMD = {
-  // Connection and settings
+  // connection
   AUTH: "auth",
   SETTINGS_PUSH: "settings.push",
 
-  // Ports
+  // ports
   PORT_PASSTHROUGH_OPEN: "port.passthrough.open",
   PORT_PASSTHROUGH_CLOSE: "port.passthrough.close",
   PORT_SEND: "port.send",
@@ -26,13 +26,15 @@ export const CMD = {
   FLASH_CANCEL: "flash.cancel",
   FLASH_STATUS: "flash.status",
   PORT_ERROR_ACK: "port.error.ack",
+
+  // sketches
   SKETCHES_REFRESH: "sketches.refresh",
 
-  // Utility baseline
+  // utility
   UTILITY_ENSURE: "utility.ensure",
   UTILITY_IDENTIFY: "utility.identify",
 
-  // Rig wiring
+  // rig
   HARDWARE_GET: "hardware.get",
   HARDWARE_PREVIEW: "hardware.preview",
   HARDWARE_SAVE: "hardware.save",
@@ -40,7 +42,7 @@ export const CMD = {
   HARDWARE_EXPORT_CHANNEL_SET: "hardware.exportChannelSet",
   HARDWARE_IMPORT_CHANNEL_SET: "hardware.importChannelSet",
 
-  // Strobe vocabulary
+  // strobes
   STROBES_GET: "strobes.get",
   STROBES_USAGE: "strobes.usage",
   STROBES_ADD: "strobes.add",
@@ -51,7 +53,7 @@ export const CMD = {
   STROBES_EXPORT: "strobes.export",
   STROBES_IMPORT: "strobes.import",
 
-  // Cohorts
+  // cohorts
   COHORTS_LIST: "cohorts.list",
   COHORTS_GET: "cohorts.get",
   COHORTS_CREATE: "cohorts.create",
@@ -61,10 +63,10 @@ export const CMD = {
   COHORTS_DELETE: "cohorts.delete",
   COHORTS_SET_DATA_FOLDER: "cohorts.setDataFolder",
   COHORTS_MOVE_ANIMALS: "cohorts.moveAnimals",
+
+  // sessions
   PORT_START_SESSION: "port.startSession",
   PORT_STOP_SESSION: "port.stopSession",
-
-  // Prefixes and sessions
   PREFIXES_LIST: "prefixes.list",
   PREFIXES_CREATE: "prefixes.create",
   PREFIXES_DELETE: "prefixes.delete",
@@ -80,7 +82,7 @@ export const CMD = {
   SESSIONS_END: "sessions.end",
   SESSIONS_ACTIVE: "sessions.active",
 
-  // Task profiles
+  // tasks
   TASKS_GET_PROFILE: "tasks.getProfile",
   TASKS_LIST: "tasks.list",
   TASKS_GET: "tasks.get",
@@ -89,13 +91,15 @@ export const CMD = {
   TASKS_DELETE: "tasks.delete",
   TASKS_EXPORT: "tasks.export",
   TASKS_IMPORT: "tasks.import",
+
+  // simulation
   TASKS_SIMULATE: "tasks.simulate",
   TASKS_STRESS_TEST: "tasks.stressTest",
 
-  // Backup
+  // backup
   BACKUP_SYNC_NOW: "backup.syncNow",
 
-  // Analytics
+  // analytics
   SESSIONS_LIST: "sessions.list",
   ANALYTICS_SUMMARY: "analytics.summary",
   ANALYTICS_SET_FALSE_START: "analytics.setFalseStart",
@@ -106,7 +110,7 @@ export const CMD = {
   SESSIONS_REDERIVE: "sessions.rederive",
   SESSIONS_TIDY: "sessions.tidy",
 
-  // Intan recording
+  // intan
   INTAN_STATUS: "intan.status",
   INTAN_CONNECT: "intan.connect",
   INTAN_DISCONNECT: "intan.disconnect",
@@ -121,7 +125,7 @@ export const CMD = {
   INTAN_EVENT_PSTH: "intan.eventPsth",
   INTAN_FORCE_STOP: "intan.forceStop",
 
-  // Session log
+  // logbook
   LOGBOOK_COHORT: "logbook.cohort",
   LOGBOOK_ADD_NOTE: "logbook.addNote",
   LOGBOOK_EDIT_NOTE: "logbook.editNote",
