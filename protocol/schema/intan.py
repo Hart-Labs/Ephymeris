@@ -185,8 +185,6 @@ class EventPsth:
     """One recorded run's spikes around one named event."""
 
     runPath: str
-    eventsFile: str | None
-    """The run's events on the recording's clock, written beside the session."""
     sync: {"matched": int, "missed": int, "stray": int, "tickPulsed": bool}
     """The offline match of strobes to sync edges, over the whole run."""
     events: list[{"code": int, "name": str, "count": int, "placed": int}]
@@ -315,7 +313,7 @@ def _(
     rasterChannel: NotRequired[str | None],
 ) -> EventPsth:
     """A recorded run's PSTH around one named event, every site, from RHX's saved files and the run's strobes.
-    The first call for a run reads its whole recording and writes its events file; later ones are served from
+    The first call for a run reads its whole recording; later ones are served from
     memory until a file changes. `RECORDING_UNREADABLE` says why a run has no PSTH."""
 
 @command("intan.forceStop")

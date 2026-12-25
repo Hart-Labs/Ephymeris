@@ -225,11 +225,6 @@ export function EventPsthPanel({
         <div className="border-t border-halo px-4 py-2 text-[11px] leading-relaxed text-static">
           ▲▼ responsive: rate over the {view.responseMs} ms after the event differs from the {view.responseMs} ms
           before by |t| ≥ 3 — a first look, not a significance test. Spikes are RHX's threshold crossings.
-          {view.eventsFile && (
-            <span className="block truncate font-mono text-[10px]" title={view.eventsFile} data-selectable>
-              events on the recording's clock: {view.eventsFile}
-            </span>
-          )}
         </div>
       )}
     </HudTile>

@@ -19,7 +19,7 @@ from ephymeris_sidecar.analytics import stream
 from ephymeris_sidecar.analytics.stream import grammar2, legacy
 from ephymeris_sidecar.rig import registry
 from ephymeris_sidecar.rig.registry import Vocabulary
-from ephymeris_sidecar.sessions import derived
+from ephymeris_sidecar.sessions import derived, run_file
 from ephymeris_sidecar.sessions.writer import AnimalWriter
 from ephymeris_sidecar.taskdef import generate
 from ephymeris_sidecar.taskdef.model import TrialTypeDef
@@ -410,31 +410,29 @@ def test_the_writer_puts_the_table_in_both_files(tmp_path: Path, profile: TaskPr
         writer.record(code(name), 100 * i)
     writer.finalize(stream.CLEAN_STOP_REASON)
 
-    written = json.loads(json_path.read_text(encoding="utf-8"))
+    written = run_file.loads(json_path.read_text(encoding="utf-8"))
     assert list(written)[-3:] == ["trials", "ts_data", "task_profile"]
     assert written["trials"]["grammar"] == 2
     assert written["trials"]["rows"][EVERY.index(LAZY)]["outcome"] == "LAZY_RAT"
 
-    loaded = scipy.io.loadmat(str(mat))["trials"][0, 0]
-    assert float(loaded["grammar"].ravel()[0]) == 2
-    trials = loaded["rows"]
-    assert trials.shape == (len(EVERY), 1)
+    loaded = scipy.io.loadmat(str(mat))
+    assert float(loaded["task"]["trial_table_grammar"][0, 0][0, 0]) == 2
+    trials, clock = loaded["trials"][0, 0], loaded["board_ms"][0, 0]
+    assert trials["trial"].shape == (len(EVERY), 1)
     assert str(trials["outcome"][0, 0][0]) == "CORRECT"
-    assert float(trials["type_slot"][1, 0].ravel()[0]) == 2
+    assert trials["type_slot"][1, 0] == 2
     import math
 
-    assert math.isnan(float(trials["reaction_ms"][EVERY.index(LAZY), 0].ravel()[0]))
-    # The columns people read: a name is text ('' when no odor was delivered),
-    # a valve time a double, and a recording-clock time NaN until alignment.
-    assert str(trials["odor_name"][0, 0][0]) == "Go right" and trials["odor_name"][EVERY.index(LAZY), 0].size == 0
-    assert float(trials["reward_ms"][0, 0].ravel()[0]) == 100.0
-    assert float(trials["reward_ms"][EVERY.index(LAZY), 0].ravel()[0]) == 0.0
-    assert math.isnan(float(trials["reward_on_ms"][EVERY.index(LAZY), 0].ravel()[0]))
-    assert bool(trials["correction"][len(EVERY) - 1, 0].ravel()[0]) is True
-    assert all(math.isnan(float(trials["odor_on_s"][i, 0].ravel()[0])) for i in range(len(EVERY)))
+    lazy = EVERY.index(LAZY)
+    assert math.isnan(trials["reaction_ms"][lazy, 0])
+    # The columns people read: a name is text ('' when no odor was delivered), a valve time a double.
+    assert str(trials["odor_name"][0, 0][0]) == "Go right" and trials["odor_name"][lazy, 0].size == 0
+    assert trials["reward_ms"][0, 0] == 100.0 and trials["reward_ms"][lazy, 0] == 0.0
+    assert math.isnan(clock["reward_on"][lazy, 0])
+    assert trials["correction"].dtype == "uint8" and trials["correction"][len(EVERY) - 1, 0] == 1
+    assert trials["repeat"][lazy, 0] == 1
     rows_written = written["trials"]["rows"]
     assert rows_written[0]["odor_name"] == "Go right" and rows_written[0]["odor_on_s"] is None
-    assert bool(trials["repeat"][EVERY.index(LAZY), 0].ravel()[0]) is True
 
 
 def test_rederive_rewrites_a_grammar_2_run_and_leaves_a_grammar_1_run_alone(tmp_path: Path, profile: TaskProfile) -> None:

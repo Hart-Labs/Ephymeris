@@ -2,7 +2,8 @@
 fails on a keyed read anywhere else. **Pure**: standard-library typing only.
 
 **Version 2** is nested and has `schema_version`; **version 1** is flat and has none. Every function
-takes either, and `lifted` turns the first shape into the second.
+takes either, and `lifted` turns the first shape into the second. A run is written as **version 3**, which
+only `run_file.py` reads and writes: in memory it is a version-2 document with a `run_id`.
 
 Each `*_of` returns the value exactly as stored, or None: a hand-edited file can hold anything. A
 field is named by its version-1 key (`rat`, `sketch`, `intan_path`) or, if version 2 added it, by
@@ -26,11 +27,16 @@ DERIVED_KEY = "derived"
 TRIALS_KEY = "trials"
 _ROWS = {1: "trials", 2: "rows"}
 
-#: The newest document version this build reads, and the key that carries it.
+#: The version a document has in memory and in a `.tsv` header, and the key that carries it.
 SCHEMA_VERSION = 2
 VERSION_KEY = "schema_version"
 
+#: The newest file this build reads and the one it writes (`run_file.py`), and what such a file calls itself.
+FILE_VERSION = 3
+FILE_FORMAT = "ephymeris.run"
+
 _STROBES = "ts_data"
+_SAMPLES = "samples"
 
 #: Every core field of a version-1 document: all of it that is not one of the
 #: run's parameters.
@@ -47,6 +53,7 @@ FIELDS = frozenset({
 #: Every field `build` places, in the order version 2 writes it:
 #: `(field, block, key in the block)`.
 _PLACES = (
+    ("run_id", "run", "id"),
     ("rat", "run", "animal"),
     ("cohort", "run", "cohort"),
     ("box", "run", "box"),
@@ -101,7 +108,7 @@ BLOCK_FIELDS = (IMPLANT_KEY, CHANNELS_KEY)
 
 #: A version-2 document's top-level keys, in the order they are written.
 _ORDER = (VERSION_KEY, "run", "task", PARAMS_KEY, ODORS_KEY, "recording", IMPLANT_KEY, CHANNELS_KEY,
-          TRIALS_KEY, _STROBES, SNAPSHOT_KEY)
+          TRIALS_KEY, _STROBES, _SAMPLES, SNAPSHOT_KEY)
 
 
 # --- which shape ------------------------------------------------------------ #
@@ -111,18 +118,22 @@ def is_version_2(document: Document) -> bool:
     return version == SCHEMA_VERSION and not isinstance(version, bool)
 
 
+def is_version_3(file: Document) -> bool:
+    return file.get(VERSION_KEY) == FILE_VERSION and file.get("format") == FILE_FORMAT
+
+
 def unreadable_reason(document: Document) -> str | None:
     """Why this build must not read `document`, or None when it may.
 
     A version above this build's is a newer build's file: its blocks may mean
     something else, so it is refused whole rather than half-read.
     """
-    if VERSION_KEY not in document or is_version_2(document):
+    if VERSION_KEY not in document or is_version_2(document) or is_version_3(document):
         return None
     version = document[VERSION_KEY]
-    if isinstance(version, int) and not isinstance(version, bool) and version > SCHEMA_VERSION:
+    if isinstance(version, int) and not isinstance(version, bool) and version > FILE_VERSION:
         return (f"is a version {version} run document, written by a newer build of Ephymeris "
-                f"(this build reads up to version {SCHEMA_VERSION})")
+                f"(this build reads up to version {FILE_VERSION})")
     return f"has a schema_version of {version!r}, which is not a version of the run document"
 
 
@@ -295,6 +306,12 @@ def _renamed(block: Any, old: str, new: str) -> Any:
 
 # --- the run ---------------------------------------------------------------- #
 
+def run_id_of(document: Document) -> Any:
+    """The name a version-3 run is known by, whatever its file is called now. None for an older one, which
+    is how a rewrite knows to keep its file's own version."""
+    return _field(document, "run_id") if is_version_2(document) else None
+
+
 def animal_of(document: Document) -> Any:
     return _field(document, "rat")
 
@@ -389,9 +406,21 @@ def recording_sync_of(document: Document) -> Any:
     return _block(document, "recording").get("sync") if is_version_2(document) else None
 
 
-def with_recording_sync(document: Document, counts: Any) -> Document:
-    """A copy of a version-2 `document` with its recording's alignment counts."""
-    return {**document, "recording": {**_block(document, "recording"), "sync": counts}}
+def with_recording_sync(document: Document, counts: Any, **facts: Any) -> Document:
+    """A copy of a version-2 `document` with its recording's alignment counts, and any other fact of the
+    recording that only its files could say."""
+    return {**document, "recording": {**_block(document, "recording"), **facts, "sync": counts}}
+
+
+def samples_of(document: Document) -> Any:
+    """Each strobe's sample on the recording's clock, by its place in `strobes_of`, None where its pulse
+    never came. None for a run that is not aligned, or whose file has no place for them."""
+    return document.get(_SAMPLES) if is_version_2(document) else None
+
+
+def with_samples(document: Document, samples: list[int | None]) -> Document:
+    """A copy of a version-2 `document` with its strobes' samples."""
+    return _ordered({**document, _SAMPLES: samples})
 
 
 # --- the parameters the run ran on ------------------------------------------ #

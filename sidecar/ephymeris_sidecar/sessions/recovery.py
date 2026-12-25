@@ -20,7 +20,7 @@ from typing import Any
 from ..analytics import reader
 from ..analytics.stream import odors
 from ..tasks.profile import SNAPSHOT_KEY
-from . import derived, matwriter, run_document
+from . import derived, matwriter, run_document, run_file
 from .writer import write_atomic
 
 log = logging.getLogger(__name__)
@@ -224,14 +224,14 @@ def recover_file(tsv_path: Path) -> dict[str, Any]:
         )
         return entry
 
-    document = recovered_document(parsed)
+    json_path = reader.sibling_json(tsv_path)
+    document = run_document.replaced(recovered_document(parsed), run_id=json_path.stem)
     stop_reason = run_document.stop_reason_of(document)
 
-    json_path = reader.sibling_json(tsv_path)
     try:
         json_path.parent.mkdir(parents=True, exist_ok=True)
         # Over a torn `.json`, if that is what the walk offered this for.
-        write_atomic(json_path, json.dumps(document, indent=2))
+        write_atomic(json_path, run_file.text_of(document))
     except OSError as exc:
         entry["reason"] = f"couldn't write {json_path.name}: {exc}"
         return entry

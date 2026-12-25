@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ..sessions import run_document
+from ..sessions import run_document, run_file
 from .stream import odors
 
 log = logging.getLogger(__name__)
@@ -259,7 +259,7 @@ def parse_run(path: str | Path, stat: StatResult) -> ReadResult:
     """
     target = Path(path)
     try:
-        raw = json.loads(target.read_text(encoding="utf-8"))
+        raw = run_file.loads(target.read_text(encoding="utf-8"))
     except (ValueError, OSError) as exc:
         return ReadResult(
             status="unreadable", detail=f"couldn't read {target.name}: {exc}"

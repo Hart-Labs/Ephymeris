@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Iterable, Literal
 
 from ..sessions import run_document as rd
+from ..sessions import run_file
 from ..sessions.writer import write_atomic
 from . import site_quality
 from .rhx_files import RhxFileError, parse_spike_header
@@ -237,7 +238,7 @@ def export_run(run_json: Path, recording: str | None = None) -> SortExport | Non
 
 def _export_run(run_json: Path, recording: str | None) -> SortExport | None:
     try:
-        document = rd.lifted(json.loads(run_json.read_text(encoding="utf-8")))
+        document = rd.lifted(run_file.loads(run_json.read_text(encoding="utf-8")))
     except (OSError, ValueError) as exc:
         return SortExport("failed", f"{run_json.name} could not be read: {exc}")
     except Exception as exc:  # noqa: BLE001 - not a run's document at all

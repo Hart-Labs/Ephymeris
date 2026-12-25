@@ -2,8 +2,8 @@
 
 Once RHX has closed its files, each recorded run is aligned without anyone
 opening Analytics: its `recording.sync` gets the counts, its trial table's
-`*_s` columns each event's time on the recording's clock, and its events file
-is written. All against a synthetic recording in RHX's own layout
+`*_s` columns each event's time on the recording's clock, and its strobes each
+one's sample. All against a synthetic recording in RHX's own layout
 (`intan/tests/test_intan_event_psth.py`); no real run's strobes exist to test with.
 """
 
@@ -19,6 +19,7 @@ import scipy.io
 from ephymeris_sidecar.analytics.archive import RigInUse
 from ephymeris_sidecar.intan import alignment, offline
 from ephymeris_sidecar.sessions import run_document as rd
+from ephymeris_sidecar.sessions import run_file
 from ephymeris_sidecar.sessions.writer import AnimalWriter
 from ephymeris_sidecar.analytics.tests import test_grammar2 as g2
 from tests.fixtures.recorded import rig  # noqa: F401 - a fixture
@@ -88,7 +89,7 @@ def finalized(tmp_path: Path, *, recorded: bool = True, stem: str = "remy1_P_1_2
 
 
 def read(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return run_file.loads(path.read_text(encoding="utf-8"))
 
 
 def mat_of(json_path: Path) -> Path:
@@ -133,27 +134,24 @@ def test_every_other_block_is_written_back_as_it_was_read(tmp_path: Path) -> Non
     alignment.align_file(json_path)
     after = read(json_path)
 
-    assert list(after) == list(before), "the same blocks, in the same order"
+    assert [block for block in after if block != "samples"] == list(before), "the same blocks, in the same order"
     for block in before:
         if block not in ("recording", "trials"):
             assert json.dumps(after[block]) == json.dumps(before[block]), block
-    assert {k: v for k, v in after["recording"].items() if k != "sync"} == before["recording"]
+    assert {k: v for k, v in after["recording"].items() if k not in ("sync", "first_sample")} == before["recording"]
     strip = lambda rows: [{k: v for k, v in r.items() if not k.endswith("_s")} for r in rows]  # noqa: E731
     assert strip(after["trials"]["rows"]) == strip(before["trials"]["rows"])
     assert {k: v for k, v in after["trials"].items() if k != "rows"} == \
         {k: v for k, v in before["trials"].items() if k != "rows"}
 
 
-def test_the_times_in_the_run_match_its_events_file(tmp_path: Path) -> None:
+def test_the_times_in_the_run_match_its_strobes(tmp_path: Path) -> None:
     record(tmp_path)
     json_path = finalized(tmp_path)
-    entry = alignment.align_file(json_path)
-    events_file = offline.events_path(json_path)
-    assert str(events_file) in entry["written"] and events_file.is_file()
-    events = read(events_file)
-    assert events["sync"] == read(json_path)["recording"]["sync"]
-
-    placed = {(e["name"], e["ms"]): e["sample"] / FS for e in events["events"] if e["sample"] is not None}
+    alignment.align_file(json_path)
+    on_disk = json.loads(json_path.read_text(encoding="utf-8"))
+    placed = {(s["name"], s["board_ms"]): s["sample"] / FS for s in run_file.records(on_disk["strobes"])}
+    assert on_disk["recording"]["first_sample"] == 0
     first = read(json_path)["trials"]["rows"][0]
     assert first["start_s"] == placed[("TRIAL_START", 1000 + first["start_ms"])]
     assert first["odor_on_s"] == placed[("ODOR_1_ON", 1000 + first["odor_on_ms"])]
@@ -168,11 +166,9 @@ def test_the_mat_holds_the_counts_and_the_times_too(tmp_path: Path) -> None:
     loaded = scipy.io.loadmat(str(mat_of(json_path)))
     sync = loaded["recording"]["sync"][0, 0]
     assert float(sync["matched"][0, 0][0, 0]) == len(strobes()) and float(sync["stray"][0, 0][0, 0]) == 1.0
-    rows = loaded["trials"]["rows"][0, 0]
-    first = read(json_path)["trials"]["rows"][0]
-    assert float(rows["odor_on_s"][0, 0].ravel()[0]) == first["odor_on_s"]
-    lazy = g2.EVERY.index(g2.LAZY)
-    assert math.isnan(float(rows["odor_on_s"][lazy, 0].ravel()[0])), "no odor that trial: NaN, never []"
+    odor_on = loaded["recording_s"]["odor_on"][0, 0]
+    assert odor_on[0, 0] == read(json_path)["trials"]["rows"][0]["odor_on_s"]
+    assert math.isnan(odor_on[g2.EVERY.index(g2.LAZY), 0]), "no odor that trial: NaN, never []"
 
 
 def test_an_event_whose_pulse_never_came_has_no_time_and_the_counts_say_so(tmp_path: Path) -> None:
@@ -283,10 +279,10 @@ def test_the_first_view_and_the_pass_align_the_same_way(tmp_path: Path) -> None:
     json_path = finalized(tmp_path)
     viewed = offline.align_run(json_path)
     assert viewed.filled is False, "the run's own files do not hold it yet"
-    events_at_first_view = offline.events_path(json_path).read_bytes()
+    before = json_path.read_bytes()
 
     alignment.align_file(json_path)
-    assert offline.events_path(json_path).read_bytes() == events_at_first_view
+    assert json_path.read_bytes() != before
     again = offline.align_run(json_path)
     assert again.filled is True and again.alignment == viewed.alignment
     assert read(json_path)["recording"]["sync"] == {
@@ -313,7 +309,7 @@ async def test_the_archive_aligns_and_queues_what_it_wrote_for_backup(rig, tmp_p
     [entry] = await rig.archive.align_recorded([str(json_path)], RECORDING)
     assert entry["status"] == "aligned"
     assert set(rig.changes[-1].files_to_back_up) == {
-        str(json_path), str(mat_of(json_path)), str(offline.events_path(json_path))}
+        str(json_path), str(mat_of(json_path))}
 
 
 async def test_the_archive_refuses_while_a_box_is_running(rig, tmp_path: Path) -> None:  # noqa: ANN001, F811
@@ -360,7 +356,7 @@ def test_a_run_another_interpreter_recorded_gets_its_counts_and_keeps_its_table(
     written = read(json_path)
     assert "trials" not in written and derived.derive(written) is None
     theirs = {**ours["trials"], "interp": 8}
-    json_path.write_text(json.dumps(rd.with_trial_table(written, theirs), indent=2), encoding="utf-8")
+    json_path.write_text(run_file.text_of(rd.with_trial_table(written, theirs)), encoding="utf-8")
 
     entry = alignment.align_file(json_path)
     assert entry["status"] == "aligned", entry

@@ -189,14 +189,6 @@ def test_a_session_s_events_are_placed_and_its_responsive_site_found(tmp_path):
     assert by_site["A-017"]["responsive"] == "none"
     assert view["rasters"] == [[[20.0]] * 30]
 
-    # Written once beside the session, for the lab's own scripts.
-    events_file = Path(view["eventsFile"])
-    assert events_file == run_path.parent.parent / "events" / f"{run_path.stem}.events.json"
-    written = json.loads(events_file.read_text())
-    first = written["events"][0]
-    assert (first["name"], first["ms"], first["sample"]) == ("ODOR_1_ON", 1000, sample_of(1000))
-    assert events_file.with_name(f"{run_path.stem}.events.mat").is_file()
-
 
 def test_split_by_outcome_puts_each_event_under_its_trial(tmp_path):
     run_path, _ = odor_session(tmp_path)

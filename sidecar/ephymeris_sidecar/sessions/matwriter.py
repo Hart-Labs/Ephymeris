@@ -16,10 +16,11 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import warnings
 from typing import Any
 
-from . import derived, run_document
+from . import derived, run_document, run_file
 
 log = logging.getLogger(__name__)
 
@@ -64,7 +65,7 @@ def _values(data: dict[str, Any]) -> list[tuple[str, Any]]:
 #: a class that changes from one run's file to the next.
 _TEXT_FIELDS = frozenset({
     "animal", "cohort", "session_id", "date", "started_at", "serial_port", "stop_reason",
-    "sketch", "sync", "channel_set_hash", "path", "name", "port", "channels",
+    "sketch", "sync", "channel_set_hash", "path", "name", "port", "channels", "id",
 })
 
 
@@ -76,8 +77,6 @@ def to_matlab(data: dict[str, Any]) -> dict[str, Any]:
 def _to_matlab(data: dict[str, Any], *, nulls: bool) -> dict[str, Any]:
     """`to_matlab`; with `nulls`, for a version-2 block, where None is a value
     the run does not have."""
-    import math
-
     import numpy as np
 
     table_key = run_document.trial_table_key(data)
@@ -137,13 +136,31 @@ def _to_matlab(data: dict[str, Any], *, nulls: bool) -> dict[str, Any]:
     return out
 
 
-def savemat(path: str, data: dict[str, Any]) -> None:
+def file_to_matlab(file: dict[str, Any]) -> dict[str, Any]:
+    """A version-3 file (`run_file.encode`) as `savemat` should write it: the same blocks under the same
+    names. A null number is `NaN` and a null text `''`."""
+    out: dict[str, Any] = {"format": file["format"], run_document.VERSION_KEY: float(file[run_document.VERSION_KEY])}
+    for key, value in file.items():
+        if run_file.is_table(value):
+            out[key] = derived.table_to_matlab(key, value)
+        elif key in run_document.VALUE_BLOCKS:
+            out[key] = _to_matlab(value, nulls=True)
+        elif key == run_document.IMPLANT_KEY:
+            out[key] = derived.implant_to_matlab(value)
+        elif key == run_document.SNAPSHOT_KEY:
+            out[key] = json.dumps(value, sort_keys=True, separators=(",", ":"))
+    return out
+
+
+def savemat(path: Any, data: dict[str, Any]) -> None:
+    """A run's `.mat`: version 3, or for a run without an id the shape its file already has."""
     import scipy.io
     from scipy.io.matlab import MatWriteWarning
 
-    converted = to_matlab(data)
     with warnings.catch_warnings():
         warnings.simplefilter("error", MatWriteWarning)
         # Long field names: a parameter's key is a struct field in version 2,
         # and savemat's default caps those at 31 characters where MATLAB allows 63.
-        scipy.io.savemat(path, converted, appendmat=False, long_field_names=True)
+        current = run_document.run_id_of(data) is not None
+        scipy.io.savemat(path, file_to_matlab(run_file.encode(data)) if current else to_matlab(data),
+                         appendmat=False, long_field_names=True, do_compression=current)

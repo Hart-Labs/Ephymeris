@@ -1,16 +1,15 @@
-"""Alignment at session end: writes each recorded run's events file, its `recording.sync` counts,
-and its trial table's `*_s` columns (seconds on the recording's clock).
+"""Alignment at session end: writes each recorded run's `recording.sync` counts, its strobes' samples
+and its trial table's times on the recording's clock.
 
 The alignment is `offline.align_run`, which the first view of a run uses too.
 
-In the `.json` only `recording.sync` and `trials` are replaced, whole or not at all
+In the `.json` only those and the recording's first sample are replaced, whole or not at all
 (`write_atomic`). The `.tsv` is never opened. An unreadable recording leaves the run as it was, and
 running the pass again changes nothing.
 """
 
 from __future__ import annotations
 
-import json
 import logging
 from collections import defaultdict, deque
 from pathlib import Path
@@ -18,7 +17,7 @@ from typing import Any, Callable, Iterable
 
 from ..analytics import reader
 from ..analytics.stream.document import _pairs_of
-from ..sessions import derived, matwriter
+from ..sessions import derived, matwriter, run_file
 from ..sessions import run_document as rd
 from ..sessions.writer import write_atomic
 from . import events as ev
@@ -27,9 +26,8 @@ from . import offline
 log = logging.getLogger(__name__)
 
 
-def seconds_by_strobe(document: dict[str, Any], alignment: ev.Alignment, rate: float) -> dict[int, float]:
-    """Each placed strobe's time on the recording's clock, in seconds, by its
-    index in the run's stream (`document._pairs_of`'s indexing, which the
+def samples_by_strobe(document: dict[str, Any], alignment: ev.Alignment) -> dict[int, int]:
+    """Each placed strobe's sample on the recording's clock, by its index in the run's stream (`document._pairs_of`'s indexing, which the
     trial table is read with). A strobe whose pulse never came is absent.
 
     The matcher hands events back as it settles them, not in stream order, so
@@ -38,13 +36,23 @@ def seconds_by_strobe(document: dict[str, Any], alignment: ev.Alignment, rate: f
     samples: dict[tuple[int, int], deque[int | None]] = defaultdict(deque)
     for event in alignment.events:
         samples[(event.code, event.ms)].append(event.sample)
-    out: dict[int, float] = {}
+    out: dict[int, int] = {}
     for index, (code, ms) in enumerate(_pairs_of(document)):
         queue = samples.get((code, ms)) if ms is not None else None
         sample = queue.popleft() if queue else None
         if sample is not None:
-            out[index] = sample / rate
+            out[index] = sample
     return out
+
+
+def with_alignment(document: dict[str, Any], found: ev.Alignment, rate: float,
+                   first_sample: int | None) -> dict[str, Any]:
+    """`document`, a version-3 run's, with its recording's counts and each strobe's sample."""
+    placed = samples_by_strobe(document, found)
+    counts = {"matched": found.matched, "missed": found.missed, "stray": found.stray}
+    updated = rd.with_recording_sync(document, counts, first_sample=first_sample,
+                                     sample_rate=rd.recording_sample_rate_of(document) or rate)
+    return rd.with_samples(updated, [placed.get(at) for at in range(len(rd.strobes_of(document)))])
 
 
 def align_file(json_path: Path) -> dict[str, Any]:
@@ -69,7 +77,7 @@ def align_file(json_path: Path) -> dict[str, Any]:
 
 def _align(json_path: Path, entry: dict[str, Any]) -> dict[str, Any]:
     try:
-        document = json.loads(json_path.read_text(encoding="utf-8"))
+        document = run_file.loads(json_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         entry["reason"] = f"{json_path.name} could not be read: {exc}"
         return entry
@@ -81,17 +89,23 @@ def _align(json_path: Path, entry: dict[str, Any]) -> dict[str, Any]:
         return entry
     if not rd.is_version_2(document):
         # A flat file has no place for the counts, and is never rewritten in
-        # another shape: its events file, at first view, is its alignment.
+        # another shape.
         entry.update(status="skipped", reason="a version-1 file is aligned when it is first viewed")
         return entry
 
     aligned = offline.align_run(json_path)
-    counts = {"matched": aligned.alignment.matched, "missed": aligned.alignment.missed,
-              "stray": aligned.alignment.stray}
-    updated = rd.with_recording_sync(document, counts)
+    if rd.run_id_of(document) is None:
+        updated = rd.with_recording_sync(document, {
+            "matched": aligned.alignment.matched, "missed": aligned.alignment.missed,
+            "stray": aligned.alignment.stray})
+        placed = samples_by_strobe(document, aligned.alignment)
+        seconds = {at: sample / aligned.rate for at, sample in placed.items()}
+    else:
+        updated = with_alignment(document, aligned.alignment, aligned.rate, offline.time_span(aligned.folder)[0])
+        seconds = None
     rest = rd.without_trial_table(updated)
     stored = rd.trial_table_of(document)
-    block = derived.derive(rest, seconds_by_strobe(rest, aligned.alignment, aligned.rate))
+    block = derived.derive(rest, seconds)
     if block is not None and derived.kept(stored, block) is None:
         updated = rd.with_trial_table(rest, block)
     # A table a newer replay derived is left alone, counts and all the rest written.
@@ -99,10 +113,8 @@ def _align(json_path: Path, entry: dict[str, Any]) -> dict[str, Any]:
     if updated == document:
         entry["status"] = "current"
         return entry
-    write_atomic(json_path, json.dumps(updated, indent=2))
+    write_atomic(json_path, run_file.text_of(updated))
     entry["written"].append(str(json_path))
-    if aligned.events_file is not None:
-        entry["written"].append(str(aligned.events_file))
     mat_path = reader.sibling_mat(reader.sibling_tsv(json_path))
     try:
         if matwriter.refusal(updated) is None:
@@ -149,7 +161,7 @@ def align_runs(
 def _recording_of(json_path: Path) -> str | None:
     """The recording a run says it is inside; None when its file cannot say."""
     try:
-        document = json.loads(json_path.read_text(encoding="utf-8"))
+        document = run_file.loads(json_path.read_text(encoding="utf-8"))
         name = rd.recording_name_of(rd.lifted(document)) if isinstance(document, dict) else None
     except (OSError, ValueError):
         return None

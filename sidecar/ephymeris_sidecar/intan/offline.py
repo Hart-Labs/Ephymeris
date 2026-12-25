@@ -1,14 +1,9 @@
-"""A recorded run read back after the session: its **events on the recording's clock**, written once
-as `events/<run>.events.json` and `.mat` for the lab's own scripts, and PSTHs around any event.
-
-The app never reads the events files back; it re-derives them. A loaded run is kept in memory, keyed
-by its files' sizes and times.
+"""A recorded run read back after the session: its **events on the recording's clock**, and PSTHs around
+any of them. A loaded run is kept in memory, keyed by its files' sizes and times.
 """
 
 from __future__ import annotations
 
-import json
-import logging
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass
@@ -18,13 +13,11 @@ from typing import Any, Callable
 from ..analytics import reader
 from ..analytics.stream.summary import trial_table_of
 from ..sessions import run_document as rd
-from ..sessions.writer import write_atomic
+from ..sessions import run_file
 from ..tasks.profile import embedded_profile
 from . import events as ev
 from .rhx_files import RhxFileError, parse_spike_header, read_spikes, rising_edges
 from .rhx_names import channel_names
-
-log = logging.getLogger(__name__)
 
 #: Loaded runs kept in memory: a session's animals, looked at one after another.
 CACHED_RUNS = 6
@@ -51,7 +44,6 @@ class LoadedRun:
     spikes: dict[str, Any]
     first_stamp: int
     last_stamp: int
-    events_file: Path | None
     #: The run's own document already holds an alignment (`recording.sync`),
     #: so nothing is left for the pass that fills it (`intan/alignment.py`).
     filled: bool = True
@@ -85,7 +77,7 @@ def _trial_starts(document: dict[str, Any], strobes: list[tuple[int, int]]) -> l
     return sorted(starts, key=lambda s: s.ms)
 
 
-def _time_span(folder: Path) -> tuple[int, int]:
+def time_span(folder: Path) -> tuple[int, int]:
     path = folder / "time.dat"
     size = path.stat().st_size
     if size < 4:
@@ -103,8 +95,7 @@ def align_run(
     *,
     need_spikes: bool = False,
 ) -> LoadedRun:
-    """One recorded run placed on its recording's clock, with its events file
-    written: THE alignment, shared by the first view of a run (`load_run`) and
+    """One recorded run placed on its recording's clock: THE alignment, shared by the first view of a run (`load_run`) and
     the pass a recording's end runs (`intan/alignment.py`), so the two can
     never disagree. Reads RHX's digital input and never its spikes, which only
     a PSTH needs. `NotRecorded` says why a run cannot be aligned."""
@@ -143,7 +134,7 @@ def align_run(
         if code not in names and (name := names_fallback(code)):
             names[code] = name
     trials = _trial_starts(document, strobes)
-    aligned = LoadedRun(
+    return LoadedRun(
         run_path=path,
         folder=folder,
         rate=rate,
@@ -156,11 +147,8 @@ def align_run(
         spikes={},
         first_stamp=0,
         last_stamp=0,
-        events_file=None,
         filled=rd.recording_sync_of(document) is not None,
     )
-    aligned.events_file = _write_events(aligned)
-    return aligned
 
 
 def _spike_rate(folder: Path) -> float:
@@ -175,72 +163,11 @@ def load_run(run_path: str | Path, names_fallback: Callable[[int], str | None] =
     aligned = align_run(run_path, names_fallback, need_spikes=True)
     try:
         _header, spikes = read_spikes(aligned.folder / "spike.dat", set(aligned.channels))
-        first, last = _time_span(aligned.folder)
+        first, last = time_span(aligned.folder)
     except (RhxFileError, OSError) as exc:
         raise NotRecorded(f"RHX's files could not be read: {exc}") from exc
     aligned.spikes, aligned.first_stamp, aligned.last_stamp = spikes, first, last
     return aligned
-
-
-def events_path(run_path: Path) -> Path:
-    """`<session folder>/events/<run file's stem>.events.json`."""
-    return reader.session_folder_of(run_path) / "events" / f"{run_path.stem}.events.json"
-
-
-def _write_events(run: LoadedRun) -> Path | None:
-    """Best effort: a failure costs the file, never the PSTH."""
-    target = events_path(run.run_path)
-    payload = {
-        "source": str(run.run_path),
-        "recording": str(run.folder),
-        "sampleRate": run.rate,
-        "sync": {"matched": run.alignment.matched, "missed": run.alignment.missed, "stray": run.alignment.stray},
-        "events": [
-            {
-                "code": e.code,
-                "name": run.names.get(e.code),
-                "ms": e.ms,
-                "sample": e.sample,
-                "trial": trial,
-            }
-            for e, trial in zip(run.alignment.events, run.event_trials)
-        ],
-        "trials": [{"ms": t.ms, "condition": t.condition, "outcome": t.outcome} for t in run.trials],
-    }
-    try:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        write_atomic(target, json.dumps(payload, indent=1))
-    except OSError as exc:
-        log.warning("couldn't write %s: %s", target, exc)
-        return None
-    try:
-        _write_mat(target.with_suffix("").with_suffix(".events.mat"), payload)
-    except Exception as exc:  # noqa: BLE001 - scipy is fenced: the .mat is a convenience
-        log.warning("couldn't write the events .mat beside %s: %s", target, exc)
-    return target
-
-
-def _write_mat(path: Path, payload: dict[str, Any]) -> None:
-    import numpy as np
-    import scipy.io
-
-    events = payload["events"]
-    nan = float("nan")
-    data = {
-        "source": payload["source"],
-        "recording": payload["recording"],
-        "sample_rate": float(payload["sampleRate"]),
-        "event_code": np.asarray([e["code"] for e in events], dtype=np.float64),
-        "event_ms": np.asarray([e["ms"] for e in events], dtype=np.float64),
-        "event_sample": np.asarray([nan if e["sample"] is None else e["sample"] for e in events], dtype=np.float64),
-        # 1-based, as MATLAB indexes; NaN before the first trial.
-        "event_trial": np.asarray([nan if e["trial"] is None else e["trial"] + 1 for e in events], dtype=np.float64),
-        "event_name": np.asarray([e["name"] or "" for e in events], dtype=object),
-        "trial_ms": np.asarray([t["ms"] for t in payload["trials"]], dtype=np.float64),
-        "trial_condition": np.asarray([t["condition"] or "" for t in payload["trials"]], dtype=object),
-        "trial_outcome": np.asarray([t["outcome"] or "" for t in payload["trials"]], dtype=object),
-    }
-    write_atomic(path, lambda part: scipy.io.savemat(str(part), data, appendmat=False))
 
 
 # --- the view -----------------------------------------------------------------
@@ -296,7 +223,6 @@ def psth_view(
         rasters = [ev.raster(spikes, windows[label], pre, post, per_ms) for label, _ in ordered]
     return {
         "runPath": str(run.run_path),
-        "eventsFile": str(run.events_file) if run.events_file else None,
         "sync": {
             "matched": run.alignment.matched,
             "missed": run.alignment.missed,
@@ -378,7 +304,7 @@ class OfflineRuns:
         try:
             stat = path.stat()
             stamps.append((stat.st_size, stat.st_mtime_ns))
-            document = json.loads(path.read_text(encoding="utf-8"))
+            document = run_file.loads(path.read_text(encoding="utf-8"))
             folder = Path(str(rd.recording_path_of(document))) / str(rd.recording_name_of(document))
             for name in ("spike.dat", "digitalin.dat", "time.dat"):
                 s = (folder / name).stat()

@@ -17,7 +17,7 @@ import pytest
 
 from ephymeris_sidecar.analytics import reader
 from ephymeris_sidecar.wire.protocol import validate_command_result
-from ephymeris_sidecar.sessions import recovery, run_document
+from ephymeris_sidecar.sessions import recovery, run_document, run_file
 from ephymeris_sidecar.sessions.paths import resolve_animal_files
 from ephymeris_sidecar.sessions.writer import AnimalWriter
 
@@ -67,7 +67,7 @@ def finalized_document() -> dict:
     """What `finalize` would have produced from the same strobes — the target.
     The run facts this writer was never told are null, as a runner told none
     writes them."""
-    fields = {**{name: None for name in run_document.RUN_FACTS}, **CORE,
+    fields = {"run_id": "remy1_2O-Bdisc_25_2026-07-22_113123", **{name: None for name in run_document.RUN_FACTS}, **CORE,
               "stop_reason": recovery.RECOVERED_STOP_REASON, "n_events": len(STROBES)}
     document = run_document.build(fields, CONFIG, PROFILE, [[code, ts] for code, ts in STROBES])
     return run_document.with_odors(document, [])  # this profile names no odor's side
@@ -81,7 +81,7 @@ def test_recovery_rebuilds_exactly_what_finalize_would_have(tmp_path: Path) -> N
     assert entry["nEvents"] == len(STROBES)
     assert entry["stopReason"] == recovery.RECOVERED_STOP_REASON
 
-    document = json.loads(Path(entry["jsonPath"]).read_text(encoding="utf-8"))
+    document = run_file.loads(Path(entry["jsonPath"]).read_text(encoding="utf-8"))
     # Field-for-field, *type*-for-type: ints back as ints, bools as bools,
     # and an animal name that happens to look numeric would stay a string.
     assert document == finalized_document()
@@ -101,7 +101,7 @@ def test_a_footer_carrying_tsv_keeps_its_recorded_stop_reason(tmp_path: Path) ->
     entry = recovery.recover_file(tsv)
     assert entry["status"] == "recovered"
     assert entry["stopReason"] == "BF_END_SESSION received"
-    document = json.loads(Path(entry["jsonPath"]).read_text(encoding="utf-8"))
+    document = run_file.loads(Path(entry["jsonPath"]).read_text(encoding="utf-8"))
     assert run_document.stop_reason_of(document) == "BF_END_SESSION received"
 
 
@@ -115,7 +115,7 @@ def test_a_torn_final_line_costs_only_itself(tmp_path: Path) -> None:
     entry = recovery.recover_file(tsv)
     assert entry["status"] == "recovered"
     assert entry["nEvents"] == len(STROBES)
-    document = json.loads(Path(entry["jsonPath"]).read_text(encoding="utf-8"))
+    document = run_file.loads(Path(entry["jsonPath"]).read_text(encoding="utf-8"))
     assert document["ts_data"] == [[code, ts] for code, ts in STROBES]
 
 
@@ -167,7 +167,7 @@ def test_n_events_is_recomputed_never_copied(tmp_path: Path) -> None:
         fh.write("# n_events: 999\n")
 
     entry = recovery.recover_file(tsv)
-    document = json.loads(Path(entry["jsonPath"]).read_text(encoding="utf-8"))
+    document = run_file.loads(Path(entry["jsonPath"]).read_text(encoding="utf-8"))
     assert run_document.n_events_of(document) == len(STROBES)
 
 
@@ -227,7 +227,7 @@ def test_legacy_layout_recovers_into_the_legacy_folders(tmp_path: Path) -> None:
     assert entry["status"] == "recovered"
     assert Path(entry["jsonPath"]).parent.name == "behavior_json"
     assert (legacy.parent.parent / "behavior_mat").is_dir()
-    document = json.loads(Path(entry["jsonPath"]).read_text(encoding="utf-8"))
+    document = run_file.loads(Path(entry["jsonPath"]).read_text(encoding="utf-8"))
     assert run_document.animal_of(document) == "remy3"
     assert run_document.sketch_of(document) == "Shape - L"  # core field: string, uncoerced
 
@@ -279,7 +279,7 @@ def test_a_recovered_file_is_still_self_describing(tmp_path: Path) -> None:
     tsv = crash_a_run(tmp_path)
     recovery.recover_file(tsv)
 
-    document = json.loads(reader.sibling_json(tsv).read_text(encoding="utf-8"))
+    document = run_file.loads(reader.sibling_json(tsv).read_text(encoding="utf-8"))
     profile = embedded_profile(document)
     assert profile is not None
     assert profile.live_metrics[0].id == "p_correct_1"
@@ -300,7 +300,7 @@ def test_a_snapshot_torn_by_the_crash_is_dropped_not_kept_as_text(
 
     entry = recovery.recover_file(tsv)
     assert entry["status"] == "recovered"
-    document = json.loads(reader.sibling_json(tsv).read_text(encoding="utf-8"))
+    document = run_file.loads(reader.sibling_json(tsv).read_text(encoding="utf-8"))
     assert "task_profile" not in document
     # The data itself is untouched by any of this.
     assert run_document.n_events_of(document) == len(STROBES)
@@ -354,7 +354,7 @@ def test_a_recovered_legacy_run_lands_in_the_legacy_folder_and_claims_no_crash(
     assert entry["stopReason"] == recovery.RECOVERED_LEGACY_STOP_REASON
     json_path = Path(entry["jsonPath"])
     assert json_path.parent.name == "behavior_json", "layout-preserving, as for any legacy file"
-    document = json.loads(json_path.read_text(encoding="utf-8"))
+    document = run_file.loads(json_path.read_text(encoding="utf-8"))
     assert document["ts_data"][-1] == [246, 106721]
     # Nothing the log does not hold: the animal is in the filename, and
     # adoption reads it from there.
@@ -400,7 +400,7 @@ def test_a_torn_json_is_offered_for_recovery_and_rebuilt(tmp_path: Path) -> None
     result = recovery.recover_cohort(str(tmp_path))
 
     assert result["recovered"] == 1
-    assert json.loads(torn.read_text(encoding="utf-8")) == finalized_document()
+    assert run_file.loads(torn.read_text(encoding="utf-8")) == finalized_document()
     assert reader.walk_orphaned_tsvs(tmp_path, parse_json=True) == []
 
 

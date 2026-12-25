@@ -29,7 +29,7 @@ from ..analytics.stream import trial_table as tt
 from ..analytics.stream.legacy import infer
 from ..rig import registry
 from ..tasks import profile as task_profile
-from . import run_document
+from . import run_document, run_file
 
 log = logging.getLogger(__name__)
 
@@ -44,8 +44,8 @@ def derive(document: dict[str, Any], seconds: Mapping[int, float] | None = None)
 
     A stored block in `document` is never read: the run is decoded afresh.
     `seconds` is a recorded run's alignment, each strobe's time on the
-    recording's clock by its index (`intan/alignment.py`): it fills a
-    grammar-2 table's `*_s` columns.
+    recording's clock by its index (`intan/alignment.py`), for a document that
+    does not hold it itself: it fills a grammar-2 table's `*_s` columns.
     """
     if not ran_by_the_trial_runner(document):
         return None
@@ -58,8 +58,17 @@ def derive(document: dict[str, Any], seconds: Mapping[int, float] | None = None)
         "interp": interp if _is_int(interp) else None,
         "replay_version": tt.REPLAY_VERSION,
         "grammar": grammar2.GRAMMAR_2,
-        "trials": [_plain(row) for row in grammar2.rows_of(document, profile, seconds)],
+        "trials": [_plain(row) for row in grammar2.rows_of(document, profile, seconds or _seconds_of(document))],
     }
+
+
+def _seconds_of(document: dict[str, Any]) -> dict[int, float] | None:
+    """Each strobe's time on the recording's clock from its stored sample, to the microsecond: a sample
+    is 33 of them."""
+    samples, rate = run_document.samples_of(document), run_document.recording_sample_rate_of(document)
+    if samples is None:
+        return None
+    return {at: round(sample / rate, 6) for at, sample in enumerate(samples) if sample is not None}
 
 
 def _profile_for(document: dict[str, Any]) -> task_profile.TaskProfile | None:
@@ -208,6 +217,24 @@ def channels_to_matlab(rows: list[Any]) -> Any:
     return _mat(_Kind("records", _CHANNEL_KINDS), rows)
 
 
+def table_to_matlab(name: str, table: dict[str, Any]) -> dict[str, Any]:
+    """A version-3 table as a struct of N×1 columns, so `struct2table(S.trials)` is the table. Text is a
+    cell column, never a padded char matrix, which Python would read back as `'left '`."""
+    kinds = {"trials": dict(fields_of(grammar2.TrialRow)), "odors": dict(_ODOR_KINDS),
+             "channels": dict(_CHANNEL_KINDS), "strobes": {"name": _Kind("text")}}.get(name, {})
+    return {column: _column(kinds.get(column, _Kind("number")), [row[at] for row in table["data"]])
+            for at, column in enumerate(table["columns"])}
+
+
+def _column(kind: _Kind, values: list[Any]) -> Any:
+    import numpy as np
+
+    out = np.empty((len(values), 1), {"number": np.float64, "bool": np.bool_, "text": object}[kind.name])
+    for at, value in enumerate(values):
+        out[at, 0] = _mat(kind, value)
+    return out
+
+
 def _bmp(text: str) -> str:
     """`text` with each character outside the BMP escaped as JSON escapes it
     (`\\ud83d\\udc2d`), as the embedded profile's labels always were.
@@ -262,7 +289,7 @@ def rederive_file(json_path: Path) -> dict[str, Any] | None:
     from . import matwriter, writer
 
     try:
-        document = json.loads(json_path.read_text(encoding="utf-8"))
+        document = run_file.loads(json_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None  # a torn or unreadable file is Recover's, and the rescan reports it
     if not isinstance(document, dict):
@@ -283,7 +310,8 @@ def rederive_file(json_path: Path) -> dict[str, Any] | None:
     if block is None:
         return None  # a grammar-1 run: nothing to derive
     stored = run_document.trial_table_of(document)
-    block = with_stored_seconds(block, stored)
+    if run_document.samples_of(document) is None:
+        block = with_stored_seconds(block, stored)
     held = kept(stored, block)
     if held is not None:
         entry.update(status="skipped", reason=held)
@@ -293,15 +321,14 @@ def rederive_file(json_path: Path) -> dict[str, Any] | None:
     if stored != block:
         document = run_document.with_trial_table(rest, block)
         try:
-            writer.write_atomic(json_path, json.dumps(document, indent=2))
+            writer.write_atomic(json_path, run_file.text_of(document))
         except OSError as exc:
             entry["reason"] = f"couldn't write {json_path.name}: {exc}"
             return entry
         entry["written"].append(str(json_path))
         entry["status"] = "rewritten"
     else:
-        held = _mat_kept(mat_path, run_document.trial_table_key(document),
-                         run_document.stored_trial_table(document, block))
+        held = _mat_kept(mat_path, document, block)
         if held == "current":
             entry["status"] = "current"
             return entry
@@ -361,32 +388,39 @@ def kept(stored: Any, block: dict[str, Any]) -> str | None:
     return None
 
 
-def _mat_kept(mat_path: Path, key: str, block: dict[str, Any]) -> str | None:
+def _mat_kept(mat_path: Path, document: dict[str, Any], block: dict[str, Any]) -> str | None:
     """Whether a run whose `.json` is current may keep its `.mat`: "current"
     when the `.mat`'s derived block is what this build would write, a reason
-    when a newer build wrote it, or None when it must be written. `key` and
-    `block` are the block's name and shape in this run's files.
+    when a newer build wrote it, or None when it must be written. A version-3
+    `.mat` is judged whole.
 
     Judged by content, as the `.json` is, never by mtime: a copy made without
     keeping mtimes can give an old table a new one. Only the block is read.
     """
     import io
 
+    from . import matwriter
+
+    whole = run_document.run_id_of(document) is not None
+    key = "task" if whole else run_document.trial_table_key(document)
     try:
         import scipy.io
 
-        on_disk = scipy.io.loadmat(str(mat_path), variable_names=[key]).get(key)
-        version = float(on_disk[0, 0]["replay_version"].ravel()[0])
+        on_disk = scipy.io.loadmat(str(mat_path), variable_names=None if whole else [key])
+        version = float(on_disk[key][0, 0][run_file.TABLE_VERSION if whole else "replay_version"].ravel()[0])
     except Exception:  # noqa: BLE001 - missing, unreadable, or no block: write it
         return None
     if version > tt.REPLAY_VERSION:
         return (f"its .mat's table was derived by a newer build (table version {version:g}; this "
                 f"build's is {tt.REPLAY_VERSION})")
     buffer = io.BytesIO()
-    scipy.io.savemat(buffer, {key: to_matlab(block)})
+    if whole:
+        matwriter.savemat(buffer, document)
+    else:
+        scipy.io.savemat(buffer, {key: to_matlab(run_document.stored_trial_table(document, block))})
     buffer.seek(0)
-    wanted = scipy.io.loadmat(buffer)[key]
-    return "current" if _same(on_disk, wanted) else None
+    wanted = {name: value for name, value in scipy.io.loadmat(buffer).items() if not name.startswith("__")}
+    return "current" if all(_same(on_disk.get(name), value) for name, value in wanted.items()) else None
 
 
 def _same(a: Any, b: Any) -> bool:

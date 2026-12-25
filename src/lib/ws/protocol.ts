@@ -2786,8 +2786,6 @@ export interface EventPsthSite {
 /** One recorded run's spikes around one named event. */
 export interface EventPsth {
   runPath: string;
-  /** The run's events on the recording's clock, written beside the session. */
-  eventsFile: string | null;
   /** The offline match of strobes to sync edges, over the whole run. */
   sync: { matched: number; missed: number; stray: number; tickPulsed: boolean };
   /** Every event the run has: how many, and how many found their sync edge. */

@@ -107,6 +107,7 @@ NOT_A_DOCUMENT: dict[str, dict[str, str]] = {
     "intan/yield_store.py": {"row": "a database row"},
     "logbook/repository.py": {"row": "a database row"},
     "rig/transfer.py": {"other": "a rig export file"},
+    "sessions/convert.py": {"held": "an older build's events file"},
     "sessions/derived.py": {"block": "the derived block itself"},
     "sessions/repository.py": {"row": "a database row"},
     "sessions/runner.py": {
