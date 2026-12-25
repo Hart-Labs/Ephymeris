@@ -67,13 +67,9 @@ def test_the_worked_example_is_six_rows_in_the_outcome_classes() -> None:
 def test_what_a_legacy_run_cannot_know_is_empty_not_zero() -> None:
     table = decode.table_of(document(WORKED), TWO_ODOR)
     for t in table.trials:
-        assert t.phase_entries == () and t.input_counts == (), "no phase is in the strobes"
         assert t.correction is None, "the strobes cannot say"
-        assert t.block is None and t.level is None
     wire = table.to_json()
-    assert wire["kind"] == "legacy" and wire["phases"] == []
-    assert wire["gaps"] == ["phase-entries", "input-counts"]
-    assert all(t["phaseEntries"] == [] and t["inputCounts"] == [] for t in wire["trials"])
+    assert wire["kind"] == "legacy" and wire["gaps"] == []
 
 
 def test_a_presentation_poked_and_let_go_before_odor_is_an_abort_before_the_stimulus() -> None:

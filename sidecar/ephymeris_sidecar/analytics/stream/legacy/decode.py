@@ -33,8 +33,6 @@ OUTCOME_CLASS = {
 POKED_NO_ODOR = "abort_before_stimulus"
 
 #: The columns a legacy table cannot fill, named in `TrialTable.gaps`.
-GAP_PHASES = "phase-entries"
-GAP_COUNTS = "input-counts"
 #: A no-go condition's answered trials have no outcome class: no strobe tells a
 #: withhold from a false alarm in the outcome vocabulary.
 GAP_NO_GO = "no-go-outcomes"
@@ -77,7 +75,7 @@ class LegacyTable:
 
     @property
     def gaps(self) -> tuple[str, ...]:
-        out = [GAP_PHASES, GAP_COUNTS]
+        out: list[str] = []
         if not self.outcomes:
             out.append(GAP_OUTCOMES)
         elif any(c.answer_side == "withhold" for c in self.conditions):
@@ -87,7 +85,7 @@ class LegacyTable:
         return tuple(out)
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "legacy", "phases": [], "gaps": list(self.gaps),
+        return {"kind": "legacy", "gaps": list(self.gaps),
                 "trials": [t.to_json() for t in self.trials]}
 
 

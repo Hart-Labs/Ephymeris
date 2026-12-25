@@ -53,9 +53,13 @@ def derive(document: dict[str, Any], seconds: Mapping[int, float] | None = None)
     if not grammar2.is_grammar2_run(document, profile):
         return None
     interp = run_document.interp_of(document)
-    block = _block("ok", None, interp if _is_int(interp) else None, (),
-                   grammar2.rows_of(document, profile, seconds))
-    return {**block, "grammar": grammar2.GRAMMAR_2, "phases": [], "trials": block["trials"]}
+    return {
+        "status": "ok",
+        "interp": interp if _is_int(interp) else None,
+        "replay_version": tt.REPLAY_VERSION,
+        "grammar": grammar2.GRAMMAR_2,
+        "trials": [_plain(row) for row in grammar2.rows_of(document, profile, seconds)],
+    }
 
 
 def _profile_for(document: dict[str, Any]) -> task_profile.TaskProfile | None:
@@ -87,23 +91,6 @@ def with_derived(document: dict[str, Any]) -> dict[str, Any]:
         log.exception("couldn't derive the trial table of %s", run_document.animal_of(document))
         return out
     return out if block is None else run_document.with_trial_table(out, block)
-
-
-def _block(status: str, detail: str | None, interp: int | None, phases: Any, trials: Any) -> dict[str, Any]:
-    return {
-        "status": status,
-        "detail": detail,
-        "interp": interp,
-        "replay_version": tt.REPLAY_VERSION,
-        "phases": [str(p) for p in phases],
-        "trials": [_plain(t) for t in trials],
-    }
-
-
-def row_class(block: dict[str, Any]) -> type:
-    """The dataclass a block's rows were written from: a grammar-2 run's
-    `TrialRow`, else `ReplayTrial`."""
-    return grammar2.TrialRow if block.get("grammar") == grammar2.GRAMMAR_2 else tt.ReplayTrial
 
 
 def _plain(value: Any) -> Any:
@@ -173,25 +160,14 @@ def to_matlab(block: dict[str, Any]) -> dict[str, Any]:
     """The derived block as `savemat` should write it: a scalar struct whose
     rows are an N×1 struct array (`struct2table(S.derived.trials)`; a
     version-2 block has them under `rows`, `struct2table(S.trials.rows)`)."""
-    import numpy as np
-
     rows = "rows" if "rows" in block else "trials"
-    phases = block.get("phases") or []
-    cells = np.empty((1, len(phases)), dtype=object)
-    for i, phase in enumerate(phases):
-        cells[0, i] = _mat(_Kind("text"), phase)
-    out = {
+    return {
         "status": _mat(_Kind("text"), block.get("status")),
-        "detail": _mat(_Kind("text"), block.get("detail")),
         "interp": _mat(_Kind("number"), block.get("interp")),
         "replay_version": _mat(_Kind("number"), block.get("replay_version")),
-        "phases": cells,
-        rows: _mat(_Kind("records", fields_of(row_class(block))), block.get(rows) or []),
+        rows: _mat(_Kind("records", fields_of(grammar2.TrialRow)), block.get(rows) or []),
+        "grammar": _mat(_Kind("number"), block.get("grammar")),
     }
-    if "grammar" in block:
-        # Only a grammar-2 block carries it.
-        out["grammar"] = _mat(_Kind("number"), block.get("grammar"))
-    return out
 
 
 #: The odors table's columns and their `.mat` kinds (`analytics/stream/odors.py`'s `COLUMNS`).
@@ -237,7 +213,7 @@ def _bmp(text: str) -> str:
     (`\\ud83d\\udc2d`), as the embedded profile's labels always were.
 
     `savemat` sizes a char array in code points where MATLAB counts UTF-16
-    code units, so such a character would be written wrongly. Escaped, a row, channel or phase name with an
+    code units, so such a character would be written wrongly. Escaped, a row or channel name with an
     emoji never costs the run its `.mat`, and `jsondecode(['"' s '"'])` gives
     it back.
     """

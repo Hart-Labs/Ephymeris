@@ -519,11 +519,6 @@ SHAPES = (
         "being summed away.",
     ),
     Shape(
-        "InputCount",
-        obj(f("phase", INT), f("channel", STR), f("count", INT)),
-        doc="Watched rises of one input channel during one phase of a trial.",
-    ),
-    Shape(
         "ConditionScore",
         obj(
             f("condition", STR, doc="The legacy condition's id (its `liveMetrics` id)."),
@@ -541,17 +536,9 @@ SHAPES = (
                 doc="The trial's start: ms from the run's earliest strobe. Null only on a file "
                 "with no usable clock.",
             ),
-            f("block", nullable(STR), doc="The block's id, when the table can say."),
             f("row", nullable(STR), doc="The row's id, when the table can say."),
             f("rowName", nullable(STR)),
-            f("level", nullable(FLOAT)),
-            f(
-                "phaseEntries",
-                ListOf(nullable(INT)),
-                doc="Always empty: no table names phases (`TrialTable.gaps`).",
-            ),
             f("response", nullable(STR), doc="The strobe that decided the trial's verdict."),
-            f("responseEdge", nullable(lit("rise", "fall"))),
             f("responseMs", nullable(INT)),
             f("latencyMs", nullable(INT), doc="Response ms minus `atMs`."),
             f("outcome", nullable(STR), doc="Its outcome class; null when it reached none, or when "
@@ -563,10 +550,7 @@ SHAPES = (
             f("rewardLine", nullable(STR), doc="The reward strobe that paid."),
             f("rewardMs", nullable(INT), doc="How long the line was open."),
             f("correction", nullable(BOOL), doc="A correction trial; null when the run cannot say."),
-            f("inputCounts", ListOf(Ref("InputCount")), doc="Always empty: no table counts inputs "
-              "(`TrialTable.gaps`)."),
-            f("counterN", nullable(INT), doc="Always null: no task has a counter."),
-            f("complete", BOOL, doc="Always true."),
+            f("complete", BOOL, doc="False when the run stopped before the trial closed."),
             f("presented", BOOL, doc="The trial opens a presentation on the engagement ladder."),
             f("scores", ListOf(Ref("ConditionScore")), doc="The trial's verdict under every "
               "condition its onset opens."),
@@ -579,13 +563,11 @@ SHAPES = (
             f("kind", lit("legacy", "grammar2"),
               doc="Read by the legacy decoder, or off a stream-grammar-2 run's "
               "headers and outcome codes."),
-            f("phases", ListOf(STR), doc="Always empty: no table names phases."),
             f(
                 "gaps",
                 ListOf(STR),
                 doc="The columns this table cannot fill, so empty means unknown rather than "
-                "none: `phase-entries`, `input-counts`, `no-go-outcomes`, `outcomes`, "
-                "`presentations`.",
+                "none: `no-go-outcomes`, `outcomes`, `presentations`.",
             ),
             f("trials", ListOf(Ref("ReplayTrial"))),
         ),

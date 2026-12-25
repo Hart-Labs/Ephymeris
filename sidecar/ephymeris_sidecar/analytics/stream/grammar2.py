@@ -27,7 +27,7 @@ from .odors import odor_table
 from .engagement import TrialEngagement
 from .legacy import infer
 from .legacy import strobes as legacy_strobes
-from .legacy.decode import GAP_COUNTS, GAP_PHASES, Condition, conditions_of
+from .legacy.decode import Condition, conditions_of
 from .legacy.trials import MetricAccumulator, boundaries_for
 from .outcomes import ConditionOutcomes, TrialOutcomes, TrialRecord
 from .trial_table import ConditionScore, ReplayTrial, correct_of
@@ -152,12 +152,11 @@ class Grammar2Table:
     outcomes: bool = True
     engagement: bool = True
 
-    @property
-    def gaps(self) -> tuple[str, ...]:
-        return (GAP_PHASES, GAP_COUNTS)
+    #: Nothing a grammar-2 stream leaves unsaid.
+    gaps: tuple[str, ...] = ()
 
     def to_json(self) -> dict[str, Any]:
-        return {"kind": "grammar2", "phases": [], "gaps": list(self.gaps),
+        return {"kind": "grammar2", "gaps": list(self.gaps),
                 "trials": [t.to_json() for t in self.trials]}
 
 
