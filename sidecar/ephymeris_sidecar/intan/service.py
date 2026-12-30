@@ -10,6 +10,9 @@ THE RULE: RHX may be slow, absent or dead and none of that may stall or fail a b
   (`run_open_for`).
 - Losing the data sockets costs the sync check and firing map, never the recording, and neither a
   reconnect nor the sidecar exiting ends one.
+- The data sockets are opened at setup and kept: between rounds, and through a lost command link.
+  RHX 3.5.2 (Linux, demo mode) crashes when one is opened after it has run, so none is ever
+  opened while it records.
 
 `on_strobe` hops from the session thread to the loop; everything else is loop-only, so there are no
 locks.
@@ -377,7 +380,7 @@ class IntanService:
             "ports": dict(info.get("ports", {})),
             "confirmsWrites": self._client.confirms_writes,
             "rigHasSync": self._rig_has_sync(),
-            "liveStreams": self._live,
+            "liveStreams": self._watching,
             "recording": self._recording.to_json() if self._recording else None,
             "waitingOn": list(self._waiting_on),
             # Synthetic data drives no sync line; the counters would diagnose
@@ -392,7 +395,7 @@ class IntanService:
                 }
                 for box in self._tether.boxes()
             ] if self._tether is not None else [],
-            "tetherAllSilent": bool(self._tether and self._tether.all_silent and self._live),
+            "tetherAllSilent": bool(self._tether and self._tether.all_silent and self._watching),
             "sync": [] if self.synthetic else [
                 {
                     "box": box,
@@ -403,6 +406,10 @@ class IntanService:
                 for box, matcher in sorted(self._matchers.items())
             ],
         }
+
+    @property
+    def _watching(self) -> bool:
+        return self._live and self._recording is not None
 
     @property
     def synthetic(self) -> bool:
@@ -551,8 +558,8 @@ class IntanService:
         """The link is gone. ALWAYS closes our end, and that is the point: the
         UI's `connected` is the socket's, so a link declared lost while the
         socket stayed open went on reading "connected" on the Recording tab and the
-        Dashboard -- which is exactly how a silent RHX was reported."""
-        self._close_streams()
+        Dashboard -- which is exactly how a silent RHX was reported. The data
+        sockets are left alone: they may be fine, and can't be reopened safely."""
         self._silent_polls = 0
         await self._client.close()
         self._run_mode = None
@@ -950,7 +957,6 @@ class IntanService:
             return
         if self._recording is not None:
             self._recording = None
-            self._close_streams()
             if self._state == "configured":
                 self._set_state("idle", None)
             self._loop.create_task(self.publish())
@@ -1080,7 +1086,6 @@ class IntanService:
         recording.ended_at = utc_now()
         self._recording = None
         self._run_confirmed = False
-        self._close_streams()
         self._force_stop.clear()
         if owed:
             self._stop_owed = recording
@@ -1129,7 +1134,6 @@ class IntanService:
         if writes and self._recording is recording and not self._run_confirmed:
             self._run_confirmed = True
             self._set_state("stopping" if self._waiting_on else "recording", None)
-            await self._open_streams()
         return writes
 
     async def _send_owed_stop(self) -> None:
@@ -1304,11 +1308,8 @@ class IntanService:
         return FrameLayout(digital_in=True)
 
     async def _open_streams(self) -> None:
-        """Best effort. The recording does not depend on these.
-
-        Sockets still open are kept: opened again after RHX has run (a
-        threshold check, then the setup changed), RHX 3.5.2 stopped answering.
-        """
+        """Best effort. The recording does not depend on these. Sockets still
+        open are kept; see the module doc for why."""
         if self._live:
             self._waveform = WaveformParser(self._layout())
             return
@@ -1352,6 +1353,8 @@ class IntanService:
                 if self._listened is not None:
                     self._listened += data
                     continue
+                if self._recording is None:
+                    continue
                 assert self._waveform is not None
                 for block in self._waveform.feed(data):
                     self._on_block(block)
@@ -1388,7 +1391,8 @@ class IntanService:
             while data := await reader.read(1 << 16):
                 arrived = self._loop.time()
                 for spike in parser.feed(data):
-                    self._count_spike(spike.channel, spike.timestamp, arrived)
+                    if self._recording is not None:
+                        self._count_spike(spike.channel, spike.timestamp, arrived)
         except (OSError, asyncio.CancelledError):
             return
         finally:
@@ -1405,7 +1409,7 @@ class IntanService:
     async def _read_clock(self) -> None:
         """One `currenttimestamp` read per poll while RHX acquires and the
         sockets are open: what spike lags are measured against."""
-        if self._clock is None or not self._live or (self._run_mode or "") not in ("run", "record"):
+        if self._clock is None or not self._watching or (self._run_mode or "") not in ("run", "record"):
             return
         reply = await self._client.get("currenttimestamp")
         try:

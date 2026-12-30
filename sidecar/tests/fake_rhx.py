@@ -91,6 +91,7 @@ class FakeRhx:
         #: AFTER `stop` has closed every writer it knew of -- and would then
         #: be answered by a dead RHX. A stopped fake refuses such late arrivals.
         self._stopped = False
+        self._has_run = False
 
     # --- lifecycle --------------------------------------------------------
 
@@ -164,12 +165,12 @@ class FakeRhx:
     # --- data sockets -----------------------------------------------------
 
     async def _on_waveform(self, _reader, writer) -> None:
-        if self._refuse_if_stopped(writer):
+        if self._refuse_if_stopped(writer) or await self._crashes_on_open(writer):
             return
         self._waveform = writer
 
     async def _on_spike(self, _reader, writer) -> None:
-        if self._refuse_if_stopped(writer):
+        if self._refuse_if_stopped(writer) or await self._crashes_on_open(writer):
             return
         self._spike = writer
 
@@ -177,6 +178,13 @@ class FakeRhx:
         if self._stopped:
             writer.close()
         return self._stopped
+
+    async def _crashes_on_open(self, writer: asyncio.StreamWriter) -> bool:
+        """RHX 3.5.2 (Linux, demo mode) crashes on a data socket opened after it has run."""
+        if self._has_run:
+            writer.close()
+            await self.die()
+        return self._has_run
 
     async def push_waveform(self, data: bytes) -> None:
         assert self._waveform is not None, "nothing connected to the waveform port"
@@ -306,6 +314,7 @@ class FakeRhx:
         mode = value.strip().capitalize()
         previous = self.params["runmode"]
         self.params["runmode"] = mode
+        self._has_run = self._has_run or mode != "Stop"
         if mode == "Stop":
             self.params["currenttimestamp"] = "-1"
         elif previous == "Stop":
