@@ -84,7 +84,8 @@ async def rig():
     made: list[Harness] = []
 
     async def make(
-        *, sync: bool = True, dins=None, poll_s: float = 0.05, stop_timeout_s: float = 1.0, **fake_kwargs
+        *, sync: bool = True, dins=None, poll_s: float = 0.05, stop_timeout_s: float = 1.0, listen_s: float = 3.0,
+        **fake_kwargs
     ) -> Harness:
         fake = await FakeRhx(**fake_kwargs).start()
         events: list[dict] = []
@@ -101,6 +102,7 @@ async def rig():
             post_roll_s=0.0,
             poll_s=poll_s,
             stop_timeout_s=stop_timeout_s,
+            listen_s=listen_s,
         )
         service.start()
         harness = Harness(fake, service, events)
@@ -471,7 +473,7 @@ async def test_an_end_during_an_adoption_is_not_undone_by_it(rig, tmp_path, via)
 
     assert run is not None and h.fake.params["runmode"] == "Stop"
     assert h.service.recording is None and not h.service._run_confirmed
-    assert h.service._stream_tasks == []
+    assert h.service.status_json()["liveStreams"] is False
     assert h.service.status_json()["state"] == "idle"
     await h.service._poll_once()
     status = h.service.status_json()
@@ -608,6 +610,30 @@ async def test_one_missed_poll_is_not_a_lost_link(rig):
     await h.service._poll_once()
     await h.service._poll_once()
     assert h.service.status_json()["connected"] is True
+
+
+async def test_rhx_survives_a_second_round(rig, tmp_path):
+    h = await rig()
+    for session in ("s1", "s2", "s3"):
+        await h.service.configure(session, config(tmp_path), "x")
+        assert h.service.status_json()["liveStreams"] is True
+        await h.service.start_recording()
+        assert await h.service.stop_recording() is not None
+        assert h.service.status_json()["state"] == "idle"
+        assert h.service.status_json()["liveStreams"] is False
+
+
+async def test_a_lost_command_link_does_not_end_the_recording(rig, tmp_path):
+    h = await rig()
+    await h.service.configure("s1", config(tmp_path), "x")
+    await h.service.start_recording()
+    await h.fake.hang_up()
+    await h.until(lambda: h.service.status_json()["state"] == "error")
+    await h.until(lambda: h.service.status_json()["state"] == "recording")
+    assert h.fake.params["runmode"] == "Record"
+    assert h.service.status_json()["liveStreams"] is True
+    assert await h.service.stop_recording() is not None
+    assert h.fake.params["runmode"] == "Stop"
 
 
 async def test_the_link_comes_back_by_itself(rig):

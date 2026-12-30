@@ -131,6 +131,8 @@ class Cmd:
     INTAN_PARSE_PROBE_MAP: Final = "intan.parseProbeMap"
     INTAN_PROBE_MAP: Final = "intan.probeMap"
     INTAN_MEASURE_IMPEDANCE: Final = "intan.measureImpedance"
+    INTAN_CHECK_THRESHOLDS: Final = "intan.checkThresholds"
+    INTAN_SET_THRESHOLDS: Final = "intan.setThresholds"
     INTAN_IMPEDANCE_HISTORY: Final = "intan.impedanceHistory"
     INTAN_YIELD_HISTORY: Final = "intan.yieldHistory"
     INTAN_ACKNOWLEDGE_TETHER: Final = "intan.acknowledgeTether"
@@ -414,6 +416,7 @@ SHAPES: Final[dict[str, Any]] = {
     "ImpedanceSite": ('obj', (('ohms', 'float', False), ('phaseDeg', 'float', False))),
     "ImpedanceMeasurement": ('obj', (('animalId', 'str', False), ('measuredAt', 'str', False), ('box', 'int', False), ('sessionId', ('union', ('str', 'null')), False), ('frequencyHz', 'float', False), ('file', ('union', ('str', 'null')), False), ('sites', ('map', ('ref', 'ImpedanceSite')), False))),
     "ImpedanceComparison": ('obj', (('current', ('ref', 'ImpedanceMeasurement'), False), ('previous', ('union', (('ref', 'ImpedanceMeasurement'), 'null')), False))),
+    "ChannelThreshold": ('obj', (('box', 'int', False), ('channel', 'str', False), ('thresholdUv', 'int', False), ('noiseUv', ('union', ('float', 'null')), False))),
     "RunYield": ('obj', (('runId', 'str', False), ('sessionId', 'str', False), ('box', 'int', False), ('startedAt', ('union', ('str', 'null')), False), ('countedSeconds', 'float', False), ('runSeconds', 'float', False), ('threshold', ('union', (('map', 'any'), 'null')), False), ('counts', ('map', 'int'), False))),
     "EventPsthSite": ('obj', (('channel', 'str', False), ('counts', ('list', ('list', 'int')), False), ('deltaHz', ('union', ('float', 'null')), False), ('t', ('union', ('float', 'null')), False), ('responsive', ('lit', ('up', 'down', 'none')), False))),
     "EventPsth": ('obj', (('runPath', 'str', False), ('sync', ('obj', (('matched', 'int', False), ('missed', 'int', False), ('stray', 'int', False), ('tickPulsed', 'bool', False))), False), ('events', ('list', ('obj', (('code', 'int', False), ('name', 'str', False), ('count', 'int', False), ('placed', 'int', False)))), False), ('code', ('union', ('int', 'null')), False), ('preMs', 'int', False), ('postMs', 'int', False), ('binMs', 'int', False), ('responseMs', 'int', False), ('split', ('lit', ('none', 'condition', 'outcome')), False), ('groups', ('list', ('obj', (('label', 'str', False), ('trials', 'int', False)))), False), ('sites', ('list', ('ref', 'EventPsthSite')), False), ('rasterChannel', ('union', ('str', 'null')), False), ('rasters', ('union', (('list', ('list', ('list', 'float'))), 'null')), False))),
@@ -514,6 +517,8 @@ COMMAND_ARGS: Final[dict[str, Any]] = {
     "intan.parseProbeMap": ('obj', (('path', 'str', False),)),
     "intan.probeMap": ('obj', (('box', 'int', False),)),
     "intan.measureImpedance": ('obj', (('sessionId', 'str', False), ('saveDirectory', 'str', False), ('boxes', ('list', ('obj', (('box', 'int', False), ('port', 'str', False), ('firstChannel', 'int', False), ('lastChannel', 'int', False)))), False))),
+    "intan.checkThresholds": ('obj', ()),
+    "intan.setThresholds": ('obj', (('thresholds', ('map', 'int'), False),)),
     "intan.impedanceHistory": ('obj', (('animalIds', ('list', 'str'), False),)),
     "intan.yieldHistory": ('obj', (('animalIds', ('list', 'str'), False), ('limit', 'int', True))),
     "intan.acknowledgeTether": ('obj', (('box', 'int', False),)),
@@ -612,6 +617,8 @@ COMMAND_RESULTS: Final[dict[str, Any]] = {
     "intan.parseProbeMap": ('obj', (('probeMap', 'any', False),)),
     "intan.probeMap": ('obj', (('probeMap', 'any', False),)),
     "intan.measureImpedance": ('obj', (('measurements', ('map', ('ref', 'ImpedanceComparison')), False),)),
+    "intan.checkThresholds": ('obj', (('channels', ('list', ('ref', 'ChannelThreshold')), False),)),
+    "intan.setThresholds": ('obj', (('ok', 'bool', False),)),
     "intan.impedanceHistory": ('obj', (('latest', ('map', ('ref', 'ImpedanceComparison')), False),)),
     "intan.yieldHistory": ('obj', (('history', ('map', ('list', ('ref', 'RunYield'))), False),)),
     "intan.acknowledgeTether": ('ref', 'IntanStatus'),

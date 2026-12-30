@@ -59,6 +59,7 @@ describe("normalizeRecordingDefaults", () => {
       // Absent from a file written before impedance tracking: the defaults.
       impedanceFlags: DEFAULT_RECORDING_DEFAULTS.impedanceFlags,
       activeSiteHz: DEFAULT_RECORDING_DEFAULTS.activeSiteHz,
+      noiseMultiple: DEFAULT_RECORDING_DEFAULTS.noiseMultiple,
     });
   });
 

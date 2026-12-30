@@ -118,6 +118,8 @@ const CALL_TIMEOUT_OVERRIDES: Readonly<Record<string, number>> = {
   [CMD.PORT_START_SESSION]: 45_000,
   // Several hundred `set`s on a 128-channel headstage, each batch confirmed.
   [CMD.INTAN_CONFIGURE]: 60_000,
+  // Three seconds of signal, and up to eight more for a slow RHX.
+  [CMD.INTAN_CHECK_THRESHOLDS]: 45_000,
   // The first look at a run reads its whole recording.
   [CMD.INTAN_EVENT_PSTH]: 300_000,
 };

@@ -154,6 +154,25 @@ class RhxCommandClient:
         # empty, which `start_recording` then fails to parse as a number.
         return value if value else name
 
+    async def get_each(self, names: list[str], parameter: str) -> list[int]:
+        """One whole-number parameter of many channels. Batched: a lone `get`
+        waits out `QUIET_S`, which adds up to seconds over a full headstage. RHX
+        runs the replies together and names no channel in them, so a batch
+        short of a reply is read again one by one."""
+        commands = [f"get {name}.{parameter}" for name in names]
+        value = re.compile(rf"Return:\s*{re.escape(parameter)}\s+(-?\d+)", re.IGNORECASE)
+        out: list[int] = []
+        for batch in _batches(commands):
+            async with self._lock:
+                reply = None
+                if self._sentinel_works:
+                    reply = await self._exchange(";".join([*batch, _SENTINEL]), expect=_SENTINEL_REPLY)
+            found = value.findall(reply or "")
+            if len(found) != len(batch):
+                found = [await self.get(command.removeprefix("get ")) for command in batch]
+            out += [int(v) for v in found]
+        return out
+
     async def set(self, parameter: str, value: str | int | float | bool, *, verify: bool = False) -> None:
         """Set one parameter. `verify` reads it back and refuses a mismatch.
 

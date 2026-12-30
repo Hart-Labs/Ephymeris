@@ -17,6 +17,7 @@ import { Dropdown } from "@/components/common/Dropdown";
 import { SkyBackdrop } from "@/features/sky/SkyBackdrop";
 import { ElectrodeTile } from "./ElectrodeTile";
 import { ProbeMapView } from "./ProbeMapView";
+import { RecordingCheckTile, type ThresholdResult } from "./RecordingCheckTile";
 import { SavingRows, ThresholdRows } from "./RecordingConfigRows";
 import { SessionJourney } from "@/features/sessions/SessionJourney";
 import { SettingRow } from "@/features/settings/SettingRow";
@@ -46,6 +47,7 @@ import {
   type ImpedanceSummary,
 } from "./impedance";
 import { channelRange } from "./probeMath";
+import { lowThresholds, raisedThresholds } from "./thresholdCheck";
 import { summarizeYield, type RunYield } from "./yield";
 import { FILE_FORMATS, type ProbeMap } from "./types";
 import { CASCADE, RISE, springPanel } from "@/lib/motion";
@@ -55,15 +57,16 @@ import { useSessionFlow } from "@/features/sessions/useSessionFlow";
 import { useSettings } from "@/features/settings/context";
 import { useRecordingDefaults } from "@/features/settings/useRecordingDefaults";
 import { useSidecar } from "@/lib/ws/context";
-import { CMD } from "@/lib/ws/protocol";
+import { CMD, type ChannelThreshold } from "@/lib/ws/protocol";
 
 /**
  * The recording step, between Boxes and Run. After the mapping, because it asks which headstage
  * port each MAPPED box is on. Once per round, prefilled; what is confirmed becomes the new
  * defaults.
  *
- * Nothing here talks to RHX until Continue: `intan.configure` applies it in one pass, and every
- * refusal lands in the error strip.
+ * Nothing here changes RHX until Continue: `intan.configure` applies it in one pass, and every
+ * refusal lands in the error strip. Then the thresholds are checked against the noise; a warning
+ * holds the step open once, and the same button goes on regardless.
  */
 
 interface RecordingDraft {
@@ -99,6 +102,8 @@ export function SessionRecording() {
   const [rows, setRows] = useState<BoxRow[]>(draft?.rows ?? []);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The threshold check of the setup RHX holds; an edit makes it stale.
+  const [checked, setChecked] = useState<ThresholdResult | null>(null);
   // Each recorded animal's latest impedances and the ones before, keyed by animal id.
   const [impedance, setImpedance] = useState<Record<string, ImpedanceComparison>>({});
   const [measuring, setMeasuring] = useState(false);
@@ -178,10 +183,12 @@ export function SessionRecording() {
   }, [link, animalKey]);
 
   function patchRow(box: number, changes: Partial<BoxRow>) {
+    setChecked(null);
     setRows((current) => current.map((r) => (r.box === box ? { ...r, ...changes } : r)));
   }
 
   function patchConfig(changes: Partial<RecordingConfigDefaults>) {
+    setChecked(null);
     setConfig((current) => (current ? { ...current, ...changes } : current));
   }
 
@@ -225,7 +232,46 @@ export function SessionRecording() {
       });
       // Remembered as the next recording's starting point.
       void save(rememberedDefaults(rows, config, saveRoot));
-      navigate(stepUrl.control(sessionId!));
+      if (config.saveSpikes) {
+        const result = await checkThresholds();
+        if ("error" in result || lowThresholds(result.channels, defaults.noiseMultiple).length > 0) {
+          setChecked(result);
+          return;
+        }
+      }
+      navigate(stepUrl.control(sessionId));
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** A check that fails is a warning, never a reason not to record. */
+  async function checkThresholds(): Promise<ThresholdResult> {
+    try {
+      return await client.call(CMD.INTAN_CHECK_THRESHOLDS, {});
+    } catch (err) {
+      return { error: errorMessage(err) };
+    }
+  }
+
+  async function raiseThresholds(low: ChannelThreshold[]) {
+    setBusy(true);
+    setError(null);
+    try {
+      const thresholds = raisedThresholds(low, defaults.noiseMultiple);
+      await client.call(CMD.INTAN_SET_THRESHOLDS, { thresholds });
+      setChecked((current) =>
+        current && "channels" in current
+          ? {
+              channels: current.channels.map((c) => ({
+                ...c,
+                thresholdUv: thresholds[c.channel] ?? c.thresholdUv,
+              })),
+            }
+          : current,
+      );
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -298,6 +344,11 @@ export function SessionRecording() {
     label: `Port ${p}`,
     detail: `${intan.ports[p] ?? 0} ch`,
   }));
+  // RHX still holds the checked setup: a lost link or a restart undoes that.
+  const holding = intan.state === "configured" ? checked : null;
+  const warned =
+    holding !== null &&
+    ("error" in holding || lowThresholds(holding.channels, defaults.noiseMultiple).length > 0);
   const formatLabel = config ? (FILE_FORMATS.find((f) => f.value === config.fileFormat)?.label ?? "") : "";
 
   return (
@@ -413,7 +464,10 @@ export function SessionRecording() {
                           value={config}
                           onChange={patchConfig}
                           saveRoot={saveRoot}
-                          onSaveRoot={setSaveRoot}
+                          onSaveRoot={(root) => {
+                            setChecked(null);
+                            setSaveRoot(root);
+                          }}
                         />
                         <div className="border-b border-halo px-4 py-2 text-[11px] font-medium text-static">
                           Spike thresholds
@@ -596,14 +650,33 @@ export function SessionRecording() {
               </motion.div>
             )}
 
+            {config && (
+              <motion.div variants={RISE}>
+                <RecordingCheckTile
+                  config={config}
+                  multiple={defaults.noiseMultiple}
+                  result={holding}
+                  working={busy}
+                  onPatch={patchConfig}
+                  onRaise={(low) => void raiseThresholds(low)}
+                />
+              </motion.div>
+            )}
+
             <motion.div variants={RISE} className="mt-1 flex items-center gap-2">
               <Button
                 variant="primary"
-                onClick={() => void applyAndContinue()}
+                onClick={() => (holding ? navigate(stepUrl.control(sessionId!)) : void applyAndContinue())}
                 disabled={!ready || busy}
                 {...(!ready && firstProblem ? { title: firstProblem } : {})}
               >
-                {busy ? "Configuring RHX…" : "Configure RHX and continue"}
+                {busy
+                  ? "Configuring RHX…"
+                  : warned
+                    ? "Continue anyway"
+                    : holding
+                      ? "Continue to Mission Control"
+                      : "Configure RHX and continue"}
                 <ArrowRight size={13} strokeWidth={2} />
               </Button>
               <Button

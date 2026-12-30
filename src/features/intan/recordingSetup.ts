@@ -386,7 +386,7 @@ export function rememberedDefaults(
   rows: readonly BoxRow[],
   config: RecordingConfigDefaults,
   saveRoot: string | null,
-): Omit<RecordingDefaults, "impedanceFlags" | "activeSiteHz"> {
+): Omit<RecordingDefaults, "impedanceFlags" | "activeSiteHz" | "noiseMultiple"> {
   return {
     saveRoot,
     config,

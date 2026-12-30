@@ -153,6 +153,17 @@ class ImpedanceComparison:
     previous: ImpedanceMeasurement | None
     """The animal's measurement before `current`, what a change is judged against."""
 
+class ChannelThreshold:
+    """One recorded channel's spike threshold against the noise it was measured in."""
+
+    box: int
+    channel: str
+    thresholdUv: int
+    """As RHX holds it, sign and all."""
+    noiseUv: float | None
+    """Robust SD of the highpass signal, so spikes barely move it (RHX's own RMS counts them). Null for a
+    flat channel."""
+
 class RunYield:
     """One recorded run's spike counts per site, the basis of active-site yield."""
 
@@ -272,6 +283,20 @@ def _(
     from the held session's confirmed mapping, as for `intan.configure` (`SESSION_INVALID` with `detail.boxes`
     for boxes it lacks). RHX must not be recording; one left in Run is stopped. `INTAN_NOT_READY` for no
     headstage, a running recording, or a CSV RHX did not write. Long-running: up to a minute on a full rig."""
+
+@command("intan.checkThresholds")
+def _() -> {"channels": list[ChannelThreshold]}:
+    """Read every recorded channel's spike threshold and measure its noise, before anything is recorded. RHX
+    reports no noise, so it is run (never recorded) for a few seconds while its highpass signal is read, then
+    stopped; no threshold changes. `INTAN_NOT_READY` unless a recording is configured and not started, or when
+    RHX sends no signal. Long-running: about five seconds."""
+
+@command("intan.setThresholds")
+def _(
+    thresholds: dict[str, int],  # Native channel name → microvolts, −5000…5000, not 0.
+) -> {"ok": bool}:
+    """Set single channels' spike thresholds in RHX, each read back; the rest keep theirs. `INTAN_NOT_READY`
+    unless a recording is configured and not started, or for a channel it does not record."""
 
 @command("intan.impedanceHistory")
 def _(animalIds: list[str]) -> {
