@@ -132,6 +132,15 @@ async def intan_measure_impedance(app: Application, args: Args) -> dict[str, Any
     return {"measurements": out}
 
 
+async def intan_check_thresholds(app: Application, _args: Args) -> dict[str, Any]:
+    return {"channels": await app.require_intan().check_thresholds()}
+
+
+async def intan_set_thresholds(app: Application, args: Args) -> dict[str, Any]:
+    await app.require_intan().set_thresholds(args["thresholds"])
+    return {"ok": True}
+
+
 async def intan_impedance_history(app: Application, args: Args) -> dict[str, Any]:
     ids = [a for a in args.get("animalIds") or [] if isinstance(a, str)]
     latest = {}
@@ -228,6 +237,8 @@ HANDLERS: dict[str, Handler] = {
     Cmd.INTAN_PROBE_MAP: intan_probe_map,
     Cmd.INTAN_FORCE_STOP: intan_force_stop,
     Cmd.INTAN_MEASURE_IMPEDANCE: intan_measure_impedance,
+    Cmd.INTAN_CHECK_THRESHOLDS: intan_check_thresholds,
+    Cmd.INTAN_SET_THRESHOLDS: intan_set_thresholds,
     Cmd.INTAN_IMPEDANCE_HISTORY: intan_impedance_history,
     Cmd.INTAN_RECORDED_RUNS: intan_recorded_runs,
     Cmd.INTAN_EVENT_PSTH: intan_event_psth,

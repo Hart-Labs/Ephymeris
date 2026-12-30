@@ -50,7 +50,8 @@ from .client import (
     parse_bool,
     rhx_path,
 )
-from .streams import FrameLayout, SpikeParser, WaveformParser
+from .streams import FRAMES_PER_BLOCK, FrameLayout, SpikeParser, WaveformParser
+from .threshold_check import noise_by_channel
 
 log = logging.getLogger(__name__)
 
@@ -79,6 +80,11 @@ IMPEDANCE_FREQ_HZ = 1000
 #: `MeasureImpedance` holds RHX until every channel of every headstage is
 #: measured: seconds in demo mode, up to about a minute on a full rig.
 MEASURE_TIMEOUT_S = 180.0
+RMS_TIMEOUT_S = 30.0
+LISTEN_S = 3.0
+LISTEN_SETTLE_S = 0.5
+LISTEN_GRACE_S = 5.0
+LISTEN_DRAIN_S = 0.2
 #: How long the saved CSV may take to appear after the measurement, when RHX's
 #: writes cannot be confirmed (`confirmsWrites: false`) and so nothing says
 #: when the measurement ended.
@@ -216,6 +222,7 @@ class IntanService:
         post_roll_s: float = POST_ROLL_S,
         poll_s: float = POLL_S,
         stop_timeout_s: float = STOP_TIMEOUT_S,
+        listen_s: float = LISTEN_S,
     ) -> None:
         self._loop = loop
         self._broadcast = broadcast
@@ -225,6 +232,9 @@ class IntanService:
         self._post_roll_s = post_roll_s
         self._poll_s = poll_s
         self._stop_timeout_s = stop_timeout_s
+        self._listen_s = listen_s
+        self._listening = False
+        self._listened: bytearray | None = None
 
         self._client = RhxCommandClient(settings.intan.command_port)
         self._state = "disconnected"
@@ -309,6 +319,7 @@ class IntanService:
             self._loop.create_task(self._rebind(settings.intan))
 
     async def _rebind(self, endpoints: IntanEndpoints) -> None:
+        self._close_streams()
         await self._client.close()
         self._client = RhxCommandClient(endpoints.command_port)
         self._set_state("disconnected", None)
@@ -578,6 +589,7 @@ class IntanService:
         starts for that one (`refuse_unless_ready`)."""
         if self._run_open:
             raise IntanNotReady("A recording is already running.")
+        self._refuse_while_listening()
         refuse_unsortable(config)
         if not self._client.connected:
             await self.connect()
@@ -681,6 +693,7 @@ class IntanService:
         """
         if self._run_open:
             raise IntanNotReady("A recording is running; impedances are measured before it starts.")
+        self._refuse_while_listening()
         if not self._client.connected:
             await self.connect()
         client = self._client
@@ -798,6 +811,8 @@ class IntanService:
         )
 
     async def _apply_thresholds(self, threshold: dict[str, Any]) -> None:
+        """For an RMS multiple RHX runs the board itself to measure, and answers
+        after: 4 s on RHX 3.5.2's demo mode."""
         mode = threshold.get("mode", "keep")
         if mode == "keep":
             return
@@ -822,9 +837,96 @@ class IntanService:
             raise IntanNotReady("Unknown threshold mode.")
         # The parameters above change nothing until this runs, and it applies
         # to ENABLED channels only -- which is why it follows the enables.
-        # Unverified on a real animal: an RMS multiple may need the board to
-        # have run first. If thresholds land wrong, `run` briefly before this.
-        await client.execute("setspikedetectionthresholds")
+        await client.execute("setspikedetectionthresholds", timeout_s=RMS_TIMEOUT_S)
+
+    def _refuse_while_listening(self) -> None:
+        if self._listening:
+            raise IntanNotReady("RHX is measuring noise for the threshold check. Try again in a few seconds.")
+
+    def _configured(self) -> Recording:
+        self._refuse_while_listening()
+        if self._state != "configured" or self._recording is None:
+            raise IntanNotReady("Set the recording up first: thresholds are checked before it starts.")
+        return self._recording
+
+    async def check_thresholds(self) -> list[dict[str, Any]]:
+        """Each recorded channel's threshold and noise. RHX has no command
+        that reports noise, so its highpass signal is read for a few seconds."""
+        recording = self._configured()
+        box_of = {name: b for b, plan in sorted(recording.boxes.items()) for name in plan.channels}
+        names = list(box_of)
+        self._listening = True
+        try:
+            thresholds = await self._client.get_each([n.lower() for n in names], "spikethresholdmicrovolts")
+            noise = await self._measure_noise(recording, names)
+        finally:
+            self._listening = False
+        return [
+            {"box": box_of[name], "channel": name, "thresholdUv": threshold, "noiseUv": noise.get(name)}
+            for name, threshold in zip(names, thresholds, strict=True)
+        ]
+
+    async def set_thresholds(self, thresholds: dict[str, int]) -> None:
+        """Single channels' thresholds, read back. The recording's own rule then
+        becomes `keep`: no one value describes every channel any more."""
+        recording = self._configured()
+        ours = {name for plan in recording.boxes.values() for name in plan.channels}
+        for name, microvolts in thresholds.items():
+            if name not in ours:
+                raise IntanNotReady(f"{name} is not a channel this recording saves.")
+            if _int(microvolts, f"{name}'s threshold", -5000, 5000) == 0:
+                raise IntanNotReady(f"{name}'s threshold can't be 0 µV.")
+        await self._client.send(
+            [f"set {name.lower()}.spikethresholdmicrovolts {uv}" for name, uv in thresholds.items()]
+        )
+        stored = await self._client.get_each([n.lower() for n in thresholds], "spikethresholdmicrovolts")
+        for (name, asked), got in zip(thresholds.items(), stored, strict=True):
+            if got != asked:
+                raise RhxCommandFailed(
+                    f"set {name.lower()}.spikethresholdmicrovolts {asked}", f"RHX stored {got} instead"
+                )
+        if recording.threshold is not None:
+            recording.threshold = {**recording.threshold, "mode": "keep"}
+
+    async def _measure_noise(self, recording: Recording, names: list[str]) -> dict[str, float]:
+        """Run RHX, read `names`' highpass off the live waveform socket, and
+        leave RHX stopped and the socket's outputs as `configure` set them.
+
+        The socket already open is borrowed rather than reopened: RHX 3.5.2
+        (Linux, demo mode) went down when a data socket was opened again after
+        a run.
+
+        `LISTEN_SETTLE_S` is for RHX's filters, `LISTEN_DRAIN_S` for what RHX had
+        sent before it stopped. One block more than needed is waited for: a
+        block is believed only once the next one's front is in.
+        """
+        if not self._live:
+            raise IntanNotReady("RHX's data sockets are not open, so its noise can't be read.")
+        client = self._client
+        layout = FrameLayout(amplifier=tuple((name, "high") for name in names), digital_in=True)
+        blocks = int((LISTEN_SETTLE_S + self._listen_s) * recording.sample_rate / FRAMES_PER_BLOCK) + 1
+        wanted = (blocks + 1) * layout.block_bytes
+        self._listened = data = bytearray()
+        try:
+            await client.send([f"set {name.lower()}.tcpdataoutputenabledhigh true" for name in names])
+            await client.set_run_mode("run")
+            deadline = self._loop.time() + LISTEN_SETTLE_S + self._listen_s + LISTEN_GRACE_S
+            while len(data) < wanted and self._live and self._loop.time() < deadline:
+                await asyncio.sleep(0.05)
+        finally:
+            try:
+                await client.set_run_mode("stop")
+                await client.send([f"set {name.lower()}.tcpdataoutputenabledhigh false" for name in names])
+                await asyncio.sleep(LISTEN_DRAIN_S)
+            finally:
+                self._listened = None
+                if self._recording is recording:
+                    self._reset_live(recording)
+        if len(data) < wanted:
+            log.warning("threshold check: %d of %d bytes from RHX", len(data), wanted)
+            raise IntanNotReady("RHX sent too little signal to measure noise from.")
+        settle = int(LISTEN_SETTLE_S * recording.sample_rate)
+        return await asyncio.to_thread(noise_by_channel, layout, bytes(data), settle)
 
     async def _copy_probe_maps(self, plan: Recording) -> None:
         """Keep the map beside the data it describes. Best effort: a copy that
@@ -858,6 +960,7 @@ class IntanService:
         confirmation and RHX can be told to start it, or is recording it
         already. The refusal says what is actually wrong: a lost link sends the
         operator to RHX, not back to a Recording step they finished."""
+        self._refuse_while_listening()
         r = self._recording
         ours = r is not None and r.session_id == session_id
         if ours and self._state == "recording":
@@ -1201,7 +1304,14 @@ class IntanService:
         return FrameLayout(digital_in=True)
 
     async def _open_streams(self) -> None:
-        """Best effort. The recording does not depend on these."""
+        """Best effort. The recording does not depend on these.
+
+        Sockets still open are kept: opened again after RHX has run (a
+        threshold check, then the setup changed), RHX 3.5.2 stopped answering.
+        """
+        if self._live:
+            self._waveform = WaveformParser(self._layout())
+            return
         self._close_streams()
         endpoints = self._settings.intan
         client = self._client
@@ -1237,11 +1347,13 @@ class IntanService:
         self._live = False
 
     async def _read_waveform(self, reader: asyncio.StreamReader) -> None:
-        parser = self._waveform
-        assert parser is not None
         try:
             while data := await reader.read(1 << 16):
-                for block in parser.feed(data):
+                if self._listened is not None:
+                    self._listened += data
+                    continue
+                assert self._waveform is not None
+                for block in self._waveform.feed(data):
                     self._on_block(block)
         except (OSError, asyncio.CancelledError):
             return

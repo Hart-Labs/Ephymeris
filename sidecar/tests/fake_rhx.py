@@ -6,14 +6,21 @@ parsers run through real sockets.
 - `runmode` takes effect a moment AFTER it is set.
 - `answers_batched_get=False`: an RHX that ignores a `get` riding a batch.
 - `truncate_at_space`: stores "C:/Hart Lab/data" cut at the space.
+- `noise_uv`: channel -> noise SD; in Run mode its highpass is streamed, with spikes on top.
+- `rms_measure_s`: how long thresholds as an RMS multiple take, as the real RHX runs the board.
 - `impedances` overrides a channel's 100 kΩ, -70°; `saves_impedance=False` writes no CSV.
 """
 
 from __future__ import annotations
 
 import asyncio
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
+
+import numpy as np
+
+from ephymeris_sidecar.intan.streams import FRAMES_PER_BLOCK, FrameLayout, WaveformBlock, pack_waveform_block
 
 
 @dataclass
@@ -36,6 +43,8 @@ class FakeRhx:
     #: What RHX reports measuring at (`ActualImpedanceFreqHertz`).
     impedance_freq_hz: float = 1000.0
     saves_impedance: bool = True
+    noise_uv: dict[str, float] = field(default_factory=dict)
+    rms_measure_s: float = 0.0
 
     params: dict[str, str] = field(default_factory=dict)
     executed: list[str] = field(default_factory=list)
@@ -68,6 +77,7 @@ class FakeRhx:
             "actualimpedancefreqhertz": "1000",
             "impedancefilename.path": "",
             "impedancefilename.basefilename": "",
+            **{f"a-{n:03d}.spikethresholdmicrovolts": "-70" for n in range(32)},
             **self.params,
         }
         self._servers: list[asyncio.base_events.Server] = []
@@ -193,6 +203,9 @@ class FakeRhx:
                 commands = [c.strip() for c in data.decode("utf-8").split(";") if c.strip()]
                 for index, command in enumerate(commands):
                     self.log.append(command)
+                    if command.lower() == "execute setspikedetectionthresholds":
+                        if self.params.get("absolutethresholdsenabled") == "false":
+                            await asyncio.sleep(self.rms_measure_s)
                     reply = self._handle(command, batched=len(commands) > 1)
                     if reply:
                         writer.write(reply.encode("utf-8"))
@@ -226,7 +239,9 @@ class FakeRhx:
                 self.params[key] = str(int(self.params[key]) + 3000)
             if key in ("currenttimestamp", "currenttimeseconds"):
                 return f"Return: {self.params[key]}"  # nameless, as the real RHX sends it
-            return f"Return: {rest.strip()} {self.params[key]}"
+            # A channel's reply leaves the channel out, as the real RHX's does.
+            name = re.sub(r"^[a-h]-\d{3}\.", "", rest.strip(), flags=re.IGNORECASE)
+            return f"Return: {name} {self.params[key]}"
         if verb == "set":
             key, _, value = rest.strip().partition(" ")
             key = key.lower()
@@ -295,8 +310,34 @@ class FakeRhx:
             self.params["currenttimestamp"] = "-1"
         elif previous == "Stop":
             self.params["currenttimestamp"] = "0"
+        if mode == "Run" and self.noise_uv:
+            self._later(self._stream_highpass())
         if mode == "Record":
             self.params["filename.activefiletimestamp"] = "260920_101500"
+
+    async def _stream_highpass(self) -> None:
+        """What `tcpdataoutputenabledhigh` channels and the digital word send,
+        until RHX leaves Run. Every 40th sample is a -400 uV spike."""
+        suffix = ".tcpdataoutputenabledhigh"
+        names = [k.removesuffix(suffix) for k, v in self.params.items() if k.endswith(suffix) and v == "true"]
+        if self._waveform is None or not names:
+            return
+        layout = FrameLayout(amplifier=tuple((n, "high") for n in names), digital_in=True)
+        rng, first = np.random.default_rng(0), 0
+        while self.params["runmode"] == "Run" and not self._waveform.is_closing():
+            stamps = np.arange(first, first + FRAMES_PER_BLOCK)
+            volts = {
+                key: rng.normal(0, self.noise_uv.get(key[0], 0.0), FRAMES_PER_BLOCK)
+                - 400.0 * (stamps % 40 == 0) * (key[0] in self.noise_uv)
+                for key in layout.amplifier
+            }
+            await self.push_waveform(pack_waveform_block(layout, WaveformBlock(
+                timestamps=tuple(stamps.tolist()),
+                amplifier={k: tuple((np.rint(v / 0.195).astype(int) + 32768).tolist()) for k, v in volts.items()},
+                digital_in=(0,) * FRAMES_PER_BLOCK,
+            )))
+            first += FRAMES_PER_BLOCK
+            await asyncio.sleep(0)
 
     def _later(self, coro) -> None:
         task = asyncio.ensure_future(coro)

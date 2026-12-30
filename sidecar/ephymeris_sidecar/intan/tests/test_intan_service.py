@@ -84,7 +84,8 @@ async def rig():
     made: list[Harness] = []
 
     async def make(
-        *, sync: bool = True, dins=None, poll_s: float = 0.05, stop_timeout_s: float = 1.0, **fake_kwargs
+        *, sync: bool = True, dins=None, poll_s: float = 0.05, stop_timeout_s: float = 1.0, listen_s: float = 3.0,
+        **fake_kwargs
     ) -> Harness:
         fake = await FakeRhx(**fake_kwargs).start()
         events: list[dict] = []
@@ -101,6 +102,7 @@ async def rig():
             post_roll_s=0.0,
             poll_s=poll_s,
             stop_timeout_s=stop_timeout_s,
+            listen_s=listen_s,
         )
         service.start()
         harness = Harness(fake, service, events)

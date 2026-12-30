@@ -9,6 +9,7 @@
 import type { RecordingConfig } from "@/lib/ws/protocol";
 
 import { DEFAULT_IMPEDANCE_FLAGS, normalizeImpedanceFlags, type ImpedanceFlags } from "./impedance";
+import { DEFAULT_NOISE_MULTIPLE, normalizeNoiseMultiple } from "./thresholdCheck";
 import { FILE_FORMATS, defaultRecordingConfig } from "./types";
 import { DEFAULT_ACTIVE_SITE_HZ, normalizeActiveSiteHz } from "./yield";
 
@@ -38,6 +39,8 @@ export type RecordingDefaults = {
   impedanceFlags: ImpedanceFlags;
   /** A site is active at or above this mean crossing rate. */
   activeSiteHz: number;
+  /** The Record step warns of a spike threshold closer to its channel's noise than about this many times it. */
+  noiseMultiple: number;
 };
 
 const DOWNSAMPLE = [1, 2, 4, 8, 16, 32, 64, 128];
@@ -55,6 +58,7 @@ export const DEFAULT_RECORDING_DEFAULTS: RecordingDefaults = {
   boxes: {},
   impedanceFlags: { ...DEFAULT_IMPEDANCE_FLAGS },
   activeSiteHz: DEFAULT_ACTIVE_SITE_HZ,
+  noiseMultiple: DEFAULT_NOISE_MULTIPLE,
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -162,6 +166,7 @@ export function normalizeRecordingDefaults(raw: unknown): RecordingDefaults {
     boxes,
     impedanceFlags: normalizeImpedanceFlags(raw["impedanceFlags"]),
     activeSiteHz: normalizeActiveSiteHz(raw["activeSiteHz"]),
+    noiseMultiple: normalizeNoiseMultiple(raw["noiseMultiple"]),
   };
 }
 

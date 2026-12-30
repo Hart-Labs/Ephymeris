@@ -4,6 +4,7 @@ import { DirectoryField } from "@/features/settings/DirectoryField";
 import { SettingRow } from "@/features/settings/SettingRow";
 import type { RecordingConfigDefaults } from "./defaults";
 import { DEFAULT_IMPEDANCE_FLAGS, normalizeImpedanceFlags, type ImpedanceFlags } from "./impedance";
+import { DEFAULT_NOISE_MULTIPLE, normalizeNoiseMultiple } from "./thresholdCheck";
 import { DEFAULT_ACTIVE_SITE_HZ, normalizeActiveSiteHz } from "./yield";
 import { savesUnsortableSpikes, UNSORTABLE_REASON } from "./recordingSetup";
 import { FILE_FORMATS } from "./types";
@@ -325,6 +326,29 @@ export function ImpedanceFlagRows({
         </span>
       </SettingRow>
     </>
+  );
+}
+
+/** How far from its noise the Record step wants each channel's threshold. */
+export function NoiseMultipleRow({ value, onChange }: { value: number; onChange: (multiple: number) => void }) {
+  return (
+    <SettingRow
+      label="Warn when too close to noise"
+      description="The Record step warns of a channel whose threshold is more than a tenth short of this. 2 to 20 × its noise."
+    >
+      <span className="flex items-center gap-2">
+        <NumberInput
+          label="Lowest threshold, in multiples of the noise"
+          value={value}
+          fallback={DEFAULT_NOISE_MULTIPLE}
+          min={2}
+          max={20}
+          className="w-20"
+          onChange={(v) => onChange(normalizeNoiseMultiple(Number(v)))}
+        />
+        <span className="text-[11px] text-static">× noise</span>
+      </span>
+    </SettingRow>
   );
 }
 

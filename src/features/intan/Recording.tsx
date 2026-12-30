@@ -10,6 +10,7 @@ import { IntanConnectionPanel } from "./IntanConnectionPanel";
 import {
   ActiveSiteRow,
   ImpedanceFlagRows,
+  NoiseMultipleRow,
   SavingRows,
   ThresholdRows,
 } from "./RecordingConfigRows";
@@ -196,6 +197,10 @@ export function Recording() {
                       <ThresholdRows
                         value={defaults.config}
                         onChange={(patch) => void save({ config: { ...defaults.config, ...patch } })}
+                      />
+                      <NoiseMultipleRow
+                        value={defaults.noiseMultiple}
+                        onChange={(noiseMultiple) => void save({ noiseMultiple })}
                       />
                     </Panel>
                     <Panel name="Electrode checks" note="on the Record step, per animal">

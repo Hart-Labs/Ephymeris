@@ -118,6 +118,8 @@ export const CMD = {
   INTAN_PARSE_PROBE_MAP: "intan.parseProbeMap",
   INTAN_PROBE_MAP: "intan.probeMap",
   INTAN_MEASURE_IMPEDANCE: "intan.measureImpedance",
+  INTAN_CHECK_THRESHOLDS: "intan.checkThresholds",
+  INTAN_SET_THRESHOLDS: "intan.setThresholds",
   INTAN_IMPEDANCE_HISTORY: "intan.impedanceHistory",
   INTAN_YIELD_HISTORY: "intan.yieldHistory",
   INTAN_ACKNOWLEDGE_TETHER: "intan.acknowledgeTether",
@@ -2752,6 +2754,19 @@ export interface ImpedanceComparison {
   previous: ImpedanceMeasurement | null;
 }
 
+/** One recorded channel's spike threshold against the noise it was measured in. */
+export interface ChannelThreshold {
+  box: number;
+  channel: string;
+  /** As RHX holds it, sign and all. */
+  thresholdUv: number;
+  /**
+   * Robust SD of the highpass signal, so spikes barely move it (RHX's own RMS counts them). Null
+   * for a flat channel.
+   */
+  noiseUv: number | null;
+}
+
 /** One recorded run's spike counts per site, the basis of active-site yield. */
 export interface RunYield {
   runId: string;
@@ -3125,6 +3140,8 @@ export interface CommandArgsMap {
   "intan.parseProbeMap": { path: string };
   "intan.probeMap": { box: number };
   "intan.measureImpedance": { sessionId: string; saveDirectory: string; boxes: Array<{ box: number; port: string; firstChannel: number; lastChannel: number }> };
+  "intan.checkThresholds": Record<string, never>;
+  "intan.setThresholds": { thresholds: Record<string, number> };
   "intan.impedanceHistory": { animalIds: string[] };
   "intan.yieldHistory": { animalIds: string[]; limit?: number };
   "intan.acknowledgeTether": { box: number };
@@ -3224,6 +3241,8 @@ export interface CommandResultMap {
   "intan.parseProbeMap": { probeMap: unknown };
   "intan.probeMap": { probeMap: unknown };
   "intan.measureImpedance": { measurements: Record<string, ImpedanceComparison> };
+  "intan.checkThresholds": { channels: ChannelThreshold[] };
+  "intan.setThresholds": { ok: boolean };
   "intan.impedanceHistory": { latest: Record<string, ImpedanceComparison> };
   "intan.yieldHistory": { history: Record<string, RunYield[]> };
   "intan.acknowledgeTether": IntanStatus;
